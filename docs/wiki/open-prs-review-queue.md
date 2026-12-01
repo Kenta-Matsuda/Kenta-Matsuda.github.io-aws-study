@@ -1,6 +1,6 @@
 # レビュー待ちオープン PR キュー
 
-- 最終更新日: 2026-11-07
+- 最終更新日: 2026-12-01
 - 対象範囲: `Kenta-Matsuda/Kenta-Matsuda.github.io-aws-study` のすべてのオープン PR を、マージ可能状態（`mergeable_state`）と紐づく issue とともに一覧化したもの。とくに完成済みだがレビュー / マージ待ちで滞留している PR を俯瞰するための索引
 - 生成元: `scripts/list-open-prs.mjs`（`gh api` の GET のみで各オープン PR の `mergeable_state` を取得）。`node scripts/list-open-prs.mjs --write` で再生成できます。手で編集せず、スクリプトを実行して再生成してください。
 - 出典/参照: `.kiro/agents/github-issue-resolver.md` / `scripts/list-open-prs.mjs` / `docs/wiki/README.md`
@@ -30,4 +30,4 @@
 
 ## 更新履歴
 
-- 2026-11-07: `scripts/list-open-prs.mjs` により生成 / 更新。
+- 2026-12-01: `scripts/list-open-prs.mjs` により生成 / 更新。
