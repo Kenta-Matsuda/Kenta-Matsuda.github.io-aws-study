@@ -120,6 +120,7 @@ npx playwright test
 | `scripts/` | 保守用スクリプト（リンク死活チェック、リソースのカバレッジ分析など） |
 | `infra/feedback/` | フィードバック収集バックエンド（AWS SAM） |
 | `docs/` | 設計・解説ドキュメント（索引: [docs/index.md](./docs/index.md)） |
+| `docs/growth/` | 計測・記事配布・SNS 共有の[配布プレイブック](./docs/growth/distribution-playbook.md) |
 | `tests/` | Playwright のテスト |
 
 ## Contributing
