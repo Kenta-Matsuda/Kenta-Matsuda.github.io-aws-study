@@ -632,12 +632,45 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   let selectedQuizMode = 'quick5';
 
   // Mode card selection
-  els.quizModeCards?.addEventListener('click', (e) => {
-    const card = e.target.closest('.quiz-mode-card');
+  const modeCards = Array.from(els.quizModeCards?.querySelectorAll('.quiz-mode-card') || []);
+  const syncModeCards = () => {
+    for (const card of modeCards) {
+      const selected = card.dataset.quizMode === selectedQuizMode;
+      card.classList.toggle('selected', selected);
+      card.setAttribute('aria-checked', String(selected));
+      card.tabIndex = selected ? 0 : -1;
+    }
+  };
+  const chooseModeCard = (card) => {
     if (!card) return;
-    els.quizModeCards.querySelectorAll('.quiz-mode-card').forEach(c => c.classList.remove('selected'));
-    card.classList.add('selected');
     selectedQuizMode = card.dataset.quizMode || 'quick5';
+    syncModeCards();
+  };
+  syncModeCards();
+
+  els.quizModeCards?.addEventListener('click', (e) => {
+    chooseModeCard(e.target.closest('.quiz-mode-card'));
+  });
+
+  els.quizModeCards?.addEventListener('keydown', (e) => {
+    const current = e.target.closest('.quiz-mode-card');
+    if (!current) return;
+    const index = modeCards.indexOf(current);
+    let nextIndex = null;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIndex = (index + 1) % modeCards.length;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIndex = (index - 1 + modeCards.length) % modeCards.length;
+    else if (e.key === 'Home') nextIndex = 0;
+    else if (e.key === 'End') nextIndex = modeCards.length - 1;
+    else if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      chooseModeCard(current);
+      return;
+    } else return;
+
+    e.preventDefault();
+    const next = modeCards[nextIndex];
+    chooseModeCard(next);
+    next?.focus();
   });
 
   // Start button
@@ -2040,6 +2073,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     currentDomainId: null,
   };
 
+  initAccessibility();
   wireGlobalUiHandlers({ els, state, exams });
 
   // Apply theme on boot
@@ -2065,10 +2099,12 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   els.sidebarToggleBtn?.addEventListener('click', () => {
     els.examSidebar?.classList.add('open');
     els.sidebarBackdrop?.classList.remove('hidden');
+    els.sidebarToggleBtn?.setAttribute('aria-expanded', 'true');
   });
   const closeSidebar = () => {
     els.examSidebar?.classList.remove('open');
     els.sidebarBackdrop?.classList.add('hidden');
+    els.sidebarToggleBtn?.setAttribute('aria-expanded', 'false');
   };
   els.sidebarCloseBtn?.addEventListener('click', closeSidebar);
   els.sidebarBackdrop?.addEventListener('click', closeSidebar);
@@ -5974,11 +6010,113 @@ function wireResourceSearchHandlers({ els, exams }) {
   });
 }
 
+const FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled]):not([type="hidden"])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(',');
+
+const modalReturnStack = [];
+
+function getFocusableElements(container) {
+  if (!container) return [];
+  return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter((el) =>
+    !el.hasAttribute('disabled') &&
+    el.getAttribute('aria-hidden') !== 'true' &&
+    (el.offsetParent !== null || el === document.activeElement)
+  );
+}
+
+function ensureModalSemantics() {
+  document.querySelectorAll('.modal').forEach((modal, index) => {
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('tabindex', '-1');
+    const heading = modal.querySelector('h1, h2, h3, h4');
+    if (heading) {
+      if (!heading.id) heading.id = `modalTitle${index + 1}`;
+      modal.setAttribute('aria-labelledby', heading.id);
+    } else if (!modal.getAttribute('aria-label')) {
+      modal.setAttribute('aria-label', modal.id || 'Dialog');
+    }
+  });
+}
+
+function initAccessibility() {
+  if (document.documentElement.dataset.a11yReady === 'true') return;
+  document.documentElement.dataset.a11yReady = 'true';
+  ensureModalSemantics();
+
+  document.querySelectorAll('[data-close-modal]').forEach((button) => {
+    if (button.getAttribute('aria-label') || button.textContent.trim()) return;
+    button.setAttribute('aria-label', getLocale() === 'ja' ? '閉じる' : 'Close');
+  });
+
+  const modeGroup = document.getElementById('quizModeCards');
+  if (modeGroup) {
+    modeGroup.setAttribute('role', 'radiogroup');
+    modeGroup.setAttribute('aria-label', getLocale() === 'ja' ? 'クイズモード' : 'Quiz mode');
+    modeGroup.querySelectorAll('.quiz-mode-card').forEach((card) => {
+      card.setAttribute('role', 'radio');
+    });
+  }
+
+  const sidebarToggle = document.getElementById('sidebarToggleBtn');
+  if (sidebarToggle) {
+    sidebarToggle.setAttribute('aria-controls', 'examSidebar');
+    sidebarToggle.setAttribute('aria-expanded', 'false');
+  }
+
+  document.addEventListener('keydown', (event) => {
+    const openModals = Array.from(document.querySelectorAll('.modal'))
+      .filter((modal) => modal.style.display === 'block');
+    const modal = openModals[openModals.length - 1];
+    if (!modal) return;
+
+    if (event.key === 'Escape') {
+      if (modal.getAttribute('data-locked') === 'true') return;
+      event.preventDefault();
+      closeModal(modal);
+      return;
+    }
+
+    if (event.key !== 'Tab') return;
+    const focusable = getFocusableElements(modal);
+    if (!focusable.length) {
+      event.preventDefault();
+      modal.focus();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || !modal.contains(active))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (active === last || !modal.contains(active))) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+}
+
 function openModal(modalEl) {
+  if (!modalEl) return;
+  const alreadyOpen = modalEl.style.display === 'block';
+  if (!alreadyOpen) {
+    modalReturnStack.push({ modal: modalEl, trigger: document.activeElement });
+  }
   modalEl.style.display = 'block';
+  const focusable = getFocusableElements(modalEl);
+  (focusable[0] || modalEl).focus({ preventScroll: true });
 }
 
 function closeModal(modalEl) {
+  if (!modalEl) return;
+  const wasOpen = modalEl.style.display === 'block';
   modalEl.style.display = 'none';
   // Per-modal teardown so closing via the X button, Cancel button, backdrop,
   // or a programmatic close all run the same cleanup. The feedback modal holds
@@ -5987,6 +6125,13 @@ function closeModal(modalEl) {
   // them until the modal is reopened (#81).
   if (modalEl?.id === 'feedbackModal') {
     clearFeedbackImages({ feedbackImagePreview: document.getElementById('feedbackImagePreview') });
+  }
+  if (!wasOpen) return;
+  const index = modalReturnStack.map((entry) => entry.modal).lastIndexOf(modalEl);
+  if (index === -1) return;
+  const [{ trigger }] = modalReturnStack.splice(index, 1);
+  if (trigger && typeof trigger.focus === 'function' && trigger.isConnected) {
+    trigger.focus({ preventScroll: true });
   }
 }
 
