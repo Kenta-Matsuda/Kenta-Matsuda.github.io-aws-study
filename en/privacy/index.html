@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy and learning data | AWS Study Navigator</title>
+  <meta name="description" content="How AWS Study Navigator uses localStorage, IndexedDB, Google Analytics, AI provider API keys, and feedback submission.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/privacy/">
+  <link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/privacy/">
+  <link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/privacy/">
+  <link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/privacy/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/icon.svg">
+  <link rel="stylesheet" href="../../assets/trust.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Privacy and learning data",
+    "url": "https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/privacy/",
+    "inLanguage": "en",
+    "dateModified": "2026-12-13"
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header>
+    <div class="wrap header-inner">
+      <a class="brand" href="../../">AWS Study Navigator</a>
+      <a href="../../privacy/" lang="ja">日本語</a>
+    </div>
+  </header>
+  <div class="hero">
+    <div class="wrap">
+      <h1>Privacy and learning data</h1>
+      <p>No account is required. This page explains where study data is stored, what leaves your browser, and how to delete it.</p>
+    </div>
+  </div>
+  <main id="main" class="wrap">
+    <section>
+      <h2>Data stored on your device</h2>
+      <p>The app stores study state in your browser so you can continue later. It is not tied to a server-side account.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Storage</th><th>Data</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td>localStorage</td><td>Display name, XP, streak, theme, language, quiz history, settings, and AI provider API keys</td><td>Study state, preferences, and AI features</td></tr>
+            <tr><td>IndexedDB</td><td>Question sets, interrupted generation jobs, and queued learning events</td><td>Resume, offline study, and event delivery</td></tr>
+            <tr><td>Service Worker cache</td><td>App code, learning material, and icons</td><td>Fast loading and offline use</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Your display name is not sent anywhere unless you use a sharing feature. You can review the post before publishing it.</p>
+    </section>
+
+    <section>
+      <h2>AI provider requests</h2>
+      <p>When you use the AI tutor or AI quizzes, your browser sends prompts, study context, and the required API key directly to Google Gemini or OpenAI. The site operator does not proxy or hold that key.</p>
+      <p>Review the selected provider's pricing, data-use terms, and retention policy. You can use the daily challenge and built-in question bank without an API key.</p>
+    </section>
+
+    <section>
+      <h2>Google Analytics</h2>
+      <p>The production site uses Google Analytics 4 (measurement ID: <code>G-HGYPRYH7Q1</code>) for aggregate usage reports. Google may receive page views, acquisition data, device and browser information, and events such as learning starts and quiz completions.</p>
+      <p>Our custom events do not include question text, answer text, display names, API keys, or free-form input. They use allowlisted fields such as exam ID, mode, correctness, question count, and campaign parameters.</p>
+      <p>Google Analytics may use cookies. See <a href="https://policies.google.com/privacy" rel="noopener noreferrer">Google's privacy policy</a>. You can control cookies in your browser or use the <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener noreferrer">Google Analytics opt-out add-on</a>.</p>
+    </section>
+
+    <section>
+      <h2>Feedback and learning events</h2>
+      <ul>
+        <li>Feedback may be sent to a public GitHub Issue or the site's feedback backend.</li>
+        <li>Anything posted as a GitHub Issue is public. Do not include personal data, secrets, or API keys.</li>
+        <li>Attached images are resized on your device and location metadata is removed before submission.</li>
+        <li>Learning events use identifiers such as question ID, exam ID, and correctness, not question or answer text.</li>
+        <li>Good / Bad votes are stored locally by default.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Delete data and contact us</h2>
+      <p>You can clear site data in your browser, use the app's local-data controls, or export quiz history first. Clearing browser data also removes local study records.</p>
+      <p>For deletion of published feedback or privacy questions, use GitHub Issues or the contact route in <a href="https://github.com/Kenta-Matsuda/Kenta-Matsuda.github.io-aws-study/security/policy">SECURITY.md</a>.</p>
+      <p class="muted">Last updated: 2026-12-13. Changes to data handling should update this page and the implementation in the same PR.</p>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p><a href="../../">Back to the study app</a> · <a href="../trust/">Editorial policy</a></p>
+      <p>&copy; 2024 AWS Study Navigator</p>
+    </div>
+  </footer>
+</body>
+</html>
