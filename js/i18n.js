@@ -47,15 +47,23 @@ export function initI18n(localeData, urlMapping) {
   urlMap = urlMapping || {};
   const derived = Object.keys(locales);
   supportedLocales = derived.length ? derived : DEFAULT_SUPPORTED_LOCALES.slice();
-  const saved = localStorage.getItem(LOCALE_STORAGE_KEY);
-  if (saved && supportedLocales.includes(saved)) {
-    currentLocale = saved;
+  // A language-specific landing page links here with ?lang=<code>. Treat that
+  // explicit choice as the locale for this visit and persist it for the app.
+  const requestedLocale = new URLSearchParams(globalThis.location?.search || '').get('lang');
+  if (requestedLocale && supportedLocales.includes(requestedLocale)) {
+    currentLocale = requestedLocale;
+    localStorage.setItem(LOCALE_STORAGE_KEY, requestedLocale);
   } else {
-    // Detect browser language: use the 2-letter navigator.language when it is
-    // a supported locale, otherwise the default locale. For the current ja/en
-    // set this keeps 'ja' -> 'ja' and everything-else -> 'en' unchanged.
-    const browserLang = (navigator.language || '').slice(0, 2);
-    currentLocale = supportedLocales.includes(browserLang) ? browserLang : DEFAULT_LOCALE;
+    const saved = localStorage.getItem(LOCALE_STORAGE_KEY);
+    if (saved && supportedLocales.includes(saved)) {
+      currentLocale = saved;
+    } else {
+      // Detect browser language: use the 2-letter navigator.language when it is
+      // a supported locale, otherwise the default locale. For the current ja/en
+      // set this keeps 'ja' -> 'ja' and everything-else -> 'en' unchanged.
+      const browserLang = (navigator.language || '').slice(0, 2);
+      currentLocale = supportedLocales.includes(browserLang) ? browserLang : DEFAULT_LOCALE;
+    }
   }
   applyLocaleToDocument();
 }
