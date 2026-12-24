@@ -185,7 +185,7 @@ const MOOD_SPECS = {
   idle: { brows: 'soft', eyes: 'open', mouth: 'smile' },
   happy: { brows: 'up', eyes: 'joy', mouth: 'open' },
   cheer: { brows: 'up', eyes: 'joy', mouth: 'big', armsFront: [arm('l', 38, 60, -22), arm('r', 202, 60, 22)], fx: FX.cheer },
-  think: { brows: 'think', eyes: 'look', mouth: 'hmm', armsFront: [arm('r', 149, 144, -8)], fx: FX.think },
+  think: { brows: 'think', eyes: 'look', mouth: 'hmm', armsFront: [arm('r', 160, 152, -10)], fx: FX.think },
   sleepy: { brows: 'droopy', eyes: 'half', mouth: 'yawn', tilt: -7, fx: FX.sleepy },
   wave: { brows: 'up', eyes: 'open', mouth: 'open', armsFront: [arm('r', 207, 70, 18)], fx: FX.wave },
 };

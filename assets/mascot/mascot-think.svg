@@ -39,7 +39,7 @@
       <path class="mascot-mouth" d="M114 125L126 122" fill="none" stroke="#1f2a40" stroke-width="5" stroke-linecap="round"/>
     </g>
     <g class="mascot-arm mascot-arm--r" id="mascot-arm-r">
-        <g transform="translate(149 144) rotate(-8)">
+        <g transform="translate(160 152) rotate(-10)">
           <rect x="-8" y="6" width="16" height="12" rx="4" fill="#ff9900"/>
           <ellipse cy="-1" rx="11.5" ry="12.5" fill="#ffb84d"/>
           <circle cx="-10.5" cy="2" r="5" fill="#ffb84d"/>
