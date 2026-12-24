@@ -17,6 +17,28 @@ export const ANALYTICS_EVENTS = Object.freeze({
   question_answered: ['exam_id', 'mode', 'is_correct'],
   quiz_complete: ['exam_id', 'mode', 'total', 'accuracy_pct'],
   share_click: ['method', 'exam_id', 'score_pct'],
+  // ケースで学ぶ (js/caseLessonsUi.js)
+  lesson_open: ['exam_id'],
+  lesson_item_answered: ['exam_id', 'is_correct'],
+  lesson_session_complete: ['exam_id', 'total', 'accuracy_pct'],
+  // Share cards (docs/issues/share-cards.md): dialog opened → a share action finished.
+  // card_type / source / method / action are fixed, low-cardinality identifiers.
+  share_open: ['card_type', 'source'],
+  share_complete: ['card_type', 'method'],
+  share_prompt: ['card_type', 'action'],
+  // Daily hub (js/dailyHub.js): the return-visit loop. Counts and booleans only.
+  daily_bonus_claim: ['day', 'streak'],
+  daily_question_answered: ['is_correct', 'exam_id'],
+  daily_ritual_complete: ['streak'],
+  calendar_reminder_add: ['method'],
+  // Feedback pulse (docs/issues/feedback-pulse.md): ids and buckets only. What a
+  // visitor writes is never an analytics parameter.
+  pulse_rating: ['context', 'rating', 'exam_id', 'mode'],
+  question_report: ['reason', 'exam_id', 'context'],
+  feature_vote: ['feature_id'],
+  nps_submit: ['score_bucket'],
+  pulse_prompt: ['kind', 'action'],
+  feedback_sent: ['source', 'category'],
 });
 
 const ATTRIBUTION_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
@@ -29,6 +51,8 @@ const CHANNEL_MEDIUM = Object.freeze({
   twitter: 'social',
   newsletter: 'email',
   site: 'internal',
+  // Link inside the daily calendar reminder a learner adds to their own calendar.
+  calendar: 'reminder',
 });
 
 function cleanString(value, maxLength = 120) {
