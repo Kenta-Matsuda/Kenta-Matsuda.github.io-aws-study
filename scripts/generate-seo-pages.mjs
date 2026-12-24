@@ -378,15 +378,18 @@ function renderIndex(locale) {
 ${renderFooter(locale, locale === 'en' ? '../../?lang=en' : '../?lang=ja', './')}`;
 }
 
+// Element order follows the sitemap 0.9 schema (loc, lastmod, changefreq,
+// priority, then elements from other namespaces such as xhtml:link), which is
+// also how the hand-written entries on main were laid out.
 function sitemapUrl({ loc, alternates = null, changefreq = 'weekly', priority = '0.7', lastmod = CONTENT_LASTMOD }) {
   return `  <url>
     <loc>${loc}</loc>
-    <lastmod>${lastmod}</lastmod>${alternates ? `
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>${changefreq}</changefreq>
+    <priority>${priority}</priority>${alternates ? `
     <xhtml:link rel="alternate" hreflang="ja" href="${alternates.ja}" />
     <xhtml:link rel="alternate" hreflang="en" href="${alternates.en}" />
     <xhtml:link rel="alternate" hreflang="x-default" href="${alternates.ja}" />` : ''}
-    <changefreq>${changefreq}</changefreq>
-    <priority>${priority}</priority>
   </url>`;
 }
 
@@ -413,15 +416,19 @@ function buildSitemap() {
     })),
     sitemapUrl({ loc: pageUrl('ja'), alternates: { ja: pageUrl('ja'), en: pageUrl('en') }, priority: '0.9' }),
     sitemapUrl({ loc: pageUrl('en'), alternates: { ja: pageUrl('ja'), en: pageUrl('en') }, priority: '0.8' }),
+    // Trust / privacy pages are hand-written policy pages (#281); keep the
+    // monthly changefreq their sitemap entries were published with on main.
     ...optionalLocalizedPages.flatMap((page) => [
       sitemapUrl({
         loc: `${ORIGIN}/${page.ja}`,
         alternates: { ja: `${ORIGIN}/${page.ja}`, en: `${ORIGIN}/${page.en}` },
+        changefreq: 'monthly',
         priority: page.priority,
       }),
       sitemapUrl({
         loc: `${ORIGIN}/${page.en}`,
         alternates: { ja: `${ORIGIN}/${page.ja}`, en: `${ORIGIN}/${page.en}` },
+        changefreq: 'monthly',
         priority: page.priority,
       }),
     ]),
