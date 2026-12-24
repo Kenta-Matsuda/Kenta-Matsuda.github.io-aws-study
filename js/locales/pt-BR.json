@@ -274,7 +274,8 @@
   },
   "feedbackModal": {
     "title": "Feedback",
-    "description": "Compartilhe suas opiniões e sugestões para melhorar este app. Ao enviar, uma página de Issue do GitHub será aberta em uma nova aba já preenchida com seu feedback (o texto também é copiado para a área de transferência como backup).",
+    "description": "Compartilhe suas opiniões e sugestões para melhorar este app. Os envios (incluindo imagens) ficam públicos, portanto não inclua informações pessoais nem chaves de API.",
+    "categoryLabel": "Categoria",
     "categories": {
       "general": "Geral",
       "resources": "Adicionar recursos de estudo (Black Belt, documentação oficial etc.)",
@@ -288,34 +289,21 @@
     "contentPlaceholder": "Descreva em até 1000 caracteres as melhorias ou recursos que você gostaria de ver.",
     "imageLabel": "Imagens (opcional)",
     "imageAdd": "Adicionar imagens (clique, ou cole / arraste aqui)",
-    "imageHelp": "Imagens anexadas não podem ser enviadas pelo formulário pré-preenchido do GitHub. Depois que a página da issue abrir, cole as imagens diretamente no corpo da issue para enviá-las.",
+    "imageHelp": "Até 3 imagens são enviadas com seu feedback (elas são redimensionadas no seu dispositivo antes, e metadados como localização são removidos).",
     "imageRemove": "Remover imagem",
-    "noAccountLead": "Publicar no GitHub exige login",
-    "noAccountNote": "Ao clicar em \"Enviar\", a página de issue pré-preenchida do GitHub será aberta, e você precisa entrar em uma conta do GitHub para publicá-la. Se você não tem ou não quer uma conta do GitHub, clique em \"Copiar texto\" abaixo e envie como preferir (por exemplo, para o desenvolvedor). Você também pode ver o feedback existente sem fazer login.",
-    "browseIssues": "Ver issues existentes (não é preciso login para visualizar)",
     "copyText": "Copiar texto",
     "copied": "Seu feedback foi copiado para a área de transferência. Envie como preferir.",
     "copyFailed": "Falha ao copiar. Selecione e copie o texto manualmente.",
-    "submitToIssue": "Enviar como Issue do GitHub",
-    "issueTitle": "[Feedback] {{category}}",
-    "issueBody": "**Categoria:** {{category}}\n\n{{text}}\n\n---\nEnviado pelo formulário de feedback do app AWS Study Navigator.",
-    "issueImageMarker": "<!-- Cole aqui sua(s) {{count}} imagem(ns) -->",
-    "sent": "A página da issue foi aberta em uma nova aba. Revise e envie.",
-    "sentWithImages": "A página da issue foi aberta em uma nova aba. Cole sua(s) imagem(ns) no corpo da issue e depois envie.",
+    "sent": "Enviado. Obrigado pelo seu feedback!",
     "validationEmpty": "Insira o conteúdo do feedback.",
     "validationLength": "Mantenha o texto em até 1000 caracteres.",
-    "directDescription": "Compartilhe suas opiniões e sugestões para melhorar este app. Clique em \"Enviar\" e ele chegará diretamente ao desenvolvedor — sem precisar de conta do GitHub (será registrado como uma Issue pública do GitHub).",
-    "directLead": "Não é preciso conta",
-    "directNote": "Os envios são publicados como Issues públicas do GitHub (as imagens anexadas também ficam públicas). Verifique se não há informações pessoais ou chaves de API visíveis. Para publicar com sua própria conta do GitHub, use \"Publicar no GitHub\".",
-    "directImageHelp": "Até 3 imagens são enviadas com seu feedback (elas são redimensionadas no seu dispositivo antes, e metadados como localização são removidos).",
-    "sendDirect": "Enviar",
-    "postOnGithub": "Publicar no GitHub",
     "sending": "Enviando…",
-    "sentDirect": "Enviado. Obrigado pelo seu feedback!",
-    "sentDirectImagesSkipped": "Enviado ({{count}} imagem(ns) não puderam ser incluídas). Obrigado pelo seu feedback!",
-    "viewIssue": "Ver a issue registrada",
-    "sendFailed": "Não foi possível enviar. Tente novamente mais tarde ou use \"Publicar no GitHub\" ou \"Copiar texto\".",
-    "sendRateLimited": "Muitos envios em pouco tempo. Aguarde cerca de 10 minutos e tente novamente."
+    "sendFailed": "Não foi possível enviar. Tente novamente mais tarde ou use \"Copiar texto\" para guardar seu feedback.",
+    "sendRateLimited": "Muitos envios em pouco tempo. Aguarde cerca de 10 minutos e tente novamente.",
+    "submit": "Enviar",
+    "copyBody": "**Categoria:** {{category}}\n\n{{text}}",
+    "sentImagesSkipped": "Enviado ({{count}} imagem(ns) não puderam ser incluídas). Obrigado pelo seu feedback!",
+    "unavailable": "No momento não é possível enviar feedback. Use \"Copiar texto\" para guardar seu feedback e tente novamente mais tarde."
   },
   "feedbackNudge": {
     "title": "Tem um minuto para dar feedback?",
@@ -456,7 +444,9 @@
       "cancelled": "O lote foi cancelado.",
       "statusFailed": "Falha ao obter o status do lote: {{status}}",
       "endedWith": "O lote terminou com {{state}}."
-    }
+    },
+    "stateJudging": "Revisão de qualidade (Solver / Judge)",
+    "stateFixing": "Corrigindo as questões sinalizadas"
   },
   "errors": {
     "cannotGenerate": "Erro: não foi possível gerar as questões. Tente novamente.",
@@ -611,6 +601,37 @@
     "report": "Relatar um problema de tradução",
     "settingsNote": "Os idiomas além de japonês e inglês (textos da interface e conteúdo de estudo) são traduzidos automaticamente por IA. Relate erros pelo formulário de feedback.",
     "feedbackPrefix": "[Problema de tradução] "
+  },
+  "leaderboard": {
+    "title": "Ranking",
+    "open": "Ver ranking",
+    "periods": {
+      "daily": "Hoje",
+      "weekly": "Esta semana",
+      "monthly": "Este mês",
+      "all": "Geral"
+    },
+    "settingsLabel": "Ranking global",
+    "optInToggle": "Participar do ranking",
+    "optInNote": "Quando ativado, seu nome de usuário e o XP que você ganhar a partir de agora são enviados ao servidor do ranking e exibidos para todos. Você é identificado por um ID aleatório anônimo (sem conta). Ao desativar, o envio é interrompido e você é removido dos rankings atuais.",
+    "statusOn": "Participando: o XP que você ganha é somado aos rankings.",
+    "statusOff": "Você não está participando. Ainda é possível ver os rankings.",
+    "statusUnavailable": "O servidor do ranking não está configurado, então o ranking está indisponível.",
+    "leavePending": "Você saiu do ranking. Não foi possível conectar ao servidor, então seu registro será removido na próxima vez que você estiver online.",
+    "unavailable": "O ranking não está disponível no momento (o servidor do ranking não está configurado).",
+    "loading": "Carregando rankings...",
+    "error": "Não foi possível carregar o ranking. Verifique sua conexão e tente novamente.",
+    "retry": "Tentar novamente",
+    "empty": "Ainda ninguém ganhou XP neste período.",
+    "anonymous": "Anônimo",
+    "you": "Você",
+    "myRank": "Sua posição: {{rank}}º lugar de {{total}} ({{xp}} XP)",
+    "myRankNone": "Você ainda não tem XP neste período.",
+    "joinCta": "Ative \"Participar do ranking\" abaixo para aparecer nos rankings.",
+    "participants": "{{count}} participantes",
+    "periodLabel": "Período {{key}} (UTC)",
+    "resetsAt": "Próximo reinício: {{time}}",
+    "note": "Os rankings são reiniciados às 00:00 UTC (09:00 JST); as semanas começam na segunda-feira. Só conta o XP ganho depois de entrar no ranking, até {{cap}} XP por dia."
   },
   "examLifecycle": {
     "title": {

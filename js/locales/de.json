@@ -274,7 +274,8 @@
   },
   "feedbackModal": {
     "title": "Feedback",
-    "description": "Teilen Sie uns Ihre Meinung und Wünsche zur Verbesserung dieser App mit. Beim Absenden öffnet sich in einem neuen Tab eine GitHub-Issue-Seite, die bereits mit Ihrem Feedback ausgefüllt ist (Ihr Text wird zur Sicherheit auch in die Zwischenablage kopiert).",
+    "description": "Teilen Sie uns Ihre Meinung und Wünsche zur Verbesserung dieser App mit. Einsendungen (einschließlich Bilder) werden veröffentlicht. Geben Sie daher bitte keine persönlichen Daten oder API-Schlüssel an.",
+    "categoryLabel": "Kategorie",
     "categories": {
       "general": "Allgemein",
       "resources": "Lernressourcen hinzufügen (Black Belt, offizielle Dokumentation usw.)",
@@ -288,34 +289,21 @@
     "contentPlaceholder": "Beschreiben Sie gewünschte Verbesserungen oder Funktionen in höchstens 1000 Zeichen.",
     "imageLabel": "Bilder (optional)",
     "imageAdd": "Bilder hinzufügen (klicken oder hier einfügen / ablegen)",
-    "imageHelp": "Angehängte Bilder können nicht über das vorausgefüllte GitHub-Formular gesendet werden. Fügen Sie die Bilder nach dem Öffnen der Issue-Seite direkt in den Issue-Text ein, um sie hochzuladen.",
+    "imageHelp": "Bis zu 3 Bilder werden mit Ihrem Feedback gesendet (sie werden zuvor auf Ihrem Gerät verkleinert, und Metadaten wie der Standort werden entfernt).",
     "imageRemove": "Bild entfernen",
-    "noAccountLead": "Für Beiträge auf GitHub ist eine Anmeldung erforderlich",
-    "noAccountNote": "Mit \"Absenden\" öffnet sich die vorausgefüllte Issue-Seite von GitHub; zum Posten müssen Sie dort bei einem GitHub-Konto angemeldet sein. Wenn Sie kein GitHub-Konto haben oder keines verwenden möchten, klicken Sie unten auf \"Text kopieren\" und senden Sie ihn auf beliebigem Weg (z. B. an den Entwickler). Bestehendes Feedback können Sie auch ohne Anmeldung ansehen.",
-    "browseIssues": "Bestehende Issues ansehen (ohne Anmeldung)",
     "copyText": "Text kopieren",
     "copied": "Ihr Feedback wurde in die Zwischenablage kopiert. Senden Sie es auf beliebigem Weg.",
     "copyFailed": "Kopieren fehlgeschlagen. Bitte markieren und kopieren Sie den Text manuell.",
-    "submitToIssue": "Als GitHub-Issue absenden",
-    "issueTitle": "[Feedback] {{category}}",
-    "issueBody": "**Kategorie:** {{category}}\n\n{{text}}\n\n---\nGesendet über das Feedback-Formular der App AWS Study Navigator.",
-    "issueImageMarker": "<!-- Fügen Sie hier Ihre {{count}} Bild(er) ein -->",
-    "sent": "Die Issue-Seite wurde in einem neuen Tab geöffnet. Bitte prüfen und absenden.",
-    "sentWithImages": "Die Issue-Seite wurde in einem neuen Tab geöffnet. Bitte fügen Sie Ihre Bild(er) in den Issue-Text ein und senden Sie ab.",
+    "sent": "Gesendet. Vielen Dank für Ihr Feedback!",
     "validationEmpty": "Bitte geben Sie Ihr Feedback ein.",
     "validationLength": "Bitte halten Sie sich an höchstens 1000 Zeichen.",
-    "directDescription": "Teilen Sie uns Ihre Meinung und Wünsche zur Verbesserung dieser App mit. Mit \"Senden\" erreicht Ihr Feedback direkt den Entwickler – ganz ohne GitHub-Konto (es wird als öffentliches GitHub-Issue angelegt).",
-    "directLead": "Kein Konto erforderlich",
-    "directNote": "Einsendungen werden als öffentliche GitHub-Issues veröffentlicht (angehängte Bilder ebenfalls). Achten Sie darauf, dass keine persönlichen Daten oder API-Schlüssel sichtbar sind. Um mit Ihrem eigenen GitHub-Konto zu posten, verwenden Sie \"Auf GitHub posten\".",
-    "directImageHelp": "Bis zu 3 Bilder werden mit Ihrem Feedback gesendet (sie werden zuvor auf Ihrem Gerät verkleinert, und Metadaten wie der Standort werden entfernt).",
-    "sendDirect": "Senden",
-    "postOnGithub": "Auf GitHub posten",
     "sending": "Wird gesendet…",
-    "sentDirect": "Gesendet. Vielen Dank für Ihr Feedback!",
-    "sentDirectImagesSkipped": "Gesendet ({{count}} Bild(er) konnten nicht angehängt werden). Vielen Dank für Ihr Feedback!",
-    "viewIssue": "Angelegtes Issue ansehen",
-    "sendFailed": "Senden fehlgeschlagen. Bitte versuchen Sie es später erneut oder verwenden Sie \"Auf GitHub posten\" bzw. \"Text kopieren\".",
-    "sendRateLimited": "Zu viele Einsendungen in kurzer Zeit. Bitte warten Sie etwa 10 Minuten und versuchen Sie es dann erneut."
+    "sendFailed": "Senden fehlgeschlagen. Bitte versuchen Sie es später erneut oder sichern Sie Ihr Feedback mit \"Text kopieren\".",
+    "sendRateLimited": "Zu viele Einsendungen in kurzer Zeit. Bitte warten Sie etwa 10 Minuten und versuchen Sie es dann erneut.",
+    "submit": "Senden",
+    "copyBody": "**Kategorie:** {{category}}\n\n{{text}}",
+    "sentImagesSkipped": "Gesendet ({{count}} Bild(er) konnten nicht angehängt werden). Vielen Dank für Ihr Feedback!",
+    "unavailable": "Feedback kann derzeit nicht gesendet werden. Sichern Sie Ihr Feedback mit \"Text kopieren\" und versuchen Sie es später erneut."
   },
   "feedbackNudge": {
     "title": "Haben Sie kurz Zeit für Feedback?",
@@ -456,7 +444,9 @@
       "cancelled": "Der Batch wurde abgebrochen.",
       "statusFailed": "Batch-Status konnte nicht abgerufen werden: {{status}}",
       "endedWith": "Der Batch wurde mit {{state}} beendet."
-    }
+    },
+    "stateJudging": "Qualitätsprüfung (Solver / Judge)",
+    "stateFixing": "Beanstandete Fragen werden überarbeitet"
   },
   "errors": {
     "cannotGenerate": "Fehler: Es konnten keine Fragen generiert werden. Bitte versuchen Sie es erneut.",
@@ -611,6 +601,37 @@
     "report": "Übersetzungsfehler melden",
     "settingsNote": "Andere Sprachen als Japanisch und Englisch (UI-Texte und Lerninhalte) werden von KI maschinell übersetzt. Bitte melden Sie Fehler über das Feedback-Formular.",
     "feedbackPrefix": "[Übersetzungsfehler] "
+  },
+  "leaderboard": {
+    "title": "Bestenliste",
+    "open": "Bestenliste anzeigen",
+    "periods": {
+      "daily": "Heute",
+      "weekly": "Diese Woche",
+      "monthly": "Dieser Monat",
+      "all": "Gesamt"
+    },
+    "settingsLabel": "Globale Bestenliste",
+    "optInToggle": "An der Bestenliste teilnehmen",
+    "optInNote": "Wenn aktiviert, werden Ihr Benutzername und die XP, die Sie ab jetzt verdienen, an den Ranglisten-Server gesendet und für alle sichtbar angezeigt. Sie werden über eine anonyme Zufalls-ID identifiziert (kein Konto). Beim Deaktivieren wird das Senden beendet, und Sie werden aus den aktuellen Ranglisten entfernt.",
+    "statusOn": "Sie nehmen teil: Ihre verdienten XP fließen in die Ranglisten ein.",
+    "statusOff": "Sie nehmen nicht teil. Die Ranglisten können Sie trotzdem ansehen.",
+    "statusUnavailable": "Der Ranglisten-Server ist nicht konfiguriert, daher ist die Bestenliste nicht verfügbar.",
+    "leavePending": "Sie haben die Bestenliste verlassen. Der Server war nicht erreichbar, daher wird Ihr Eintrag entfernt, sobald Sie das nächste Mal online sind.",
+    "unavailable": "Die Bestenliste ist derzeit nicht verfügbar (der Ranglisten-Server ist nicht konfiguriert).",
+    "loading": "Ranglisten werden geladen...",
+    "error": "Die Bestenliste konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "retry": "Erneut versuchen",
+    "empty": "In diesem Zeitraum hat noch niemand XP verdient.",
+    "anonymous": "Anonym",
+    "you": "Sie",
+    "myRank": "Ihr Rang: Platz {{rank}} von {{total}} ({{xp}} XP)",
+    "myRankNone": "Sie haben in diesem Zeitraum noch keine XP.",
+    "joinCta": "Aktivieren Sie unten \"An der Bestenliste teilnehmen\", um in den Ranglisten zu erscheinen.",
+    "participants": "{{count}} Teilnehmer",
+    "periodLabel": "Zeitraum {{key}} (UTC)",
+    "resetsAt": "Nächste Zurücksetzung: {{time}}",
+    "note": "Die Ranglisten werden um 00:00 UTC (09:00 JST) zurückgesetzt; Wochen beginnen am Montag. Es zählen nur XP, die nach dem Beitritt verdient wurden, höchstens {{cap}} XP pro Tag."
   },
   "examLifecycle": {
     "title": {

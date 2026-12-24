@@ -274,7 +274,8 @@
   },
   "feedbackModal": {
     "title": "Feedback",
-    "description": "Condividi opinioni e richieste per migliorare questa app. All'invio, si apre in una nuova scheda una pagina di GitHub Issue già compilata con il tuo feedback (il testo viene anche copiato negli appunti come backup).",
+    "description": "Condividi opinioni e richieste per migliorare questa app. Gli invii (immagini comprese) vengono resi pubblici, quindi non includere informazioni personali o chiavi API.",
+    "categoryLabel": "Categoria",
     "categories": {
       "general": "Generale",
       "resources": "Aggiungi risorse di studio (Black Belt, documentazione ufficiale, ecc.)",
@@ -288,34 +289,21 @@
     "contentPlaceholder": "Descrivi i miglioramenti o le funzionalità desiderate in massimo 1000 caratteri.",
     "imageLabel": "Immagini (facoltative)",
     "imageAdd": "Aggiungi immagini (fai clic oppure incolla / trascina qui)",
-    "imageHelp": "Le immagini allegate non possono essere inviate tramite il modulo GitHub precompilato. Dopo l'apertura della pagina dell'issue, incolla le immagini direttamente nel corpo dell'issue per caricarle.",
+    "imageHelp": "Fino a 3 immagini vengono inviate insieme al feedback (prima vengono ridimensionate sul tuo dispositivo e vengono rimossi metadati come la posizione).",
     "imageRemove": "Rimuovi immagine",
-    "noAccountLead": "Per pubblicare su GitHub è necessario accedere",
-    "noAccountNote": "Premendo \"Invia\" si apre la pagina dell'issue di GitHub precompilata, dove devi accedere a un account GitHub per pubblicarla. Se non hai o non vuoi un account GitHub, premi \"Copia testo\" qui sotto e invialo come preferisci (ad esempio allo sviluppatore). Puoi anche consultare i feedback esistenti senza accedere.",
-    "browseIssues": "Consulta le issue esistenti (nessun accesso necessario per visualizzarle)",
     "copyText": "Copia testo",
     "copied": "Il tuo feedback è stato copiato negli appunti. Invialo come preferisci.",
     "copyFailed": "Copia non riuscita. Seleziona e copia il testo manualmente.",
-    "submitToIssue": "Invia come GitHub Issue",
-    "issueTitle": "[Feedback] {{category}}",
-    "issueBody": "**Categoria:** {{category}}\n\n{{text}}\n\n---\nInviato dal modulo di feedback dell'app AWS Study Navigator.",
-    "issueImageMarker": "<!-- Incolla qui le tue {{count}} immagini -->",
-    "sent": "La pagina dell'issue si è aperta in una nuova scheda. Controlla e invia.",
-    "sentWithImages": "La pagina dell'issue si è aperta in una nuova scheda. Incolla le immagini nel corpo dell'issue, poi invia.",
+    "sent": "Inviato. Grazie per il tuo feedback!",
     "validationEmpty": "Inserisci il contenuto del feedback.",
     "validationLength": "Non superare i 1000 caratteri.",
-    "directDescription": "Condividi opinioni e richieste per migliorare questa app. Premi \"Invia\" e il messaggio arriva direttamente allo sviluppatore, senza bisogno di un account GitHub (viene registrato come GitHub Issue pubblica).",
-    "directLead": "Nessun account necessario",
-    "directNote": "Gli invii vengono pubblicati come GitHub Issue pubbliche (anche le immagini allegate sono pubbliche). Assicurati che non siano visibili informazioni personali o chiavi API. Per pubblicare con il tuo account GitHub, usa \"Pubblica su GitHub\".",
-    "directImageHelp": "Fino a 3 immagini vengono inviate insieme al feedback (prima vengono ridimensionate sul tuo dispositivo e vengono rimossi metadati come la posizione).",
-    "sendDirect": "Invia",
-    "postOnGithub": "Pubblica su GitHub",
     "sending": "Invio in corso…",
-    "sentDirect": "Inviato. Grazie per il tuo feedback!",
-    "sentDirectImagesSkipped": "Inviato (non è stato possibile includere {{count}} immagini). Grazie per il tuo feedback!",
-    "viewIssue": "Visualizza l'issue registrata",
-    "sendFailed": "Impossibile inviare. Riprova più tardi oppure usa \"Pubblica su GitHub\" o \"Copia testo\".",
-    "sendRateLimited": "Troppi invii in poco tempo. Attendi circa 10 minuti e riprova."
+    "sendFailed": "Impossibile inviare. Riprova più tardi oppure usa \"Copia testo\" per conservare il tuo feedback.",
+    "sendRateLimited": "Troppi invii in poco tempo. Attendi circa 10 minuti e riprova.",
+    "submit": "Invia",
+    "copyBody": "**Categoria:** {{category}}\n\n{{text}}",
+    "sentImagesSkipped": "Inviato (non è stato possibile includere {{count}} immagini). Grazie per il tuo feedback!",
+    "unavailable": "Al momento non è possibile inviare feedback. Usa \"Copia testo\" per conservare il tuo feedback e riprova più tardi."
   },
   "feedbackNudge": {
     "title": "Hai un momento per un feedback?",
@@ -456,7 +444,9 @@
       "cancelled": "Il batch è stato annullato.",
       "statusFailed": "Impossibile ottenere lo stato del batch: {{status}}",
       "endedWith": "Il batch è terminato con {{state}}."
-    }
+    },
+    "stateJudging": "Revisione della qualità (Solver / Judge)",
+    "stateFixing": "Correzione delle domande segnalate"
   },
   "errors": {
     "cannotGenerate": "Errore: impossibile generare le domande. Riprova.",
@@ -611,6 +601,37 @@
     "report": "Segnala un problema di traduzione",
     "settingsNote": "Le lingue diverse dal giapponese e dall'inglese (testi dell'interfaccia e contenuti di studio) sono tradotte automaticamente dall'IA. Segnala gli errori tramite il modulo di feedback.",
     "feedbackPrefix": "[Problema di traduzione] "
+  },
+  "leaderboard": {
+    "title": "Classifica",
+    "open": "Visualizza classifica",
+    "periods": {
+      "daily": "Oggi",
+      "weekly": "Questa settimana",
+      "monthly": "Questo mese",
+      "all": "Di sempre"
+    },
+    "settingsLabel": "Classifica globale",
+    "optInToggle": "Partecipa alla classifica",
+    "optInNote": "Se attivo, il tuo nome utente e gli XP che guadagni da ora in poi vengono inviati al server della classifica e mostrati a tutti. Vieni identificato tramite un ID casuale anonimo (nessun account). Disattivandolo, l'invio si interrompe e vieni rimosso dalle classifiche attuali.",
+    "statusOn": "Partecipazione attiva: gli XP che guadagni vengono aggiunti alle classifiche.",
+    "statusOff": "Non stai partecipando. Puoi comunque vedere le classifiche.",
+    "statusUnavailable": "Il server della classifica non è configurato, quindi la classifica non è disponibile.",
+    "leavePending": "Hai lasciato la classifica. Non è stato possibile raggiungere il server, quindi la tua voce verrà rimossa la prossima volta che sarai online.",
+    "unavailable": "La classifica non è disponibile in questo momento (il server della classifica non è configurato).",
+    "loading": "Caricamento delle classifiche...",
+    "error": "Impossibile caricare la classifica. Controlla la connessione e riprova.",
+    "retry": "Riprova",
+    "empty": "Nessuno ha ancora guadagnato XP in questo periodo.",
+    "anonymous": "Anonimo",
+    "you": "Tu",
+    "myRank": "La tua posizione: {{rank}} su {{total}} ({{xp}} XP)",
+    "myRankNone": "Non hai ancora XP in questo periodo.",
+    "joinCta": "Attiva \"Partecipa alla classifica\" qui sotto per comparire nelle classifiche.",
+    "participants": "{{count}} partecipanti",
+    "periodLabel": "Periodo {{key}} (UTC)",
+    "resetsAt": "Prossimo azzeramento: {{time}}",
+    "note": "Le classifiche si azzerano alle 00:00 UTC (09:00 JST); le settimane iniziano di lunedì. Contano solo gli XP guadagnati dopo l'adesione, fino a {{cap}} XP al giorno."
   },
   "examLifecycle": {
     "title": {

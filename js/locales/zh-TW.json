@@ -274,7 +274,8 @@
   },
   "feedbackModal": {
     "title": "意見回饋",
-    "description": "歡迎分享你對改善此應用程式的意見與需求。送出後，會在新分頁開啟已預先填入你回饋內容的 GitHub Issue 頁面（你的文字也會複製到剪貼簿作為備份）。",
+    "description": "歡迎分享你對改善此應用程式的意見與需求。送出的內容（包含圖片）會公開，請勿包含個人資訊或 API 金鑰。",
+    "categoryLabel": "類別",
     "categories": {
       "general": "一般",
       "resources": "新增學習資源（BlackBelt、官方文件等）",
@@ -288,34 +289,21 @@
     "contentPlaceholder": "請在 1000 字以內描述你希望的改進或功能。",
     "imageLabel": "圖片（選填）",
     "imageAdd": "新增圖片（點擊，或在此貼上／拖放）",
-    "imageHelp": "附加的圖片無法透過預先填寫的 GitHub 表單傳送。Issue 頁面開啟後，請直接將圖片貼到 Issue 內文中上傳。",
+    "imageHelp": "最多 3 張圖片會隨意見回饋一起傳送（會先在你的裝置上調整大小，並移除位置等中繼資料）。",
     "imageRemove": "移除圖片",
-    "noAccountLead": "在 GitHub 上發文需要登入",
-    "noAccountNote": "按下「送出」會開啟 GitHub 預先填寫的 Issue 頁面，你必須登入 GitHub 帳戶才能在那裡發文。如果你沒有或不想使用 GitHub 帳戶，請按下方的「複製文字」，再以任何方式傳送（例如傳給開發者）。不登入也可以瀏覽現有的意見回饋。",
-    "browseIssues": "瀏覽現有 Issue（檢視不需登入）",
     "copyText": "複製文字",
     "copied": "你的意見回饋已複製到剪貼簿。請以任何方式傳送。",
     "copyFailed": "複製失敗。請手動選取並複製文字。",
-    "submitToIssue": "以 GitHub Issue 送出",
-    "issueTitle": "[意見回饋] {{category}}",
-    "issueBody": "**類別：** {{category}}\n\n{{text}}\n\n---\n由 AWS Study Navigator 應用程式的意見回饋表單傳送。",
-    "issueImageMarker": "<!-- 請在此貼上你的 {{count}} 張圖片 -->",
-    "sent": "Issue 頁面已在新分頁開啟。請確認後送出。",
-    "sentWithImages": "Issue 頁面已在新分頁開啟。請將圖片貼到 Issue 內文中，然後送出。",
+    "sent": "已傳送。感謝你的意見回饋！",
     "validationEmpty": "請輸入意見回饋內容。",
     "validationLength": "請控制在 1000 字以內。",
-    "directDescription": "歡迎分享你對改善此應用程式的意見與需求。按下「傳送」即可直接送達開發者 — 不需要 GitHub 帳戶（會以公開的 GitHub Issue 建立）。",
-    "directLead": "不需要帳戶",
-    "directNote": "送出的內容會以公開的 GitHub Issue 發布（附加的圖片也會公開）。請確認畫面中沒有個人資訊或 API 金鑰。若要用自己的 GitHub 帳戶發文，請使用「在 GitHub 上發文」。",
-    "directImageHelp": "最多 3 張圖片會隨意見回饋一起傳送（會先在你的裝置上調整大小，並移除位置等中繼資料）。",
-    "sendDirect": "傳送",
-    "postOnGithub": "在 GitHub 上發文",
     "sending": "傳送中…",
-    "sentDirect": "已傳送。感謝你的意見回饋！",
-    "sentDirectImagesSkipped": "已傳送（有 {{count}} 張圖片無法附上）。感謝你的意見回饋！",
-    "viewIssue": "查看已建立的 Issue",
-    "sendFailed": "無法傳送。請稍後再試，或使用「在 GitHub 上發文」或「複製文字」。",
-    "sendRateLimited": "短時間內送出次數過多。請等待約 10 分鐘後再試。"
+    "sendFailed": "無法傳送。請稍後再試，或使用「複製文字」保留你的意見回饋內容。",
+    "sendRateLimited": "短時間內送出次數過多。請等待約 10 分鐘後再試。",
+    "submit": "傳送",
+    "copyBody": "**類別：** {{category}}\n\n{{text}}",
+    "sentImagesSkipped": "已傳送（有 {{count}} 張圖片無法附上）。感謝你的意見回饋！",
+    "unavailable": "目前無法傳送意見回饋。請使用「複製文字」保留你的意見回饋內容，稍後再試。"
   },
   "feedbackNudge": {
     "title": "有空給點意見回饋嗎？",
@@ -456,7 +444,9 @@
       "cancelled": "批次已取消。",
       "statusFailed": "取得批次狀態失敗：{{status}}",
       "endedWith": "批次以 {{state}} 結束。"
-    }
+    },
+    "stateJudging": "品質審查中（Solver / Judge）",
+    "stateFixing": "正在修訂被標記的題目"
   },
   "errors": {
     "cannotGenerate": "錯誤：無法產生題目。請再試一次。",
@@ -611,6 +601,37 @@
     "report": "回報翻譯問題",
     "settingsNote": "日文與英文以外的語言（UI 文字與學習內容）皆由 AI 機器翻譯。如有錯誤，請透過意見回饋表單回報。",
     "feedbackPrefix": "[翻譯問題] "
+  },
+  "leaderboard": {
+    "title": "排行榜",
+    "open": "查看排行榜",
+    "periods": {
+      "daily": "今天",
+      "weekly": "本週",
+      "monthly": "本月",
+      "all": "累計"
+    },
+    "settingsLabel": "全球排行榜",
+    "optInToggle": "參加排行榜",
+    "optInNote": "開啟後，你的使用者名稱和今後獲得的 XP 會傳送到排行榜伺服器，並向所有人公開。系統會以匿名的隨機 ID 識別你（不需要帳戶）。關閉後會停止傳送，並將你從目前的排名中移除。",
+    "statusOn": "參加中：你獲得的 XP 會計入排名。",
+    "statusOff": "未參加。你仍可查看排名。",
+    "statusUnavailable": "排行榜伺服器尚未設定，因此無法使用排行榜。",
+    "leavePending": "已退出排行榜。由於無法連線到伺服器，你的紀錄會在下次上線時移除。",
+    "unavailable": "排行榜目前無法使用（排行榜伺服器尚未設定）。",
+    "loading": "正在載入排名...",
+    "error": "無法載入排行榜。請檢查連線後再試一次。",
+    "retry": "重試",
+    "empty": "這段期間還沒有人獲得 XP。",
+    "anonymous": "匿名",
+    "you": "你",
+    "myRank": "你的排名：第 {{rank}} 名 / 共 {{total}} 人（{{xp}} XP）",
+    "myRankNone": "你在這段期間還沒有獲得 XP。",
+    "joinCta": "開啟下方的「參加排行榜」，即可出現在排名中。",
+    "participants": "{{count}} 位參加者",
+    "periodLabel": "期間 {{key}}（UTC）",
+    "resetsAt": "下次重設：{{time}}",
+    "note": "排名於 00:00 UTC（日本時間 09:00）重設，每週從星期一開始。僅計算參加後獲得的 XP，每天最多 {{cap}} XP。"
   },
   "examLifecycle": {
     "title": {

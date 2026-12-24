@@ -274,7 +274,8 @@
   },
   "feedbackModal": {
     "title": "Avis",
-    "description": "Partagez vos opinions et suggestions pour améliorer cette application. Lors de l'envoi, une page d'Issue GitHub s'ouvre dans un nouvel onglet, déjà préremplie avec votre avis (votre texte est aussi copié dans le presse-papiers par sécurité).",
+    "description": "Partagez vos opinions et suggestions pour améliorer cette application. Les envois (images comprises) sont rendus publics, veuillez donc ne pas y inclure d'informations personnelles ni de clés API.",
+    "categoryLabel": "Catégorie",
     "categories": {
       "general": "Général",
       "resources": "Ajouter des ressources d'étude (Black Belt, documentation officielle, etc.)",
@@ -288,34 +289,21 @@
     "contentPlaceholder": "Décrivez les améliorations ou fonctionnalités souhaitées en 1000 caractères maximum.",
     "imageLabel": "Images (facultatif)",
     "imageAdd": "Ajouter des images (cliquez, ou collez / déposez ici)",
-    "imageHelp": "Les images jointes ne peuvent pas être envoyées via le formulaire GitHub prérempli. Une fois la page de l'issue ouverte, collez la ou les images directement dans le corps de l'issue pour les téléverser.",
+    "imageHelp": "Jusqu'à 3 images sont envoyées avec votre avis (elles sont d'abord redimensionnées sur votre appareil, et les métadonnées comme la localisation sont supprimées).",
     "imageRemove": "Supprimer l'image",
-    "noAccountLead": "Publier sur GitHub nécessite une connexion",
-    "noAccountNote": "Le bouton « Envoyer » ouvre la page d'issue préremplie de GitHub, et vous devez vous connecter à un compte GitHub pour y publier. Si vous n'avez pas ou ne souhaitez pas de compte GitHub, appuyez sur « Copier le texte » ci-dessous et envoyez-le comme vous le souhaitez (par exemple au développeur). Vous pouvez aussi consulter les avis existants sans vous connecter.",
-    "browseIssues": "Consulter les issues existantes (sans connexion)",
     "copyText": "Copier le texte",
     "copied": "Votre avis a été copié dans le presse-papiers. Envoyez-le comme vous le souhaitez.",
     "copyFailed": "Échec de la copie. Veuillez sélectionner et copier le texte manuellement.",
-    "submitToIssue": "Envoyer en tant qu'Issue GitHub",
-    "issueTitle": "[Avis] {{category}}",
-    "issueBody": "**Catégorie :** {{category}}\n\n{{text}}\n\n---\nEnvoyé depuis le formulaire d'avis de l'application AWS Study Navigator.",
-    "issueImageMarker": "<!-- Collez votre ou vos {{count}} image(s) ici -->",
-    "sent": "La page de l'issue s'est ouverte dans un nouvel onglet. Veuillez vérifier puis envoyer.",
-    "sentWithImages": "La page de l'issue s'est ouverte dans un nouvel onglet. Collez votre ou vos images dans le corps de l'issue, puis envoyez.",
+    "sent": "Envoyé. Merci pour votre avis !",
     "validationEmpty": "Veuillez saisir le contenu de votre avis.",
     "validationLength": "Veuillez ne pas dépasser 1000 caractères.",
-    "directDescription": "Partagez vos opinions et suggestions pour améliorer cette application. Appuyez sur « Envoyer » et votre avis parvient directement au développeur, sans compte GitHub (il est publié sous forme d'Issue GitHub publique).",
-    "directLead": "Aucun compte requis",
-    "directNote": "Les envois sont publiés sous forme d'Issues GitHub publiques (les images jointes sont aussi publiques). Assurez-vous qu'aucune information personnelle ni clé API n'est visible. Pour publier avec votre propre compte GitHub, utilisez « Publier sur GitHub ».",
-    "directImageHelp": "Jusqu'à 3 images sont envoyées avec votre avis (elles sont d'abord redimensionnées sur votre appareil, et les métadonnées comme la localisation sont supprimées).",
-    "sendDirect": "Envoyer",
-    "postOnGithub": "Publier sur GitHub",
     "sending": "Envoi…",
-    "sentDirect": "Envoyé. Merci pour votre avis !",
-    "sentDirectImagesSkipped": "Envoyé ({{count}} image(s) n'ont pas pu être incluses). Merci pour votre avis !",
-    "viewIssue": "Voir l'issue publiée",
-    "sendFailed": "Envoi impossible. Veuillez réessayer plus tard, ou utilisez « Publier sur GitHub » ou « Copier le texte ».",
-    "sendRateLimited": "Trop d'envois en peu de temps. Veuillez patienter environ 10 minutes puis réessayer."
+    "sendFailed": "Envoi impossible. Veuillez réessayer plus tard, ou utilisez « Copier le texte » pour conserver votre avis.",
+    "sendRateLimited": "Trop d'envois en peu de temps. Veuillez patienter environ 10 minutes puis réessayer.",
+    "submit": "Envoyer",
+    "copyBody": "**Catégorie :** {{category}}\n\n{{text}}",
+    "sentImagesSkipped": "Envoyé ({{count}} image(s) n'ont pas pu être incluses). Merci pour votre avis !",
+    "unavailable": "L'envoi d'avis est impossible pour le moment. Utilisez « Copier le texte » pour conserver votre avis et réessayez plus tard."
   },
   "feedbackNudge": {
     "title": "Un instant pour donner votre avis ?",
@@ -456,7 +444,9 @@
       "cancelled": "Le lot a été annulé.",
       "statusFailed": "Échec de la récupération de l'état du lot : {{status}}",
       "endedWith": "Le lot s'est terminé avec l'état {{state}}."
-    }
+    },
+    "stateJudging": "Relecture qualité (Solver / Judge)",
+    "stateFixing": "Révision des questions signalées"
   },
   "errors": {
     "cannotGenerate": "Erreur : impossible de générer les questions. Veuillez réessayer.",
@@ -611,6 +601,37 @@
     "report": "Signaler un problème de traduction",
     "settingsNote": "Les langues autres que le japonais et l'anglais (textes de l'interface et contenu d'étude) sont traduites automatiquement par IA. Veuillez signaler les erreurs via le formulaire d'avis.",
     "feedbackPrefix": "[Problème de traduction] "
+  },
+  "leaderboard": {
+    "title": "Classement",
+    "open": "Voir le classement",
+    "periods": {
+      "daily": "Aujourd'hui",
+      "weekly": "Cette semaine",
+      "monthly": "Ce mois-ci",
+      "all": "Depuis toujours"
+    },
+    "settingsLabel": "Classement mondial",
+    "optInToggle": "Participer au classement",
+    "optInNote": "Lorsque cette option est activée, votre nom d'utilisateur et les XP que vous gagnez à partir de maintenant sont envoyés au serveur de classement et visibles par tous. Un identifiant aléatoire anonyme vous identifie (sans compte). La désactiver arrête l'envoi et vous retire des classements en cours.",
+    "statusOn": "Participation active : les XP que vous gagnez sont ajoutés aux classements.",
+    "statusOff": "Vous ne participez pas. Vous pouvez tout de même consulter les classements.",
+    "statusUnavailable": "Le serveur de classement n'est pas configuré, le classement est donc indisponible.",
+    "leavePending": "Vous avez quitté le classement. Le serveur étant injoignable, votre entrée sera supprimée dès que vous serez de nouveau en ligne.",
+    "unavailable": "Le classement n'est pas disponible pour le moment (le serveur de classement n'est pas configuré).",
+    "loading": "Chargement des classements...",
+    "error": "Impossible de charger le classement. Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer",
+    "empty": "Personne n'a encore gagné d'XP sur cette période.",
+    "anonymous": "Anonyme",
+    "you": "Vous",
+    "myRank": "Votre rang : n° {{rank}} sur {{total}} ({{xp}} XP)",
+    "myRankNone": "Vous n'avez pas encore d'XP sur cette période.",
+    "joinCta": "Activez « Participer au classement » ci-dessous pour apparaître dans les classements.",
+    "participants": "{{count}} participants",
+    "periodLabel": "Période {{key}} (UTC)",
+    "resetsAt": "Prochaine réinitialisation : {{time}}",
+    "note": "Les classements sont réinitialisés à 00:00 UTC (09:00 JST) ; les semaines commencent le lundi. Seuls les XP gagnés après avoir rejoint le classement comptent, dans la limite de {{cap}} XP par jour."
   },
   "examLifecycle": {
     "title": {

@@ -274,7 +274,8 @@
   },
   "feedbackModal": {
     "title": "피드백",
-    "description": "이 앱의 개선을 위한 의견과 요청을 들려주세요. 제출하면 피드백 내용이 미리 입력된 GitHub Issue 페이지가 새 탭에서 열립니다(백업으로 텍스트가 클립보드에도 복사됩니다).",
+    "description": "이 앱의 개선을 위한 의견과 요청을 들려주세요. 제출 내용(이미지 포함)은 공개되므로 개인 정보나 API 키는 포함하지 마세요.",
+    "categoryLabel": "카테고리",
     "categories": {
       "general": "일반",
       "resources": "학습 리소스 추가(BlackBelt, 공식 문서 등)",
@@ -288,34 +289,21 @@
     "contentPlaceholder": "개선 사항이나 원하는 기능을 1000자 이내로 적어 주세요.",
     "imageLabel": "이미지(선택 사항)",
     "imageAdd": "이미지 추가(클릭하거나 여기에 붙여넣기/드롭)",
-    "imageHelp": "첨부한 이미지는 미리 입력된 GitHub 양식으로 보낼 수 없습니다. Issue 페이지가 열리면 이미지를 Issue 본문에 직접 붙여넣어 업로드하세요.",
+    "imageHelp": "이미지는 최대 3개까지 피드백과 함께 전송됩니다(기기에서 먼저 크기를 줄이고 위치 등의 메타데이터를 제거합니다).",
     "imageRemove": "이미지 삭제",
-    "noAccountLead": "GitHub에 게시하려면 로그인이 필요합니다",
-    "noAccountNote": "\"제출\"을 누르면 내용이 미리 입력된 GitHub Issue 페이지가 열리며, 게시하려면 GitHub 계정에 로그인해야 합니다. GitHub 계정이 없거나 사용하고 싶지 않다면 아래의 \"텍스트 복사\"를 눌러 원하는 방법으로(예: 개발자에게) 보내 주세요. 기존 피드백은 로그인하지 않고도 볼 수 있습니다.",
-    "browseIssues": "기존 Issue 보기(열람에는 로그인 불필요)",
     "copyText": "텍스트 복사",
     "copied": "피드백을 클립보드에 복사했습니다. 원하는 방법으로 보내 주세요.",
     "copyFailed": "복사에 실패했습니다. 텍스트를 직접 선택하여 복사하세요.",
-    "submitToIssue": "GitHub Issue로 제출",
-    "issueTitle": "[피드백] {{category}}",
-    "issueBody": "**카테고리:** {{category}}\n\n{{text}}\n\n---\nAWS Study Navigator 앱의 피드백 양식에서 보냈습니다.",
-    "issueImageMarker": "<!-- 이미지 {{count}}개를 여기에 붙여넣으세요 -->",
-    "sent": "Issue 페이지가 새 탭에서 열렸습니다. 내용을 확인한 후 제출하세요.",
-    "sentWithImages": "Issue 페이지가 새 탭에서 열렸습니다. Issue 본문에 이미지를 붙여넣은 후 제출하세요.",
+    "sent": "전송했습니다. 피드백 감사합니다!",
     "validationEmpty": "피드백 내용을 입력하세요.",
     "validationLength": "1000자 이내로 입력하세요.",
-    "directDescription": "이 앱의 개선을 위한 의견과 요청을 들려주세요. \"보내기\"를 누르면 개발자에게 바로 전달됩니다. GitHub 계정은 필요 없습니다(공개 GitHub Issue로 등록됩니다).",
-    "directLead": "계정 불필요",
-    "directNote": "제출 내용은 공개 GitHub Issue로 게시됩니다(첨부 이미지도 공개됩니다). 개인 정보나 API 키가 보이지 않는지 확인하세요. 본인의 GitHub 계정으로 게시하려면 \"GitHub에 게시\"를 사용하세요.",
-    "directImageHelp": "이미지는 최대 3개까지 피드백과 함께 전송됩니다(기기에서 먼저 크기를 줄이고 위치 등의 메타데이터를 제거합니다).",
-    "sendDirect": "보내기",
-    "postOnGithub": "GitHub에 게시",
     "sending": "보내는 중…",
-    "sentDirect": "전송했습니다. 피드백 감사합니다!",
-    "sentDirectImagesSkipped": "전송했습니다(이미지 {{count}}개는 포함하지 못했습니다). 피드백 감사합니다!",
-    "viewIssue": "등록된 Issue 보기",
-    "sendFailed": "전송하지 못했습니다. 나중에 다시 시도하거나 \"GitHub에 게시\" 또는 \"텍스트 복사\"를 사용하세요.",
-    "sendRateLimited": "짧은 시간에 너무 많이 제출했습니다. 10분 정도 기다린 후 다시 시도하세요."
+    "sendFailed": "전송하지 못했습니다. 나중에 다시 시도하거나 \"텍스트 복사\"로 피드백 내용을 보관해 두세요.",
+    "sendRateLimited": "짧은 시간에 너무 많이 제출했습니다. 10분 정도 기다린 후 다시 시도하세요.",
+    "submit": "보내기",
+    "copyBody": "**카테고리:** {{category}}\n\n{{text}}",
+    "sentImagesSkipped": "전송했습니다(이미지 {{count}}개는 포함하지 못했습니다). 피드백 감사합니다!",
+    "unavailable": "지금은 피드백을 보낼 수 없습니다. \"텍스트 복사\"로 피드백 내용을 보관해 두고 나중에 다시 시도하세요."
   },
   "feedbackNudge": {
     "title": "잠시 피드백을 남겨 주시겠어요?",
@@ -456,7 +444,9 @@
       "cancelled": "배치가 취소되었습니다.",
       "statusFailed": "배치 상태를 가져오지 못했습니다: {{status}}",
       "endedWith": "배치가 {{state}} 상태로 종료되었습니다."
-    }
+    },
+    "stateJudging": "품질 검토 중(Solver / Judge)",
+    "stateFixing": "지적된 문제 수정 중"
   },
   "errors": {
     "cannotGenerate": "오류: 문제를 생성할 수 없습니다. 다시 시도하세요.",
@@ -611,6 +601,37 @@
     "report": "번역 문제 신고",
     "settingsNote": "일본어와 영어 이외의 언어(UI 텍스트 및 학습 콘텐츠)는 AI가 기계 번역했습니다. 오류는 피드백 양식으로 알려 주세요.",
     "feedbackPrefix": "[번역 문제] "
+  },
+  "leaderboard": {
+    "title": "리더보드",
+    "open": "리더보드 보기",
+    "periods": {
+      "daily": "오늘",
+      "weekly": "이번 주",
+      "monthly": "이번 달",
+      "all": "전체 기간"
+    },
+    "settingsLabel": "글로벌 리더보드",
+    "optInToggle": "리더보드에 참여하기",
+    "optInNote": "켜면 사용자 이름과 앞으로 획득하는 XP가 랭킹 서버로 전송되어 모든 사람에게 공개됩니다. 계정 없이 익명의 무작위 ID로 식별됩니다. 끄면 전송이 중단되고 현재 랭킹에서 삭제됩니다.",
+    "statusOn": "참여 중: 획득한 XP가 랭킹에 반영됩니다.",
+    "statusOff": "참여하지 않고 있습니다. 랭킹은 계속 볼 수 있습니다.",
+    "statusUnavailable": "랭킹 서버가 설정되지 않아 리더보드를 사용할 수 없습니다.",
+    "leavePending": "리더보드에서 나갔습니다. 서버에 연결할 수 없어, 다음에 온라인 상태가 되면 기록이 삭제됩니다.",
+    "unavailable": "지금은 리더보드를 사용할 수 없습니다(랭킹 서버가 설정되지 않았습니다).",
+    "loading": "랭킹을 불러오는 중...",
+    "error": "리더보드를 불러오지 못했습니다. 연결을 확인한 후 다시 시도하세요.",
+    "retry": "다시 시도",
+    "empty": "이 기간에 XP를 획득한 사람이 아직 없습니다.",
+    "anonymous": "익명",
+    "you": "나",
+    "myRank": "내 순위: {{total}}명 중 {{rank}}위({{xp}} XP)",
+    "myRankNone": "이 기간에 획득한 XP가 아직 없습니다.",
+    "joinCta": "아래의 \"리더보드에 참여하기\"를 켜면 랭킹에 표시됩니다.",
+    "participants": "참여자 {{count}}명",
+    "periodLabel": "기간 {{key}}(UTC)",
+    "resetsAt": "다음 초기화: {{time}}",
+    "note": "랭킹은 00:00 UTC(일본 시간 09:00)에 초기화되며, 한 주는 월요일에 시작합니다. 참여한 후에 획득한 XP만 집계되며, 하루 최대 {{cap}} XP까지입니다."
   },
   "examLifecycle": {
     "title": {

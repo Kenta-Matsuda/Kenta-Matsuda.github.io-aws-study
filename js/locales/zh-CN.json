@@ -274,7 +274,8 @@
   },
   "feedbackModal": {
     "title": "反馈",
-    "description": "欢迎分享你对改进本应用的意见和需求。提交后，会在新标签页中打开已预先填好反馈内容的 GitHub Issue 页面（文本也会复制到剪贴板作为备份）。",
+    "description": "欢迎分享你对改进本应用的意见和需求。提交的内容（包括图片）将会公开，请勿包含个人信息或 API 密钥。",
+    "categoryLabel": "类别",
     "categories": {
       "general": "一般",
       "resources": "添加学习资源（BlackBelt、官方文档等）",
@@ -288,34 +289,21 @@
     "contentPlaceholder": "请在 1000 字以内描述你希望的改进或功能。",
     "imageLabel": "图片（可选）",
     "imageAdd": "添加图片（点击，或粘贴 / 拖放到此处）",
-    "imageHelp": "附加的图片无法通过预填的 GitHub 表单发送。Issue 页面打开后，请将图片直接粘贴到 Issue 正文中上传。",
+    "imageHelp": "最多 3 张图片会随反馈一起发送（会先在你的设备上缩小尺寸，并移除位置等元数据）。",
     "imageRemove": "移除图片",
-    "noAccountLead": "发布到 GitHub 需要登录",
-    "noAccountNote": "点击“提交”会打开 GitHub 的预填 Issue 页面，需要登录 GitHub 账号才能发布。如果你没有或不想使用 GitHub 账号，请点击下方的“复制文本”，然后用任意方式发送（例如发给开发者）。无需登录也可以浏览已有的反馈。",
-    "browseIssues": "浏览已有 Issue（查看无需登录）",
     "copyText": "复制文本",
     "copied": "反馈内容已复制到剪贴板。请用任意方式发送。",
     "copyFailed": "复制失败。请手动选择并复制文本。",
-    "submitToIssue": "作为 GitHub Issue 提交",
-    "issueTitle": "[反馈] {{category}}",
-    "issueBody": "**类别：** {{category}}\n\n{{text}}\n\n---\n来自 AWS Study Navigator 应用的反馈表单。",
-    "issueImageMarker": "<!-- 请在此处粘贴你的 {{count}} 张图片 -->",
-    "sent": "Issue 页面已在新标签页中打开。请确认后提交。",
-    "sentWithImages": "Issue 页面已在新标签页中打开。请将图片粘贴到 Issue 正文中，然后提交。",
+    "sent": "已发送。感谢你的反馈！",
     "validationEmpty": "请输入反馈内容。",
     "validationLength": "请控制在 1000 字以内。",
-    "directDescription": "欢迎分享你对改进本应用的意见和需求。点击“发送”即可直接送达开发者，无需 GitHub 账号（将作为公开的 GitHub Issue 记录）。",
-    "directLead": "无需账号",
-    "directNote": "提交内容将作为公开的 GitHub Issue 发布（附加的图片也会公开）。请确保其中不含个人信息或 API 密钥。如需使用自己的 GitHub 账号发布，请使用“在 GitHub 上发布”。",
-    "directImageHelp": "最多 3 张图片会随反馈一起发送（会先在你的设备上缩小尺寸，并移除位置等元数据）。",
-    "sendDirect": "发送",
-    "postOnGithub": "在 GitHub 上发布",
     "sending": "发送中…",
-    "sentDirect": "已发送。感谢你的反馈！",
-    "sentDirectImagesSkipped": "已发送（有 {{count}} 张图片未能附上）。感谢你的反馈！",
-    "viewIssue": "查看已提交的 Issue",
-    "sendFailed": "发送失败。请稍后重试，或使用“在 GitHub 上发布”或“复制文本”。",
-    "sendRateLimited": "短时间内提交次数过多。请等待约 10 分钟后再试。"
+    "sendFailed": "发送失败。请稍后重试，或使用“复制文本”保存你的反馈内容。",
+    "sendRateLimited": "短时间内提交次数过多。请等待约 10 分钟后再试。",
+    "submit": "发送",
+    "copyBody": "**类别：** {{category}}\n\n{{text}}",
+    "sentImagesSkipped": "已发送（有 {{count}} 张图片未能附上）。感谢你的反馈！",
+    "unavailable": "目前无法发送反馈。请使用“复制文本”保存你的反馈内容，稍后再试。"
   },
   "feedbackNudge": {
     "title": "能花点时间给个反馈吗？",
@@ -456,7 +444,9 @@
       "cancelled": "批处理已取消。",
       "statusFailed": "获取批处理状态失败：{{status}}",
       "endedWith": "批处理以 {{state}} 状态结束。"
-    }
+    },
+    "stateJudging": "质量审核中（Solver / Judge）",
+    "stateFixing": "正在修订被标记的题目"
   },
   "errors": {
     "cannotGenerate": "错误：无法生成题目。请重试。",
@@ -611,6 +601,37 @@
     "report": "报告翻译问题",
     "settingsNote": "日语和英语以外的语言（界面文本和学习内容）均由 AI 机器翻译。如发现错误，请通过反馈表单报告。",
     "feedbackPrefix": "[翻译问题] "
+  },
+  "leaderboard": {
+    "title": "排行榜",
+    "open": "查看排行榜",
+    "periods": {
+      "daily": "今天",
+      "weekly": "本周",
+      "monthly": "本月",
+      "all": "累计"
+    },
+    "settingsLabel": "全球排行榜",
+    "optInToggle": "参加排行榜",
+    "optInNote": "开启后，你的用户名和今后获得的 XP 会发送到排行榜服务器，并向所有人公开。系统通过匿名的随机 ID 识别你（无需账号）。关闭后将停止发送，并把你从当前排名中移除。",
+    "statusOn": "参加中：你获得的 XP 会计入排名。",
+    "statusOff": "未参加。你仍然可以查看排名。",
+    "statusUnavailable": "排行榜服务器尚未配置，因此无法使用排行榜。",
+    "leavePending": "已退出排行榜。由于无法连接服务器，你的记录将在下次联网时移除。",
+    "unavailable": "排行榜目前不可用（排行榜服务器尚未配置）。",
+    "loading": "正在加载排名...",
+    "error": "无法加载排行榜。请检查网络连接后重试。",
+    "retry": "重试",
+    "empty": "此期间还没有人获得 XP。",
+    "anonymous": "匿名",
+    "you": "你",
+    "myRank": "你的排名：第 {{rank}} 名 / 共 {{total}} 人（{{xp}} XP）",
+    "myRankNone": "你在此期间还没有获得 XP。",
+    "joinCta": "开启下方的“参加排行榜”，即可出现在排名中。",
+    "participants": "{{count}} 位参与者",
+    "periodLabel": "期间 {{key}}（UTC）",
+    "resetsAt": "下次重置：{{time}}",
+    "note": "排名于 00:00 UTC（日本时间 09:00）重置，每周从周一开始。仅统计参加后获得的 XP，每天最多 {{cap}} XP。"
   },
   "examLifecycle": {
     "title": {

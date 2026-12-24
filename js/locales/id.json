@@ -274,7 +274,8 @@
   },
   "feedbackModal": {
     "title": "Masukan",
-    "description": "Bagikan pendapat dan permintaan Anda untuk meningkatkan aplikasi ini. Saat Anda mengirim, halaman GitHub Issue akan terbuka di tab baru dengan masukan Anda sudah terisi (teks Anda juga disalin ke clipboard sebagai cadangan).",
+    "description": "Bagikan pendapat dan permintaan Anda untuk meningkatkan aplikasi ini. Kiriman (termasuk gambar) bersifat publik, jadi jangan sertakan informasi pribadi atau kunci API.",
+    "categoryLabel": "Kategori",
     "categories": {
       "general": "Umum",
       "resources": "Tambah sumber belajar (BlackBelt, dokumentasi resmi, dll.)",
@@ -288,34 +289,21 @@
     "contentPlaceholder": "Jelaskan perbaikan atau fitur yang Anda inginkan dalam 1000 karakter.",
     "imageLabel": "Gambar (opsional)",
     "imageAdd": "Tambah gambar (klik, atau tempel / letakkan di sini)",
-    "imageHelp": "Gambar terlampir tidak dapat dikirim melalui formulir GitHub yang sudah terisi. Setelah halaman issue terbuka, tempelkan gambar langsung ke isi issue untuk mengunggahnya.",
+    "imageHelp": "Hingga 3 gambar dikirim bersama masukan Anda (ukurannya diubah terlebih dahulu di perangkat Anda, dan metadata seperti lokasi dihapus).",
     "imageRemove": "Hapus gambar",
-    "noAccountLead": "Memposting ke GitHub memerlukan login",
-    "noAccountNote": "Menekan \"Kirim\" akan membuka halaman issue GitHub yang sudah terisi, dan Anda harus login ke akun GitHub untuk mempostingnya di sana. Jika Anda tidak punya atau tidak ingin menggunakan akun GitHub, tekan \"Salin teks\" di bawah dan kirimkan dengan cara apa pun (misalnya ke pengembang). Anda juga dapat melihat masukan yang sudah ada tanpa login.",
-    "browseIssues": "Lihat issue yang sudah ada (tidak perlu login untuk melihat)",
     "copyText": "Salin teks",
     "copied": "Masukan Anda telah disalin ke clipboard. Kirimkan dengan cara apa pun yang Anda suka.",
     "copyFailed": "Gagal menyalin. Pilih dan salin teks secara manual.",
-    "submitToIssue": "Kirim sebagai GitHub Issue",
-    "issueTitle": "[Masukan] {{category}}",
-    "issueBody": "**Kategori:** {{category}}\n\n{{text}}\n\n---\nDikirim dari formulir masukan aplikasi AWS Study Navigator.",
-    "issueImageMarker": "<!-- Tempelkan {{count}} gambar Anda di sini -->",
-    "sent": "Halaman issue telah terbuka di tab baru. Tinjau lalu kirim.",
-    "sentWithImages": "Halaman issue telah terbuka di tab baru. Tempelkan gambar Anda ke isi issue, lalu kirim.",
+    "sent": "Terkirim. Terima kasih atas masukan Anda!",
     "validationEmpty": "Masukkan isi masukan.",
     "validationLength": "Maksimal 1000 karakter.",
-    "directDescription": "Bagikan pendapat dan permintaan Anda untuk meningkatkan aplikasi ini. Tekan \"Kirim\" dan masukan langsung sampai ke pengembang — tidak perlu akun GitHub (masukan dicatat sebagai GitHub Issue publik).",
-    "directLead": "Tidak perlu akun",
-    "directNote": "Kiriman diposting sebagai GitHub Issue publik (gambar terlampir juga publik). Pastikan tidak ada informasi pribadi atau kunci API yang terlihat. Untuk memposting dengan akun GitHub Anda sendiri, gunakan \"Posting di GitHub\".",
-    "directImageHelp": "Hingga 3 gambar dikirim bersama masukan Anda (ukurannya diubah terlebih dahulu di perangkat Anda, dan metadata seperti lokasi dihapus).",
-    "sendDirect": "Kirim",
-    "postOnGithub": "Posting di GitHub",
     "sending": "Mengirim…",
-    "sentDirect": "Terkirim. Terima kasih atas masukan Anda!",
-    "sentDirectImagesSkipped": "Terkirim ({{count}} gambar tidak dapat disertakan). Terima kasih atas masukan Anda!",
-    "viewIssue": "Lihat issue yang dicatat",
-    "sendFailed": "Tidak dapat mengirim. Coba lagi nanti, atau gunakan \"Posting di GitHub\" atau \"Salin teks\".",
-    "sendRateLimited": "Terlalu banyak kiriman dalam waktu singkat. Tunggu sekitar 10 menit lalu coba lagi."
+    "sendFailed": "Tidak dapat mengirim. Coba lagi nanti, atau gunakan \"Salin teks\" untuk menyimpan masukan Anda.",
+    "sendRateLimited": "Terlalu banyak kiriman dalam waktu singkat. Tunggu sekitar 10 menit lalu coba lagi.",
+    "submit": "Kirim",
+    "copyBody": "**Kategori:** {{category}}\n\n{{text}}",
+    "sentImagesSkipped": "Terkirim ({{count}} gambar tidak dapat disertakan). Terima kasih atas masukan Anda!",
+    "unavailable": "Masukan belum dapat dikirim saat ini. Gunakan \"Salin teks\" untuk menyimpan masukan Anda, lalu coba lagi nanti."
   },
   "feedbackNudge": {
     "title": "Ada waktu sebentar untuk memberi masukan?",
@@ -456,7 +444,9 @@
       "cancelled": "Batch dibatalkan.",
       "statusFailed": "Gagal memperoleh status batch: {{status}}",
       "endedWith": "Batch berakhir dengan status {{state}}."
-    }
+    },
+    "stateJudging": "Tinjauan kualitas (Solver / Judge)",
+    "stateFixing": "Merevisi soal yang ditandai"
   },
   "errors": {
     "cannotGenerate": "Kesalahan: Tidak dapat membuat soal. Silakan coba lagi.",
@@ -611,6 +601,37 @@
     "report": "Laporkan masalah terjemahan",
     "settingsNote": "Bahasa selain Jepang dan Inggris (teks UI dan konten belajar) diterjemahkan secara otomatis oleh AI. Laporkan kesalahan melalui formulir masukan.",
     "feedbackPrefix": "[Masalah terjemahan] "
+  },
+  "leaderboard": {
+    "title": "Papan Peringkat",
+    "open": "Lihat papan peringkat",
+    "periods": {
+      "daily": "Hari ini",
+      "weekly": "Minggu ini",
+      "monthly": "Bulan ini",
+      "all": "Sepanjang masa"
+    },
+    "settingsLabel": "Papan Peringkat Global",
+    "optInToggle": "Bergabung ke papan peringkat",
+    "optInNote": "Jika aktif, nama pengguna Anda dan XP yang Anda peroleh mulai sekarang dikirim ke server peringkat dan ditampilkan kepada semua orang. Anda dikenali dengan ID acak anonim (tanpa akun). Menonaktifkannya akan menghentikan pengiriman dan menghapus Anda dari peringkat saat ini.",
+    "statusOn": "Berpartisipasi: XP yang Anda peroleh ditambahkan ke peringkat.",
+    "statusOff": "Tidak berpartisipasi. Anda tetap dapat melihat peringkat.",
+    "statusUnavailable": "Server peringkat belum dikonfigurasi, sehingga papan peringkat tidak tersedia.",
+    "leavePending": "Anda telah keluar dari papan peringkat. Server tidak dapat dihubungi, sehingga entri Anda akan dihapus saat Anda kembali online.",
+    "unavailable": "Papan peringkat tidak tersedia saat ini (server peringkat belum dikonfigurasi).",
+    "loading": "Memuat peringkat...",
+    "error": "Tidak dapat memuat papan peringkat. Periksa koneksi Anda lalu coba lagi.",
+    "retry": "Coba lagi",
+    "empty": "Belum ada yang memperoleh XP pada periode ini.",
+    "anonymous": "Anonim",
+    "you": "Anda",
+    "myRank": "Peringkat Anda: ke-{{rank}} dari {{total}} ({{xp}} XP)",
+    "myRankNone": "Anda belum memiliki XP pada periode ini.",
+    "joinCta": "Aktifkan \"Bergabung ke papan peringkat\" di bawah agar muncul di peringkat.",
+    "participants": "{{count}} peserta",
+    "periodLabel": "Periode {{key}} (UTC)",
+    "resetsAt": "Pengaturan ulang berikutnya: {{time}}",
+    "note": "Peringkat diatur ulang pada pukul 00:00 UTC (09:00 JST); minggu dimulai pada hari Senin. Hanya XP yang diperoleh setelah bergabung yang dihitung, hingga {{cap}} XP per hari."
   },
   "examLifecycle": {
     "title": {

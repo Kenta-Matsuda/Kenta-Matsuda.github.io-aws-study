@@ -274,7 +274,8 @@
   },
   "feedbackModal": {
     "title": "Comentarios",
-    "description": "Comparta sus opiniones y sugerencias para mejorar esta aplicación. Al enviar, se abrirá en una pestaña nueva una página de GitHub Issue con sus comentarios ya completados (el texto también se copia al portapapeles como respaldo).",
+    "description": "Comparta sus opiniones y sugerencias para mejorar esta aplicación. Los envíos (incluidas las imágenes) se hacen públicos, así que no incluya información personal ni claves de API.",
+    "categoryLabel": "Categoría",
     "categories": {
       "general": "General",
       "resources": "Agregar recursos de estudio (Black Belt, documentación oficial, etc.)",
@@ -288,34 +289,21 @@
     "contentPlaceholder": "Describa en un máximo de 1000 caracteres las mejoras o funciones que le gustaría ver.",
     "imageLabel": "Imágenes (opcional)",
     "imageAdd": "Agregar imágenes (haga clic, o pegue / arrastre aquí)",
-    "imageHelp": "Las imágenes adjuntas no se pueden enviar mediante el formulario precompletado de GitHub. Cuando se abra la página del issue, pegue las imágenes directamente en el cuerpo del issue para cargarlas.",
+    "imageHelp": "Se envían hasta 3 imágenes junto con sus comentarios (primero se redimensionan en su dispositivo y se eliminan los metadatos, como la ubicación).",
     "imageRemove": "Quitar imagen",
-    "noAccountLead": "Para publicar en GitHub es necesario iniciar sesión",
-    "noAccountNote": "Al pulsar \"Enviar\" se abre la página precompletada del issue en GitHub, y debe iniciar sesión con una cuenta de GitHub para publicarlo. Si no tiene una cuenta de GitHub o no desea usarla, pulse \"Copiar texto\" a continuación y envíelo como prefiera (por ejemplo, al desarrollador). También puede consultar los comentarios existentes sin iniciar sesión.",
-    "browseIssues": "Ver issues existentes (no es necesario iniciar sesión para verlos)",
     "copyText": "Copiar texto",
     "copied": "Sus comentarios se copiaron al portapapeles. Envíelos como prefiera.",
     "copyFailed": "No se pudo copiar. Seleccione y copie el texto manualmente.",
-    "submitToIssue": "Enviar como GitHub Issue",
-    "issueTitle": "[Comentarios] {{category}}",
-    "issueBody": "**Categoría:** {{category}}\n\n{{text}}\n\n---\nEnviado desde el formulario de comentarios de la aplicación AWS Study Navigator.",
-    "issueImageMarker": "<!-- Pegue aquí sus {{count}} imágenes -->",
-    "sent": "La página del issue se abrió en una pestaña nueva. Revísela y envíela.",
-    "sentWithImages": "La página del issue se abrió en una pestaña nueva. Pegue sus imágenes en el cuerpo del issue y luego envíelo.",
+    "sent": "Enviado. ¡Gracias por sus comentarios!",
     "validationEmpty": "Introduzca el contenido de sus comentarios.",
     "validationLength": "Use un máximo de 1000 caracteres.",
-    "directDescription": "Comparta sus opiniones y sugerencias para mejorar esta aplicación. Pulse \"Enviar\" y llegarán directamente al desarrollador, sin necesidad de una cuenta de GitHub (se registran como un GitHub Issue público).",
-    "directLead": "No se necesita cuenta",
-    "directNote": "Los envíos se publican como GitHub Issues públicos (las imágenes adjuntas también son públicas). Asegúrese de que no se vea información personal ni claves de API. Para publicar con su propia cuenta de GitHub, use \"Publicar en GitHub\".",
-    "directImageHelp": "Se envían hasta 3 imágenes junto con sus comentarios (primero se redimensionan en su dispositivo y se eliminan los metadatos, como la ubicación).",
-    "sendDirect": "Enviar",
-    "postOnGithub": "Publicar en GitHub",
     "sending": "Enviando…",
-    "sentDirect": "Enviado. ¡Gracias por sus comentarios!",
-    "sentDirectImagesSkipped": "Enviado (no se pudieron incluir {{count}} imágenes). ¡Gracias por sus comentarios!",
-    "viewIssue": "Ver el issue registrado",
-    "sendFailed": "No se pudo enviar. Inténtelo de nuevo más tarde o use \"Publicar en GitHub\" o \"Copiar texto\".",
-    "sendRateLimited": "Demasiados envíos en poco tiempo. Espere unos 10 minutos e inténtelo de nuevo."
+    "sendFailed": "No se pudo enviar. Inténtelo de nuevo más tarde o use \"Copiar texto\" para conservar sus comentarios.",
+    "sendRateLimited": "Demasiados envíos en poco tiempo. Espere unos 10 minutos e inténtelo de nuevo.",
+    "submit": "Enviar",
+    "copyBody": "**Categoría:** {{category}}\n\n{{text}}",
+    "sentImagesSkipped": "Enviado (no se pudieron incluir {{count}} imágenes). ¡Gracias por sus comentarios!",
+    "unavailable": "En este momento no se pueden enviar comentarios. Use \"Copiar texto\" para conservar sus comentarios e inténtelo de nuevo más tarde."
   },
   "feedbackNudge": {
     "title": "¿Tiene un momento para darnos su opinión?",
@@ -456,7 +444,9 @@
       "cancelled": "Se canceló el lote.",
       "statusFailed": "No se pudo obtener el estado del lote: {{status}}",
       "endedWith": "El lote finalizó con el estado {{state}}."
-    }
+    },
+    "stateJudging": "Revisión de calidad (Solver / Judge)",
+    "stateFixing": "Corrigiendo las preguntas señaladas"
   },
   "errors": {
     "cannotGenerate": "Error: no se pudieron generar las preguntas. Inténtelo de nuevo.",
@@ -611,6 +601,37 @@
     "report": "Informar de un problema de traducción",
     "settingsNote": "Los idiomas distintos del japonés y el inglés (textos de la interfaz y contenido de estudio) se traducen automáticamente con IA. Informe de los errores mediante el formulario de comentarios.",
     "feedbackPrefix": "[Problema de traducción] "
+  },
+  "leaderboard": {
+    "title": "Clasificación",
+    "open": "Ver clasificación",
+    "periods": {
+      "daily": "Hoy",
+      "weekly": "Esta semana",
+      "monthly": "Este mes",
+      "all": "Histórico"
+    },
+    "settingsLabel": "Clasificación global",
+    "optInToggle": "Participar en la clasificación",
+    "optInNote": "Si está activado, su nombre de usuario y los XP que obtenga a partir de ahora se envían al servidor de clasificación y se muestran a todos. Se le identifica mediante un ID aleatorio anónimo (sin cuenta). Al desactivarlo, se detiene el envío y se le elimina de las clasificaciones actuales.",
+    "statusOn": "Participando: los XP que obtenga se suman a las clasificaciones.",
+    "statusOff": "No participa. Aun así, puede ver las clasificaciones.",
+    "statusUnavailable": "El servidor de clasificación no está configurado, por lo que la clasificación no está disponible.",
+    "leavePending": "Ha salido de la clasificación. No se pudo contactar con el servidor, por lo que su entrada se eliminará la próxima vez que esté en línea.",
+    "unavailable": "La clasificación no está disponible en este momento (el servidor de clasificación no está configurado).",
+    "loading": "Cargando clasificaciones...",
+    "error": "No se pudo cargar la clasificación. Compruebe la conexión e inténtelo de nuevo.",
+    "retry": "Reintentar",
+    "empty": "Todavía nadie ha obtenido XP en este periodo.",
+    "anonymous": "Anónimo",
+    "you": "Usted",
+    "myRank": "Su puesto: {{rank}}.º de {{total}} ({{xp}} XP)",
+    "myRankNone": "Aún no tiene XP en este periodo.",
+    "joinCta": "Active \"Participar en la clasificación\" abajo para aparecer en las clasificaciones.",
+    "participants": "{{count}} participantes",
+    "periodLabel": "Periodo {{key}} (UTC)",
+    "resetsAt": "Próximo reinicio: {{time}}",
+    "note": "Las clasificaciones se reinician a las 00:00 UTC (09:00 JST); las semanas empiezan el lunes. Solo cuentan los XP obtenidos después de unirse, hasta {{cap}} XP al día."
   },
   "examLifecycle": {
     "title": {
