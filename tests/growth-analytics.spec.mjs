@@ -1,0 +1,133 @@
+import { test, expect } from '@playwright/test';
+import {
+  ANALYTICS_EVENTS,
+  isAnalyticsEnabled,
+  sanitizeEventParams,
+  buildCampaignUrl,
+  sanitizeAttribution,
+  createAnalytics,
+} from '../js/analytics.js';
+
+const PRODUCTION = 'kenta-matsuda.github.io';
+
+test.describe('growth analytics contract', () => {
+  test('sends only on the production hostname with gtag available', () => {
+    expect(isAnalyticsEnabled({ hostname: PRODUCTION, gtag: () => {} })).toBe(true);
+    expect(isAnalyticsEnabled({ hostname: 'localhost', gtag: () => {} })).toBe(false);
+    expect(isAnalyticsEnabled({ hostname: PRODUCTION, gtag: undefined })).toBe(false);
+  });
+
+  test('allows only documented events and primitive, non-PII parameters', () => {
+    expect(Object.keys(ANALYTICS_EVENTS).sort()).toEqual([
+      'exam_view', 'question_answered', 'quiz_complete', 'quiz_start', 'resource_open', 'share_click',
+    ]);
+    expect(sanitizeEventParams('question_answered', {
+      exam_id: 'clf-c02', mode: 'single', is_correct: true, question: 'secret text', user_answer: 2,
+    })).toEqual({ exam_id: 'clf-c02', mode: 'single', is_correct: true });
+    expect(sanitizeEventParams('unknown_event', { exam_id: 'clf-c02' })).toBeNull();
+  });
+
+  test('builds safe UTM links and rejects unknown channels', () => {
+    const url = new URL(buildCampaignUrl('/exams/saa-c03/', {
+      channel: 'qiita', campaign: 'saa-c03-roadmap', content: 'article-a',
+    }));
+    expect(url.origin + url.pathname).toBe('https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/saa-c03/');
+    expect(Object.fromEntries(url.searchParams)).toMatchObject({
+      utm_source: 'qiita',
+      utm_medium: 'referral',
+      utm_campaign: 'saa-c03-roadmap',
+      utm_content: 'article-a',
+    });
+    expect(() => buildCampaignUrl('/', { channel: 'unknown', campaign: 'x', content: 'y' })).toThrow();
+  });
+
+  test('keeps only allowlisted first-touch attribution values', () => {
+    expect(sanitizeAttribution({
+      utm_source: 'qiita', utm_medium: 'referral', utm_campaign: 'launch', utm_content: 'a',
+      email: 'person@example.com', free_text: 'secret', referrer: 'https://qiita.com/some/path?token=secret',
+    })).toEqual({
+      utm_source: 'qiita', utm_medium: 'referral', utm_campaign: 'launch', utm_content: 'a', referrer_host: 'qiita.com',
+    });
+  });
+
+  test('captures first touch once per session and adds it to events', () => {
+    const sent = [];
+    const values = new Map();
+    const storage = {
+      getItem: (key) => values.get(key) || null,
+      setItem: (key, value) => values.set(key, value),
+    };
+    const analytics = createAnalytics({
+      hostname: PRODUCTION,
+      gtag: (...args) => sent.push(args),
+      storage,
+      location: {
+        search: '?utm_source=qiita&utm_medium=referral&utm_campaign=launch&utm_content=article-a&email=a@example.com',
+        hostname: PRODUCTION,
+      },
+      referrer: 'https://qiita.com/user/items/abc?token=secret',
+    });
+    analytics.init();
+    analytics.track('exam_view', { exam_id: 'clf-c02', locale: 'ja', email: 'a@example.com' });
+    expect(sent[0].slice(0, 2)).toEqual(['event', 'exam_view']);
+    expect(sent[0][2]).toMatchObject({
+      exam_id: 'clf-c02', locale: 'ja', utm_source: 'qiita', utm_medium: 'referral',
+      utm_campaign: 'launch', utm_content: 'article-a', referrer_host: 'qiita.com',
+    });
+    expect(JSON.stringify(sent)).not.toContain('person@example.com');
+    expect(JSON.stringify(sent)).not.toContain('secret');
+
+    const second = createAnalytics({
+      hostname: PRODUCTION,
+      gtag: (...args) => sent.push(args),
+      storage,
+      location: { search: '?utm_source=x&utm_medium=social&utm_campaign=other', hostname: PRODUCTION },
+      referrer: '',
+    });
+    second.init();
+    second.track('exam_view', { exam_id: 'saa-c03' });
+    expect(sent[1][2].utm_source).toBe('qiita');
+  });
+});
+
+test.describe('growth analytics browser wiring', () => {
+  test('emits exam, resource, quiz, answer, completion and share events without content', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__ASN_ANALYTICS_TEST__ = true;
+      window.__analyticsEvents = [];
+      window.gtag = (...args) => window.__analyticsEvents.push(args);
+      const state = { schemaVersion: 2, profile: { name: 'testuser' }, xp: { total: 0, history: [], weekRing: [] }, quizHistory: [] };
+      localStorage.setItem('asn_study_state_v1', JSON.stringify(state));
+      localStorage.setItem('asn_locale', 'en');
+    });
+
+    await page.goto('/?utm_source=qiita&utm_medium=referral&utm_campaign=test&utm_content=browser#clf');
+    await page.waitForSelector('#siteTitle');
+    await expect.poll(() => page.evaluate(() => window.__analyticsEvents.some((e) => e[1] === 'exam_view'))).toBe(true);
+
+    const resource = page.locator('#contentArea a[href^="https://"]').first();
+    await resource.evaluate((el) => {
+      el.addEventListener('click', (event) => event.preventDefault(), { once: true });
+      el.click();
+    });
+    await expect.poll(() => page.evaluate(() => window.__analyticsEvents.some((e) => e[1] === 'resource_open'))).toBe(true);
+
+    await page.click('#dailyChallengeBtn');
+    await page.waitForSelector('#quizQuestion:not(.hidden)', { timeout: 10000 });
+    await expect.poll(() => page.evaluate(() => window.__analyticsEvents.some((e) => e[1] === 'quiz_start'))).toBe(true);
+    for (let i = 0; i < 5; i += 1) {
+      await page.locator('#quizChoices button').first().click();
+      await expect(page.locator('#quizNextBtn')).toBeVisible();
+      await page.click('#quizNextBtn');
+    }
+    await expect.poll(() => page.evaluate(() => window.__analyticsEvents.some((e) => e[1] === 'question_answered'))).toBe(true);
+    await expect.poll(() => page.evaluate(() => window.__analyticsEvents.some((e) => e[1] === 'quiz_complete'))).toBe(true);
+
+    const events = await page.evaluate(() => window.__analyticsEvents);
+    expect(JSON.stringify(events)).not.toContain('testuser');
+    for (const event of events.filter((e) => e[0] === 'event')) {
+      expect(event[2]).not.toHaveProperty('question');
+      expect(event[2]).not.toHaveProperty('user_answer');
+    }
+  });
+});

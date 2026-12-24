@@ -55,12 +55,6 @@
       "resume": "Resume today's study"
     },
     "searchCta": "Search study resources across all exams",
-    "bookPromo": {
-      "onSale": "発売中",
-      "title": "AWS認定",
-      "subtitle": "全冠攻略本",
-      "description": "AWS認定全冠のノウハウを一冊に凝縮！"
-    },
     "quizCarousel": {
       "title": "Quiz Challenge",
       "subtitle": "Test your skills across all domains",
@@ -113,29 +107,29 @@
       "subtitle": "Complete missions to earn XP",
       "toastTitle": "Mission Complete!"
     },
-    "examDate": {
-      "titleShort": "Exam Date",
-      "title": "{{exam}} exam date",
-      "empty": "Register your planned exam date to see a countdown and encouragement.",
-      "inputLabel": "Planned exam date",
-      "save": "Save",
-      "clear": "Clear",
-      "markPassed": "I passed! 🎉",
-      "daysShort": "{{days}} days left",
-      "todayShort": "Today",
-      "pastShort": "Ended",
-      "passedStatus": "Congratulations on passing! 🎉",
-      "passToastTitle": "Congratulations!",
-      "passToast": "🏆 Congratulations on passing {{exam}}! Your hard work paid off.",
-      "stage": {
-        "far": "{{days}} days until your exam. Take your time to build a solid foundation.",
-        "soon": "{{days}} days until your exam. Time to start your final review!",
-        "imminent": "Only {{days}} days to go! Do a last check of your weak areas 🔥",
-        "today": "It's exam day. Stay calm and give it your best! 💪",
-        "past": "Your exam date has passed. Record your result or set a new date."
-      }
-    },
     "bootError": "Failed to load page data. Please reload the page. If opening locally, you need to open via a local server."
+  },
+  "examDate": {
+    "titleShort": "Exam Date",
+    "title": "{{exam}} exam date",
+    "empty": "Register your planned exam date to see a countdown and encouragement.",
+    "inputLabel": "Planned exam date",
+    "save": "Save",
+    "clear": "Clear",
+    "markPassed": "I passed! 🎉",
+    "daysShort": "{{days}} days left",
+    "todayShort": "Today",
+    "pastShort": "Ended",
+    "passedStatus": "Congratulations on passing! 🎉",
+    "passToastTitle": "Congratulations!",
+    "passToast": "🏆 Congratulations on passing {{exam}}! Your hard work paid off.",
+    "stage": {
+      "far": "{{days}} days until your exam. Take your time to build a solid foundation.",
+      "soon": "{{days}} days until your exam. Time to start your final review!",
+      "imminent": "Only {{days}} days to go! Do a last check of your weak areas 🔥",
+      "today": "It's exam day. Stay calm and give it your best! 💪",
+      "past": "Your exam date has passed. Record your result or set a new date."
+    }
   },
   "quiz": {
     "modeSelect": "Select Quiz Mode",
@@ -499,6 +493,37 @@
       "partial": "Partial",
       "failed": "Failed"
     }
+  },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "open": "View leaderboard",
+    "periods": {
+      "daily": "Today",
+      "weekly": "This week",
+      "monthly": "This month",
+      "all": "All time"
+    },
+    "settingsLabel": "Global Leaderboard",
+    "optInToggle": "Join the leaderboard",
+    "optInNote": "When on, your username and the XP you earn from now on are sent to the ranking server and shown to everyone. You are identified by an anonymous random ID (no account). Turning it off stops sending and removes you from the current rankings.",
+    "statusOn": "Participating: XP you earn is added to the rankings.",
+    "statusOff": "Not participating. You can still view the rankings.",
+    "statusUnavailable": "The ranking server is not configured, so the leaderboard is unavailable.",
+    "leavePending": "Left the leaderboard. The server could not be reached, so your entry will be removed the next time you are online.",
+    "unavailable": "The leaderboard is not available right now (the ranking server is not configured).",
+    "loading": "Loading rankings...",
+    "error": "Could not load the leaderboard. Check your connection and try again.",
+    "retry": "Retry",
+    "empty": "No one has earned XP in this period yet.",
+    "anonymous": "Anonymous",
+    "you": "You",
+    "myRank": "Your rank: #{{rank}} of {{total}} ({{xp}} XP)",
+    "myRankNone": "You have no XP in this period yet.",
+    "joinCta": "Turn on \"Join the leaderboard\" below to appear in the rankings.",
+    "participants": "{{count}} participants",
+    "periodLabel": "Period {{key}} (UTC)",
+    "resetsAt": "Resets {{time}}",
+    "note": "Rankings reset at 00:00 UTC (09:00 JST); weeks start on Monday. Only XP earned after joining counts, up to {{cap}} XP per day."
   },
   "examLifecycle": {
     "title": {

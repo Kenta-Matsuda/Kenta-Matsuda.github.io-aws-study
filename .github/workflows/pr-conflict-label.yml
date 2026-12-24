@@ -1,0 +1,41 @@
+name: PR Merge Conflict Label
+
+# main が動くたびに、競合している open PR へ `merge-conflict` ラベルを付け、解消したら外す。
+# 大量の PR から「先に rebase が要るもの」を絞るため。PR のコードは checkout も実行もしない。
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: pr-conflict-label
+  cancel-in-progress: false
+
+jobs:
+  label:
+    name: Label conflicting PRs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Sync merge-conflict label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh label create merge-conflict --color B60205 --description "PR conflicts with main" --repo "$REPO" 2>/dev/null || true
+          # mergeable は非同期計算。UNKNOWN は次の実行に任せる。
+          gh pr list --repo "$REPO" --state open --limit 100 --json number,mergeable,labels |
+            jq -c '.[]' | while read -r pr; do
+              n=$(jq -r .number <<<"$pr")
+              m=$(jq -r .mergeable <<<"$pr")
+              has=$(jq -r '[.labels[].name] | index("merge-conflict") != null' <<<"$pr")
+              if [ "$m" = "CONFLICTING" ] && [ "$has" = "false" ]; then
+                gh pr edit "$n" --repo "$REPO" --add-label merge-conflict
+              elif [ "$m" = "MERGEABLE" ] && [ "$has" = "true" ]; then
+                gh pr edit "$n" --repo "$REPO" --remove-label merge-conflict
+              fi
+            done

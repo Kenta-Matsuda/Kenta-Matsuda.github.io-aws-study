@@ -31,7 +31,7 @@ const SEPTEMBER_2026_UPDATES = {
 export const EXAM_LIFECYCLE = {
   'mla-c01': {
     successorCode: 'MLA-C02',
-    verifiedAt: '2026-10-16',
+    verifiedAt: '2026-12-13',
     phases: [
       {
         until: '2027-01-13',
@@ -74,7 +74,7 @@ export const EXAM_LIFECYCLE = {
 
   'sap-c02': {
     successorCode: 'SAP-C03',
-    verifiedAt: '2026-10-16',
+    verifiedAt: '2026-12-13',
     phases: [
       {
         until: '2026-11-16',
@@ -96,6 +96,18 @@ export const EXAM_LIFECYCLE = {
     sources: [
       SEPTEMBER_2026_UPDATES,
       {
+        title: 'AWS Certified Solutions Architect - Professional (SAP-C03) 試験ガイド（英語）',
+        titleEn: 'AWS Certified Solutions Architect - Professional (SAP-C03) Exam Guide',
+        url: 'https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03.html',
+        urlEn: 'https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03.html',
+      },
+      {
+        title: 'SAP-C02 と SAP-C03 の比較（英語）',
+        titleEn: 'Comparison of SAP-C02 and SAP-C03',
+        url: 'https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/sap-03-comparison.html',
+        urlEn: 'https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/sap-03-comparison.html',
+      },
+      {
         title: 'AWS Certified Solutions Architect - Professional 公式ページ',
         titleEn: 'AWS Certified Solutions Architect - Professional Official Page',
         url: 'https://aws.amazon.com/jp/certification/certified-solutions-architect-professional/',
@@ -106,7 +118,7 @@ export const EXAM_LIFECYCLE = {
 
   'dva-c02': {
     successorCode: 'DVA-C03',
-    verifiedAt: '2026-10-16',
+    verifiedAt: '2026-12-13',
     phases: [
       {
         until: '2026-11-30',
@@ -127,6 +139,18 @@ export const EXAM_LIFECYCLE = {
     ],
     sources: [
       SEPTEMBER_2026_UPDATES,
+      {
+        title: 'AWS Certified Developer - Associate (DVA-C03) 試験ガイド（英語）',
+        titleEn: 'AWS Certified Developer - Associate (DVA-C03) Exam Guide',
+        url: 'https://docs.aws.amazon.com/aws-certification/latest/developer-associate-03/developer-associate-03.html',
+        urlEn: 'https://docs.aws.amazon.com/aws-certification/latest/developer-associate-03/developer-associate-03.html',
+      },
+      {
+        title: 'DVA-C02 と DVA-C03 の比較（英語）',
+        titleEn: 'Comparison of DVA-C02 and DVA-C03',
+        url: 'https://docs.aws.amazon.com/aws-certification/latest/developer-associate-03/dva-03-comparison.html',
+        urlEn: 'https://docs.aws.amazon.com/aws-certification/latest/developer-associate-03/dva-03-comparison.html',
+      },
       {
         title: 'AWS Certified Developer - Associate 公式ページ',
         titleEn: 'AWS Certified Developer - Associate Official Page',
