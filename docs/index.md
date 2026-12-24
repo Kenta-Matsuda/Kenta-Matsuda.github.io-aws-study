@@ -61,6 +61,7 @@
 - [恒久ブロック中の issue 索引（人間 / AWS 対応待ち）](wiki/blocked-issues-index.md)
 - [効率化・自己拡張ログ](wiki/efficiency-log.md)
 - [レビュー待ちオープン PR キュー](wiki/open-prs-review-queue.md) — `scripts/list-open-prs.mjs` が生成
+- [AWS 認定の提供状況 一次情報チェック（2026-12）](wiki/certification-lineup-2026-12.md) — 13 試験の現行コード・改定 / 廃止予定・試験形式を一次情報の引用つきで確認
 
 ## 要人間対応事項（docs/action-required/）
 
