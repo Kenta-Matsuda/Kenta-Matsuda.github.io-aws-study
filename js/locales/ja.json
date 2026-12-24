@@ -527,6 +527,13 @@
       "comebackBonus": "おかえりなさいボーナス +{{xp}} XP",
       "unavailable": "今日の問題を読み込めませんでした。時間をおいて再読み込みしてください。"
     },
+    "quick": {
+      "label": "学びかたを選ぶ",
+      "lessons": "ケースで学ぶ",
+      "lessonsNote": "今日のケースを読んで解く",
+      "dojo": "アーキテクチャ道場",
+      "dojoNote": "設計して、障害に耐えるか試す"
+    },
     "ritual": {
       "title": "今日のルーティン",
       "bonusHint": "3つで +{{xp}} XP",

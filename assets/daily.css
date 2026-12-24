@@ -535,6 +535,86 @@ html.dark .dh[data-daypart='night'] {
 
 /* ── 週次ふりかえり ─────────────────────────────────────────── */
 
+/* 近道（ケースで学ぶ / アーキテクチャ道場）。どちらもページの下のほうにあるので、ここから開ける。 */
+
+.dh-quick {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin: 14px 16px 0;
+}
+
+.dh-quick-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 12px;
+  border: 1px solid var(--dh-border);
+  border-radius: 14px;
+  background: var(--dh-card);
+  color: var(--dh-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dh-quick-btn:hover {
+  border-color: var(--dh-primary);
+  box-shadow: var(--dh-shadow);
+}
+
+.dh-quick-btn:focus-visible {
+  outline: 3px solid var(--dh-primary);
+  outline-offset: 2px;
+}
+
+.dh-quick-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--dh-primary-soft);
+  color: var(--dh-primary-text);
+}
+
+.dh-quick-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.dh-quick-text {
+  flex: 1;
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.dh-quick-title {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.dh-quick-note {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--dh-ink-2);
+}
+
+.dh-quick-go {
+  flex: none;
+  display: grid;
+  color: var(--dh-ink-3);
+}
+
+.dh-quick-go svg {
+  width: 16px;
+  height: 16px;
+}
+
 .dh-recap {
   position: relative;
   margin: 14px 16px 0;

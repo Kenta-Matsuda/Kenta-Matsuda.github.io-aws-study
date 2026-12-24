@@ -97,6 +97,8 @@ const ICON = {
   target: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>',
   close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
   chevron: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.2C10.3 4.9 8 4.3 4.5 4.3v13.4c3.5 0 5.8.6 7.5 1.9M12 6.2c1.7-1.3 4-1.9 7.5-1.9v13.4c-3.5 0-5.8.6-7.5 1.9M12 6.2v13.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  diagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="6" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="15" y="3.5" width="6" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="15" y="14.5" width="6" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 12h3M12 6.5h3M12 17.5h3M12 6.5v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 };
 
 let root = null;
@@ -324,6 +326,19 @@ function template() {
       </div>
     </div>
 
+    <nav class="dh-quick" id="dhQuick" aria-label="${escapeHtml(t('daily.quick.label'))}" hidden>
+      <button type="button" class="dh-quick-btn" id="dhQuickLessons" data-dh-action="quick-lessons" hidden>
+        <span class="dh-quick-icon" aria-hidden="true">${ICON.book}</span>
+        <span class="dh-quick-text"><span class="dh-quick-title">${escapeHtml(t('daily.quick.lessons'))}</span><span class="dh-quick-note">${escapeHtml(t('daily.quick.lessonsNote'))}</span></span>
+        <span class="dh-quick-go" aria-hidden="true">${ICON.chevron}</span>
+      </button>
+      <button type="button" class="dh-quick-btn" id="dhQuickDojo" data-dh-action="quick-dojo" hidden>
+        <span class="dh-quick-icon" aria-hidden="true">${ICON.diagram}</span>
+        <span class="dh-quick-text"><span class="dh-quick-title">${escapeHtml(t('daily.quick.dojo'))}</span><span class="dh-quick-note">${escapeHtml(t('daily.quick.dojoNote'))}</span></span>
+        <span class="dh-quick-go" aria-hidden="true">${ICON.chevron}</span>
+      </button>
+    </nav>
+
     <section class="dh-recap" id="dhRecap" aria-labelledby="dhRecapTitle" hidden>
       <div class="dh-recap-head">
         <h3 class="dh-recap-title" id="dhRecapTitle">${escapeHtml(t('daily.recap.title'))}</h3>
@@ -436,6 +451,9 @@ function build() {
     tickets: byId('dhTickets'),
     streakStatus: byId('dhStreakStatus'),
     freezeHint: byId('dhFreezeHint'),
+    quick: byId('dhQuick'),
+    quickLessons: byId('dhQuickLessons'),
+    quickDojo: byId('dhQuickDojo'),
     recap: byId('dhRecap'),
     recapRange: byId('dhRecapRange'),
     recapXp: byId('dhRecapXp'),
@@ -488,6 +506,40 @@ function build() {
   setHidden(els.calendarPanel, !session.calendarOpen);
   els.calendarToggle?.setAttribute('aria-expanded', session.calendarOpen ? 'true' : 'false');
   renderCalendarControl(document.getElementById('dailyCalendarSettings'), 'settings');
+  syncQuickLinks();
+}
+
+// ─── 近道（ケースで学ぶ / アーキテクチャ道場） ───────────────────
+// どちらもページの下のほうにあるので、「今日」のすぐ下から 1 タップで開けるようにする。
+// それぞれの機能のカード（#lessonsEntry / #dojoEntry）があるときだけ出す。
+
+function lessonsEntryButton() {
+  const entry = document.getElementById('lessonsEntry');
+  if (!entry || entry.hidden) return null;
+  return entry.querySelector('[data-lessons-open="today"]') || entry.querySelector('[data-lessons-open="home"]');
+}
+
+function syncQuickLinks() {
+  if (!els.quick) return;
+  const lessons = document.getElementById('lessonsEntry');
+  const hasLessons = Boolean(lessons && !lessons.hidden);
+  const hasDojo = Boolean(document.getElementById('dojoEntry'));
+  setHidden(els.quickLessons, !hasLessons);
+  setHidden(els.quickDojo, !hasDojo);
+  setHidden(els.quick, !hasLessons && !hasDojo);
+}
+
+function openLessonsFromHub() {
+  const button = lessonsEntryButton();
+  if (button) {
+    button.click();
+    return;
+  }
+  scrollToElement(document.getElementById('lessonsEntry'));
+}
+
+function openDojoFromHub() {
+  window.dispatchEvent(new CustomEvent('asn:open-dojo', { detail: {} }));
 }
 
 // ─── 来訪の記録 ──────────────────────────────────────────────
@@ -1246,6 +1298,12 @@ function onRootClick(event) {
     case 'next-step':
       document.getElementById('dailyChallengeBtn')?.click();
       break;
+    case 'quick-lessons':
+      openLessonsFromHub();
+      break;
+    case 'quick-dojo':
+      openDojoFromHub();
+      break;
     case 'share-today':
       shareToday();
       break;
@@ -1457,7 +1515,16 @@ export function initDailyHub(options = {}) {
   });
 
   // クイズの 1 セットを終えた（ui.js が通知）→ ルーティンの 2 つ目。
+  // ケースで学ぶの 1 セット、アーキテクチャ道場の 1 回も「演習 1 セット」に数える。
   window.addEventListener('asn:quiz-session-complete', () => markStepAndRefresh('practice'));
+  window.addEventListener('asn:lesson-complete', () => markStepAndRefresh('practice'));
+  window.addEventListener('asn:dojo-complete', () => markStepAndRefresh('practice'));
+
+  // 近道は、それぞれのカードが出ているときだけ見せる（ケースで学ぶのカードは読み込み後に現れる）。
+  const lessonsEntry = document.getElementById('lessonsEntry');
+  if (lessonsEntry && typeof MutationObserver === 'function') {
+    new MutationObserver(syncQuickLinks).observe(lessonsEntry, { attributes: true, attributeFilter: ['hidden'] });
+  }
 
   onLocaleChange(() => {
     build();

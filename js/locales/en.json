@@ -527,6 +527,13 @@
       "comebackBonus": "Welcome-back bonus +{{xp}} XP",
       "unavailable": "Today's question could not be loaded. Please reload in a moment."
     },
+    "quick": {
+      "label": "Ways to study",
+      "lessons": "Learn by Case",
+      "lessonsNote": "Read and solve today's case",
+      "dojo": "Architecture Dojo",
+      "dojoNote": "Design it, then test it against failures"
+    },
     "ritual": {
       "title": "Today's routine",
       "bonusHint": "+{{xp}} XP for all three",

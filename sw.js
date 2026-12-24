@@ -3,7 +3,8 @@
  *
  * 戦略:
  *  - App Shell (HTML / JS モジュール / manifest / ローカル vendor / アイコン) を
- *    インストール時にプリキャッシュする。
+ *    インストール時にプリキャッシュする。js/app.js から静的に import されるモジュールは
+ *    すべて APP_SHELL に入れる（tests/first-run.spec.mjs が確認する）。
  *  - fetch は same-origin の GET のみ stale-while-revalidate で処理する。
  *    キャッシュがあれば即返しつつ裏でネットワーク更新するため、オフラインでも動作し、
  *    オンライン時は次回アクセスで最新化される。
@@ -13,7 +14,7 @@
  *  - CACHE_VERSION を上げると activate で旧キャッシュが削除され、更新が反映される。
  */
 
-const CACHE_VERSION = 'v15';
+const CACHE_VERSION = 'v16';
 const CACHE_NAME = `aws-study-nav-${CACHE_VERSION}`;
 
 // スコープ (登録元ディレクトリ) を基準にした相対パス。
@@ -31,12 +32,33 @@ const APP_SHELL = [
   './js/ai.js',
   './js/aiErrors.js',
   './js/aiScheduler.js',
+  './js/analytics.js',
   './js/caseLessons.js',
   './js/caseLessonsUi.js',
   './js/chat.js',
   './js/config.js',
   './js/exams.js',
   './js/cards.js',
+  // 試験データ: js/exams.js が起動時にすべて読み込む（オフラインでの起動に必要）。
+  './js/data/aib-c01.js',
+  './js/data/aif-c01.js',
+  './js/data/aip-c01.js',
+  './js/data/ans-c01.js',
+  './js/data/clf-c02.js',
+  './js/data/dea-c01.js',
+  './js/data/dop-c02.js',
+  './js/data/dva-c03.js',
+  './js/data/mla-c01.js',
+  './js/data/mla-c02.js',
+  './js/data/saa-c03.js',
+  './js/data/sap-c03.js',
+  './js/data/scs-c03.js',
+  './js/data/soa-c03.js',
+  './js/data/common-defaults.js',
+  './js/data/common-steps.js',
+  './js/data/daily-challenge.js',
+  './js/data/offline-exam-bank.js',
+  // ケースカード: 試験ごとに、必要になったときに読み込む。
   './js/data/cards/aib-c01.js',
   './js/data/cards/aif-c01.js',
   './js/data/cards/aip-c01.js',
@@ -82,6 +104,7 @@ const APP_SHELL = [
   './js/leaderboardUi.js',
   './js/learningEvents.js',
   './js/localeRegistry.js',
+  './js/markdown.js',
   './js/mascot.js',
   './js/milestones.js',
   './js/missions.js',
@@ -90,17 +113,21 @@ const APP_SHELL = [
   './js/pulse.js',
   './js/pulseUi.js',
   './js/quiz.js',
+  './js/quizCsv.js',
   './js/resourceSearch.js',
+  './js/roadmapTaskStatement.js',
   './js/shareCard.js',
   './js/shareLogic.js',
   './js/shareUi.js',
   './js/storage.js',
+  './js/studyPack.js',
   './js/ui.js',
   './js/utils.js',
   './js/votes.js',
   './js/locales/en.json',
   './js/locales/ja.json',
   './js/locales/urls.json',
+  './assets/a11y.css',
   './assets/lessons.css',
   './assets/share.css',
   './assets/daily.css',

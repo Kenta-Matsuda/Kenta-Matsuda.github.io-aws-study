@@ -2427,6 +2427,9 @@ export function initApp({ exams, getExamById, defaultExamId }) {
 
   // Boot marker for non-JS/module failure detection
   window.__APP_READY__ = true;
+  // The fallback notice in index.html may already be up after a very slow load: the app
+  // did start, so take it down.
+  document.getElementById('appBootError')?.classList.add('hidden');
 
   // Re-render dashboard when locale changes
   onLocaleChange(() => {

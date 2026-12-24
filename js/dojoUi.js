@@ -1507,6 +1507,12 @@ function finishRun({ animated }) {
     }
   }
   trackEvent('dojo_complete', { scenario_id: scenario.id, stars: result.stars });
+  // Other features (the daily routine) count a finished run as practice.
+  try {
+    window.dispatchEvent(new CustomEvent('asn:dojo-complete', { detail: { scenarioId: scenario.id, stars: result.stars } }));
+  } catch {
+    /* no listener, or CustomEvent unavailable */
+  }
   state.modelOpen = false;
   renderDebrief({ animated });
   renderEntry();
