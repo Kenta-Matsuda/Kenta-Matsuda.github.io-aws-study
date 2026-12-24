@@ -20,8 +20,11 @@ import { JUDGE_MARKER, SOLVER_MARKER, EDITOR_MARKER } from '../js/examJudge.js';
 const MODEL = 'gemini-3-flash-preview';
 const BATCH_TYPE = 'type.googleapis.com/google.ai.generativelanguage.v1beta.GenerateContentBatch';
 
+// A stem in the form of the exam (js/examStyle.js): third person, ends with a
+// question, long enough for the Associate level of SLOTS.
+const stem = (tag) => `A company stores application logs on Amazon EC2 instances in one AWS Region and must keep them for seven years at the lowest possible cost. The logs are rarely read after the first month, and the operations team wants no servers to manage for requirement ${tag}. Which service will meet these requirements?`;
 const quiz = (tag, over = {}) => JSON.stringify({
-  question: `Which service fits requirement ${tag}?`,
+  question: stem(tag),
   choices: ['A. Amazon S3', 'B. Amazon EBS', 'C. Amazon EFS', 'D. Instance store'],
   correct: 'A',
   explanation: `S3 fits ${tag}.`,
@@ -75,7 +78,7 @@ function respondDefault(prompt) {
   const tag = (prompt.match(/W\d/) || [])[0];
   if (prompt.includes(SOLVER_MARKER)) return JSON.stringify({ answer: 'A', confidence: 4 });
   if (prompt.includes(JUDGE_MARKER)) return judgeJson(tag === 'W1' ? 'fix' : tag === 'W2' ? 'reject' : 'pass');
-  if (prompt.includes(EDITOR_MARKER)) return quiz('W1', { question: 'Which service fits requirement W1 (edited)?' });
+  if (prompt.includes(EDITOR_MARKER)) return quiz('W1', { question: stem('W1 (edited)') });
   return WRITER[tag] ?? null;
 }
 

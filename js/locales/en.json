@@ -55,12 +55,6 @@
       "resume": "Resume today's study"
     },
     "searchCta": "Search study resources across all exams",
-    "bookPromo": {
-      "onSale": "発売中",
-      "title": "AWS認定",
-      "subtitle": "全冠攻略本",
-      "description": "AWS認定全冠のノウハウを一冊に凝縮！"
-    },
     "quizCarousel": {
       "title": "Quiz Challenge",
       "subtitle": "Test your skills across all domains",
@@ -113,29 +107,29 @@
       "subtitle": "Complete missions to earn XP",
       "toastTitle": "Mission Complete!"
     },
-    "examDate": {
-      "titleShort": "Exam Date",
-      "title": "{{exam}} exam date",
-      "empty": "Register your planned exam date to see a countdown and encouragement.",
-      "inputLabel": "Planned exam date",
-      "save": "Save",
-      "clear": "Clear",
-      "markPassed": "I passed! 🎉",
-      "daysShort": "{{days}} days left",
-      "todayShort": "Today",
-      "pastShort": "Ended",
-      "passedStatus": "Congratulations on passing! 🎉",
-      "passToastTitle": "Congratulations!",
-      "passToast": "🏆 Congratulations on passing {{exam}}! Your hard work paid off.",
-      "stage": {
-        "far": "{{days}} days until your exam. Take your time to build a solid foundation.",
-        "soon": "{{days}} days until your exam. Time to start your final review!",
-        "imminent": "Only {{days}} days to go! Do a last check of your weak areas 🔥",
-        "today": "It's exam day. Stay calm and give it your best! 💪",
-        "past": "Your exam date has passed. Record your result or set a new date."
-      }
-    },
     "bootError": "Failed to load page data. Please reload the page. If opening locally, you need to open via a local server."
+  },
+  "examDate": {
+    "titleShort": "Exam Date",
+    "title": "{{exam}} exam date",
+    "empty": "Register your planned exam date to see a countdown and encouragement.",
+    "inputLabel": "Planned exam date",
+    "save": "Save",
+    "clear": "Clear",
+    "markPassed": "I passed! 🎉",
+    "daysShort": "{{days}} days left",
+    "todayShort": "Today",
+    "pastShort": "Ended",
+    "passedStatus": "Congratulations on passing! 🎉",
+    "passToastTitle": "Congratulations!",
+    "passToast": "🏆 Congratulations on passing {{exam}}! Your hard work paid off.",
+    "stage": {
+      "far": "{{days}} days until your exam. Take your time to build a solid foundation.",
+      "soon": "{{days}} days until your exam. Time to start your final review!",
+      "imminent": "Only {{days}} days to go! Do a last check of your weak areas 🔥",
+      "today": "It's exam day. Stay calm and give it your best! 💪",
+      "past": "Your exam date has passed. Record your result or set a new date."
+    }
   },
   "quiz": {
     "modeSelect": "Select Quiz Mode",
@@ -159,7 +153,29 @@
     "generating": "Generating questions...",
     "generatingProgress": "Generating questions... ({{chars}} characters received)",
     "generateFailed": "Could not build the question: the AI response was not in the expected format. Please try again.",
-    "generatingSubtext": "The quiz will start once all questions are generated",
+    "preparingFirst": "Preparing the first question...",
+    "preparingFirstSubtext": "You can start as soon as the first question is ready. The rest is generated while you answer.",
+    "waitingNext": "Generating the next question...",
+    "waitingNextSubtext": "It will appear as soon as it is ready. The timer does not run while you wait.",
+    "genPlanning": "Designing the exam plan…",
+    "genReviewing": "Reviewing the questions written so far…",
+    "genFixing": "Revising flagged questions…",
+    "genCount": "{{done}} / {{total}}",
+    "genStatus": "Generating {{done}} / {{total}}",
+    "genStatusPaused": "Paused (API rate limit) {{done}} / {{total}}",
+    "genRateLimited": "The API rate limit was reached; generation resumes automatically in about {{sec}} s.",
+    "genStoppedAuth": "The API key is invalid or lacks permission. Please check the settings.",
+    "genStoppedQuota": "Generation stopped because the API usage limit was reached. Please try again later.",
+    "genStoppedErrors": "Generation stopped after repeated connection errors.",
+    "startingWithGenerated": "You can continue with the questions that were created.",
+    "viewResults": "View results",
+    "mockStart": {
+      "title": "How to generate the practice exam",
+      "now": "Start right away",
+      "nowDesc": "Starts as soon as the first question is ready; the rest is generated while you answer. Keep this tab open.",
+      "batch": "Generate in the background",
+      "batchDesc": "All questions are generated with the Gemini Batch API (lower API cost). It takes several minutes to tens of minutes, continues even if you close the tab, and you are notified when it is ready."
+    },
     "thinking": "Gemini is thinking...",
     "combo": "Combo",
     "complete": "Quiz Complete!",
@@ -354,6 +370,19 @@
       "Keep going, you'll get there."
     ]
   },
+  "mascot": {
+    "name": "Navimaru",
+    "alt": "Navimaru, the Study Navigator mascot",
+    "intro": "Navimaru: a daruma good-luck charm whose belly compass guides you to a pass.",
+    "mood": {
+      "idle": "Navimaru",
+      "happy": "Navimaru looking happy",
+      "cheer": "Navimaru celebrating",
+      "think": "Navimaru thinking",
+      "sleepy": "Navimaru looking sleepy",
+      "wave": "Navimaru waving"
+    }
+  },
   "days": {
     "mon": "Mon",
     "tue": "Tue",
@@ -372,7 +401,6 @@
   },
   "batch": {
     "alreadyInProgress": "A batch generation is already in progress. Please wait until it completes.",
-    "confirmStart": "Generate a Practice Exam using the Gemini Batch API.\n\nThis may take several minutes to tens of minutes. You can close this tab or browser; the results are picked up the next time you open the app.\n\nProceed?",
     "ready": "Practice Exam is ready!",
     "failed": "Generation failed",
     "generating": "Generating Practice Exam",

@@ -55,12 +55,6 @@
       "resume": "今日の学習を再開する"
     },
     "searchCta": "全試験の学習リソースを横断検索する",
-    "bookPromo": {
-      "onSale": "発売中",
-      "title": "AWS認定",
-      "subtitle": "全冠攻略本",
-      "description": "AWS認定全冠のノウハウを一冊に凝縮！"
-    },
     "quizCarousel": {
       "title": "クイズチャレンジ",
       "subtitle": "全ドメイン横断で実力を試そう",
@@ -113,29 +107,29 @@
       "subtitle": "ミッションをクリアしてXPを獲得しよう",
       "toastTitle": "ミッション達成！"
     },
-    "examDate": {
-      "titleShort": "受験予定日",
-      "title": "{{exam}} の受験予定日",
-      "empty": "受験予定日を登録すると、当日までのカウントダウンと応援メッセージが表示されます。",
-      "inputLabel": "受験予定日",
-      "save": "登録",
-      "clear": "削除",
-      "markPassed": "合格した！ 🎉",
-      "daysShort": "あと{{days}}日",
-      "todayShort": "本日",
-      "pastShort": "終了",
-      "passedStatus": "合格おめでとうございます！ 🎉",
-      "passToastTitle": "合格おめでとうございます！",
-      "passToast": "🏆 {{exam}} 合格、おめでとうございます！ここまでの努力は本物です。",
-      "stage": {
-        "far": "受験予定日まであと{{days}}日。今のうちに基礎をじっくり固めよう。",
-        "soon": "受験予定日まであと{{days}}日。仕上げの復習に入りましょう！",
-        "imminent": "受験まであと{{days}}日！苦手分野を最終チェックしよう 🔥",
-        "today": "いよいよ本番です。落ち着いて、実力を出し切ろう！ 💪",
-        "past": "受験予定日を過ぎました。結果を登録するか、新しい日程を設定しましょう。"
-      }
-    },
     "bootError": "画面データの読み込みに失敗しました。ページを再読み込みしてください。ローカルで直接開いている場合は、簡易サーバー経由で開く必要があります。"
+  },
+  "examDate": {
+    "titleShort": "受験予定日",
+    "title": "{{exam}} の受験予定日",
+    "empty": "受験予定日を登録すると、当日までのカウントダウンと応援メッセージが表示されます。",
+    "inputLabel": "受験予定日",
+    "save": "登録",
+    "clear": "削除",
+    "markPassed": "合格した！ 🎉",
+    "daysShort": "あと{{days}}日",
+    "todayShort": "本日",
+    "pastShort": "終了",
+    "passedStatus": "合格おめでとうございます！ 🎉",
+    "passToastTitle": "合格おめでとうございます！",
+    "passToast": "🏆 {{exam}} 合格、おめでとうございます！ここまでの努力は本物です。",
+    "stage": {
+      "far": "受験予定日まであと{{days}}日。今のうちに基礎をじっくり固めよう。",
+      "soon": "受験予定日まであと{{days}}日。仕上げの復習に入りましょう！",
+      "imminent": "受験まであと{{days}}日！苦手分野を最終チェックしよう 🔥",
+      "today": "いよいよ本番です。落ち着いて、実力を出し切ろう！ 💪",
+      "past": "受験予定日を過ぎました。結果を登録するか、新しい日程を設定しましょう。"
+    }
   },
   "quiz": {
     "modeSelect": "クイズモード選択",
@@ -159,7 +153,29 @@
     "generating": "問題を生成中...",
     "generatingProgress": "問題を生成中...（{{chars}} 文字受信）",
     "generateFailed": "問題を組み立てられませんでした。AIの応答が想定した形式ではありませんでした。もう一度お試しください。",
-    "generatingSubtext": "全問題の生成が完了するとクイズが始まります",
+    "preparingFirst": "最初の問題を準備中...",
+    "preparingFirstSubtext": "1 問目ができたらすぐに始められます。残りは解いている間に生成します。",
+    "waitingNext": "次の問題を生成中...",
+    "waitingNextSubtext": "できしだい自動で表示します。待っている間、制限時間は進みません。",
+    "genPlanning": "出題計画を作成中…",
+    "genReviewing": "作成した問題を査読中…",
+    "genFixing": "指摘のあった問題を修正中…",
+    "genCount": "{{done}} / {{total}} 問",
+    "genStatus": "生成中 {{done}} / {{total}} 問",
+    "genStatusPaused": "一時停止中（API の利用制限）{{done}} / {{total}} 問",
+    "genRateLimited": "API の利用制限に達したため、約 {{sec}} 秒待ってから自動で再開します。",
+    "genStoppedAuth": "API キーが無効か、権限がありません。設定を確認してください。",
+    "genStoppedQuota": "API の利用上限に達したため、生成を停止しました。時間をおいて再度お試しください。",
+    "genStoppedErrors": "通信エラーが続いたため、生成を停止しました。",
+    "startingWithGenerated": "生成できた問題で続けられます。",
+    "viewResults": "結果を見る",
+    "mockStart": {
+      "title": "本番模擬試験の生成方法",
+      "now": "すぐに始める",
+      "nowDesc": "最初の問題ができしだい開始し、残りは解いている間に生成します。このタブは開いたままにしてください。",
+      "batch": "バックグラウンドで生成する",
+      "batchDesc": "Gemini Batch API で全問をまとめて生成します（API 料金が割安）。完了まで数分〜数十分かかりますが、タブを閉じても続き、準備ができたら通知します。"
+    },
     "thinking": "Gemini is thinking...",
     "combo": "コンボ",
     "complete": "クイズ完了！",
@@ -354,6 +370,19 @@
       "この調子で頑張りましょう。"
     ]
   },
+  "mascot": {
+    "name": "ナビ丸",
+    "alt": "合格ナビゲーターのマスコット「ナビ丸」",
+    "intro": "ナビ丸：合格祈願のだるま。お腹のコンパスで、合格までナビゲートします。",
+    "mood": {
+      "idle": "ナビ丸",
+      "happy": "よろこぶナビ丸",
+      "cheer": "お祝いするナビ丸",
+      "think": "考えるナビ丸",
+      "sleepy": "眠そうなナビ丸",
+      "wave": "手を振るナビ丸"
+    }
+  },
   "days": {
     "mon": "月",
     "tue": "火",
@@ -372,7 +401,6 @@
   },
   "batch": {
     "alreadyInProgress": "既にバッチ生成が進行中です。完了するまでお待ちください。",
-    "confirmStart": "本番模擬試験を「Gemini Batch API」で生成します。\n\n完了まで数分〜数十分かかる場合があります。タブやブラウザを閉じても生成は続き、次に開いたときに結果を受け取ります。\n\n続行しますか？",
     "ready": "本番模擬試験の準備ができました",
     "failed": "生成に失敗しました",
     "generating": "本番模擬試験を生成中",
