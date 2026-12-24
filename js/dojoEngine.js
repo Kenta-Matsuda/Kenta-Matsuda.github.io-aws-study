@@ -114,6 +114,9 @@ export const GLYPHS = Object.freeze([
   'config', 'none',
 ]);
 
+/** How a zone boundary is drawn: an Availability Zone, a Region, or a plain group (VPC, on premises, ...). */
+export const ZONE_KINDS = Object.freeze(['az', 'region', 'plain']);
+
 /** Icons an event may use for its banner / timeline marker. */
 export const EVENT_ICONS = Object.freeze(['outage', 'surge', 'attack', 'globe', 'update', 'idle', 'crash', 'poison', 'leak', 'transfer', 'grow']);
 
@@ -917,6 +920,8 @@ export function validateScenario(scenario, { deep = true, maxCombinations = 5000
 
   for (const zone of zones) {
     if (!isText(zone.label)) err(`zone ${zone.id}: label needs ja and en`);
+    if (zone.short && !isText(zone.short)) err(`zone ${zone.id}: short needs ja and en`);
+    if (zone.kind && !ZONE_KINDS.includes(zone.kind)) err(`zone ${zone.id}: unknown kind "${zone.kind}"`);
     const [l0, l1] = zone.layers || [];
     const [n0, n1] = zone.lanes || [];
     if (!(Number.isInteger(l0) && Number.isInteger(l1) && l0 <= l1 && l0 >= 0 && l1 < scenario.layers)) err(`zone ${zone.id}: layers out of range`);

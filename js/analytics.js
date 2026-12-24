@@ -17,6 +17,9 @@ export const ANALYTICS_EVENTS = Object.freeze({
   question_answered: ['exam_id', 'mode', 'is_correct'],
   quiz_complete: ['exam_id', 'mode', 'total', 'accuracy_pct'],
   share_click: ['method', 'exam_id', 'score_pct'],
+  dojo_open: [],
+  dojo_run: ['scenario_id'],
+  dojo_complete: ['scenario_id', 'stars'],
 });
 
 const ATTRIBUTION_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];

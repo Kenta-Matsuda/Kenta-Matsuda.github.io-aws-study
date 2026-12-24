@@ -27,6 +27,7 @@ export function resetAppStorage() {
   localStorage.removeItem(EXAM_DATE_STORAGE_KEY);
   localStorage.removeItem(STUDY_STATE_STORAGE_KEY);
   localStorage.removeItem(MISSIONS_STORAGE_KEY);
+  localStorage.removeItem('asn_dojo_v1'); // Architecture Dojo progress (js/dojoProgress.js)
   try { localStorage.removeItem('gemini_batch_unavailable'); } catch { /* ignore */ }
 }
 

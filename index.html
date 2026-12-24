@@ -1230,6 +1230,7 @@
         }
     </style>
     <link rel="stylesheet" href="./assets/a11y.css">
+    <link rel="stylesheet" href="./assets/dojo.css">
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -1620,6 +1621,20 @@
                     <i class="fas fa-triangle-exclamation mr-1"></i>
                     <span data-i18n="dashboard.bootError">Failed to load page data. Please reload the page. If opening locally, you need to open via a local server.</span>
                 </div>
+            </div>
+
+            <!-- Architecture Dojo entry (js/dojoUi.js) -->
+            <div id="dojoEntry" class="dojo-entry">
+                <div class="dojo-entry__art" aria-hidden="true"></div>
+                <div class="dojo-entry__body">
+                    <div class="dojo-entry__head">
+                        <h2 class="dojo-entry__title" data-i18n="dojo.entry.title">Architecture Dojo</h2>
+                        <span class="dojo-entry__badge" data-i18n="dojo.entry.badge">No API key needed</span>
+                    </div>
+                    <p class="dojo-entry__pitch" data-i18n="dojo.entry.pitch">Assemble an architecture, press Start, and see whether your design survives an AZ outage or a traffic surge.</p>
+                    <p id="dojoEntryStatus" class="dojo-entry__status"></p>
+                </div>
+                <button type="button" id="dojoEntryBtn" class="dojo-entry__btn"><span data-i18n="dojo.entry.cta">Enter the dojo</span></button>
             </div>
 
             <!-- Domain Tabs -->

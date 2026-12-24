@@ -41,6 +41,7 @@ import {
 } from './storage.js';
 import { clearVote, getExistingVote, submitVote } from './votes.js';
 import { initLeaderboardUi } from './leaderboardUi.js';
+import { initDojo } from './dojoUi.js';
 import { encodeFeedbackImage, isFeedbackApiEnabled, MAX_FEEDBACK_IMAGES, sendFeedback } from './feedbackApi.js';
 import { quizHistoryToCsv } from './quizCsv.js';
 import { taskStatementLines, taskStatementCopyText } from './roadmapTaskStatement.js';
@@ -2154,6 +2155,18 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   // ── Global XP leaderboard (issue #32, opt-in) ──
   initLeaderboardUi();
 
+  // ── Architecture Dojo (docs/issues/architecture-dojo.md) ──
+  initDojo({
+    getExam: () => { try { return getExamById(state.examId); } catch { return null; } },
+    openModal,
+    closeModal,
+    onXp: (result) => {
+      if (result?.unlocked?.length) showMilestoneToast({ els, unlocked: result.unlocked });
+      renderXpDashboard({ els, exam: getExamById(state.examId), state });
+    },
+    celebrate: () => launchConfetti(els.confettiCanvas),
+  });
+
   // ── Dashboard: planned exam date countdown (issue #200) ──
   wireExamDateControls(els);
 
@@ -4190,7 +4203,9 @@ function renderRecentXpActionsHtml(actions) {
               ? t('xpActions.quiz')
               : reason === 'mission'
                 ? t('xpActions.mission')
-                : reason || t('xpActions.xp');
+                : reason === 'dojo'
+                  ? t('dojo.xpReason')
+                  : reason || t('xpActions.xp');
 
       let timeText = '';
       try {

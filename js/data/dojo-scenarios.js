@@ -18,8 +18,8 @@
 
 const L = (ja, en) => ({ ja, en });
 
-const AZ_A = L('アベイラビリティーゾーン A', 'Availability Zone A');
-const AZ_B = L('アベイラビリティーゾーン B', 'Availability Zone B');
+const AZ_A = { label: L('AZ-a（アベイラビリティーゾーン）', 'AZ-a (Availability Zone)'), short: L('AZ-a', 'AZ-a') };
+const AZ_B = { label: L('AZ-b（アベイラビリティーゾーン）', 'AZ-b (Availability Zone)'), short: L('AZ-b', 'AZ-b') };
 
 const USERS = L('利用者', 'Users');
 
@@ -38,8 +38,8 @@ const HA_WEB = {
   ),
   layers: 4,
   zones: [
-    { id: 'az-a', kind: 'az', label: AZ_A, layers: [2, 3], lanes: [0, 0] },
-    { id: 'az-b', kind: 'az', label: AZ_B, layers: [2, 3], lanes: [2, 2] },
+    { id: 'az-a', kind: 'az', ...AZ_A, layers: [2, 3], lanes: [0, 0] },
+    { id: 'az-b', kind: 'az', ...AZ_B, layers: [2, 3], lanes: [2, 2] },
   ],
   nodes: [
     { id: 'users', layer: 0, lane: 1, glyph: 'users', label: USERS },
