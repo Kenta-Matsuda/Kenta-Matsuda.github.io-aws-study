@@ -4,6 +4,7 @@ import {
   recordMissionMetric,
   claimMissions,
 } from './missions.js';
+import { DAILY_STORAGE_KEY, resolveStreak } from './dailyStore.js';
 
 const API_KEY_STORAGE_KEY = 'gemini_api_key';
 const OPENAI_KEY_STORAGE_KEY = 'openai_api_key';
@@ -15,6 +16,7 @@ const EXAM_DATE_STORAGE_KEY = 'asn_exam_date_v1'; // map examId -> { date: 'YYYY
 
 const STUDY_STATE_STORAGE_KEY = 'asn_study_state_v1';
 const MISSIONS_STORAGE_KEY = 'asn_missions_v1'; // local daily/weekly/monthly mission progress (issue #193)
+const LESSONS_STORAGE_KEY = 'asn_lessons_v1'; // ケースで学ぶ progress (js/caseLessons.js LESSON_STORAGE_KEY)
 
 export function resetAppStorage() {
   // Avoid localStorage.clear() to not wipe unrelated data.
@@ -24,9 +26,17 @@ export function resetAppStorage() {
   localStorage.removeItem(THEME_STORAGE_KEY);
   localStorage.removeItem(STUDY_REMINDER_STORAGE_KEY);
   localStorage.removeItem(STREAK_CELEBRATION_STORAGE_KEY);
+  // Feedback pulse (js/pulse.js): reactions, reports, votes, prompt caps and the
+  // unsent queue; plus the two older feedback flags it took over.
+  localStorage.removeItem('asn_pulse_v1');
+  localStorage.removeItem('asn_feedback_nudge_v1');
+  localStorage.removeItem('asn_feedback_xp_day');
   localStorage.removeItem(EXAM_DATE_STORAGE_KEY);
   localStorage.removeItem(STUDY_STATE_STORAGE_KEY);
   localStorage.removeItem(MISSIONS_STORAGE_KEY);
+  localStorage.removeItem(LESSONS_STORAGE_KEY);
+  localStorage.removeItem('asn_share_v1'); // share counts / daily share bonus (js/shareLogic.js)
+  localStorage.removeItem(DAILY_STORAGE_KEY);
   localStorage.removeItem('asn_dojo_v1'); // Architecture Dojo progress (js/dojoProgress.js)
   try { localStorage.removeItem('gemini_batch_unavailable'); } catch { /* ignore */ }
 }
@@ -696,33 +706,34 @@ export function getQuizAnalytics(examId) {
 // ─── Streak Tracking ────────────────────────────────────────
 
 /**
- * Calculate the current learning streak (consecutive days with XP activity).
- * Uses the week ring buffer which already tracks daily XP.
- * @returns {{ current: number, hadActivityToday: boolean }}
+ * Recent daily XP from the week ring buffer (offsets[0] = today, [1] = yesterday, ...).
+ * Read-only helper for the daily hub (js/dailyHub.js).
+ * @returns {{ today: string, offsets: number[] }}
  */
-export function getStreakInfo() {
+export function getRecentDailyXp() {
   const today = getLocalDayString();
   const state = loadStudyState();
   const ex = ensureXpState(state, today);
-  const offsets = weekRingToOffsets(ex.week, today);
+  return { today, offsets: weekRingToOffsets(ex.week, today) };
+}
 
-  // offsets[0] = today, offsets[1] = yesterday, ...
-  let current = 0;
-  // If today has XP, start counting from today
-  // If not, streak is "at risk" — check from yesterday
-  const startFrom = offsets[0] > 0 ? 0 : 1;
-  for (let i = startFrom; i < 7; i += 1) {
-    if (offsets[i] > 0) {
-      current += 1;
-    } else {
-      break;
-    }
-  }
-
-  return {
-    current,
-    hadActivityToday: offsets[0] > 0,
-  };
+/**
+ * Calculate the current learning streak (consecutive days with study activity).
+ *
+ * The week ring buffer only remembers 7 days, so on its own a streak could never
+ * exceed 7. The ring is therefore folded into a persisted record (`asn_daily_v1`,
+ * see js/dailyStore.js / js/dailyRitual.js): days the ring reports as studied are
+ * appended once, so the count keeps growing past a week and never counts a day
+ * that was not studied. A "rest ticket" (streak freeze) earned every 7 days
+ * bridges one missed day automatically. XP from the login stamp alone does not
+ * count as a study day.
+ *
+ * `current` / `hadActivityToday` keep their previous meaning.
+ * @returns {{ current: number, hadActivityToday: boolean, atRisk: boolean, freezes: number, maxFreezes: number, best: number, frozenDays: string[], protectedYesterday: boolean, earnedFreezeToday: boolean, nextFreezeIn: number, lastActive: string, week: Array<{ day: string, weekday: number, status: string, isToday: boolean }> }}
+ */
+export function getStreakInfo() {
+  const { today, offsets } = getRecentDailyXp();
+  return resolveStreak({ today, offsets });
 }
 
 // ─── Study Reminder (opt-in local notification) ─────────────

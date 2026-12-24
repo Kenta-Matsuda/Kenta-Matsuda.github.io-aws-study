@@ -1,0 +1,676 @@
+/*
+ * シェアカード機能（js/shareUi.js）のスタイル。
+ * Tailwind のユーティリティには依存しない（ダイアログの DOM は JS で作るため）。
+ * 色は下の変数で持ち、html.dark で切り替える。
+ */
+
+:root {
+  --share-surface: #ffffff;
+  --share-surface-soft: #f8fafc;
+  --share-border: #e2e8f0;
+  --share-text: #1f2937;
+  --share-muted: #5b6676;
+  --share-accent: #4f46e5;
+  --share-primary-bg: #0f1419;
+  --share-primary-text: #ffffff;
+  --share-tab-active-bg: #232f3e;
+  --share-tab-active-text: #ffffff;
+  --share-bonus-bg: #fff7e6;
+  --share-bonus-border: #fcd9a0;
+  --share-bonus-text: #8a4b08;
+  --share-ok-bg: #ecfdf5;
+  --share-ok-border: #a7f3d0;
+  --share-ok-text: #065f46;
+  --share-err-bg: #fef2f2;
+  --share-err-border: #fecaca;
+  --share-err-text: #991b1b;
+  --share-info-bg: #eff6ff;
+  --share-info-border: #bfdbfe;
+  --share-info-text: #1e3a8a;
+}
+
+html.dark {
+  --share-surface: #2d2d2d;
+  --share-surface-soft: #252526;
+  --share-border: #4a4a4a;
+  --share-text: #e5e7eb;
+  --share-muted: #a8b0bb;
+  --share-accent: #a5b4fc;
+  --share-primary-bg: #f5f5f5;
+  --share-primary-text: #0f1419;
+  --share-tab-active-bg: #ff9900;
+  --share-tab-active-text: #1a2334;
+  --share-bonus-bg: rgba(255, 153, 0, 0.14);
+  --share-bonus-border: rgba(255, 153, 0, 0.36);
+  --share-bonus-text: #ffd08a;
+  --share-ok-bg: rgba(16, 185, 129, 0.14);
+  --share-ok-border: rgba(16, 185, 129, 0.4);
+  --share-ok-text: #86efac;
+  --share-err-bg: rgba(239, 68, 68, 0.14);
+  --share-err-border: rgba(239, 68, 68, 0.42);
+  --share-err-text: #fca5a5;
+  --share-info-bg: rgba(59, 130, 246, 0.14);
+  --share-info-border: rgba(59, 130, 246, 0.4);
+  --share-info-text: #bfdbfe;
+}
+
+/* hidden 属性は、display を指定している要素でも必ず効かせる。 */
+.share-dialog [hidden],
+.share-prompt[hidden],
+.share-bonus-pill[hidden],
+.share-row-note[hidden] {
+  display: none !important;
+}
+
+/* ── ダイアログ ── */
+
+/* ほかのモーダル（z-index: 1000）と同じ見た目のまま、画面左下の常駐バナー（1090）より手前に出す。
+   スマホではバナーがダイアログの操作ボタンに重なるため。トースト（1100）はさらに手前に出る。 */
+#shareModal {
+  z-index: 1095;
+}
+
+.modal-content.share-dialog {
+  max-width: 720px;
+  width: calc(100% - 24px);
+  margin: 4vh auto 24px;
+  color: var(--share-text);
+}
+
+.share-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 12px 14px 20px;
+  border-bottom: 1px solid var(--share-border);
+}
+
+.share-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.share-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--share-muted);
+  cursor: pointer;
+}
+
+.share-icon-btn:hover {
+  background: var(--share-surface-soft);
+  color: var(--share-text);
+}
+
+.share-body {
+  display: grid;
+  gap: 14px;
+  padding: 16px 20px 20px;
+}
+
+.share-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px;
+  margin: -2px;
+  scrollbar-width: none;
+}
+
+.share-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.share-tab {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--share-border);
+  border-radius: 999px;
+  background: var(--share-surface);
+  color: var(--share-text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.share-tab:hover {
+  border-color: var(--share-muted);
+}
+
+.share-tab[aria-selected="true"] {
+  border-color: var(--share-tab-active-bg);
+  background: var(--share-tab-active-bg);
+  color: var(--share-tab-active-text);
+}
+
+/* スマホは 1 カラム。カラムの入れ物は display: contents にして、order で並びを決める
+   （プレビュー → 投稿テキスト → ボーナス → 投稿ボタン → そのほかの操作）。 */
+.share-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.share-col {
+  display: contents;
+}
+
+.share-preview { order: 1; }
+.share-field { order: 2; }
+.share-bonus { order: 3; }
+.share-primary { order: 4; }
+.share-actions { order: 5; }
+.share-status { order: 6; }
+.share-links { order: 7; }
+.share-privacy { order: 8; }
+
+.share-preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1200 / 675;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #111a28;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+}
+
+.share-preview canvas,
+.share-preview-image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.share-preview-busy {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.78);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.share-field {
+  display: grid;
+  gap: 6px;
+}
+
+.share-field-head,
+.share-field-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.share-field-foot {
+  min-height: 0;
+}
+
+.share-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--share-text);
+}
+
+.share-counter {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--share-muted);
+}
+
+.share-counter.is-over {
+  color: var(--share-err-text);
+  font-weight: 800;
+}
+
+.share-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  height: 176px;
+  min-height: 96px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-input-border, #d1d5db);
+  border-radius: 10px;
+  background: var(--color-input-bg, #ffffff);
+  color: var(--share-text);
+  /* 16px 未満だと iOS で入力時に画面が拡大される */
+  font-size: 16px;
+  line-height: 1.55;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.share-textarea:focus {
+  border-color: var(--share-accent);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+}
+
+.share-over {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--share-err-text);
+}
+
+.share-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--share-accent);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.share-field-foot .share-link {
+  margin-left: auto;
+  min-height: 32px;
+}
+
+.share-bonus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--share-bonus-border);
+  border-radius: 10px;
+  background: var(--share-bonus-bg);
+  color: var(--share-bonus-text);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.share-bonus.is-claimed {
+  border-color: var(--share-ok-border);
+  background: var(--share-ok-bg);
+  color: var(--share-ok-text);
+}
+
+.share-bonus-text {
+  font-weight: 800;
+}
+
+.share-bonus-meta {
+  margin-left: auto;
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.share-primary {
+  display: grid;
+  gap: 6px;
+}
+
+.share-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--share-border);
+  border-radius: 10px;
+  background: var(--share-surface);
+  color: var(--share-text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.share-btn:hover {
+  border-color: var(--share-muted);
+  background: var(--share-surface-soft);
+}
+
+.share-btn:active {
+  transform: translateY(1px);
+}
+
+.share-btn[aria-busy="true"] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.share-btn svg {
+  flex: 0 0 auto;
+}
+
+/* 画像を保存 / 画像をコピー / テキストをコピー: アイコンの下にラベルを置く小さなタイル */
+.share-btn-tile {
+  flex-direction: column;
+  gap: 4px;
+  min-height: 60px;
+  padding: 8px 6px;
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.share-btn-primary {
+  width: 100%;
+  min-height: 50px;
+  border-color: var(--share-primary-bg);
+  background: var(--share-primary-bg);
+  color: var(--share-primary-text);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.share-btn-primary:hover {
+  border-color: var(--share-primary-bg);
+  background: var(--share-primary-bg);
+  filter: brightness(1.25);
+}
+
+html.dark .share-btn-primary:hover {
+  filter: brightness(0.9);
+}
+
+.share-hint,
+.share-privacy {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--share-muted);
+}
+
+.share-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--share-info-border);
+  border-radius: 10px;
+  background: var(--share-info-bg);
+  color: var(--share-info-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.share-status.is-success {
+  border-color: var(--share-ok-border);
+  background: var(--share-ok-bg);
+  color: var(--share-ok-text);
+}
+
+.share-status.is-error {
+  border-color: var(--share-err-border);
+  background: var(--share-err-bg);
+  color: var(--share-err-text);
+}
+
+.share-status .share-link {
+  color: inherit;
+}
+
+.share-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin-top: -6px;
+}
+
+@media (min-width: 900px) {
+  .modal-content.share-dialog {
+    max-width: 980px;
+  }
+
+  .share-grid {
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+  }
+
+  .share-col {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+    min-width: 0;
+  }
+
+  /* PC では文字を少し小さくして、URL まで一度に見えるようにする */
+  .share-textarea {
+    height: 204px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 520px) {
+  .modal-content.share-dialog {
+    width: calc(100% - 16px);
+    margin: 8px auto 16px;
+  }
+
+  .share-head {
+    padding: 10px 8px 10px 14px;
+  }
+
+  .share-body {
+    gap: 12px;
+    padding: 12px 14px 16px;
+  }
+
+  /* 投稿ボタンが最初の画面に収まるよう、入力欄は低めにする（中はスクロールできる） */
+  .share-textarea {
+    height: 150px;
+  }
+
+  /* 狭い画面では「画像を保存｜画像をコピー」＋「テキストをコピー」の 2 段にする */
+  .share-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .share-actions .share-btn-tile {
+    flex-direction: row;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 13px;
+  }
+
+  .share-actions .share-btn-tile:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .share-bonus-meta {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+/* ── 入口: ダッシュボードのボタン・クイズ結果・トースト ── */
+
+.share-bonus-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ff9900;
+  color: #1a2334;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.share-row-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--share-muted);
+}
+
+.share-row-note.is-best {
+  color: #b45309;
+  font-weight: 800;
+}
+
+html.dark .share-row-note.is-best {
+  color: #ffc766;
+}
+
+.share-toast-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #0f1419;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.share-toast-btn:hover {
+  background: #2b3440;
+}
+
+html.dark .share-toast-btn {
+  background: #f5f5f5;
+  color: #0f1419;
+}
+
+/* ── 提案チップ（1 日 1 回まで。モーダルの背景より下に置き、クイズ中は見えない） ──
+   幅を変えるときは js/shareUi.js の PROMPT_MAX_WIDTH / PROMPT_SIDE_MARGIN も合わせる。 */
+
+.share-prompt {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 990;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: min(540px, calc(100vw - 24px));
+  padding: 12px 10px 12px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  background: #1a2334;
+  color: #ffffff;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.34);
+  transform: translateX(-50%);
+  animation: sharePromptIn 0.28s ease-out;
+}
+
+@keyframes sharePromptIn {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.share-prompt-body {
+  display: grid;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.share-prompt-title {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.share-prompt-sub {
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(226, 232, 240, 0.86);
+}
+
+.share-prompt-go {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #ff9900;
+  color: #1a2334;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.share-prompt-go:hover {
+  background: #ffb53f;
+}
+
+.share-prompt-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(226, 232, 240, 0.86);
+  cursor: pointer;
+}
+
+.share-prompt-close:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+@media (max-width: 1023px) {
+  /* 右下のチャットボタン（56px）と左下の「ホーム画面に追加」ボタンの上に出す */
+  .share-prompt {
+    bottom: 92px;
+  }
+}
+
+@media (max-width: 640px) {
+  .share-prompt {
+    padding-left: 14px;
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .share-prompt {
+    animation: none;
+  }
+
+  .share-btn {
+    transition: none;
+  }
+}
