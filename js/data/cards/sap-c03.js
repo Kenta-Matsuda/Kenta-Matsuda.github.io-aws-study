@@ -10,14 +10,14 @@
  *
  * Two groups of cards live in this file:
  *
- * 1. Cards carried over from js/data/cards/sap-c02.js (verifiedAt
- *    '2026-10-19'). Card ids and card text are unchanged; `tasks` (card level
- *    and decision level) were re-mapped by topic to the SAP-C03 task
- *    statements on 2026-12-25. The sources were NOT re-read for the migration,
- *    so verifiedAt keeps the original mining date. The only other edits are
- *    reviewer notes in `source.note` and an end-of-life annotation on the
- *    `services` entry of two decisions; they are listed in
- *    docs/issues/sap-c03-migration.md.
+ * 1. Cards carried over from the SAP-C02 card file (js/data/cards/sap-c02.js;
+ *    see the git history once that file is removed), verifiedAt '2026-10-19'.
+ *    Card ids and card text are unchanged; `tasks` (card level and decision
+ *    level) were re-mapped by topic to the SAP-C03 task statements on
+ *    2026-12-25. The sources were NOT re-read for the migration, so verifiedAt
+ *    keeps the original mining date. The only other edits are reviewer notes
+ *    in `source.note` and an end-of-life annotation on the `services` entry
+ *    of two decisions; they are listed in docs/issues/sap-c03-migration.md.
  * 2. Cards mined on 2026-12-25 (verifiedAt '2026-12-25') for topics SAP-C02
  *    did not have: task 1.2 (AI/ML integration) and task 2.5 (security and
  *    responsible AI controls).
