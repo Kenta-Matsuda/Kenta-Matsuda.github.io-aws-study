@@ -9,15 +9,20 @@
  * deterministic code here, and the model is only asked to plan and to write.
  *
  *   Stage 0  buildExamBlueprint   (code)  one slot per question: domain, task,
- *                                          the exact knowledge/skill item to
- *                                          test, question type, perspective,
+ *                                          the card unit (or task-statement
+ *                                          item) to test, a question type that
+ *                                          suits the unit, perspective,
  *                                          industry, correct-answer letter.
- *   Stage 1  buildPlannerPrompt   (LLM)   ONE call that turns the blueprint
- *            parsePlan / validatePlan      into an exam plan: per slot the
- *                                          concept the correct answer tests, a
- *                                          scenario seed and distractor themes,
- *                                          with concepts unique across the exam.
- *                                          Duplicates are removed in code.
+ *   Stage 1  buildPlannerPrompt   (LLM)   ONE call that turns the slots that
+ *            parsePlan / validatePlan      have NO card unit into an exam plan:
+ *                                          per slot the concept the correct
+ *                                          answer tests, a scenario seed and
+ *                                          distractor themes, with concepts
+ *                                          unique across the exam. Duplicates
+ *                                          are removed in code. A slot with a
+ *                                          unit needs no plan: the card already
+ *                                          says what is correct and what the
+ *                                          rejected alternatives are.
  *   Stage 2  buildSlotPromptSuffix (LLM)  one call per question, told exactly
  *                                          what to test and which concepts are
  *                                          already taken by other questions.
@@ -35,16 +40,64 @@ import { renderUnitForPrompt } from './cards.js';
 
 // ─── Stage 0: blueprint ─────────────────────────────────────
 
-/** How a question asks, independent of what it asks. */
+/**
+ * How a question asks, independent of what it asks. `hint` is the item-writing
+ * rule that makes a question of that type have ONE defensible answer; it goes
+ * to the writer only (the planner and the judge see the label).
+ */
 export const QUESTION_TYPES = [
-  { id: 'select-best', ja: 'シナリオに最も適した選択肢を選ぶ', en: 'choose the best option for a scenario' },
-  { id: 'first-step', ja: '最初に取るべき行動を選ぶ', en: 'decide what to do first' },
-  { id: 'identify-risk', ja: 'リスク・課題・ギャップを特定する', en: 'identify the risk, issue or gap' },
-  { id: 'metric', ja: '適切な評価指標・成功基準を選ぶ', en: 'choose the right metric or success criterion' },
-  { id: 'tradeoff', ja: '2 つのアプローチのトレードオフを判断する', en: 'judge the trade-off between two approaches' },
-  { id: 'define', ja: '概念・用語の正しい説明を選ぶ', en: 'pick the correct description of a concept or term' },
-  { id: 'diagnose', ja: '起きている問題の原因を特定する', en: 'diagnose the cause of an observed problem' },
+  { id: 'select-best', ja: 'シナリオに最も適した選択肢を選ぶ', en: 'choose the best option for a scenario',
+    hint: {
+      ja: '問題文の最後で、何を基準に最適とするか（例: 運用負荷が最も低い／最もコスト効率が高い／可用性が最も高い）を素材の採用理由に沿って明示する',
+      en: 'end the stem with the criterion that decides "best" (e.g. LEAST operational overhead / MOST cost-effective / highest availability), consistent with why the material chose its option',
+    } },
+  { id: 'first-step', ja: '最初に取るべき行動を選ぶ', en: 'decide what to do first',
+    hint: {
+      ja: 'どの選択肢も一見妥当な行動にし、順序として最初に行うべきものが状況から 1 つに決まるようにする',
+      en: 'make every choice a reasonable action, with the situation fixing which ONE has to come first',
+    } },
+  { id: 'identify-risk', ja: 'リスク・課題・ギャップを特定する', en: 'identify the risk, issue or gap',
+    hint: {
+      ja: '提示した計画・構成に潜む最も重大な問題を 1 つ特定させる。誤答は、その状況では当てはまらない懸念にする',
+      en: 'have the candidate name the single most serious problem in the plan or design shown; wrong choices are concerns that do not apply to this situation',
+    } },
+  { id: 'metric', ja: '適切な評価指標・成功基準を選ぶ', en: 'choose the right metric or success criterion',
+    hint: {
+      ja: '問題文に測りたい目的を明記し、誤答は別の目的を測る指標にする',
+      en: 'state the goal to be measured in the stem; wrong choices are metrics that measure a different goal',
+    } },
+  { id: 'tradeoff', ja: '2 つのアプローチのトレードオフを判断する', en: 'judge the trade-off between two approaches',
+    hint: {
+      ja: '2 つの方式のどちらを選ぶかが、問題文の要件・制約のどれで決まるかを問う',
+      en: 'ask which stated requirement or constraint decides between the two approaches',
+    } },
+  { id: 'define', ja: '概念・用語の正しい説明を選ぶ', en: 'pick the correct description of a concept or term',
+    hint: {
+      ja: '用語の暗記ではなく、説明文や短い状況から該当する概念を識別させる。誤答は混同しやすい別の概念にする',
+      en: 'test recognition from a description or short situation rather than recall of a term; wrong choices are other concepts it is commonly confused with',
+    } },
+  { id: 'diagnose', ja: '起きている問題の原因を特定する', en: 'diagnose the cause of an observed problem',
+    hint: {
+      ja: '観測された症状を問題文に書き、その原因となる設計・設定の誤りを 1 つ特定させる',
+      en: 'describe the observed symptom in the stem and have the candidate name the one design or configuration mistake behind it',
+    } },
 ];
+
+/**
+ * Question types that suit each kind of card unit, with relative weights.
+ * This is how the exam "profile" (design §3) reaches the blueprint: a case
+ * decision (architecture exams) is asked as "which solution fits best", a
+ * framework cell (business / governance) also as "what comes first" or "which
+ * risk", a concept card (foundational) as recognition. Rotating all seven
+ * types evenly over every unit asked for a metric on a networking decision and
+ * for a definition on a Professional-level design. Slots without a unit keep
+ * the even rotation.
+ */
+export const TYPE_WEIGHTS_BY_KIND = Object.freeze({
+  case: Object.freeze({ 'select-best': 11, tradeoff: 3, 'identify-risk': 3, diagnose: 3 }),
+  framework: Object.freeze({ 'select-best': 5, 'first-step': 4, 'identify-risk': 4, tradeoff: 3, metric: 2, define: 2 }),
+  concept: Object.freeze({ 'select-best': 9, define: 7, tradeoff: 4 }),
+});
 
 const BUSINESS_PERSPECTIVES = [
   { ja: '経営層（CEO / CFO）', en: 'executive leadership (CEO / CFO)' },
@@ -134,7 +187,6 @@ export function buildExamBlueprint({ exam, count, task = null, level = 'Associat
     : assignTaskTargets(exam?.domains || [], count, rng);
   const letters = assignAnswerLetters(count, rng);
   const perspectives = shuffle(level === 'Business' ? BUSINESS_PERSPECTIVES : TECHNICAL_PERSPECTIVES, rng);
-  const types = shuffle(QUESTION_TYPES, rng);
   const industries = shuffle(INDUSTRIES, rng);
 
   // Round-robin over each task's items (shuffled once per task) so a task that
@@ -146,33 +198,103 @@ export function buildExamBlueprint({ exam, count, task = null, level = 'Associat
     const c = itemCursor.get(t);
     return c.items.length ? c.items[c.next++ % c.items.length] : '';
   };
-  // Card units (design §4) take precedence over task-statement items: a task
-  // with units cycles through them (shuffled once) before any unit repeats.
-  const unitCursor = new Map();
-  const nextUnit = (t) => {
-    const units = t && unitsByTask ? unitsByTask.get(String(t.id)) : null;
-    if (!units || !units.length) return null;
-    if (!unitCursor.has(t)) unitCursor.set(t, { units: shuffle(units, rng), next: 0 });
-    const c = unitCursor.get(t);
-    return c.units[c.next++ % c.units.length];
-  };
+  const nextUnit = createUnitPicker(unitsByTask, rng);
+  const nextType = createTypePicker(rng);
 
   return targets.map((tg, i) => {
     const t = tg?.task || null;
-    const unit = nextUnit(t);
+    const picked = nextUnit(t);
+    const unit = picked ? picked.unit : null;
     return {
       index: i,
       domain: tg?.domain || null,
       task: t,
       unit,
+      // How many earlier slots of this exam already test the same unit (0 = first use).
+      unitRepeat: picked ? picked.repeat : 0,
       item: unit ? unit.label : nextItem(t),
-    // Cycle lengths 7 / 6 / 10 are pairwise distinct so combinations repeat late.
-      type: types[i % types.length],
+      type: nextType(unit ? unit.kind : null),
+      // Cycle lengths 6 / 10 are coprime with the type cycles, so combinations repeat late.
       perspective: perspectives[i % perspectives.length],
       industry: industries[i % industries.length],
       answerLetter: letters[i],
     };
   });
+}
+
+/**
+ * Card units (design §4) take precedence over task-statement items. Returns a
+ * function that draws the next unit for a task:
+ *
+ *   1. a task goes through all of its units before it repeats one, and
+ *   2. within that, units no other slot of the exam uses yet come first.
+ *
+ * A unit can be mapped to several tasks, so cycling per task alone (the former
+ * behaviour) tested the same decision point twice in one exam whenever two of
+ * its tasks drew it: on average 9 of the 65 slots of an SAA-C03 mock exam and
+ * 12 of 65 on AIB-C01 repeated a unit (200 seeded blueprints each); with the
+ * exam-wide preference it is 3 and 1.
+ * @param {Map<string, object[]>|null} unitsByTask
+ * @param {() => number} rng
+ * @returns {(task: object|null) => { unit: object, repeat: number } | null}
+ */
+export function createUnitPicker(unitsByTask, rng = Math.random) {
+  const usedInExam = new Map(); // unit id → uses so far
+  const perTask = new Map(); // task → { order: unit[], used: Map<unit id, n> }
+  return (t) => {
+    const units = t && unitsByTask ? unitsByTask.get(String(t.id)) : null;
+    if (!units || !units.length) return null;
+    if (!perTask.has(t)) perTask.set(t, { order: shuffle(units, rng), used: new Map() });
+    const state = perTask.get(t);
+    let best = null;
+    let bestTask = 0;
+    let bestExam = 0;
+    for (const u of state.order) {
+      const byTask = state.used.get(u.id) || 0;
+      const byExam = usedInExam.get(u.id) || 0;
+      if (!best || byTask < bestTask || (byTask === bestTask && byExam < bestExam)) {
+        best = u;
+        bestTask = byTask;
+        bestExam = byExam;
+      }
+    }
+    state.used.set(best.id, bestTask + 1);
+    usedInExam.set(best.id, bestExam + 1);
+    return { unit: best, repeat: bestExam };
+  };
+}
+
+// One shuffled cycle of question types per unit kind (weights expanded into a
+// list), so a kind's types come out in proportion and well mixed.
+function createTypePicker(rng) {
+  const cycles = new Map();
+  return (kind) => {
+    const key = kind && TYPE_WEIGHTS_BY_KIND[kind] ? kind : '';
+    if (!cycles.has(key)) {
+      const weights = key ? TYPE_WEIGHTS_BY_KIND[key] : null;
+      const list = weights
+        ? QUESTION_TYPES.flatMap((type) => Array(weights[type.id] || 0).fill(type))
+        : QUESTION_TYPES;
+      cycles.set(key, { list: shuffle(list, rng), next: 0 });
+    }
+    const c = cycles.get(key);
+    return c.list[c.next++ % c.list.length];
+  };
+}
+
+/**
+ * A slot to generate in place of one whose question could not be produced or
+ * was rejected by the judge: same domain / task / answer position, but a unit
+ * the exam does not use yet when the task has one left. Without a spare unit
+ * the same unit is asked again from a different facet (`unitRepeat` + 1).
+ * @param {{ slot: object, unitsByTask?: Map<string, object[]>|null, usedUnitIds?: Set<string>, rng?: () => number }} opts
+ * @returns {object}
+ */
+export function buildReplacementSlot({ slot, unitsByTask = null, usedUnitIds = new Set(), rng = Math.random }) {
+  const units = slot?.task && unitsByTask ? (unitsByTask.get(String(slot.task.id)) || []) : [];
+  const spare = shuffle(units.filter((u) => !usedUnitIds.has(u.id)), rng)[0] || null;
+  if (spare) return { ...slot, unit: spare, unitRepeat: 0, item: spare.label, replacement: true };
+  return { ...slot, unitRepeat: (slot.unitRepeat || 0) + (slot.unit ? 1 : 0), replacement: true };
 }
 
 /**
@@ -360,38 +482,71 @@ export function validatePlan(rows) {
 
 const MAX_BANNED_IN_PROMPT = 40;
 
+// How the writer has to use the card material, per unit kind. The material is
+// the single source of truth for what is correct; the blueprint's perspective
+// and industry only dress the scenario.
+function materialRule(kind, { en, scenario }) {
+  if (kind === 'case') {
+    if (en) {
+      return (scenario
+        ? 'Stay within the facts, constraints and decision of this material. You may recast the organization to the perspective and industry above, but do not add facts that change which option is correct. '
+        : 'Stay within the facts and decision of this material. ')
+        + 'Build the wrong choices from the rejected alternatives, and make the requirement or constraint that rules each one out readable in the question. If fewer than three are listed, add options an architect would realistically consider in this situation and that the stated requirements clearly rule out.';
+    }
+    return (scenario
+      ? 'この素材の事実・制約・判断の範囲で出題してください。登場する組織は上記の視点・業種に合わせて書き換えて構いませんが、素材にない事実を足して正解を変えないこと。'
+      : 'この素材の事実・判断の範囲で出題してください。')
+      + '誤答は不採用案から作り、それぞれが退けられる理由（満たせない要件・制約）を問題文から読み取れるようにしてください。不採用案が 3 つに満たない場合は、この状況で実際に検討されがちで、かつ問題文の要件から明確に退けられる案で補ってください。';
+  }
+  if (kind === 'framework') {
+    return en
+      ? 'Base the question on this cell only; build the wrong choices from the misconceptions listed, worded as plausibly as someone who holds them would put it.'
+      : 'このセルの範囲で出題し、誤答は列挙された誤解から作ってください（誤解している人が言いそうな、もっともらしい表現にする）。';
+  }
+  return en
+    ? 'Base the question on this definition only; build the wrong choices from the confusable concepts listed.'
+    : 'この定義の範囲で出題し、誤答は列挙された混同しやすい概念から作ってください。';
+}
+
 /**
  * Prompt suffix for one question: what exactly to test (blueprint + plan) and
  * which concepts are already taken.
- * @param {{ slot: object, plan?: object|null, banned?: string[] }} opts
+ * @param {{ slot: object, plan?: object|null, banned?: string[], scenario?: boolean }} opts
+ *   `scenario: false` for short-answer styles (speed run), where the question
+ *   has no scenario to place in a perspective / industry.
  * @returns {string}
  */
-export function buildSlotPromptSuffix({ slot, plan = null, banned = [] }) {
-  const l = isEn() ? 'en' : 'ja';
+export function buildSlotPromptSuffix({ slot, plan = null, banned = [], scenario = true }) {
+  const en = isEn();
+  const l = en ? 'en' : 'ja';
   const lines = [];
-  if (isEn()) {
+  const typeHint = slot.type?.hint?.[l];
+  if (en) {
     lines.push('\n\n[Question Design]');
     if (slot.item) lines.push(`- Knowledge/skill item to test: ${slot.item}`);
-    lines.push(`- Question type: ${slot.type[l]}`);
-    lines.push(`- Perspective: ${slot.perspective[l]}; industry: ${slot.industry[l]}`);
+    lines.push(`- Question type: ${slot.type[l]}${typeHint ? ` (${typeHint})` : ''}`);
+    if (scenario) lines.push(`- Perspective: ${slot.perspective[l]}; industry: ${slot.industry[l]}`);
     if (plan?.concept) lines.push(`- The correct answer must test exactly this concept: ${plan.concept}`);
     if (plan?.scenario) lines.push(`- Scenario seed: ${plan.scenario}`);
     if (plan?.distractors?.length) lines.push(`- Distractor directions: ${plan.distractors.join(' / ')}`);
   } else {
     lines.push('\n\n【出題設計】');
     if (slot.item) lines.push(`- 問う知識・スキル項目: ${slot.item}`);
-    lines.push(`- 設問タイプ: ${slot.type[l]}`);
-    lines.push(`- 視点: ${slot.perspective[l]}／業種: ${slot.industry[l]}`);
+    lines.push(`- 設問タイプ: ${slot.type[l]}${typeHint ? `（${typeHint}）` : ''}`);
+    if (scenario) lines.push(`- 視点: ${slot.perspective[l]}／業種: ${slot.industry[l]}`);
     if (plan?.concept) lines.push(`- 正解が問う概念（これに限定する）: ${plan.concept}`);
     if (plan?.scenario) lines.push(`- シナリオの種: ${plan.scenario}`);
     if (plan?.distractors?.length) lines.push(`- 誤答の方向性: ${plan.distractors.join('／')}`);
   }
   if (slot.unit) {
     lines.push('');
-    lines.push(renderUnitForPrompt(slot.unit, { locale: isEn() ? 'en' : 'ja' }));
-    lines.push(isEn()
-      ? 'Base the question on this material only; build the wrong choices from the rejected alternatives / misconceptions listed.'
-      : 'この素材の範囲で出題し、誤答は列挙された不採用案・誤解から作ってください。');
+    lines.push(renderUnitForPrompt(slot.unit, { locale: l }));
+    lines.push(materialRule(slot.unit.kind, { en, scenario }));
+    if (slot.unitRepeat > 0) {
+      lines.push(en
+        ? 'Another question of this exam is already written from this material. Do not rephrase the same decision: test a different facet of it (a constraint, a pitfall, or why one of the rejected alternatives fails).'
+        : 'この素材からは、この試験ですでに別の問題を作成しています。同じ判断の言い換えにせず、素材の別の側面（制約、落とし穴、不採用案が退けられる理由など）を問う問題にしてください。');
+    }
   }
   const uniq = [...new Set((banned || []).map((b) => String(b || '').trim()).filter(Boolean))].slice(0, MAX_BANNED_IN_PROMPT);
   if (uniq.length) {
@@ -401,6 +556,35 @@ export function buildSlotPromptSuffix({ slot, plan = null, banned = [] }) {
     uniq.forEach((b) => lines.push(`- ${b}`));
   }
   return lines.join('\n');
+}
+
+/**
+ * The correct answers already taken by questions that could collide with
+ * `slot` — written for the same task, or from the same card — most recent
+ * first. These go into the writer's "already used" list.
+ *
+ * Listing every answer of the exam (the former behaviour) put up to 40
+ * unrelated lines into each prompt: a question on S3 encryption does not need
+ * to be told that a Route 53 routing policy is taken. Near-duplicates across
+ * tasks are still caught after writing by isDuplicateQuestion, which compares
+ * against the whole exam.
+ * @param {object} slot
+ * @param {Array<{ slot: object, answer: string }>} taken
+ * @param {number} [limit]
+ * @returns {string[]}
+ */
+export function relatedAnswers(slot, taken, limit = 12) {
+  const cardId = slot?.unit?.cardId || null;
+  const taskId = slot?.task?.id ?? null;
+  const out = [];
+  for (let i = (taken || []).length - 1; i >= 0 && out.length < limit; i--) {
+    const t = taken[i];
+    if (!t || !t.answer || t.slot === slot) continue;
+    const sameCard = cardId !== null && t.slot?.unit?.cardId === cardId;
+    const sameTask = taskId !== null && t.slot?.task?.id === taskId;
+    if (sameCard || sameTask) out.push(t.answer);
+  }
+  return out;
 }
 
 /**

@@ -77,6 +77,7 @@ import {
   voteFeature,
   writePulseState,
 } from './pulse.js';
+import { canShowPrompt, recordUnsolicitedPrompt } from './promptGate.js';
 
 const LEGACY_NUDGE_KEY = 'asn_feedback_nudge_v1';
 const FLUSH_DELAY_MS = 3000;
@@ -1012,6 +1013,11 @@ function maybeAsk() {
     }
   }
   if (anyModalOpen()) return;
+  // The share suggestion chip (js/shareUi.js) is the other unsolicited prompt: never show
+  // both at once, and leave a gap after it (js/promptGate.js).
+  const shareChip = typeof document !== 'undefined' ? document.getElementById('sharePrompt') : null;
+  if (shareChip && !shareChip.hidden) return;
+  if (!canShowPrompt('pulse')) return;
   const ctx = askContext();
   const kind = nextPrompt(state, now, ctx);
   if (kind) showPrompt(kind, ctx);
@@ -1021,6 +1027,7 @@ function showPrompt(kind, ctx) {
   commit(notePromptShown(state, kind, new Date(), ctx));
   promptKind = kind;
   promptSuspended = false;
+  recordUnsolicitedPrompt('pulse');
   stopPromptTimer();
   trackEvent('pulse_prompt', { kind, action: 'shown' });
   renderPrompt();

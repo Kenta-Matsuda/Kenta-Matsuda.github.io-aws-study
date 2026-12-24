@@ -13,22 +13,26 @@
  *  - CACHE_VERSION を上げると activate で旧キャッシュが削除され、更新が反映される。
  */
 
-const CACHE_VERSION = 'v14';
+const CACHE_VERSION = 'v15';
 const CACHE_NAME = `aws-study-nav-${CACHE_VERSION}`;
 
 // スコープ (登録元ディレクトリ) を基準にした相対パス。
 // GitHub Pages のサブディレクトリ配信でも動作するよう "./" 起点にする。
 //
-// 大きなラスター画像 (assets/og/*.png は各 ~8-9MB) は install 時の
-// プリキャッシュから意図的に除外している。install 完了前に約8MBの
-// ダウンロードを強制すると PWA インストールが遅くなるため (refs #80)。
-// 実行時に要求された画像は fetch の stale-while-revalidate で都度キャッシュされる。
+// OG 画像 (assets/og/*.png、各 ~100-130KB) は install 時のプリキャッシュから
+// 意図的に除外している。SNS のクローラーが読むための画像で、アプリの画面では
+// 使わないため (refs #80)。実行時に要求された画像は fetch の
+// stale-while-revalidate で都度キャッシュされる。
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
   './js/app.js',
   './js/ai.js',
+  './js/aiErrors.js',
+  './js/aiScheduler.js',
+  './js/caseLessons.js',
+  './js/caseLessonsUi.js',
   './js/chat.js',
   './js/config.js',
   './js/exams.js',
@@ -48,12 +52,17 @@ const APP_SHELL = [
   './js/data/cards/soa-c03.js',
   './js/data/changelog.js',
   './js/data/exam-lifecycle.js',
+  './js/dailyHub.js',
+  './js/dailyQuestion.js',
+  './js/dailyRitual.js',
+  './js/dailyStore.js',
   './js/data/feature-poll.js',
   './js/examBatchChain.js',
   './js/examGenerator.js',
   './js/examJudge.js',
   './js/examLifecycle.js',
   './js/examPipeline.js',
+  './js/examStyle.js',
   './js/examSets.js',
   './js/examSchedule.js',
   './js/feedbackApi.js',
@@ -64,13 +73,18 @@ const APP_SHELL = [
   './js/leaderboardUi.js',
   './js/learningEvents.js',
   './js/localeRegistry.js',
+  './js/mascot.js',
   './js/milestones.js',
   './js/missions.js',
   './js/openai.js',
+  './js/promptGate.js',
   './js/pulse.js',
   './js/pulseUi.js',
   './js/quiz.js',
   './js/resourceSearch.js',
+  './js/shareCard.js',
+  './js/shareLogic.js',
+  './js/shareUi.js',
   './js/storage.js',
   './js/ui.js',
   './js/utils.js',
@@ -78,6 +92,9 @@ const APP_SHELL = [
   './js/locales/en.json',
   './js/locales/ja.json',
   './js/locales/urls.json',
+  './assets/lessons.css',
+  './assets/share.css',
+  './assets/daily.css',
   './assets/pulse.css',
   './assets/vendor/marked.min.js',
   './assets/vendor/purify.min.js',
@@ -87,6 +104,15 @@ const APP_SHELL = [
   './assets/icon-512.png',
   './assets/icon-maskable-512.png',
   './assets/apple-touch-icon.png',
+  './assets/favicon.svg',
+  './assets/favicon-32.png',
+  './assets/mascot.css',
+  './assets/mascot/mascot-idle.svg',
+  './assets/mascot/mascot-happy.svg',
+  './assets/mascot/mascot-cheer.svg',
+  './assets/mascot/mascot-think.svg',
+  './assets/mascot/mascot-sleepy.svg',
+  './assets/mascot/mascot-wave.svg',
 ];
 
 self.addEventListener('install', (event) => {

@@ -19,8 +19,12 @@ test.describe('growth analytics contract', () => {
 
   test('allows only documented events and primitive, non-PII parameters', () => {
     expect(Object.keys(ANALYTICS_EVENTS).sort()).toEqual([
-      'exam_view', 'feature_vote', 'feedback_sent', 'nps_submit', 'pulse_prompt', 'pulse_rating',
-      'question_answered', 'question_report', 'quiz_complete', 'quiz_start', 'resource_open', 'share_click',
+      'calendar_reminder_add', 'daily_bonus_claim', 'daily_question_answered',
+      'daily_ritual_complete', 'exam_view', 'feature_vote', 'feedback_sent',
+      'lesson_item_answered', 'lesson_open', 'lesson_session_complete', 'nps_submit',
+      'pulse_prompt', 'pulse_rating', 'question_answered', 'question_report', 'quiz_complete',
+      'quiz_start', 'resource_open', 'share_click', 'share_complete', 'share_open',
+      'share_prompt',
     ]);
     // Feedback pulse events carry ids and buckets only — never what a visitor wrote.
     expect(sanitizeEventParams('question_report', {
