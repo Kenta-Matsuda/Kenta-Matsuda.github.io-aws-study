@@ -31,7 +31,8 @@
     <link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
     <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
 
@@ -53,7 +54,7 @@
     <meta property="og:url" content="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/">
     <meta property="og:title" content="AWS Study Navigator | AWS認定 合格ナビゲーター">
     <meta property="og:description" content="AWS認定全13資格の学習をXPと称号で効率的に進める無料学習ナビゲーター。AI搭載クイズで合格を目指そう。">
-    <meta property="og:image" content="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/assets/og/solution_architect.png">
+    <meta property="og:image" content="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/assets/og/default.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
 
@@ -61,7 +62,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="AWS Study Navigator | AWS認定 合格ナビゲーター">
     <meta name="twitter:description" content="AWS認定全13資格の学習をXPと称号で効率的に進める無料学習ナビゲーター。AI搭載クイズで合格を目指そう。">
-    <meta name="twitter:image" content="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/assets/og/solution_architect.png">
+    <meta name="twitter:image" content="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/assets/og/default.png">
 
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json">
@@ -86,7 +87,7 @@
       },
       "inLanguage": ["ja", "en"],
       "keywords": "AWS認定, AWS資格, クラウドプラクティショナー, ソリューションアーキテクト, AWS学習, AWS試験対策, AWS certification, AWS study",
-      "image": "https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/assets/og/solution_architect.png"
+      "image": "https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/assets/og/default.png"
     }
     </script>
     <script type="application/ld+json">
@@ -523,84 +524,8 @@
         .dashboard-carousel-nav:hover { background: #f3f4f6; }
         .dashboard-carousel-prev { left: 2px; }
         .dashboard-carousel-next { right: 2px; }
-        .book-promo-card {
-            background: linear-gradient(135deg, #ff9900 0%, #f59e0b 52%, #1f2937 52%, #111827 100%);
-            color: #fff;
-        }
-        .book-promo-layout {
-            display: grid;
-            grid-template-columns: 72px minmax(0, 1fr);
-            gap: 14px;
-            align-items: center;
-            height: 100%;
-        }
-        .book-promo-cover {
-            width: 100%;
-            max-width: 124px;
-            aspect-ratio: 1080 / 1500;
-            object-fit: cover;
-            border-radius: 8px;
-            transform: translateY(-2px);
-            box-shadow: 0 22px 36px rgba(0,0,0,0.42), 0 0 0 3px rgba(255,255,255,0.92), 0 0 0 6px rgba(17,24,39,0.24);
-        }
-        .book-promo-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            border-radius: 6px;
-            background: rgba(17,24,39,0.94);
-            color: #fff;
-            padding: 4px 10px;
-            font-size: 11px;
-            font-weight: 800;
-            box-shadow: 0 6px 14px rgba(0,0,0,0.18);
-        }
-        .book-promo-title {
-            font-size: 16px;
-            line-height: 1.16;
-            font-weight: 800;
-        }
-        .book-promo-title span {
-            display: block;
-            white-space: nowrap;
-        }
-        .book-promo-link {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            min-height: 40px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 800;
-            transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
-        }
-        .book-promo-link:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 8px 18px rgba(0,0,0,0.16);
-        }
-        .book-promo-amazon {
-            background: #ffad33;
-            color: #111827;
-            border: 1px solid rgba(255,255,255,0.45);
-        }
-        .book-promo-amazon:hover {
-            background: #ff9900;
-        }
-        @media (min-width: 420px) {
-            .book-promo-layout {
-                grid-template-columns: 92px minmax(0, 1fr);
-                gap: 16px;
-            }
-            .book-promo-title { font-size: 18px; }
-        }
-        @media (min-width: 640px) {
-            .book-promo-layout { grid-template-columns: 112px minmax(0, 1fr); }
-        }
         @media (min-width: 768px) {
             .dashboard-carousel-slide { min-width: 50%; }
-            .book-promo-layout { grid-template-columns: 124px minmax(0, 1fr); }
-            .book-promo-title { font-size: 20px; }
         }
 
         /* ── Quiz Timer Overtime ── */
@@ -694,7 +619,7 @@
         /* ── RPG-style XP Bar (dashboard title slide) ── */
         .xp-rpg-wrap {
             position: relative;
-            padding-top: 20px; /* room for the walker standing on the bar */
+            padding-top: 30px; /* room for the mascot sitting on the bar */
         }
         .xp-rpg-track {
             position: relative;
@@ -746,89 +671,32 @@
             transition: left 0.6s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: left;
             pointer-events: none;
+            z-index: 1; /* sits in front of the bar */
         }
-        .xp-walker__svg {
+        /* the walker is the brand mascot (ナビ丸, js/mascot.js); it rocks like a roly-poly on top of the bar */
+        .xp-walker .xp-walker__mascot {
             display: block;
-            overflow: visible;
+            margin-top: -3px;
             filter: drop-shadow(0 2px 3px rgba(35, 47, 62, 0.35));
         }
-        /* the whole character gently bobs while walking */
-        .xp-walker__body {
-            transform-box: fill-box;
-            transform-origin: 50% 100%;
-            animation: xpWalkBob 0.72s ease-in-out infinite;
+        .xp-walker .mascot--animate .mascot-figure {
+            animation: xpWalkRoll 1.1s ease-in-out infinite;
         }
-        .xp-walker__shadow {
-            fill: rgba(35, 47, 62, 0.22);
-            transform-box: fill-box;
-            transform-origin: 50% 50%;
-            animation: xpWalkShadow 0.72s ease-in-out infinite;
+        .xp-walker .mascot-shadow {
+            display: none;
         }
-        .xp-walker__torso { fill: #ea580c; }
-        .xp-walker__pack { fill: #232f3e; }
-        .xp-walker__head { fill: #f8d9b0; }
-        .xp-walker__cap { fill: #f59e0b; }
-        .xp-walker__leg,
-        .xp-walker__arm {
-            fill: none;
-            stroke: #232f3e;
-            stroke-width: 3;
-        }
-        /* legs and arm swing in step with the bob */
-        .xp-walker__leg--front {
-            transform-box: fill-box;
-            transform-origin: 0% 0%;
-            animation: xpWalkLegFront 0.72s ease-in-out infinite;
-        }
-        .xp-walker__leg--back {
-            transform-box: fill-box;
-            transform-origin: 100% 0%;
-            animation: xpWalkLegBack 0.72s ease-in-out infinite;
-        }
-        .xp-walker__arm {
-            transform-box: fill-box;
-            transform-origin: 0% 0%;
-            animation: xpWalkArm 0.72s ease-in-out infinite;
-        }
-        @keyframes xpWalkBob {
-            0%, 100% { transform: translateY(0) rotate(0deg); }
-            25% { transform: translateY(-1.6px) rotate(-2deg); }
-            50% { transform: translateY(0) rotate(0deg); }
-            75% { transform: translateY(-1.6px) rotate(2deg); }
-        }
-        @keyframes xpWalkLegFront {
-            0%, 100% { transform: rotate(22deg); }
-            50% { transform: rotate(-22deg); }
-        }
-        @keyframes xpWalkLegBack {
-            0%, 100% { transform: rotate(-22deg); }
-            50% { transform: rotate(22deg); }
-        }
-        @keyframes xpWalkArm {
-            0%, 100% { transform: rotate(-18deg); }
-            50% { transform: rotate(18deg); }
-        }
-        @keyframes xpWalkShadow {
-            0%, 100% { transform: scaleX(1); opacity: 0.55; }
-            50% { transform: scaleX(0.82); opacity: 0.35; }
+        @keyframes xpWalkRoll {
+            0%, 100% { transform: rotate(-7deg); }
+            50% { transform: rotate(7deg); }
         }
         @media (prefers-reduced-motion: reduce) {
             .xp-rpg-fill::after { animation: none; }
-            .xp-walker,
-            .xp-walker__body,
-            .xp-walker__shadow,
-            .xp-walker__leg--front,
-            .xp-walker__leg--back,
-            .xp-walker__arm { animation: none; }
+            .xp-walker .mascot--animate .mascot-figure { animation: none; }
         }
         /* dark mode: keep the character readable against the dark track */
-        html.dark .xp-walker__svg {
+        html.dark .xp-walker__mascot {
             filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
         }
-        html.dark .xp-walker__pack,
-        html.dark .xp-walker__leg,
-        html.dark .xp-walker__arm { stroke: #10151d; }
-        html.dark .xp-walker__pack { fill: #10151d; }
         html.dark .xp-rpg-track {
             background: #333333;
             border-color: rgba(255, 255, 255, 0.08);
@@ -1306,6 +1174,12 @@
         }
     </style>
     <link rel="stylesheet" href="./assets/a11y.css">
+    <link rel="stylesheet" href="./assets/mascot.css">
+    <link rel="stylesheet" href="./assets/lessons.css">
+    <link rel="stylesheet" href="./assets/share.css">
+    <link rel="stylesheet" href="./assets/daily.css">
+    <link rel="stylesheet" href="./assets/pulse.css">
+    <link rel="stylesheet" href="./assets/dojo.css">
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -1368,7 +1242,7 @@
                     <button id="sidebarToggleBtn" type="button" class="bg-gray-700 bg-opacity-50 hover:bg-gray-600 rounded-lg p-2 transition" aria-label="Toggle sidebar">
                         <i class="fas fa-bars text-lg"></i>
                     </button>
-                    <img src="./assets/icon.svg" alt="" width="36" height="36" class="hidden sm:block w-9 h-9 rounded-lg flex-shrink-0" aria-hidden="true">
+                    <img id="brandMark" src="./assets/favicon.svg" alt="" width="40" height="40" class="brand-mark hidden sm:block" aria-hidden="true">
                     <div>
                         <h1 id="siteTitle" class="text-xl md:text-2xl font-bold tracking-tight">AWS Study Navigator</h1>
                         <p id="siteSubtitle" class="text-gray-300 mt-1 text-xs md:text-sm" data-i18n="header.subtitle">
@@ -1448,10 +1322,32 @@
                 <button id="feedbackBtn" type="button" class="mt-4 w-full px-4 py-3 bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-white rounded-lg text-sm font-bold transition shadow-sm hover:shadow-md flex items-center justify-center gap-2">
                     <i class="fas fa-paper-plane"></i> <span data-i18n="dashboard.feedback">Send Feedback</span>
                 </button>
+                <!-- Feedback pulse: what changed thanks to feedback + feature vote (js/pulseUi.js) -->
+                <button id="pulseHubBtn" type="button" class="pulse-hub-btn">
+                    <i class="fas fa-seedling" aria-hidden="true"></i>
+                    <span data-i18n="pulse.hub.button">Improved thanks to your feedback</span>
+                    <span id="pulseHubNew" class="pulse-new" hidden data-i18n="pulse.hub.newBadge">New</span>
+                </button>
         </aside>
 
         <!-- Right Content: Domain Explorer -->
         <section class="lg:col-span-8 xl:col-span-9 space-y-6">
+
+            <!-- Daily hub ("今日"): greeting, streak, login stamp, question of the day and today's routine.
+                 Rendered by js/dailyHub.js, styled by assets/daily.css (docs/issues/daily-hub.md).
+                 On one-column layouts the script below lifts it above the chart, so it is the first
+                 thing a phone visitor sees; js/dailyHub.js keeps the placement in sync on resize. -->
+            <section id="dailyHub" class="dh"></section>
+            <script hidden>
+              (function () {
+                try {
+                  var hub = document.getElementById('dailyHub');
+                  var main = hub && hub.closest('main');
+                  var aside = main && main.querySelector(':scope > aside');
+                  if (aside && !window.matchMedia('(min-width: 1024px)').matches) main.insertBefore(hub, aside);
+                } catch (e) { /* keep the default position */ }
+              })();
+            </script>
 
             <!-- Learning Status Panel -->
             <div id="learningStatusPanel" class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
@@ -1525,7 +1421,7 @@
                 <!-- Daily Highlight (物語化パネル) -->
                 <div id="dailyHighlight" class="hidden mt-5 rounded-xl border border-indigo-100 bg-gradient-to-r from-indigo-50 to-purple-50 p-4">
                     <div class="flex items-start gap-3">
-                        <div class="flex-shrink-0 text-2xl" id="highlightEmoji">✨</div>
+                        <div id="highlightMascot" class="mascot-slot mascot-slot--highlight" data-mascot="idle" data-mascot-animate="true" data-i18n-title="mascot.intro"></div>
                         <div class="min-w-0 flex-1">
                             <div class="text-xs font-bold text-indigo-600 uppercase tracking-wide mb-1" data-i18n="dashboard.dailyHighlight">Today's Highlight</div>
                             <p id="highlightText" class="text-sm text-gray-800 font-medium leading-relaxed">-</p>
@@ -1651,25 +1547,7 @@
                                 </div>
                                 <div class="mt-5 xp-rpg-wrap">
                                     <div id="xpWalker" class="xp-walker" aria-hidden="true" style="left: 0%">
-                                        <svg class="xp-walker__svg" viewBox="0 0 32 40" width="26" height="32" role="presentation" focusable="false" aria-hidden="true">
-                                            <ellipse class="xp-walker__shadow" cx="16" cy="37" rx="9" ry="2.4"/>
-                                            <g class="xp-walker__body">
-                                                <!-- back leg -->
-                                                <path class="xp-walker__leg xp-walker__leg--back" d="M15 26 l-4 8" stroke-linecap="round"/>
-                                                <!-- front leg -->
-                                                <path class="xp-walker__leg xp-walker__leg--front" d="M17 26 l4 7" stroke-linecap="round"/>
-                                                <!-- torso / tunic -->
-                                                <path class="xp-walker__torso" d="M11 15 q5 -3 10 0 l-1.5 12 h-7 z"/>
-                                                <!-- backpack -->
-                                                <rect class="xp-walker__pack" x="9.5" y="15.5" width="4.5" height="8" rx="1.6"/>
-                                                <!-- swinging arm -->
-                                                <path class="xp-walker__arm" d="M19 17 l4 6" stroke-linecap="round"/>
-                                                <!-- head -->
-                                                <circle class="xp-walker__head" cx="16" cy="9.5" r="5"/>
-                                                <!-- explorer cap brim -->
-                                                <path class="xp-walker__cap" d="M10.5 8 q5.5 -6 11 0 z"/>
-                                            </g>
-                                        </svg>
+                                        <span class="mascot-slot xp-walker__mascot" data-mascot="happy" data-mascot-size="40" data-mascot-animate="true"></span>
                                     </div>
                                     <div class="xp-rpg-track h-4 rounded-full overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                                         <div id="xpProgressBar" class="xp-rpg-fill h-4 rounded-full" style="width: 0%"></div>
@@ -1688,29 +1566,6 @@
                                 <div id="skillRadarLegend" class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] leading-tight"></div>
                             </div>
                         </div>
-                        <!-- Slide 6: Book Promo (last so the promotion comes after the study features, #168) -->
-                        <div class="dashboard-carousel-slide" data-carousel-slide="book-promo">
-                            <div class="book-promo-card rounded-xl border border-orange-200 p-5 md:p-6 h-full overflow-hidden">
-                                <div class="book-promo-layout">
-                                    <img src="./assets/books/aws-zenkan-kouryakubon-cover.jpg" alt="AWS認定 全冠攻略本の表紙" class="book-promo-cover" loading="lazy">
-                                    <div class="min-w-0">
-                                        <div class="book-promo-badge">
-                                            <i class="fas fa-book-open"></i> <span data-i18n="dashboard.bookPromo.onSale">On Sale</span>
-                                        </div>
-                                        <div class="book-promo-title mt-3"><span data-i18n="dashboard.bookPromo.title">AWS Certification</span><span data-i18n="dashboard.bookPromo.subtitle">Complete Guide</span></div>
-                                        <p class="mt-2 text-xs md:text-sm leading-relaxed text-orange-50/90" data-i18n="dashboard.bookPromo.description">All AWS certification know-how in one book!</p>
-                                        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                            <a href="https://amzn.asia/d/0hIOAXuc" target="_blank" rel="noopener noreferrer" class="book-promo-link book-promo-amazon" aria-label="AWS認定 全冠攻略本をAmazonで見る">
-                                                <i class="fa-brands fa-amazon"></i>
-                                            </a>
-                                            <a href="https://techbookfest.org/product/1Vy2rcDFtWJuK15ihfVwns" target="_blank" rel="noopener noreferrer" class="book-promo-link bg-green-500 text-white hover:bg-green-400" aria-label="AWS認定 全冠攻略本を技術書典で見る">
-                                                技術<br>書典
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
                     </div>
                     <div class="dashboard-carousel-dots" id="carouselDots"></div>
                 </div>
@@ -1719,6 +1574,22 @@
                     <i class="fas fa-triangle-exclamation mr-1"></i>
                     <span data-i18n="dashboard.bootError">Failed to load page data. Please reload the page. If opening locally, you need to open via a local server.</span>
                 </div>
+            </div>
+
+            <!-- Case lessons entry (ケースで学ぶ): filled by js/caseLessonsUi.js -->
+            <div id="lessonsEntry" class="lsn-entry" hidden></div>
+            <!-- Architecture Dojo entry (js/dojoUi.js) -->
+            <div id="dojoEntry" class="dojo-entry">
+                <div class="dojo-entry__art" aria-hidden="true"></div>
+                <div class="dojo-entry__body">
+                    <div class="dojo-entry__head">
+                        <h2 class="dojo-entry__title" data-i18n="dojo.entry.title">Architecture Dojo</h2>
+                        <span class="dojo-entry__badge" data-i18n="dojo.entry.badge">No API key needed</span>
+                    </div>
+                    <p class="dojo-entry__pitch" data-i18n="dojo.entry.pitch">Assemble an architecture, press Start, and see whether your design survives an AZ outage or a traffic surge.</p>
+                    <p id="dojoEntryStatus" class="dojo-entry__status"></p>
+                </div>
+                <button type="button" id="dojoEntryBtn" class="dojo-entry__btn"><span data-i18n="dojo.entry.cta">Enter the dojo</span></button>
             </div>
 
             <!-- Domain Tabs -->
@@ -1790,6 +1661,18 @@
                         <div class="mt-1.5 text-[10px] text-emerald-600 font-bold" id="smartReviewCount"></div>
                     </div>
                 </div>
+                <!-- How to generate a practice exam: shown for "mock" when the Gemini Batch API is usable -->
+                <fieldset id="quizMockStartOptions" class="hidden mt-3 rounded-lg border border-indigo-200 bg-indigo-50 p-3">
+                    <legend class="px-1 text-xs font-bold text-gray-700" data-i18n="quiz.mockStart.title">How to generate the practice exam</legend>
+                    <label class="flex items-start gap-2 text-xs text-gray-700 cursor-pointer">
+                        <input type="radio" name="quizMockStart" value="now" checked class="mt-0.5">
+                        <span><span class="font-bold" data-i18n="quiz.mockStart.now">Start right away</span><br><span class="text-gray-500" data-i18n="quiz.mockStart.nowDesc">Starts as soon as the first question is ready; the rest is generated while you answer. Keep this tab open.</span></span>
+                    </label>
+                    <label class="flex items-start gap-2 text-xs text-gray-700 cursor-pointer mt-2">
+                        <input type="radio" name="quizMockStart" value="batch" class="mt-0.5">
+                        <span><span class="font-bold" data-i18n="quiz.mockStart.batch">Generate in the background</span><br><span class="text-gray-500" data-i18n="quiz.mockStart.batchDesc">All questions are generated with the Gemini Batch API (lower API cost). It takes several minutes to tens of minutes, continues even if you close the tab, and you are notified when it is ready.</span></span>
+                    </label>
+                </fieldset>
             </div>
             <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-xl flex justify-between gap-2">
                 <button id="quizModeSetsBtn" type="button" class="px-4 py-2 bg-white hover:bg-gray-50 text-indigo-700 border border-indigo-200 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
@@ -1827,19 +1710,6 @@
 
                 <!-- Quiz Interactive Area (hidden until quiz mode) -->
                 <div id="quizArea" class="hidden">
-                    <!-- Pre-generation overlay (for speed/mock) -->
-                    <div id="quizPregenOverlay" class="hidden">
-                        <div class="text-center py-8">
-                            <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600 mx-auto mb-4"></div>
-                            <p class="text-gray-700 font-bold text-sm mb-2" data-i18n="quiz.generating">Generating questions...</p>
-                            <p id="quizPregenStatus" class="text-gray-500 text-xs mb-4">0 / 10</p>
-                            <div class="quiz-pregen-bar max-w-xs mx-auto">
-                                <div id="quizPregenFill" class="quiz-pregen-fill" style="width: 0%"></div>
-                            </div>
-                            <p class="text-gray-400 text-xs mt-3" data-i18n="quiz.generatingSubtext">The quiz will start once all questions are generated</p>
-                        </div>
-                    </div>
-
                     <!-- Partial-generation notice (survives overlay teardown; shown when fewer questions were generated than requested) -->
                     <div id="quizPartialNotice" class="hidden mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 flex items-start gap-2">
                         <i class="fas fa-exclamation-triangle mt-0.5 flex-shrink-0"></i>
@@ -1848,9 +1718,13 @@
 
                     <!-- Timer + Progress header -->
                     <div id="quizComboBar" class="flex items-center justify-between mb-4">
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
                             <span id="quizModeLabel" class="text-xs font-bold text-gray-500 uppercase">Quiz</span>
                             <span id="quizSessionProgress" class="text-xs text-gray-400"></span>
+                            <!-- Shown while later questions are still being generated in the background -->
+                            <span id="quizGenStatus" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-bold">
+                                <i class="fas fa-circle-notch fa-spin"></i> <span id="quizGenStatusText"></span>
+                            </span>
                         </div>
                         <div class="flex items-center gap-3">
                             <div id="quizTimerDisplay" class="hidden flex items-center gap-1.5">
@@ -1873,6 +1747,21 @@
                         </div>
                     </div>
 
+                    <!-- Generation overlay: shown until the first question is ready, and again — in the
+                         place of the question, under the timer / progress header — whenever the learner
+                         is ahead of the generator (5 questions / speed / mock) -->
+                    <div id="quizPregenOverlay" class="hidden" role="status" aria-live="polite">
+                        <div class="text-center py-8">
+                            <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600 mx-auto mb-4"></div>
+                            <p id="quizPregenTitle" class="text-gray-700 font-bold text-sm mb-2" data-i18n="quiz.preparingFirst">Preparing the first question...</p>
+                            <p id="quizPregenStatus" class="text-gray-500 text-xs mb-4">0 / 10</p>
+                            <div class="quiz-pregen-bar max-w-xs mx-auto">
+                                <div id="quizPregenFill" class="quiz-pregen-fill" style="width: 0%"></div>
+                            </div>
+                            <p id="quizPregenSubtext" class="text-gray-400 text-xs mt-3" data-i18n="quiz.preparingFirstSubtext">You can start as soon as the first question is ready. The rest is generated while you answer.</p>
+                        </div>
+                    </div>
+
                     <div id="quizQuestion" class="text-gray-800 font-medium text-base mb-5 leading-relaxed"></div>
 
                     <div id="quizChoices" class="space-y-2.5 mb-4">
@@ -1889,6 +1778,9 @@
                         </div>
                         <div id="quizExplanation" class="text-sm text-gray-700 ai-response-area bg-gray-50 rounded-lg p-4 border border-gray-200"></div>
                     </div>
+                    <!-- Feedback pulse: per-question report flag, shown with the explanation (js/pulseUi.js).
+                         A sibling of #quizResult so the live region is not re-announced when it changes. -->
+                    <div id="pulseQuestionReport" class="pulse-flag-row" hidden></div>
 
                     <!-- Session Summary (hidden until session ends) -->
                     <div id="quizSummary" class="hidden" role="status" aria-live="polite" aria-atomic="true">
@@ -1951,6 +1843,22 @@
                             </button>
                         </div>
                     </div>
+                    <!-- Feedback pulse: one-tap reaction to the finished set (js/pulseUi.js). A sibling of
+                         #quizSummary so its live region is not re-announced on every tap. -->
+                    <section id="pulseSessionReaction" class="pulse-card" aria-labelledby="pulseSessionTitle" hidden>
+                        <div class="pulse-card__head">
+                            <h4 id="pulseSessionTitle" class="pulse-card__title" data-i18n="pulse.session.title">How were these questions?</h4>
+                            <p class="pulse-card__hint" data-i18n="pulse.session.hint">One tap sends it. Anonymous.</p>
+                        </div>
+                        <div id="pulseSessionFaces" class="pulse-faces" role="group" aria-labelledby="pulseSessionTitle"></div>
+                        <div id="pulseSessionFollowup" class="pulse-followup" hidden>
+                            <p id="pulseSessionThanks" class="pulse-thanks" role="status" aria-live="polite"></p>
+                            <p id="pulseSessionChipsTitle" class="pulse-label"></p>
+                            <div id="pulseSessionChips" class="pulse-chips" role="group" aria-labelledby="pulseSessionChipsTitle"></div>
+                            <p id="pulseSessionErrorHint" class="pulse-note pulse-note--hint" hidden data-i18n="pulse.session.errorHint">To get a wrong question fixed, use "Report this question" in the explanations list.</p>
+                            <div id="pulseSessionNote"></div>
+                        </div>
+                    </section>
                 </div>
             </div>
             <!-- flex-wrap so nothing is cut off on narrow screens (#165) -->
@@ -2034,6 +1942,9 @@
                         <i class="fas fa-info-circle mr-1"></i>
                         This is a local reminder shown while the app is open. Push notifications while the app is closed require a server and are not available.
                     </p>
+                    <!-- Daily calendar reminder (.ics / Google Calendar): works while the app is closed,
+                         no server needed. Rendered by js/dailyHub.js. -->
+                    <div id="dailyCalendarSettings" class="mt-3"></div>
                 </div>
 
                 <hr class="border-gray-200">
@@ -2228,7 +2139,7 @@
             </div>
             <div class="p-6">
                 <p class="text-sm text-gray-600 mb-4" data-i18n="userModal.description">
-                    Please register a username to save your study progress. The name will be displayed on the dashboard and posts.
+                    This name appears on your dashboard, shared posts and the leaderboard. You can keep studying without one.
                 </p>
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-bold mb-2" for="userNameInput" data-i18n="userModal.label">Username</label>
@@ -2240,67 +2151,6 @@
             <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-xl flex justify-end gap-2">
                 <button id="userNameSaveBtn" type="button" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors" data-i18n="common.save">
                     Save
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Feedback Modal -->
-    <div id="feedbackModal" class="modal">
-        <div class="modal-content" style="max-width: 520px;">
-            <div class="flex justify-between items-center p-4 border-b border-gray-100 bg-gray-50 rounded-t-xl">
-                <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
-                    <i class="fas fa-paper-plane text-teal-500"></i> <span data-i18n="feedbackModal.title">Feedback</span>
-                </h3>
-                <button type="button" data-close-modal="feedbackModal" class="text-gray-400 hover:text-gray-600 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
-                    <i class="fas fa-times text-xl"></i>
-                </button>
-            </div>
-            <div class="p-6">
-                <p class="text-sm text-gray-600 mb-4" data-i18n="feedbackModal.description">
-                    Please share your opinions and requests for improving this app. Submissions (including images) are made public, so please don't include personal information or API keys.
-                </p>
-                <div class="mb-4">
-                    <label class="block text-gray-700 text-sm font-bold mb-2" for="feedbackCategorySelect" data-i18n="feedbackModal.categoryLabel">Category</label>
-                    <select id="feedbackCategorySelect" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline bg-white">
-                        <option value="general" data-i18n="feedbackModal.categories.general">General</option>
-                        <option value="resource_request" data-i18n="feedbackModal.categories.resources">Add study resources (BlackBelt, official docs, etc.)</option>
-                        <option value="feature_request" data-i18n="feedbackModal.categories.feature">Feature request</option>
-                        <option value="bug_report" data-i18n="feedbackModal.categories.bug">Bug report</option>
-                        <option value="ai_quality" data-i18n="feedbackModal.categories.aiQuality">AI quality</option>
-                        <option value="ui_ux" data-i18n="feedbackModal.categories.ui">UI / Usability</option>
-                        <option value="other" data-i18n="feedbackModal.categories.other">Other</option>
-                    </select>
-                </div>
-                <div class="mb-4">
-                    <label class="block text-gray-700 text-sm font-bold mb-2" for="feedbackTextarea" data-i18n="feedbackModal.contentLabel">Feedback</label>
-                    <textarea id="feedbackTextarea" rows="5" maxlength="1000" placeholder="Please describe improvements or features you'd like within 1000 characters." data-i18n-placeholder="feedbackModal.contentPlaceholder" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline resize-y"></textarea>
-                    <div class="flex justify-end mt-1">
-                        <span id="feedbackCharCount" class="text-xs text-gray-400">0 / 1000</span>
-                    </div>
-                </div>
-                <div class="mb-4">
-                    <label class="block text-gray-700 text-sm font-bold mb-2" data-i18n="feedbackModal.imageLabel">Images (optional)</label>
-                    <input type="file" id="feedbackImageInput" accept="image/*" multiple class="hidden">
-                    <button type="button" id="feedbackImageTrigger" class="w-full border-2 border-dashed border-gray-300 hover:border-teal-400 rounded-lg py-4 px-3 text-sm text-gray-500 hover:text-teal-600 transition-colors flex items-center justify-center gap-2 focus:outline-none focus:border-teal-400">
-                        <i class="fas fa-image"></i> <span data-i18n="feedbackModal.imageAdd">Add images (click, or paste / drop here)</span>
-                    </button>
-                    <div id="feedbackImagePreview" class="flex flex-wrap gap-2 mt-2"></div>
-                    <p class="text-xs text-gray-500 mt-2" data-i18n="feedbackModal.imageHelp">Up to 3 images are sent along with your feedback (they are resized on your device first, and metadata such as location is removed).</p>
-                </div>
-                <!-- Honeypot for the feedback backend (#162): hidden from people, filled by naive bots. -->
-                <input type="text" id="feedbackWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden">
-                <div id="feedbackMessage" class="text-sm mb-4 hidden"></div>
-            </div>
-            <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-xl flex justify-end gap-2">
-                <button type="button" data-close-modal="feedbackModal" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-sm font-medium transition-colors mr-auto" data-i18n="common.cancel">
-                    Cancel
-                </button>
-                <button id="feedbackCopyBtn" type="button" class="hidden px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
-                    <i class="fas fa-copy"></i> <span data-i18n="feedbackModal.copyText">Copy text</span>
-                </button>
-                <button id="feedbackSubmitBtn" type="button" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
-                    <i class="fas fa-paper-plane"></i> <span data-i18n="feedbackModal.submit">Send</span>
                 </button>
             </div>
         </div>
@@ -2382,12 +2232,162 @@
         </div>
     </div>
 
+    <!-- Feedback pulse: report a question (js/pulseUi.js). Opened from the explanation, the summary list
+         and the history review, so it must come after those dialogs in the DOM (the last open .modal is on top). -->
+    <div id="pulseReportModal" class="modal" data-backdrop-close="true">
+        <div class="modal-content" style="max-width: 520px;">
+            <div class="flex justify-between items-center p-4 border-b border-gray-100 bg-gray-50 rounded-t-xl">
+                <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fas fa-flag text-teal-500"></i> <span data-i18n="pulse.report.title">Report this question</span>
+                </h3>
+                <button type="button" data-close-modal="pulseReportModal" class="text-gray-400 hover:text-gray-600 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-5 pulse">
+                <div class="pulse-quote">
+                    <div class="pulse-quote__label" data-i18n="pulse.report.questionLabel">Question</div>
+                    <div id="pulseReportQuestion" class="pulse-quote__text"></div>
+                </div>
+                <p id="pulseReportLead" class="pulse-label" data-i18n="pulse.report.lead">What is wrong with it? One tap sends the report.</p>
+                <div id="pulseReportReasons" class="pulse-reasons" role="group" aria-labelledby="pulseReportLead"></div>
+                <p class="pulse-note" data-i18n="pulse.report.includes">The report includes this question's text, choices and marked answer, plus the exam and mode. Your name is not sent.</p>
+                <div id="pulseReportFollowup" class="pulse-followup" hidden>
+                    <p id="pulseReportThanks" class="pulse-thanks" role="status" aria-live="polite"></p>
+                    <div id="pulseReportNote"></div>
+                    <button id="pulseReportFullBtn" type="button" class="pulse-link" data-i18n="pulse.report.withImage">Write more and attach a screenshot</button>
+                </div>
+            </div>
+            <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-xl flex justify-end gap-2">
+                <button type="button" data-close-modal="pulseReportModal" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-sm font-medium transition-colors" data-i18n="common.close">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback pulse: "improved thanks to your feedback" changelog + feature vote (js/pulseUi.js) -->
+    <div id="pulseHubModal" class="modal" data-backdrop-close="true">
+        <div class="modal-content" style="max-width: 560px;">
+            <div class="flex justify-between items-center p-4 border-b border-gray-100 bg-gray-50 rounded-t-xl">
+                <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fas fa-seedling text-teal-500"></i> <span data-i18n="pulse.hub.title">Improved thanks to your feedback</span>
+                </h3>
+                <button type="button" data-close-modal="pulseHubModal" class="text-gray-400 hover:text-gray-600 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-5 pulse">
+                <p class="pulse-lead" data-i18n="pulse.hub.lead">Your feedback really does change this site. Here is what has been improved recently.</p>
+                <ol id="pulseChangelogList" class="pulse-changelog"></ol>
+                <button id="pulseChangelogMore" type="button" class="pulse-link" hidden></button>
+                <section class="pulse-card pulse-hub-section" aria-labelledby="pulseHubPollTitle">
+                    <div class="pulse-card__head">
+                        <h4 id="pulseHubPollTitle" class="pulse-card__title" data-i18n="pulse.poll.title">What should we build next?</h4>
+                        <p class="pulse-card__hint" data-i18n="pulse.poll.hint">One tap to vote. You can change it later.</p>
+                    </div>
+                    <div id="pulseHubPoll"></div>
+                </section>
+            </div>
+            <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-xl flex flex-wrap justify-between items-center gap-2">
+                <span class="text-xs text-gray-600" data-i18n="pulse.hub.ctaLead">Noticed something? Even one line helps.</span>
+                <button id="pulseHubFeedbackBtn" type="button" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                    <i class="fas fa-paper-plane"></i> <span data-i18n="dashboard.feedback">Send Feedback</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Modal -->
+    <!-- Placed after the dialogs it can be opened from (quiz, history, report, hub): the last open .modal is on top. -->
+    <div id="feedbackModal" class="modal">
+        <div class="modal-content" style="max-width: 520px;">
+            <div class="flex justify-between items-center p-4 border-b border-gray-100 bg-gray-50 rounded-t-xl">
+                <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fas fa-paper-plane text-teal-500"></i> <span data-i18n="feedbackModal.title">Feedback</span>
+                </h3>
+                <button type="button" data-close-modal="feedbackModal" class="text-gray-400 hover:text-gray-600 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-6 pulse">
+                <p class="text-sm text-gray-600 mb-4" data-pulse-form-only data-i18n="feedbackModal.description">
+                    Even one line is welcome. We use what you send to improve the site, and list what we were able to act on under "Improved thanks to your feedback".
+                </p>
+                <!-- Context attached by the caller (e.g. a question report); sent together with the text. -->
+                <div id="feedbackContext" class="pulse-quote" data-pulse-form-only hidden>
+                    <div class="pulse-quote__label" data-i18n="pulse.form.contextLabel">Sent with your message</div>
+                    <div id="feedbackContextText" class="pulse-quote__text"></div>
+                </div>
+                <div class="mb-4" data-pulse-form-only>
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="feedbackTextarea" data-i18n="feedbackModal.contentLabel">Feedback</label>
+                    <textarea id="feedbackTextarea" rows="4" maxlength="1000" placeholder="What would you like improved or added?" data-i18n-placeholder="feedbackModal.contentPlaceholder" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline resize-y"></textarea>
+                    <div class="flex justify-between items-start gap-3 mt-1">
+                        <span class="text-xs text-gray-600" data-i18n="pulse.form.publicNote">What you send (including images) becomes public. Do not include personal information or API keys.</span>
+                        <span id="feedbackCharCount" class="text-xs text-gray-400 flex-shrink-0">0 / 1000</span>
+                    </div>
+                </div>
+                <div class="mb-4" data-pulse-form-only>
+                    <div id="feedbackMoodLabel" class="block text-gray-700 text-sm font-bold mb-2" data-i18n="pulse.form.moodLabel">How do you feel about the site right now? (optional, one tap)</div>
+                    <div id="feedbackMood" class="pulse-faces pulse-faces--compact" role="group" aria-labelledby="feedbackMoodLabel"></div>
+                </div>
+                <div class="mb-4" data-pulse-form-only>
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="feedbackCategorySelect" data-i18n="feedbackModal.categoryLabel">Category (optional)</label>
+                    <select id="feedbackCategorySelect" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline bg-white">
+                        <option value="general" data-i18n="feedbackModal.categories.general">General</option>
+                        <option value="resource_request" data-i18n="feedbackModal.categories.resources">Add study resources (BlackBelt, official docs, etc.)</option>
+                        <option value="feature_request" data-i18n="feedbackModal.categories.feature">Feature request</option>
+                        <option value="bug_report" data-i18n="feedbackModal.categories.bug">Bug report</option>
+                        <option value="ai_quality" data-i18n="feedbackModal.categories.aiQuality">AI quality</option>
+                        <option value="ui_ux" data-i18n="feedbackModal.categories.ui">UI / Usability</option>
+                        <option value="other" data-i18n="feedbackModal.categories.other">Other</option>
+                    </select>
+                </div>
+                <div class="mb-4" data-pulse-form-only>
+                    <label class="block text-gray-700 text-sm font-bold mb-2" data-i18n="feedbackModal.imageLabel">Images (optional)</label>
+                    <input type="file" id="feedbackImageInput" accept="image/*" multiple class="hidden">
+                    <button type="button" id="feedbackImageTrigger" class="w-full border-2 border-dashed border-gray-300 hover:border-teal-400 rounded-lg py-3 px-3 text-sm text-gray-500 hover:text-teal-600 transition-colors flex items-center justify-center gap-2 focus:outline-none focus:border-teal-400">
+                        <i class="fas fa-image"></i> <span data-i18n="feedbackModal.imageAdd">Add images (click, or paste / drop here)</span>
+                    </button>
+                    <div id="feedbackImagePreview" class="flex flex-wrap gap-2 mt-2"></div>
+                    <p class="text-xs text-gray-500 mt-2" data-i18n="feedbackModal.imageHelp">Up to 3 images are sent along with your feedback (they are resized on your device first, and metadata such as location is removed).</p>
+                </div>
+                <!-- Honeypot for the feedback backend (#162): hidden from people, filled by naive bots. -->
+                <input type="text" id="feedbackWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden">
+                <div id="feedbackMessage" class="text-sm mb-4 hidden"></div>
+                <!-- Shown after a successful send: what happens next (js/pulseUi.js). -->
+                <div id="feedbackThanks" class="pulse-thanks-panel" data-pulse-sent-only role="group" aria-labelledby="feedbackMessage" tabindex="-1">
+                    <p id="feedbackThanksNext" class="pulse-thanks-panel__text"></p>
+                    <p id="feedbackThanksXp" class="pulse-xp" hidden></p>
+                    <div>
+                        <button id="feedbackThanksHubBtn" type="button" class="pulse-link" data-i18n="pulse.form.seeChanges">See what has changed so far</button>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-xl flex justify-end gap-2">
+                <button type="button" data-close-modal="feedbackModal" data-pulse-form-only class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-sm font-medium transition-colors mr-auto" data-i18n="common.cancel">
+                    Cancel
+                </button>
+                <button id="feedbackCopyBtn" type="button" class="hidden px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                    <i class="fas fa-copy"></i> <span data-i18n="feedbackModal.copyText">Copy text</span>
+                </button>
+                <button id="feedbackSubmitBtn" type="button" data-pulse-form-only class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                    <i class="fas fa-paper-plane"></i> <span data-i18n="feedbackModal.submit">Send</span>
+                </button>
+                <button type="button" data-close-modal="feedbackModal" data-pulse-sent-only class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-sm font-medium transition-colors" data-i18n="common.close">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Milestone Toast (fixed) -->
     <div id="milestoneToast" class="hidden fixed top-4 right-4 z-[1100] max-w-sm" role="status" aria-live="polite" aria-atomic="true">
         <div class="bg-white border border-orange-200 shadow-lg rounded-xl p-4">
             <div class="flex items-start gap-3">
-                <div class="w-9 h-9 rounded-full bg-orange-100 text-orange-700 flex items-center justify-center flex-shrink-0">
-                    <i class="fas fa-trophy"></i>
+                <div class="mascot-toast" aria-hidden="true">
+                    <span class="mascot-slot" data-mascot="cheer" data-mascot-size="52" data-mascot-animate="true"></span>
+                    <span class="mascot-toast__badge bg-orange-100 text-orange-700"><i class="fas fa-trophy"></i></span>
                 </div>
                 <div class="flex-1">
                     <div class="text-sm font-bold text-gray-900" data-i18n="milestones.unlocked">Title Unlocked!</div>
@@ -2417,19 +2417,35 @@
                         <button id="feedbackNudgeDismissBtn" type="button" class="text-xs font-medium text-gray-500 hover:text-gray-700 px-2 py-1.5" data-i18n="feedbackNudge.dismiss">Not now</button>
                     </div>
                 </div>
-                <button id="feedbackNudgeCloseBtn" type="button" class="text-gray-400 hover:text-gray-600" aria-label="閉じる">
+                <button id="feedbackNudgeCloseBtn" type="button" class="text-gray-400 hover:text-gray-600" aria-label="閉じる" data-i18n-aria="common.close">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
         </div>
     </div>
 
+    <!-- Feedback pulse: one unsolicited question at a time (recommend score / feature vote), gated by
+         shouldAskNow() in js/pulse.js. Same corner as the feedback nudge; never shown over a dialog or quiz. -->
+    <section id="pulsePromptCard" class="pulse-prompt" aria-labelledby="pulsePromptTitle" hidden>
+        <div class="pulse-prompt__head">
+            <div>
+                <h3 id="pulsePromptTitle" class="pulse-card__title"></h3>
+                <p id="pulsePromptHint" class="pulse-card__hint"></p>
+            </div>
+            <button id="pulsePromptClose" type="button" class="pulse-icon-btn" aria-label="Close" data-i18n-aria="common.close">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+            </button>
+        </div>
+        <div id="pulsePromptBody"></div>
+    </section>
+
     <!-- Streak Milestone Toast (fixed, dedicated so it never clobbers the XP milestone toast) -->
     <div id="streakMilestoneToast" class="hidden fixed top-24 right-4 z-[1100] max-w-sm" role="status" aria-live="polite" aria-atomic="true">
         <div class="bg-white border border-orange-200 shadow-lg rounded-xl p-4">
             <div class="flex items-start gap-3">
-                <div class="w-9 h-9 rounded-full bg-orange-100 text-orange-700 flex items-center justify-center flex-shrink-0">
-                    <i class="fas fa-fire"></i>
+                <div class="mascot-toast" aria-hidden="true">
+                    <span class="mascot-slot" data-mascot="cheer" data-mascot-size="52" data-mascot-animate="true"></span>
+                    <span class="mascot-toast__badge bg-orange-100 text-orange-700"><i class="fas fa-fire"></i></span>
                 </div>
                 <div class="flex-1">
                     <div class="text-sm font-bold text-gray-900" data-i18n="dashboard.streak.milestoneToastTitle">Streak Milestone!</div>
@@ -2446,8 +2462,9 @@
     <div id="missionToast" class="hidden fixed top-44 right-4 z-[1100] max-w-sm" role="status" aria-live="polite" aria-atomic="true">
         <div class="bg-white border border-indigo-200 shadow-lg rounded-xl p-4">
             <div class="flex items-start gap-3">
-                <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center flex-shrink-0">
-                    <i class="fas fa-flag-checkered"></i>
+                <div class="mascot-toast" aria-hidden="true">
+                    <span class="mascot-slot" data-mascot="happy" data-mascot-size="52" data-mascot-animate="true"></span>
+                    <span class="mascot-toast__badge bg-indigo-100 text-indigo-700"><i class="fas fa-flag-checkered"></i></span>
                 </div>
                 <div class="flex-1">
                     <div class="text-sm font-bold text-gray-900" data-i18n="dashboard.missions.toastTitle">Mission Complete!</div>
