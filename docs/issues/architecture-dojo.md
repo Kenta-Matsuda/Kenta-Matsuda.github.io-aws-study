@@ -15,12 +15,27 @@ AWS アカウントも API キーも使わず、ブラウザーの中だけで�
 | エンジン（`js/dojoEngine.js`） | 実装済み。純粋関数のみ（DOM・i18n に依存しない） |
 | 進捗・XP・今日の道場（`js/dojoProgress.js`） | 実装済み |
 | UI（`js/dojoUi.js` / `assets/dojo.css`） | 実装済み（選択画面・構成図・選択シート・シミュレーション・結果画面） |
-| シナリオ（`js/data/dojo-scenarios.js`） | **1 本のみ**（`ha-web`：止まらない 3 層 Web アプリ） |
+| シナリオ（`js/data/dojo-scenarios.js`） | **5 本**（下の一覧） |
 | テスト（`tests/architecture-dojo.spec.mjs`） | 実装済み（データ検証・総当たり・UI） |
 
-当初の目標は 8 本以上でしたが、正確さの確認（AWS ドキュメントとの照合）を優先した結果、公開できる品質に達したのは 1 本です。
-残りは下の「追加予定のシナリオ」に設計メモを残しています。エンジンと UI は複数シナリオを前提に作ってあるので、
-データを追加するだけで選択画面・今日の道場・テストに反映されます。
+| 結果のシェア | 実装済み。星 3 つのとき、専用のシェアカード（シナリオ名・星・マスコット）と投稿文を出します |
+
+### 収録しているシナリオ
+
+| ID | 題名 | レベル | 主な論点 |
+| --- | --- | --- | --- |
+| `static-global` | 世界中に速く届ける静的サイト | 基礎 | CloudFront とオリジンアクセスコントロール、ファイル名のバージョニング、S3 Transfer Acceleration との違い |
+| `ha-web` | 止まらない 3 層 Web アプリ | アソシエイト | マルチ AZ、Auto Scaling、セッションの外出し、リードレプリカとの違い |
+| `serverless-api` | 使われた分だけ払う API | アソシエイト | Lambda・API Gateway・DynamoDB オンデマンド、アイドル時の固定費 |
+| `async-orders` | 注文を 1 件も失わない受付 | アソシエイト | SQS による疎結合、可視性タイムアウト、デッドレターキュー、SNS との違い |
+| `read-heavy` | 読み取りが集中する商品ページ | アソシエイト | ElastiCache のキャッシュ戦略、リードレプリカ、マルチ AZ のスタンバイは読み取り不可、DAX は DynamoDB 専用 |
+
+当初の目標は 8 本以上でした。残り 3 本は下の「追加予定のシナリオ」に設計メモを残しています。エンジンと UI は
+複数シナリオを前提に作ってあるので、データを追加するだけで選択画面・今日の道場・テストに反映されます。
+
+5 本とも `validateScenario` の総当たり検証（星 3 つの組み合わせがあること、落とし穴が実際に要件を落とすことなど）を
+通っています。`learnMore` のリンク 34 本は、2026-12-25 に転送後の URL とページタイトルまで確認しました。
+**シナリオの文言（「なぜ」の説明）を人が読んで確認する作業は、`ha-web` 以外はまだ終わっていません。**
 
 ## 遊び方と報酬
 
@@ -161,10 +176,6 @@ AWS について誤ったことを教えるくらいなら、書かないほう�
 
 | ID | 題材 | 主な論点 |
 | --- | --- | --- |
-| `static-global` | 世界に配信する静的サイト | CloudFront とオリジンアクセスコントロール、ファイル名のバージョニング、S3 Transfer Acceleration との違い |
-| `serverless-api` | 使われた分だけ払う API | Lambda・API Gateway・DynamoDB オンデマンド、アイドル時の固定費、プロビジョンド容量のスロットリング |
-| `async-orders` | 注文を失わない受付 | SQS による疎結合、可視性タイムアウト、デッドレターキュー、SNS との違い |
-| `read-heavy` | 読み取りが集中する商品ページ | ElastiCache のキャッシュ戦略、リードレプリカ、マルチ AZ のスタンバイは読み取り不可、DAX は DynamoDB 専用 |
 | `dr-strategy` | リージョン障害に備える | バックアップ & リストア／パイロットライト／ウォームスタンバイ／マルチサイト、Route 53 フェイルオーバー、Elastic IP はリージョン固有 |
 | `hybrid-network` | オンプレミスとつなぐ | Direct Connect と Site-to-Site VPN、VPC ピアリングは推移的でない、Transit Gateway |
 | `secure-web` | 攻撃されても守る Web アプリ | AWS WAF と Shield の役割、Session Manager、Secrets Manager、ユーザーデータに秘密情報を置かない |
@@ -176,6 +187,6 @@ AWS について誤ったことを教えるくらいなら、書かないほう�
 | 初期化 | `initDojo({ getExam, openModal, closeModal, onXp, celebrate })`（`js/ui.js` から 1 回呼ぶ） |
 | 開く | `openDojo({ scenarioId? })`、または `window.dispatchEvent(new CustomEvent('asn:open-dojo', { detail: { scenarioId } }))` |
 | 今日の道場 | `getDojoOfTheDay(now)` / `getDojoSummary(now)`（`js/dojoProgress.js`。UI を読み込まずに使えます） |
-| 共有 | ★3 のとき「共有」ボタンが `asn:share-request`（`detail: { type: 'result', data: { kind: 'dojo', scenarioTitle, stars } }`）を発火します。受け手がいなければ何も起きません |
+| 共有 | ★3 のとき「共有」ボタンが `asn:share-request`（`detail: { type: 'result', data: { kind: 'dojo', scenarioTitle, stars } }`）を発火します。シェアカード（`js/shareCard.js` の `buildDojoResult` / `paintDojo`）が、模擬問題の結果とは別のカードと投稿文を出します |
 | 計測 | `dojo_open` / `dojo_run`（`scenario_id`） / `dojo_complete`（`scenario_id`, `stars`） |
 | テスト用 | `?dojoSpeed=N`（1〜400）でシミュレーションの時間を短縮します |
