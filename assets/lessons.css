@@ -511,6 +511,14 @@ html.dark .lsn-task-btn {
   color: inherit;
 }
 
+/* In the player the notice sits on the reading column, not across the sheet. */
+.lsn-player > .lsn-notice {
+  max-width: 38rem;
+  margin-right: auto;
+  margin-left: auto;
+  margin-bottom: 0.9rem;
+}
+
 .lsn-label {
   display: flex;
   align-items: center;
