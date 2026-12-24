@@ -19,8 +19,10 @@ test.describe('growth analytics contract', () => {
 
   test('allows only documented events and primitive, non-PII parameters', () => {
     expect(Object.keys(ANALYTICS_EVENTS).sort()).toEqual([
-      'calendar_reminder_add', 'daily_bonus_claim', 'daily_question_answered', 'daily_ritual_complete',
-      'exam_view', 'question_answered', 'quiz_complete', 'quiz_start', 'resource_open', 'share_click',
+      'calendar_reminder_add', 'daily_bonus_claim', 'daily_question_answered',
+      'daily_ritual_complete', 'exam_view', 'lesson_item_answered', 'lesson_open',
+      'lesson_session_complete', 'question_answered', 'quiz_complete', 'quiz_start',
+      'resource_open', 'share_click', 'share_complete', 'share_open', 'share_prompt',
     ]);
     expect(sanitizeEventParams('question_answered', {
       exam_id: 'clf-c02', mode: 'single', is_correct: true, question: 'secret text', user_answer: 2,

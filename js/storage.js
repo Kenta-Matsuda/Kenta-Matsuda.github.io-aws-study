@@ -16,6 +16,7 @@ const EXAM_DATE_STORAGE_KEY = 'asn_exam_date_v1'; // map examId -> { date: 'YYYY
 
 const STUDY_STATE_STORAGE_KEY = 'asn_study_state_v1';
 const MISSIONS_STORAGE_KEY = 'asn_missions_v1'; // local daily/weekly/monthly mission progress (issue #193)
+const LESSONS_STORAGE_KEY = 'asn_lessons_v1'; // ケースで学ぶ progress (js/caseLessons.js LESSON_STORAGE_KEY)
 
 export function resetAppStorage() {
   // Avoid localStorage.clear() to not wipe unrelated data.
@@ -28,6 +29,8 @@ export function resetAppStorage() {
   localStorage.removeItem(EXAM_DATE_STORAGE_KEY);
   localStorage.removeItem(STUDY_STATE_STORAGE_KEY);
   localStorage.removeItem(MISSIONS_STORAGE_KEY);
+  localStorage.removeItem(LESSONS_STORAGE_KEY);
+  localStorage.removeItem('asn_share_v1'); // share counts / daily share bonus (js/shareLogic.js)
   localStorage.removeItem(DAILY_STORAGE_KEY);
   try { localStorage.removeItem('gemini_batch_unavailable'); } catch { /* ignore */ }
 }
