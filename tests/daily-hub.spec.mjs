@@ -773,7 +773,7 @@ test.describe('daily hub – in the page [browser]', () => {
       storage: {
         asn_study_state_v1: {
           schemaVersion: 2,
-          profile: { name: 'matsu' },
+          profile: { name: 'ナビ太郎' },
           xp: {
             total: 1240,
             // Sun 12-27 = 60 XP, Fri 80, Thu 45, Wed 30, Mon 55.
@@ -805,7 +805,7 @@ test.describe('daily hub – in the page [browser]', () => {
     });
 
     await expect(page.locator('#userModal')).toBeHidden();
-    await expect(page.locator('#dhGreeting')).toContainText('matsu');
+    await expect(page.locator('#dhGreeting')).toContainText('ナビ太郎');
     await expect(page.locator('#dhNameInvite')).toBeHidden();
     await expect(page.locator('#dhStreakCount')).toHaveText('4');
     // Day 7 of the stamp card is waiting.
@@ -851,6 +851,6 @@ test.describe('daily hub – in the page [browser]', () => {
     // The recap stays dismissed after a reload.
     await reloadHub(page);
     await expect(page.locator('#dhRecap')).toBeHidden();
-    await expect(page.locator('#dhGreeting')).toContainText('matsu');
+    await expect(page.locator('#dhGreeting')).toContainText('ナビ太郎');
   });
 });
