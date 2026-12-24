@@ -13,7 +13,7 @@ AWS は 2026-11-17 に Solutions Architect - Professional を **SAP-C02 から S
 | ファイル | 内容 |
 | --- | --- |
 | `js/data/sap-c03.js` | 試験データ `SAP_C03`（5 ドメイン・21 タスク・リソース 359 件） |
-| `js/data/cards/sap-c03.js` | ケースカード `CARDS_SAP_C03`（32 枚・165 ユニット） |
+| `js/data/cards/sap-c03.js` | ケースカード `CARDS_SAP_C03`（34 枚・177 ユニット） |
 | `js/data/migrations/sap-c02-to-sap-c03.js` | 旧 ID → 新 ID の移行マップ `MIGRATION_SAP_C02_TO_C03` |
 | `tests/exam-data-sap-c03.spec.mjs` | 上の 3 つを検査する spec（ブラウザ不要） |
 | `docs/issues/sap-c03-migration.md` | この文書 |
@@ -81,7 +81,7 @@ SAP-C02 は「誰のために設計するか」（組織・新規・既存・移
 - SAP-C02 第 2 分野タスク 1 から「アプリケーションのアップグレードパス」「AWS への委任」
 - SAP-C02 第 4 分野タスク 2 から「移行ツールのセキュリティ」
 
-比較ページは「ブループリントの文面から消えても、他のスキルに暗黙に含まれる場合があり、完全に範囲外とは限らない」と注記しています。タスク単位で消えたものはありません。
+比較ページは「ブループリントの文面から消えても、他のスキルに暗黙に含まれる場合があり、完全に範囲外とは限らない」と注記しています。比較ページが削除として挙げているのはこの 3 項目だけで、タスクごと削除されたものは挙げていません。
 
 ### 対象サービス一覧の変更
 
@@ -160,17 +160,19 @@ SAP-C02 のデータにあった 170 URL のうち 139 URL を引き継ぎ、31 
 
 ### カード（`js/data/cards/sap-c03.js`）
 
-- **引き継ぎ: 26 枚・134 ユニット。** SAP-C02 のケースカードを ID も本文もそのまま持ってきて、カードと判断ポイントの `tasks` だけをトピックで SAP-C03 のタスクへ付け替えました。**出典は読み直していない**ので、`verifiedAt` は採掘日の `2026-10-19` のままです。カード ID（`sap-case-…`）を変えていないので、保存済みの問題に記録された `unitId` はそのまま有効です。
-- **新規: 6 枚・31 ユニット。** SAP-C02 に相当する内容がなかったタスク 1.2 と 2.5 向けに、AWS の公式ページを取得して読み、採掘しました（`verifiedAt: '2026-12-25'`）。
+- **引き継ぎ: 26 枚・134 ユニット。** SAP-C02 のケースカードを ID も本文もそのまま持ってきて、カードと判断ポイントの `tasks` だけをトピックで SAP-C03 のタスクへ付け替えました。**出典は読み直していない**ので、`verifiedAt` は採掘日の `2026-10-19` のままです。カード ID（`sap-case-…`）と判断ポイントの ID（`d1` など）は変えていないので、問題に記録されるユニット ID（`カード ID#判断ポイント ID`）も SAP-C02 のときと同じです。
+- **新規: 8 枚・43 ユニット。** AWS の公式ページを取得して読み、採掘しました（`verifiedAt: '2026-12-25'`）。6 枚（31 ユニット）は SAP-C02 に相当する内容がなかったタスク 1.2 と 2.5 向け、2 枚（12 ユニット）は引き継いだカードだけでは在庫が薄かったタスク 5.3（2 ユニット）と 1.5（4 ユニット）の補充です。
 
 | 新規カード | 出典（AWS 公式） | 判断ポイント | タスク |
 | --- | --- | --- | --- |
-| `sap-case-rag-option-selection` | Prescriptive Guidance「Retrieval Augmented Generation options and architectures on AWS」 | 6 | 1.2（一部 1.5） |
+| `sap-case-rag-option-selection` | Prescriptive Guidance「Choosing a Retrieval Augmented Generation option on AWS」（Retrieval Augmented Generation options and architectures on AWS） | 6 | 1.2（一部 1.5） |
 | `sap-case-sagemaker-inference-options` | SageMaker AI「Inference options in Amazon SageMaker AI」 | 4 | 1.2 / 3.1 |
 | `sap-case-agentcore-agent-platform` | 「What is Amazon Bedrock AgentCore?」（Gateway / Policy のページも参照） | 5 | 1.2 / 2.5 / 5.3 |
 | `sap-case-bedrock-guardrails-enforcement` | 「Detect and filter harmful content by using Amazon Bedrock Guardrails」（IAM 条件キー / enforcements のページも参照） | 6 | 2.5 / 2.3 / 2.4 / 2.1 |
 | `sap-case-agentic-human-in-the-loop` | Well-Architected Agentic AI Lens「AGENTSEC04-BP02 Human-in-the-loop for critical decisions」 | 6 | 2.5 / 2.4 |
 | `sap-case-agentcore-identity-auth-patterns` | AgentCore Identity「Supported authentication patterns」 | 4 | 2.5 / 2.1 |
+| `sap-case-cloudwatch-multi-account-observability`（補充） | 「CloudWatch cross-account observability」（ログの集約ルール / クロスアカウントのサブスクリプション / クロスアカウント・クロスリージョンのコンソールのページも参照） | 6 | 5.3 / 2.3 |
+| `sap-case-database-service-selection`（補充） | AWS Decision Guide「Choosing an AWS database service」 | 6 | 1.5 / 3.4 / 4.1 |
 
 引き継いだカードで、`tasks` 以外に手を入れたのは次の 5 枚だけです。
 
@@ -188,9 +190,9 @@ SAP-C02 のデータにあった 170 URL のうち 139 URL を引き継ぎ、31 
 
 | 1.1 | 1.2 | 1.3 | 1.4 | 1.5 | 2.1 | 2.2 | 2.3 | 2.4 | 2.5 | 3.1 | 3.2 | 3.3 | 3.4 | 4.1 | 4.2 | 4.3 | 5.1 | 5.2 | 5.3 | 5.4 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 13 | 15 | 16 | 28 | 4 | 9 | 7 | 32 | 5 | 17 | 5 | 7 | 8 | 4 | 22 | 20 | 5 | 5 | 9 | 2 | 11 |
+| 13 | 15 | 16 | 28 | 10 | 9 | 7 | 34 | 5 | 17 | 5 | 7 | 8 | 6 | 23 | 20 | 5 | 5 | 9 | 8 | 11 |
 
-全 21 タスクをカバーし、合計 165 ユニットで必要数（75 問 × 1.5 = 113）を満たしています。ただし在庫は偏っていて、**5.3（オブザーバビリティ）は 2 ユニット、1.5（データ・ストレージ・データベース）と 3.4（ストレージとデータベースのコスト）は 4 ユニット**しかありません。75 問の模擬試験ではこれらのタスクで同じ判断ポイントが繰り返し出題されます。
+全 21 タスクをカバーし、合計 177 ユニットで必要数（75 問 × 1.5 = 113）を満たしています。ただし在庫は偏っていて、**2.4（コンプライアンス要件）・3.1（AWS 料金モデル）・4.3（事業の継続性と回復力）・5.1（Infrastructure as Code）は 5 ユニット、3.4（ストレージとデータベースのコスト）は 6 ユニット**しかありません。模擬試験を繰り返すと、これらのタスクでは同じ判断ポイントが出題されやすくなります。
 
 ### 移行マップ（`js/data/migrations/sap-c02-to-sap-c03.js`）
 
@@ -217,12 +219,14 @@ export const MIGRATION_SAP_C02_TO_C03 = {
 3. **`knowledge` / `knowledgeEn` とドメインの説明文。** 公式のスキルから拾ったキーワードの一覧で、公式の文言ではありません。`knowledge` / `knowledgeEn` は AI 検索のキーワード辞書（[#209](exam-guide-hyde-209.md)）にも使われます。
 4. **Skill Builder のリンク（ステップ 3 / 5）。** Skill Builder はどのパスでも 200 を返すため、リンク検査では実在を確認できません。認定ページのリンク先をそのまま使っていますが、ブラウザで開けることを確認してください。SAP-C03 の公式練習問題集の URL が分かれば、ステップ 5 に追加してください。
 5. **引き継いだカード 26 枚。** `tasks` の付け替えはトピックでの判断です（特に 2 つ目以降のタスクは「その判断ポイントがそのタスクの問題としても成り立つか」を確認してください）。出典は読み直していないため、内容は 2026-10-19 時点のものです。上の表で注記した 5 枚（Service Catalog、AWS Health、Application Discovery Service、Migration Evaluator、出典がリダイレクトされる CI/CD のカード）は、差し替えるか残すかの判断が必要です。
-6. **新規カード 6 枚。** 数値と仕様は取得日（2026-12-25）のページ記載です。特に次を確認してください。
+6. **新規カード 8 枚。** 数値と仕様は取得日（2026-12-25）のページ記載です。特に次を確認してください。
    - SageMaker AI の推論オプションのペイロードサイズ・処理時間の上限。
    - Amazon Bedrock ガードレールの強制（組織レベル / アカウントレベル、複数のガードレールの合成、Automated Reasoning ポリシーが使えないこと）。
    - AgentCore の各サービスの役割（ページの記載が更新されると不採用案の理由が変わります）。
    - RAG のカードは 2024-10-28 公開のガイドが出典で、対応データソースやベクトルデータベースの一覧は古い可能性があります（一覧の網羅性を問う問題には使わないよう `source.note` に記載）。同ガイドが挙げる Amazon Q Business と Amazon Kendra は SAP-C03 の対象サービス一覧にありません。
-7. **カードの在庫が薄いタスク（5.3、1.5、3.4 など）。** 追加の採掘が必要です。採掘の手順は `.kiro/agents/exam-content-maintainer.md` の「カード採掘」を参照してください。
+   - CloudWatch のカードの上限値（1 つのソースアカウントが共有できるモニタリングアカウントは 5 つまで、など）と、機能ごとの対応範囲（クロスアカウントオブザーバビリティはリージョン内、ログの集約ルールはルール作成後のログだけ、など）。
+   - データベース選定のカードは、不採用案の 1 つに Amazon Aurora DSQL を使っています。対象サービス一覧には Amazon Aurora という親の名前しか載っていないため、正解には使っていません。選択肢として出題してよいかを判断してください。
+7. **カードの在庫が薄いタスク（2.4、3.1、4.3、5.1、3.4 など）。** 追加の採掘が必要です。採掘の手順は `.kiro/agents/exam-content-maintainer.md` の「カード採掘」を参照してください。
 8. **移行マップのトピックによる対応と並び順。** 公式の対応（太字）以外は判断です。学習記録の移行に使う前に、[対応表](#旧タスク--新タスクの対応表) を確認してください。
 9. **対象サービス一覧にないサービスを扱うリソース。** AWS Trusted Advisor（タスク 3.1 に 1 件）、Amazon Macie（タスク 2.4 に 1 件）は、スキルの内容（ライトサイジング、データ保護）に合うので残しています。IAM Identity Center（タスク 2.1）はスキル 2.1.1 が名指ししているので残しています。
 10. **試験時間（180 分）と受験料（300 USD）。** 試験ガイドには記載がなく、認定ページ（2026-12-24 取得）の記載です。
@@ -239,9 +243,10 @@ export const MIGRATION_SAP_C02_TO_C03 = {
   - 移行マップが旧タスク 20 個（spec 内のフィクスチャ）をすべて持ち、公式の再分類リストの対応をすべて含み、実在する新タスクだけを指すこと。`domainMap` が `taskMap` と矛盾しないこと。
   - データを一時的に壊して（配点の変更、スキルの削除、http の URL、対応先の誤りなど）、該当するテストが失敗することも確認しました。
 - `tests/cards.spec.mjs`（17 件）… すべて通過（既存のカードに影響なし）。
-- `node scripts/check-resource-links.mjs --only sap-c03`（2026-12-25）… URL 652 件のうち 586 件が `ok`、66 件が `locale-redirect`（日本語ページがなく英語へ案内されるもの）で、リンク切れと恒久リダイレクトは 0 件。前述のとおり Skill Builder の 2 件は機械的には確認できません。
+- `node scripts/check-resource-links.mjs --only sap-c03`（2026-12-25）… URL 652 件のうち 586 件が `ok`、66 件が `locale-redirect`（ロケールだけが違う同じページへのリダイレクト）で、リンク切れと別ページへのリダイレクトは 0 件。前述のとおり Skill Builder の 2 件は機械的には確認できません。
 - `node scripts/analyze-resource-coverage.mjs --only sap-c03` … リソースが 0 件のタスク、3 件未満のタスク、種類が 1 つだけのタスクはいずれも 0。
-- `node scripts/check-card-coverage.mjs --only sap-c03` … 165 ユニット、21 / 21 タスク。
+- `node scripts/check-card-coverage.mjs --only sap-c03` … 177 ユニット、21 / 21 タスク。
+- `node scripts/check-resource-links.mjs --urls "<カードの出典 URL>"`（2026-12-25）… 新規カード 8 枚の出典は 8 件とも `ok`。引き継いだカード 26 枚の出典は 25 件が `ok` / `locale-redirect`、1 件が別ページへのリダイレクト（上の表の `sap-case-cicd-deployment-methods`）。
 
 ## 配線時の注意（このブランチの範囲外）
 
