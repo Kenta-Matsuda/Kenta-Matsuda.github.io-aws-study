@@ -90,10 +90,14 @@ const MAX_QUEUE = 100;
 const KEEPALIVE_BATCH_MAX = 15;
 const MAX_FEEDBACK_TRIES = 5;
 const FEEDBACK_RETRY_MS = 60 * 1000;
-const FEEDBACK_RATE_LIMIT_RETRY_MS = 11 * 60 * 1000;
+export const FEEDBACK_RATE_LIMIT_RETRY_MS = 11 * 60 * 1000;
 
+/** Inline notes (report note, NPS reason, feature idea). */
 export const NOTE_MAX = 300;
+/** One-line comment under a session rating. */
 export const COMMENT_MAX = 200;
+/** Note length when the full form is opened with a question attached (the rest is context). */
+export const FORM_NOTE_MAX = 600;
 
 // ─── Small helpers ─────────────────────────────────────────
 
@@ -650,18 +654,24 @@ export function buildReportEvents({ prevReason = '', reason = '', question = {},
   return events;
 }
 
-export function buildNpsEvent({ score, ctx = {}, now = new Date() }) {
-  if (!isValidNps(score)) return null;
-  return voteEvent({
-    targetId: `pulse|nps|${score}`,
-    value: score >= 7 ? 'good' : 'bad',
+/** Events for the 0–10 answer; correcting it withdraws the previous score first. */
+export function buildNpsEvents({ prevScore = null, score, ctx = {}, now = new Date() }) {
+  if (!isValidNps(score) || prevScore === score) return [];
+  const event = (value, action) => voteEvent({
+    targetId: `pulse|nps|${value}`,
+    action,
+    value: value >= 7 ? 'good' : 'bad',
     meta: {
       ai_kind: 'pulse_nps',
-      ai_term: detailString({ v: PULSE_SCHEMA, score, bucket: npsBucket(score), days: ctx.activeDays, answered: ctx.answeredCount, lang: ctx.lang }),
-      ai_task_title: `nps ${score}/10`,
+      ai_term: detailString({ v: PULSE_SCHEMA, score: value, bucket: npsBucket(value), days: ctx.activeDays, answered: ctx.answeredCount, lang: ctx.lang }),
+      ai_task_title: `nps ${value}/10`,
     },
     now,
   });
+  const events = [];
+  if (isValidNps(prevScore)) events.push(event(prevScore, 'clear'));
+  events.push(event(score, 'set'));
+  return events;
 }
 
 export function featureTargetId(pollId, featureId) {
@@ -741,10 +751,13 @@ export function enqueueVotes(state, events) {
   return queue === state.queue ? state : { ...state, queue: trimQueue(queue) };
 }
 
-/** Queue a written feedback payload for a later retry (offline / rate limited). */
-export function enqueueFeedback(state, payload) {
+/**
+ * Queue a written feedback payload for a later retry (offline / rate limited).
+ * `notBefore` (epoch ms) postpones the first retry, e.g. past a rate-limit window.
+ */
+export function enqueueFeedback(state, payload, { notBefore = 0 } = {}) {
   if (!payload || typeof payload !== 'object' || !String(payload.text || '').trim()) return state;
-  const item = { id: nextQueueId(), kind: 'feedback', body: payload, tries: 0, notBefore: 0 };
+  const item = { id: nextQueueId(), kind: 'feedback', body: payload, tries: 0, notBefore: Math.max(0, Number(notBefore) || 0) };
   return { ...state, queue: trimQueue([...state.queue, item]) };
 }
 
@@ -950,12 +963,19 @@ export function noteReportNoted(state, questionText) {
   return { ...state, reports: state.reports.map((r) => (r.qKey === qKey ? { ...r, noted: true } : r)) };
 }
 
-/** One tap on the 0–10 scale. Counts as the answer for the 30-day cooldown. */
+/**
+ * One tap on the 0–10 scale. Counts as the answer for the 30-day cooldown.
+ * Tapping another number the same day corrects the answer (the earlier score
+ * is withdrawn); the same number again is a no-op.
+ */
 export function answerNps(state, { score, ctx = {} }, now = new Date()) {
   if (!isValidNps(score)) return { state, events: [], changed: false };
-  const event = buildNpsEvent({ score, ctx, now });
-  const next = { ...state, nps: { day: localDayKey(now), score, dismissed: false } };
-  return { state: enqueueVotes(next, [event]), events: [event], changed: true };
+  const today = localDayKey(now);
+  const prevScore = state.nps.day === today && state.nps.score !== null ? state.nps.score : null;
+  if (prevScore === score) return { state, events: [], changed: false };
+  const events = buildNpsEvents({ prevScore, score, ctx, now });
+  const next = { ...state, nps: { day: today, score, dismissed: false } };
+  return { state: enqueueVotes(next, events), events, changed: true };
 }
 
 export function currentFeatureVote(state, pollId) {
@@ -1013,10 +1033,11 @@ function hardLimit(text) {
  * Text for a written question report: the visitor's note first, then a quoted
  * context block (exam, mode, source/provider/model, ids, question, choices,
  * marked answer). The question and choices are shortened to fit the server's
- * 1000-character limit; the note is never shortened below NOTE_MAX.
+ * 1000-character limit; the note keeps up to `noteMax` characters (NOTE_MAX
+ * inline, FORM_NOTE_MAX from the full form).
  */
-export function buildQuestionReportText({ note = '', reason = '', question = {}, ctx = {} }) {
-  const userNote = clipText(String(note || '').trim(), NOTE_MAX);
+export function buildQuestionReportText({ note = '', reason = '', question = {}, ctx = {}, noteMax = NOTE_MAX }) {
+  const userNote = clipText(String(note || '').trim(), Math.min(Math.max(0, noteMax), FORM_NOTE_MAX));
   const choices = (Array.isArray(question.choices) ? question.choices : []).slice(0, 8);
   const head = [
     `report: ${idSegment(reason, 'other')} | exam: ${idSegment(ctx.examId)} | mode: ${idSegment(ctx.mode)} | source: ${sourceLabel(ctx)}${clipText(providerLabel(ctx), 70)}`,
@@ -1108,7 +1129,7 @@ export function categoryForQuestionSource(source) {
  * the location hash first, as before, then where the text was written.
  */
 export function buildPageContext({ hash = '', via = '', extra = {} } = {}) {
-  const parts = [String(hash || '').slice(0, 60)];
+  const parts = [String(hash || '').slice(0, 120)];
   if (via) parts.push(`via=${idSegment(via)}`);
   for (const [key, value] of Object.entries(extra)) {
     if (value === undefined || value === null || value === '') continue;

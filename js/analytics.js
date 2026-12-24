@@ -17,6 +17,14 @@ export const ANALYTICS_EVENTS = Object.freeze({
   question_answered: ['exam_id', 'mode', 'is_correct'],
   quiz_complete: ['exam_id', 'mode', 'total', 'accuracy_pct'],
   share_click: ['method', 'exam_id', 'score_pct'],
+  // Feedback pulse (docs/issues/feedback-pulse.md): ids and buckets only. What a
+  // visitor writes is never an analytics parameter.
+  pulse_rating: ['context', 'rating', 'exam_id', 'mode'],
+  question_report: ['reason', 'exam_id', 'context'],
+  feature_vote: ['feature_id'],
+  nps_submit: ['score_bucket'],
+  pulse_prompt: ['kind', 'action'],
+  feedback_sent: ['source', 'category'],
 });
 
 const ATTRIBUTION_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];

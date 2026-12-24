@@ -24,6 +24,11 @@ export function resetAppStorage() {
   localStorage.removeItem(THEME_STORAGE_KEY);
   localStorage.removeItem(STUDY_REMINDER_STORAGE_KEY);
   localStorage.removeItem(STREAK_CELEBRATION_STORAGE_KEY);
+  // Feedback pulse (js/pulse.js): reactions, reports, votes, prompt caps and the
+  // unsent queue; plus the two older feedback flags it took over.
+  localStorage.removeItem('asn_pulse_v1');
+  localStorage.removeItem('asn_feedback_nudge_v1');
+  localStorage.removeItem('asn_feedback_xp_day');
   localStorage.removeItem(EXAM_DATE_STORAGE_KEY);
   localStorage.removeItem(STUDY_STATE_STORAGE_KEY);
   localStorage.removeItem(MISSIONS_STORAGE_KEY);

@@ -42,6 +42,16 @@ import {
 import { clearVote, getExistingVote, submitVote } from './votes.js';
 import { initLeaderboardUi } from './leaderboardUi.js';
 import { encodeFeedbackImage, isFeedbackApiEnabled, MAX_FEEDBACK_IMAGES, sendFeedback } from './feedbackApi.js';
+import {
+  initPulseUi,
+  pulseDecorateHistoryList,
+  pulseFeedbackPage,
+  pulseMaybeAsk,
+  pulseOnFeedbackOpen,
+  pulseOnFeedbackSent,
+  pulseOnQuizExplanation,
+  pulseOnQuizSummary,
+} from './pulseUi.js';
 import { quizHistoryToCsv } from './quizCsv.js';
 import { taskStatementLines, taskStatementCopyText } from './roadmapTaskStatement.js';
 import {
@@ -231,20 +241,17 @@ const XP_RULES = {
   link: 2,
   explain: 5,
   quiz: 10,
-  feedback: 5, // XP for submitting text feedback (once per day, see FEEDBACK_XP_DAY_KEY guard)
+  // Feedback XP (one-tap signals and written feedback) is decided and capped
+  // by planPulseXp() in js/pulse.js.
 };
-
-// localStorage key used to record the last day feedback XP was awarded, so
-// repeated feedback submissions cannot farm unbounded XP. This guard only
-// gates the XP award; it never blocks the feedback submission itself.
-const FEEDBACK_XP_DAY_KEY = 'asn_feedback_xp_day';
 
 // localStorage key used to record the last day Daily Challenge XP was awarded.
 // The Daily Challenge (issue #34) is deterministic, free, and replayable, so
 // without a guard a user could re-enter the same five questions and farm the
 // base `quiz` XP without limit (reason 'quiz' only caps the once-daily 2x
-// bonus, never the base award). This guard mirrors FEEDBACK_XP_DAY_KEY: it
-// gates only the XP award to once per local day; play stays unlimited.
+// bonus, never the base award). Like the feedback XP cap (planPulseXp in
+// js/pulse.js), it gates only the XP award to once per local day; play stays
+// unlimited.
 const DAILY_CHALLENGE_XP_DAY_KEY = 'asn_daily_challenge_xp_day';
 
 // localStorage key recording the last state of the lightweight feedback nudge
@@ -253,10 +260,6 @@ const DAILY_CHALLENGE_XP_DAY_KEY = 'asn_daily_challenge_xp_day';
 // again, so it stays gentle and non-repetitive. This only affects the optional
 // nudge; the feedback button/modal are always available regardless.
 const FEEDBACK_NUDGE_KEY = 'asn_feedback_nudge_v1';
-
-// How many questions a visitor must answer before the feedback nudge appears,
-// so it only surfaces after some genuine engagement (never on first load).
-const FEEDBACK_NUDGE_MIN_QUESTIONS = 5;
 
 /** Local YYYY-MM-DD day string, matching storage.js's getLocalDayString(). */
 function feedbackLocalDayString(d = new Date()) {
@@ -1930,7 +1933,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
 
     // Award XP. The Daily Challenge (issue #34) is deterministic, free, and
     // replayable, so its base `quiz` XP is gated to at most once per local day
-    // (mirroring the FEEDBACK_XP_DAY_KEY guard). Normal AI quizzes are never
+    // (the same idea as the feedback XP cap). Normal AI quizzes are never
     // affected — each session is unique and API-gated. Play stays unlimited;
     // only the XP award is capped.
     let awardDailyXp = true;
@@ -2015,9 +2018,11 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     renderXpDashboard({ els, exam, state: appState });
     renderLearningStatus({ els, exam, state: appState });
 
-    // Once the user has answered enough questions, surface the gentle feedback
-    // nudge (issue #100). Shown at most once (storage-guarded).
-    maybeShowFeedbackNudge({ els });
+    // Feedback pulse: "report this question" next to the explanation.
+    pulseOnQuizExplanation({
+      session: quizSession, question: quiz, userAnswer: answerIndex,
+      examId: resultExamId, taskId: lastAiRequest?.taskId || quiz.taskId,
+    });
 
     // Advance session index for next question
     quizSession.currentIndex += 1;
@@ -2154,6 +2159,25 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   // ── Global XP leaderboard (issue #32, opt-in) ──
   initLeaderboardUi();
 
+  // ── Feedback pulse: one-tap reactions, question reports, feature vote and
+  //    the "improved thanks to your feedback" panel (docs/issues/feedback-pulse.md) ──
+  initPulseUi({
+    openModal,
+    closeModal,
+    openFeedbackModal: (opts) => openFeedbackModal(els, opts),
+    isQuizInProgress: () => els.aiModal?.style.display === 'block'
+      && !els.quizArea?.classList.contains('hidden')
+      && Boolean(els.quizSummary?.classList.contains('hidden')),
+    onXpAwarded: () => {
+      try {
+        renderXpDashboard({ els, exam: getExamById(state.examId), state });
+      } catch {
+        // the dashboard is refreshed on the next render anyway
+      }
+    },
+    showMilestone: (unlocked) => showMilestoneToast({ els, unlocked }),
+  });
+
   // ── Dashboard: planned exam date countdown (issue #200) ──
   wireExamDateControls(els);
 
@@ -2273,7 +2297,8 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   reflectAiVoteUi();
 
   // Gentle feedback nudge (issue #100): only appears for returning users who
-  // have already answered enough questions, and only once (see storage guard).
+  // have already answered enough questions, and only once. When it may appear
+  // is decided by the feedback-pulse coordinator (never right at boot).
   maybeShowFeedbackNudge({ els });
 
   // Content actions (event delegation)
@@ -3109,15 +3134,6 @@ function wireToastHandlers({ els }) {
   });
 }
 
-// Read the persisted feedback-nudge state ('opened' | 'dismissed' | '').
-function getFeedbackNudgeState() {
-  try {
-    return localStorage.getItem(FEEDBACK_NUDGE_KEY) || '';
-  } catch {
-    return '';
-  }
-}
-
 // Persist the feedback-nudge outcome so it is not shown again. Best-effort:
 // a storage write failure must never break the UI.
 function markFeedbackNudge(state) {
@@ -3131,19 +3147,15 @@ function markFeedbackNudge(state) {
 // Show the gentle feedback nudge once, only after real engagement and only if
 // the user has neither dismissed nor acted on it before. Never auto-opens the
 // modal; the feedback button/modal remain available independently.
+//
+// The decision itself belongs to the feedback-pulse coordinator
+// (shouldAskNow() in js/pulse.js), which applies the same rules to every
+// unsolicited prompt: enough answered questions, once ever for this nudge,
+// never during a quiz or in the first minutes of a visit, and at most one
+// prompt of any kind per day. It reveals #feedbackNudge when the time is right.
 function maybeShowFeedbackNudge({ els }) {
   if (!els.feedbackNudge) return;
-  if (getFeedbackNudgeState()) return; // already opened or dismissed
-
-  let answered = 0;
-  try {
-    answered = getQuizHistory().length;
-  } catch {
-    answered = 0;
-  }
-  if (answered < FEEDBACK_NUDGE_MIN_QUESTIONS) return;
-
-  els.feedbackNudge.classList.remove('hidden');
+  pulseMaybeAsk();
 }
 
 function hideFeedbackNudge({ els }) {
@@ -4190,7 +4202,9 @@ function renderRecentXpActionsHtml(actions) {
               ? t('xpActions.quiz')
               : reason === 'mission'
                 ? t('xpActions.mission')
-                : reason || t('xpActions.xp');
+                : reason === 'feedback'
+                  ? t('pulse.xp.action')
+                  : reason || t('xpActions.xp');
 
       let timeText = '';
       try {
@@ -5331,6 +5345,16 @@ let feedbackOpenedAt = 0;
 // Guards against double submission while a direct-send request is in flight.
 let feedbackSending = false;
 
+// Optional context the form was opened with (e.g. from "report this question"):
+// { via, preview, buildText(note), pageExtra, maxLength, onSent }. The context
+// is shown above the text box and sent together with what the visitor writes.
+let feedbackContext = null;
+
+function feedbackMaxLength() {
+  const max = Number(feedbackContext?.maxLength);
+  return Number.isFinite(max) && max > 0 ? Math.min(max, FEEDBACK_MAX_LENGTH) : FEEDBACK_MAX_LENGTH;
+}
+
 function wireFeedbackHandlers({ els }) {
   if (!els.feedbackBtn || !els.feedbackModal) return;
 
@@ -5460,10 +5484,21 @@ function renderFeedbackImagePreviews(els) {
   });
 }
 
-function openFeedbackModal(els) {
+// `opts` (all optional): { category, draft, context } — a caller such as the
+// question report pre-selects the category and attaches its context.
+function openFeedbackModal(els, opts = {}) {
   if (!els.feedbackModal) return;
-  if (els.feedbackTextarea) els.feedbackTextarea.value = '';
-  if (els.feedbackCategorySelect) els.feedbackCategorySelect.value = 'general';
+  feedbackContext = opts?.context || null;
+  if (els.feedbackTextarea) {
+    els.feedbackTextarea.maxLength = feedbackMaxLength();
+    els.feedbackTextarea.value = String(opts?.draft || '').slice(0, feedbackMaxLength());
+  }
+  if (els.feedbackCategorySelect) {
+    els.feedbackCategorySelect.value = 'general';
+    if (opts?.category) els.feedbackCategorySelect.value = opts.category;
+    if (!els.feedbackCategorySelect.value) els.feedbackCategorySelect.value = 'general';
+  }
+  pulseOnFeedbackOpen({ context: feedbackContext });
   els.feedbackMessage?.classList?.add('hidden');
   els.feedbackCopyBtn?.classList.add('hidden');
   if (els.feedbackWebsite) els.feedbackWebsite.value = '';
@@ -5478,9 +5513,10 @@ function openFeedbackModal(els) {
 function updateFeedbackCharCount(els) {
   if (!els.feedbackCharCount || !els.feedbackTextarea) return;
   const len = (els.feedbackTextarea.value || '').length;
-  els.feedbackCharCount.textContent = `${len} / ${FEEDBACK_MAX_LENGTH}`;
-  els.feedbackCharCount.classList.toggle('text-orange-500', len > FEEDBACK_MAX_LENGTH * 0.95);
-  els.feedbackCharCount.classList.toggle('text-gray-400', len <= FEEDBACK_MAX_LENGTH * 0.95);
+  const max = feedbackMaxLength();
+  els.feedbackCharCount.textContent = `${len} / ${max}`;
+  els.feedbackCharCount.classList.toggle('text-orange-500', len > max * 0.95);
+  els.feedbackCharCount.classList.toggle('text-gray-400', len <= max * 0.95);
 }
 
 // Compose the plain-text copy of the draft (category + text) for the copy
@@ -5519,7 +5555,7 @@ function readFeedbackDraft(els) {
     showInlineMessage(els.feedbackMessage, t('feedbackModal.validationEmpty'), 'text-red-600');
     return null;
   }
-  if (text.length > FEEDBACK_MAX_LENGTH) {
+  if (text.length > feedbackMaxLength()) {
     showInlineMessage(els.feedbackMessage, t('feedbackModal.validationLength'), 'text-red-600');
     return null;
   }
@@ -5554,11 +5590,14 @@ async function submitFeedback(els) {
   const images = encoded.filter(Boolean);
   const skippedImages = feedbackImages.length - images.length;
 
+  // With a context (question report) the visitor's words come first and the
+  // context follows as a quoted block; a plain submission is sent unchanged.
+  const context = feedbackContext;
   const result = await sendFeedback({
     category,
-    text,
+    text: typeof context?.buildText === 'function' ? context.buildText(text) : text,
     lang: getLocale(),
-    page: String(location.hash || '').slice(0, 200),
+    page: pulseFeedbackPage({ context }),
     elapsedMs: feedbackOpenedAt ? Date.now() - feedbackOpenedAt : 0,
     website: String(els.feedbackWebsite?.value || ''),
     images,
@@ -5577,7 +5616,7 @@ async function submitFeedback(els) {
     t(skippedImages > 0 ? 'feedbackModal.sentImagesSkipped' : 'feedbackModal.sent', { count: skippedImages }),
     'text-teal-600',
   );
-  finishFeedbackSubmission(els, 2000);
+  finishFeedbackSubmission(els, { result, category, context });
 }
 
 // Show why sending failed and reveal the copy fallback. The draft is kept so
@@ -5590,45 +5629,24 @@ function showFeedbackSendError(els, error) {
   els.feedbackCopyBtn?.classList.remove('hidden');
 }
 
-// Shared tail of a successful submission: reset the draft, award the daily XP
-// bonus and auto-close the modal.
-function finishFeedbackSubmission(els, closeDelayMs) {
+// Shared tail of a successful submission: reset the draft and replace the form
+// with a specific thank-you (what happens next, the capped XP, and the way to
+// the "improved thanks to your feedback" panel). The dialog is no longer closed
+// automatically, so the confirmation can be read at the visitor's own pace.
+function finishFeedbackSubmission(els, { result, category, context } = {}) {
   if (els.feedbackTextarea) els.feedbackTextarea.value = '';
   clearFeedbackImages(els);
   updateFeedbackCharCount(els);
+  els.feedbackCopyBtn?.classList.add('hidden');
+  feedbackContext = null;
 
-  // Award a modest XP bonus for submitting feedback, capped to once per day so
-  // it cannot be farmed by repeated submissions. The XP award is best-effort;
-  // any failure here must never block the feedback UX above.
+  // The thank-you XP (capped per week, see planPulseXp in js/pulse.js) is
+  // best-effort; a failure here must never hide the confirmation above.
   try {
-    const today = feedbackLocalDayString();
-    let lastAwardedDay = '';
-    try {
-      lastAwardedDay = localStorage.getItem(FEEDBACK_XP_DAY_KEY) || '';
-    } catch {
-      lastAwardedDay = '';
-    }
-    if (lastAwardedDay !== today) {
-      const result = addXp({ amount: XP_RULES.feedback, reason: 'feedback' });
-      try {
-        localStorage.setItem(FEEDBACK_XP_DAY_KEY, today);
-      } catch {
-        // ignore storage write failures
-      }
-      if (result?.unlocked?.length) {
-        showMilestoneToast({ els, unlocked: result.unlocked });
-      }
-    }
+    pulseOnFeedbackSent({ result, category, context });
   } catch {
-    // ignore XP award failures — feedback submission already succeeded
+    // ignore — the feedback itself was already sent
   }
-
-  // Auto-close after a short delay
-  setTimeout(() => {
-    closeModal(els.feedbackModal);
-    els.feedbackMessage?.classList?.add('hidden');
-    els.feedbackCopyBtn?.classList.add('hidden');
-  }, closeDelayMs);
 }
 
 // Map a feedback category <option> value to its i18n category label key under
@@ -6707,6 +6725,9 @@ function showQuizSummary({ els, session }) {
     const shareable = session.mode === 'mock' && acc >= SCORE_SHARE_THRESHOLD;
     els.quizSumShareScore.classList.toggle('hidden', !shareable);
   }
+
+  // Feedback pulse: one-tap reaction to this set + "report this question" flags.
+  pulseOnQuizSummary({ session });
 }
 
 function resetQuizUi(els) {
@@ -6957,6 +6978,8 @@ function renderQuizHistoryContent({ els, exams, getExamById }) {
         </details>
       `.trim();
     }).join('');
+    // Feedback pulse: "report this question" inside each opened entry.
+    pulseDecorateHistoryList(els.quizHistoryList, session.entries);
 
   } else {
     // Session list view

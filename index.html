@@ -1230,6 +1230,7 @@
         }
     </style>
     <link rel="stylesheet" href="./assets/a11y.css">
+    <link rel="stylesheet" href="./assets/pulse.css">
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -1371,6 +1372,12 @@
             <!-- Feedback & Links -->
                 <button id="feedbackBtn" type="button" class="mt-4 w-full px-4 py-3 bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-white rounded-lg text-sm font-bold transition shadow-sm hover:shadow-md flex items-center justify-center gap-2">
                     <i class="fas fa-paper-plane"></i> <span data-i18n="dashboard.feedback">Send Feedback</span>
+                </button>
+                <!-- Feedback pulse: what changed thanks to feedback + feature vote (js/pulseUi.js) -->
+                <button id="pulseHubBtn" type="button" class="pulse-hub-btn">
+                    <i class="fas fa-seedling" aria-hidden="true"></i>
+                    <span data-i18n="pulse.hub.button">Improved thanks to your feedback</span>
+                    <span id="pulseHubNew" class="pulse-new" hidden data-i18n="pulse.hub.newBadge">New</span>
                 </button>
         </aside>
 
@@ -1790,6 +1797,9 @@
                         </div>
                         <div id="quizExplanation" class="text-sm text-gray-700 ai-response-area bg-gray-50 rounded-lg p-4 border border-gray-200"></div>
                     </div>
+                    <!-- Feedback pulse: per-question report flag, shown with the explanation (js/pulseUi.js).
+                         A sibling of #quizResult so the live region is not re-announced when it changes. -->
+                    <div id="pulseQuestionReport" class="pulse-flag-row" hidden></div>
 
                     <!-- Session Summary (hidden until session ends) -->
                     <div id="quizSummary" class="hidden" role="status" aria-live="polite" aria-atomic="true">
@@ -1852,6 +1862,22 @@
                             </button>
                         </div>
                     </div>
+                    <!-- Feedback pulse: one-tap reaction to the finished set (js/pulseUi.js). A sibling of
+                         #quizSummary so its live region is not re-announced on every tap. -->
+                    <section id="pulseSessionReaction" class="pulse-card" aria-labelledby="pulseSessionTitle" hidden>
+                        <div class="pulse-card__head">
+                            <h4 id="pulseSessionTitle" class="pulse-card__title" data-i18n="pulse.session.title">How were these questions?</h4>
+                            <p class="pulse-card__hint" data-i18n="pulse.session.hint">One tap sends it. Anonymous.</p>
+                        </div>
+                        <div id="pulseSessionFaces" class="pulse-faces" role="group" aria-labelledby="pulseSessionTitle"></div>
+                        <div id="pulseSessionFollowup" class="pulse-followup" hidden>
+                            <p id="pulseSessionThanks" class="pulse-thanks" role="status" aria-live="polite"></p>
+                            <p id="pulseSessionChipsTitle" class="pulse-label"></p>
+                            <div id="pulseSessionChips" class="pulse-chips" role="group" aria-labelledby="pulseSessionChipsTitle"></div>
+                            <p id="pulseSessionErrorHint" class="pulse-note pulse-note--hint" hidden data-i18n="pulse.session.errorHint">To get a wrong question fixed, use "Report this question" in the explanations list.</p>
+                            <div id="pulseSessionNote"></div>
+                        </div>
+                    </section>
                 </div>
             </div>
             <!-- flex-wrap so nothing is cut off on narrow screens (#165) -->
@@ -2146,67 +2172,6 @@
         </div>
     </div>
 
-    <!-- Feedback Modal -->
-    <div id="feedbackModal" class="modal">
-        <div class="modal-content" style="max-width: 520px;">
-            <div class="flex justify-between items-center p-4 border-b border-gray-100 bg-gray-50 rounded-t-xl">
-                <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
-                    <i class="fas fa-paper-plane text-teal-500"></i> <span data-i18n="feedbackModal.title">Feedback</span>
-                </h3>
-                <button type="button" data-close-modal="feedbackModal" class="text-gray-400 hover:text-gray-600 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
-                    <i class="fas fa-times text-xl"></i>
-                </button>
-            </div>
-            <div class="p-6">
-                <p class="text-sm text-gray-600 mb-4" data-i18n="feedbackModal.description">
-                    Please share your opinions and requests for improving this app. Submissions (including images) are made public, so please don't include personal information or API keys.
-                </p>
-                <div class="mb-4">
-                    <label class="block text-gray-700 text-sm font-bold mb-2" for="feedbackCategorySelect" data-i18n="feedbackModal.categoryLabel">Category</label>
-                    <select id="feedbackCategorySelect" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline bg-white">
-                        <option value="general" data-i18n="feedbackModal.categories.general">General</option>
-                        <option value="resource_request" data-i18n="feedbackModal.categories.resources">Add study resources (BlackBelt, official docs, etc.)</option>
-                        <option value="feature_request" data-i18n="feedbackModal.categories.feature">Feature request</option>
-                        <option value="bug_report" data-i18n="feedbackModal.categories.bug">Bug report</option>
-                        <option value="ai_quality" data-i18n="feedbackModal.categories.aiQuality">AI quality</option>
-                        <option value="ui_ux" data-i18n="feedbackModal.categories.ui">UI / Usability</option>
-                        <option value="other" data-i18n="feedbackModal.categories.other">Other</option>
-                    </select>
-                </div>
-                <div class="mb-4">
-                    <label class="block text-gray-700 text-sm font-bold mb-2" for="feedbackTextarea" data-i18n="feedbackModal.contentLabel">Feedback</label>
-                    <textarea id="feedbackTextarea" rows="5" maxlength="1000" placeholder="Please describe improvements or features you'd like within 1000 characters." data-i18n-placeholder="feedbackModal.contentPlaceholder" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline resize-y"></textarea>
-                    <div class="flex justify-end mt-1">
-                        <span id="feedbackCharCount" class="text-xs text-gray-400">0 / 1000</span>
-                    </div>
-                </div>
-                <div class="mb-4">
-                    <label class="block text-gray-700 text-sm font-bold mb-2" data-i18n="feedbackModal.imageLabel">Images (optional)</label>
-                    <input type="file" id="feedbackImageInput" accept="image/*" multiple class="hidden">
-                    <button type="button" id="feedbackImageTrigger" class="w-full border-2 border-dashed border-gray-300 hover:border-teal-400 rounded-lg py-4 px-3 text-sm text-gray-500 hover:text-teal-600 transition-colors flex items-center justify-center gap-2 focus:outline-none focus:border-teal-400">
-                        <i class="fas fa-image"></i> <span data-i18n="feedbackModal.imageAdd">Add images (click, or paste / drop here)</span>
-                    </button>
-                    <div id="feedbackImagePreview" class="flex flex-wrap gap-2 mt-2"></div>
-                    <p class="text-xs text-gray-500 mt-2" data-i18n="feedbackModal.imageHelp">Up to 3 images are sent along with your feedback (they are resized on your device first, and metadata such as location is removed).</p>
-                </div>
-                <!-- Honeypot for the feedback backend (#162): hidden from people, filled by naive bots. -->
-                <input type="text" id="feedbackWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden">
-                <div id="feedbackMessage" class="text-sm mb-4 hidden"></div>
-            </div>
-            <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-xl flex justify-end gap-2">
-                <button type="button" data-close-modal="feedbackModal" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-sm font-medium transition-colors mr-auto" data-i18n="common.cancel">
-                    Cancel
-                </button>
-                <button id="feedbackCopyBtn" type="button" class="hidden px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
-                    <i class="fas fa-copy"></i> <span data-i18n="feedbackModal.copyText">Copy text</span>
-                </button>
-                <button id="feedbackSubmitBtn" type="button" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
-                    <i class="fas fa-paper-plane"></i> <span data-i18n="feedbackModal.submit">Send</span>
-                </button>
-            </div>
-        </div>
-    </div>
-
     <!-- Quiz History Review Modal -->
     <!-- Saved question sets (IndexedDB, #225): generated sets are listed here as soon as a question exists -->
     <div id="examSetsModal" class="modal" data-backdrop-close="true">
@@ -2283,6 +2248,155 @@
         </div>
     </div>
 
+    <!-- Feedback pulse: report a question (js/pulseUi.js). Opened from the explanation, the summary list
+         and the history review, so it must come after those dialogs in the DOM (the last open .modal is on top). -->
+    <div id="pulseReportModal" class="modal" data-backdrop-close="true">
+        <div class="modal-content" style="max-width: 520px;">
+            <div class="flex justify-between items-center p-4 border-b border-gray-100 bg-gray-50 rounded-t-xl">
+                <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fas fa-flag text-teal-500"></i> <span data-i18n="pulse.report.title">Report this question</span>
+                </h3>
+                <button type="button" data-close-modal="pulseReportModal" class="text-gray-400 hover:text-gray-600 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-5 pulse">
+                <div class="pulse-quote">
+                    <div class="pulse-quote__label" data-i18n="pulse.report.questionLabel">Question</div>
+                    <div id="pulseReportQuestion" class="pulse-quote__text"></div>
+                </div>
+                <p id="pulseReportLead" class="pulse-label" data-i18n="pulse.report.lead">What is wrong with it? One tap sends the report.</p>
+                <div id="pulseReportReasons" class="pulse-reasons" role="group" aria-labelledby="pulseReportLead"></div>
+                <p class="pulse-note" data-i18n="pulse.report.includes">The report includes this question's text, choices and marked answer, plus the exam and mode. Your name is not sent.</p>
+                <div id="pulseReportFollowup" class="pulse-followup" hidden>
+                    <p id="pulseReportThanks" class="pulse-thanks" role="status" aria-live="polite"></p>
+                    <div id="pulseReportNote"></div>
+                    <button id="pulseReportFullBtn" type="button" class="pulse-link" data-i18n="pulse.report.withImage">Write more and attach a screenshot</button>
+                </div>
+            </div>
+            <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-xl flex justify-end gap-2">
+                <button type="button" data-close-modal="pulseReportModal" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-sm font-medium transition-colors" data-i18n="common.close">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback pulse: "improved thanks to your feedback" changelog + feature vote (js/pulseUi.js) -->
+    <div id="pulseHubModal" class="modal" data-backdrop-close="true">
+        <div class="modal-content" style="max-width: 560px;">
+            <div class="flex justify-between items-center p-4 border-b border-gray-100 bg-gray-50 rounded-t-xl">
+                <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fas fa-seedling text-teal-500"></i> <span data-i18n="pulse.hub.title">Improved thanks to your feedback</span>
+                </h3>
+                <button type="button" data-close-modal="pulseHubModal" class="text-gray-400 hover:text-gray-600 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-5 pulse">
+                <p class="pulse-lead" data-i18n="pulse.hub.lead">Your feedback really does change this site. Here is what has been improved recently.</p>
+                <ol id="pulseChangelogList" class="pulse-changelog"></ol>
+                <button id="pulseChangelogMore" type="button" class="pulse-link" hidden></button>
+                <section class="pulse-card pulse-hub-section" aria-labelledby="pulseHubPollTitle">
+                    <div class="pulse-card__head">
+                        <h4 id="pulseHubPollTitle" class="pulse-card__title" data-i18n="pulse.poll.title">What should we build next?</h4>
+                        <p class="pulse-card__hint" data-i18n="pulse.poll.hint">One tap to vote. You can change it later.</p>
+                    </div>
+                    <div id="pulseHubPoll"></div>
+                </section>
+            </div>
+            <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-xl flex flex-wrap justify-between items-center gap-2">
+                <span class="text-xs text-gray-600" data-i18n="pulse.hub.ctaLead">Noticed something? Even one line helps.</span>
+                <button id="pulseHubFeedbackBtn" type="button" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                    <i class="fas fa-paper-plane"></i> <span data-i18n="dashboard.feedback">Send Feedback</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Modal -->
+    <!-- Placed after the dialogs it can be opened from (quiz, history, report, hub): the last open .modal is on top. -->
+    <div id="feedbackModal" class="modal">
+        <div class="modal-content" style="max-width: 520px;">
+            <div class="flex justify-between items-center p-4 border-b border-gray-100 bg-gray-50 rounded-t-xl">
+                <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fas fa-paper-plane text-teal-500"></i> <span data-i18n="feedbackModal.title">Feedback</span>
+                </h3>
+                <button type="button" data-close-modal="feedbackModal" class="text-gray-400 hover:text-gray-600 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-6 pulse">
+                <p class="text-sm text-gray-600 mb-4" data-pulse-form-only data-i18n="feedbackModal.description">
+                    Even one line is welcome. We use what you send to improve the site, and list what we were able to act on under "Improved thanks to your feedback".
+                </p>
+                <!-- Context attached by the caller (e.g. a question report); sent together with the text. -->
+                <div id="feedbackContext" class="pulse-quote" data-pulse-form-only hidden>
+                    <div class="pulse-quote__label" data-i18n="pulse.form.contextLabel">Sent with your message</div>
+                    <div id="feedbackContextText" class="pulse-quote__text"></div>
+                </div>
+                <div class="mb-4" data-pulse-form-only>
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="feedbackTextarea" data-i18n="feedbackModal.contentLabel">Feedback</label>
+                    <textarea id="feedbackTextarea" rows="4" maxlength="1000" placeholder="What would you like improved or added?" data-i18n-placeholder="feedbackModal.contentPlaceholder" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline resize-y"></textarea>
+                    <div class="flex justify-between items-start gap-3 mt-1">
+                        <span class="text-xs text-gray-600" data-i18n="pulse.form.publicNote">What you send (including images) becomes public. Do not include personal information or API keys.</span>
+                        <span id="feedbackCharCount" class="text-xs text-gray-400 flex-shrink-0">0 / 1000</span>
+                    </div>
+                </div>
+                <div class="mb-4" data-pulse-form-only>
+                    <div id="feedbackMoodLabel" class="block text-gray-700 text-sm font-bold mb-2" data-i18n="pulse.form.moodLabel">How do you feel about the site right now? (optional, one tap)</div>
+                    <div id="feedbackMood" class="pulse-faces pulse-faces--compact" role="group" aria-labelledby="feedbackMoodLabel"></div>
+                </div>
+                <div class="mb-4" data-pulse-form-only>
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="feedbackCategorySelect" data-i18n="feedbackModal.categoryLabel">Category (optional)</label>
+                    <select id="feedbackCategorySelect" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline bg-white">
+                        <option value="general" data-i18n="feedbackModal.categories.general">General</option>
+                        <option value="resource_request" data-i18n="feedbackModal.categories.resources">Add study resources (BlackBelt, official docs, etc.)</option>
+                        <option value="feature_request" data-i18n="feedbackModal.categories.feature">Feature request</option>
+                        <option value="bug_report" data-i18n="feedbackModal.categories.bug">Bug report</option>
+                        <option value="ai_quality" data-i18n="feedbackModal.categories.aiQuality">AI quality</option>
+                        <option value="ui_ux" data-i18n="feedbackModal.categories.ui">UI / Usability</option>
+                        <option value="other" data-i18n="feedbackModal.categories.other">Other</option>
+                    </select>
+                </div>
+                <div class="mb-4" data-pulse-form-only>
+                    <label class="block text-gray-700 text-sm font-bold mb-2" data-i18n="feedbackModal.imageLabel">Images (optional)</label>
+                    <input type="file" id="feedbackImageInput" accept="image/*" multiple class="hidden">
+                    <button type="button" id="feedbackImageTrigger" class="w-full border-2 border-dashed border-gray-300 hover:border-teal-400 rounded-lg py-3 px-3 text-sm text-gray-500 hover:text-teal-600 transition-colors flex items-center justify-center gap-2 focus:outline-none focus:border-teal-400">
+                        <i class="fas fa-image"></i> <span data-i18n="feedbackModal.imageAdd">Add images (click, or paste / drop here)</span>
+                    </button>
+                    <div id="feedbackImagePreview" class="flex flex-wrap gap-2 mt-2"></div>
+                    <p class="text-xs text-gray-500 mt-2" data-i18n="feedbackModal.imageHelp">Up to 3 images are sent along with your feedback (they are resized on your device first, and metadata such as location is removed).</p>
+                </div>
+                <!-- Honeypot for the feedback backend (#162): hidden from people, filled by naive bots. -->
+                <input type="text" id="feedbackWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden">
+                <div id="feedbackMessage" class="text-sm mb-4 hidden"></div>
+                <!-- Shown after a successful send: what happens next (js/pulseUi.js). -->
+                <div id="feedbackThanks" class="pulse-thanks-panel" data-pulse-sent-only role="group" aria-labelledby="feedbackMessage" tabindex="-1">
+                    <p id="feedbackThanksNext" class="pulse-thanks-panel__text"></p>
+                    <p id="feedbackThanksXp" class="pulse-xp" hidden></p>
+                    <div>
+                        <button id="feedbackThanksHubBtn" type="button" class="pulse-link" data-i18n="pulse.form.seeChanges">See what has changed so far</button>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-xl flex justify-end gap-2">
+                <button type="button" data-close-modal="feedbackModal" data-pulse-form-only class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-sm font-medium transition-colors mr-auto" data-i18n="common.cancel">
+                    Cancel
+                </button>
+                <button id="feedbackCopyBtn" type="button" class="hidden px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                    <i class="fas fa-copy"></i> <span data-i18n="feedbackModal.copyText">Copy text</span>
+                </button>
+                <button id="feedbackSubmitBtn" type="button" data-pulse-form-only class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                    <i class="fas fa-paper-plane"></i> <span data-i18n="feedbackModal.submit">Send</span>
+                </button>
+                <button type="button" data-close-modal="feedbackModal" data-pulse-sent-only class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-sm font-medium transition-colors" data-i18n="common.close">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Milestone Toast (fixed) -->
     <div id="milestoneToast" class="hidden fixed top-4 right-4 z-[1100] max-w-sm" role="status" aria-live="polite" aria-atomic="true">
         <div class="bg-white border border-orange-200 shadow-lg rounded-xl p-4">
@@ -2318,12 +2432,27 @@
                         <button id="feedbackNudgeDismissBtn" type="button" class="text-xs font-medium text-gray-500 hover:text-gray-700 px-2 py-1.5" data-i18n="feedbackNudge.dismiss">Not now</button>
                     </div>
                 </div>
-                <button id="feedbackNudgeCloseBtn" type="button" class="text-gray-400 hover:text-gray-600" aria-label="閉じる">
+                <button id="feedbackNudgeCloseBtn" type="button" class="text-gray-400 hover:text-gray-600" aria-label="閉じる" data-i18n-aria="common.close">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
         </div>
     </div>
+
+    <!-- Feedback pulse: one unsolicited question at a time (recommend score / feature vote), gated by
+         shouldAskNow() in js/pulse.js. Same corner as the feedback nudge; never shown over a dialog or quiz. -->
+    <section id="pulsePromptCard" class="pulse-prompt" aria-labelledby="pulsePromptTitle" hidden>
+        <div class="pulse-prompt__head">
+            <div>
+                <h3 id="pulsePromptTitle" class="pulse-card__title"></h3>
+                <p id="pulsePromptHint" class="pulse-card__hint"></p>
+            </div>
+            <button id="pulsePromptClose" type="button" class="pulse-icon-btn" aria-label="Close" data-i18n-aria="common.close">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+            </button>
+        </div>
+        <div id="pulsePromptBody"></div>
+    </section>
 
     <!-- Streak Milestone Toast (fixed, dedicated so it never clobbers the XP milestone toast) -->
     <div id="streakMilestoneToast" class="hidden fixed top-24 right-4 z-[1100] max-w-sm" role="status" aria-live="polite" aria-atomic="true">

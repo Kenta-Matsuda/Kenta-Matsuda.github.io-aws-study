@@ -233,8 +233,8 @@
   },
   "feedbackModal": {
     "title": "Feedback",
-    "description": "Please share your opinions and requests for improving this app. Submissions (including images) are made public, so please don't include personal information or API keys.",
-    "categoryLabel": "Category",
+    "description": "Even one line is welcome. We use what you send to improve the site, and list what we acted on under \"Improved thanks to your feedback\".",
+    "categoryLabel": "Category (optional)",
     "categories": {
       "general": "General",
       "resources": "Add study resources (BlackBelt, official docs, etc.)",
@@ -269,6 +269,111 @@
     "body": "Your feedback helps improve a service used by 4,000+ people. Even one line is welcome.",
     "open": "Give feedback",
     "dismiss": "Later"
+  },
+  "pulse": {
+    "session": {
+      "title": "How were these questions?",
+      "hint": "One tap sends it. Anonymous.",
+      "faces": {
+        "poor": "Poor",
+        "meh": "Okay",
+        "good": "Good",
+        "great": "Great"
+      },
+      "thanks": "Got your rating. Thank you!",
+      "chipsLow": "What could be better? (optional, pick any)",
+      "chipsHigh": "What worked well? (optional, pick any)",
+      "chips": {
+        "tooEasy": "Too easy",
+        "tooHard": "Too hard",
+        "thinExplanation": "Explanations too thin",
+        "unlikeExam": "Not like the real exam",
+        "hasError": "Contained an error",
+        "goodExplanation": "Good explanations",
+        "likeExam": "Close to the real exam",
+        "rightLevel": "Right difficulty"
+      },
+      "errorHint": "To get a wrong question fixed, tell us which one with \"Report this question\" in the explanations list.",
+      "commentLabel": "One line (optional)",
+      "commentPlaceholder": "e.g. The choices were too long to read"
+    },
+    "written": {
+      "publicNote": "What you write and send becomes public. Do not include personal information or API keys.",
+      "send": "Send",
+      "sending": "Sending…",
+      "sent": "Sent. Thank you!",
+      "queued": "It could not be sent right now, so it is saved on this device and will be sent automatically the next time you open the site.",
+      "failed": "It could not be sent. Please check the text and try again.",
+      "unavailable": "Written feedback cannot be sent right now.",
+      "tooManyLinks": "Please include at most 3 links."
+    },
+    "xp": {
+      "tap": "+{{xp}} XP (thanks for the rating, once a day)",
+      "written": "+{{xp}} XP (thanks for writing, once a week)",
+      "action": "Feedback thanks"
+    },
+    "report": {
+      "open": "Report this question",
+      "reported": "Reported",
+      "title": "Report this question",
+      "questionLabel": "Question",
+      "lead": "What is wrong with it? One tap sends the report.",
+      "reasons": {
+        "wrongAnswer": "The answer looks wrong",
+        "ambiguous": "Ambiguous choices",
+        "outdated": "Outdated information",
+        "typo": "Typo or wording",
+        "other": "Something else"
+      },
+      "includes": "The report includes this question's text, choices and marked answer, plus the exam and mode. Your name is not sent.",
+      "thanks": "Report received. Thank you!",
+      "withdrawn": "Report withdrawn.",
+      "noteLabel": "Tell us more if you can (optional)",
+      "notePlaceholder": "e.g. B also meets the requirements, so there is no single best answer",
+      "noteSent": "Details sent. Fixes are listed under \"Improved thanks to your feedback\".",
+      "withImage": "Write more and attach a screenshot"
+    },
+    "nps": {
+      "title": "How likely are you to recommend this site to a friend or colleague?",
+      "hint": "Tap a number from 0 to 10. Anonymous.",
+      "low": "0: Not likely",
+      "high": "10: Very likely",
+      "scoreLabel": "{{score}} out of 10",
+      "thanks": "Recorded as {{score}}. Thank you!",
+      "reasonLabel": "In a few words, why that score? (optional)",
+      "reasonPlaceholder": "e.g. Free practice exams without an API key"
+    },
+    "poll": {
+      "title": "What should we build next?",
+      "hint": "One tap to vote. You can change it later.",
+      "voted": "Vote recorded. Thank you!",
+      "withdrawn": "Vote withdrawn.",
+      "other": "Something else (write your own)",
+      "otherLabel": "Describe the feature in a few words",
+      "otherPlaceholder": "e.g. Flashcards for service names",
+      "otherSent": "Idea sent. Thank you!"
+    },
+    "prompt": {
+      "later": "Not now"
+    },
+    "hub": {
+      "button": "Improved thanks to your feedback",
+      "newBadge": "New",
+      "title": "Improved thanks to your feedback",
+      "lead": "Your feedback really does change this site. Here is what has been improved recently.",
+      "fromFeedback": "From your feedback",
+      "showMore": "Show {{count}} earlier improvements",
+      "ctaLead": "Noticed something? Even one line helps."
+    },
+    "form": {
+      "publicNote": "What you send (including images) becomes public. Do not include personal information or API keys.",
+      "moodLabel": "How do you feel about the site right now? (optional, one tap)",
+      "contextLabel": "Sent with your message",
+      "contextReport": "Report \"{{reason}}\" with the question, its choices and the marked answer:",
+      "thanksPublic": "Your message was added to the public issue list. We cannot reply individually, but what we act on is listed under \"Improved thanks to your feedback\".",
+      "thanksStored": "Your message was received. We cannot reply individually, but what we act on is listed under \"Improved thanks to your feedback\".",
+      "seeChanges": "See what has changed so far"
+    }
   },
   "chat": {
     "title": "AI Tutor",

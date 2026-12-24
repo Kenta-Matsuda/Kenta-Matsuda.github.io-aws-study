@@ -1,0 +1,899 @@
+/*
+ * Feedback pulse (docs/issues/feedback-pulse.md): one-tap reactions, question
+ * reports, the recommend score, the feature vote and the "improved thanks to
+ * your feedback" panel. Wired by js/pulseUi.js.
+ *
+ * The components do not rely on Tailwind utilities: colours come from the
+ * variables below (light) and their html.dark overrides, which follow the
+ * site's neutral dark palette. Visibility uses the `hidden` attribute.
+ */
+
+:root {
+  --pulse-surface: #ffffff;
+  --pulse-surface-2: #f9fafb;
+  --pulse-tint: #f0fdfa;
+  --pulse-tint-border: #99f6e4;
+  --pulse-border: #d1d5db;
+  --pulse-border-soft: #e5e7eb;
+  --pulse-text: #1f2937;
+  --pulse-muted: #4b5563;
+  --pulse-accent: #0f766e;
+  --pulse-accent-hover: #115e59;
+  --pulse-on-accent: #ffffff;
+  --pulse-selected-bg: #ccfbf1;
+  --pulse-selected-border: #0f766e;
+  --pulse-selected-text: #134e4a;
+  --pulse-warn-bg: #fff7ed;
+  --pulse-warn-border: #fdba74;
+  --pulse-warn-text: #7c2d12;
+  --pulse-danger: #b91c1c;
+  --pulse-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.18), 0 8px 10px -6px rgba(15, 23, 42, 0.12);
+}
+
+html.dark {
+  --pulse-surface: #252526;
+  --pulse-surface-2: #2d2d2d;
+  --pulse-tint: #2a2d2c;
+  --pulse-tint-border: #45504d;
+  --pulse-border: #4e4e4e;
+  --pulse-border-soft: #3e3e3e;
+  --pulse-text: #d4d4d4;
+  --pulse-muted: #a6a6a6;
+  --pulse-accent: #8ab8b0;
+  --pulse-accent-hover: #a5cfc7;
+  --pulse-on-accent: #1e1e1e;
+  --pulse-selected-bg: #cccccc;
+  --pulse-selected-border: #cccccc;
+  --pulse-selected-text: #1e1e1e;
+  --pulse-warn-bg: #2d2d2d;
+  --pulse-warn-border: #5a5a5a;
+  --pulse-warn-text: #d0c0a8;
+  --pulse-danger: #e0a0a0;
+  --pulse-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+}
+
+/* `hidden` must win over the display values set below. */
+.pulse-card[hidden],
+.pulse-flag-row[hidden],
+.pulse-prompt[hidden],
+.pulse-new[hidden],
+.pulse [hidden],
+.pulse-card [hidden],
+.pulse-prompt [hidden] {
+  display: none !important;
+}
+
+/* ── Card ───────────────────────────────────────────────── */
+
+.pulse-card {
+  margin-top: 1rem;
+  padding: 0.875rem 1rem 1rem;
+  border: 1px solid var(--pulse-tint-border);
+  border-radius: 0.75rem;
+  background: var(--pulse-tint);
+  color: var(--pulse-text);
+  text-align: left;
+}
+
+.pulse-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.625rem;
+}
+
+.pulse-card__title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--pulse-text);
+}
+
+.pulse-card__hint {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--pulse-muted);
+}
+
+.pulse-lead {
+  margin: 0 0 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--pulse-muted);
+}
+
+.pulse-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--pulse-muted);
+}
+
+.pulse-note--hint {
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--pulse-warn-border);
+  border-radius: 0.5rem;
+  background: var(--pulse-warn-bg);
+  color: var(--pulse-warn-text);
+}
+
+/* ── Faces (session rating / form mood) ─────────────────── */
+
+.pulse-faces {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.pulse-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  min-height: 3.75rem;
+  padding: 0.375rem 0.25rem;
+  border: 1px solid var(--pulse-border);
+  border-radius: 0.75rem;
+  background: var(--pulse-surface);
+  color: var(--pulse-text);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.pulse-face__emoji {
+  font-size: 1.625rem;
+  line-height: 1.15;
+}
+
+.pulse-face__label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.pulse-face:hover {
+  border-color: var(--pulse-accent);
+  transform: translateY(-1px);
+}
+
+.pulse-face[aria-pressed="true"] {
+  border-color: var(--pulse-selected-border);
+  background: var(--pulse-selected-bg);
+  color: var(--pulse-selected-text);
+  box-shadow: inset 0 0 0 1px var(--pulse-selected-border);
+}
+
+.pulse-faces--rated .pulse-face[aria-pressed="false"] {
+  opacity: 0.6;
+}
+
+.pulse-faces--rated .pulse-face[aria-pressed="false"]:hover,
+.pulse-faces--rated .pulse-face[aria-pressed="false"]:focus-visible {
+  opacity: 1;
+}
+
+.pulse-face--pop .pulse-face__emoji {
+  animation: pulsePop 0.32s ease-out;
+}
+
+.pulse-faces--compact .pulse-face {
+  min-height: 3rem;
+  flex-direction: row;
+  gap: 0.375rem;
+}
+
+.pulse-faces--compact .pulse-face__emoji {
+  font-size: 1.25rem;
+}
+
+@keyframes pulsePop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+/* ── Follow-up (thanks, chips, note) ────────────────────── */
+
+.pulse-followup {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--pulse-tint-border);
+  animation: pulseFadeIn 0.2s ease-out;
+}
+
+@keyframes pulseFadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.pulse-thanks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  margin: 0 0 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--pulse-accent);
+}
+
+.pulse-thanks:empty {
+  display: none;
+}
+
+.pulse-check {
+  flex: 0 0 auto;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.pulse-xp {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid var(--pulse-warn-border);
+  border-radius: 9999px;
+  background: var(--pulse-warn-bg);
+  color: var(--pulse-warn-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.pulse-label {
+  display: block;
+  margin: 0 0 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--pulse-text);
+}
+
+.pulse-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pulse-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.5rem;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--pulse-border);
+  border-radius: 9999px;
+  background: var(--pulse-surface);
+  color: var(--pulse-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.pulse-chip:hover {
+  border-color: var(--pulse-accent);
+}
+
+.pulse-chip[aria-pressed="true"] {
+  border-color: var(--pulse-selected-border);
+  background: var(--pulse-selected-bg);
+  color: var(--pulse-selected-text);
+}
+
+.pulse-chip[aria-pressed="true"]::before {
+  content: "✓";
+  font-weight: 700;
+}
+
+/* ── Inline note form (one line → public written feedback) ─ */
+
+.pulse-noteform {
+  margin-top: 0.75rem;
+}
+
+.pulse-noteform__row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.pulse-noteform--stacked .pulse-noteform__row {
+  flex-direction: column;
+}
+
+.pulse-noteform--stacked .pulse-btn {
+  align-self: flex-end;
+}
+
+.pulse-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--pulse-border);
+  border-radius: 0.5rem;
+  background: var(--pulse-surface);
+  color: var(--pulse-text);
+  font: inherit;
+  /* 16px keeps iOS Safari from zooming the page when the field gets focus. */
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+textarea.pulse-input {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+
+.pulse-input::placeholder {
+  color: var(--pulse-muted);
+  opacity: 0.75;
+}
+
+.pulse-btn {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--pulse-border);
+  border-radius: 0.5rem;
+  background: var(--pulse-surface);
+  color: var(--pulse-text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pulse-btn--primary {
+  border-color: var(--pulse-accent);
+  background: var(--pulse-accent);
+  color: var(--pulse-on-accent);
+}
+
+.pulse-btn--primary:hover:not(:disabled) {
+  border-color: var(--pulse-accent-hover);
+  background: var(--pulse-accent-hover);
+}
+
+.pulse-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pulse-noteform__status {
+  margin: 0.5rem 0 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--pulse-accent);
+}
+
+.pulse-noteform__status[data-tone="error"] {
+  color: var(--pulse-danger);
+}
+
+.pulse-noteform__status[data-tone="muted"] {
+  color: var(--pulse-muted);
+}
+
+/* Honeypot for naive bots: not rendered, not focusable. */
+.pulse-hp {
+  display: none !important;
+}
+
+.pulse-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.5rem;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--pulse-accent);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.pulse-link:hover {
+  color: var(--pulse-accent-hover);
+}
+
+/* ── Per-question report flag ───────────────────────────── */
+
+.pulse-flag-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.5rem;
+}
+
+.pulse-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--pulse-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.pulse-flag:hover {
+  border-color: var(--pulse-border);
+  background: var(--pulse-surface);
+  color: var(--pulse-text);
+}
+
+.pulse-flag__icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex: 0 0 auto;
+}
+
+.pulse-flag[data-reported="true"] {
+  color: var(--pulse-accent);
+}
+
+.pulse-flag[data-reported="true"] .pulse-flag__icon {
+  fill: currentColor;
+}
+
+/* Flags added to the summary / history lists sit at the end of each item. */
+.pulse-flag-row--inline {
+  margin-top: 0.25rem;
+}
+
+/* The flag follows the explanation; the reaction follows the summary. */
+#quizResult.hidden + #pulseQuestionReport,
+#quizSummary.hidden ~ #pulseSessionReaction {
+  display: none !important;
+}
+
+/* ── Report dialog ──────────────────────────────────────── */
+
+.pulse-quote {
+  margin: 0 0 0.875rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--pulse-border-soft);
+  border-left: 3px solid var(--pulse-accent);
+  border-radius: 0.5rem;
+  background: var(--pulse-surface-2);
+}
+
+.pulse-quote__label {
+  margin-bottom: 0.125rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--pulse-muted);
+}
+
+.pulse-quote__text {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--pulse-text);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.pulse-reasons {
+  display: grid;
+  gap: 0.5rem;
+}
+
+@media (min-width: 480px) {
+  .pulse-reasons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.pulse-reason {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--pulse-border);
+  border-radius: 0.625rem;
+  background: var(--pulse-surface);
+  color: var(--pulse-text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.pulse-reason:hover {
+  border-color: var(--pulse-accent);
+}
+
+.pulse-reason__mark {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 1.5px solid var(--pulse-border);
+  border-radius: 9999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+  color: transparent;
+}
+
+.pulse-reason[aria-pressed="true"] {
+  border-color: var(--pulse-selected-border);
+  background: var(--pulse-selected-bg);
+  color: var(--pulse-selected-text);
+}
+
+.pulse-reason[aria-pressed="true"] .pulse-reason__mark {
+  border-color: var(--pulse-selected-text);
+  background: var(--pulse-selected-text);
+  color: var(--pulse-selected-bg);
+}
+
+/* ── Floating prompt (recommend score / feature vote) ───── */
+
+.pulse-prompt {
+  position: fixed;
+  z-index: 1090;
+  left: 24px;
+  bottom: 80px;
+  width: min(26rem, calc(100vw - 32px));
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+  padding: 1rem;
+  border: 1px solid var(--pulse-tint-border);
+  border-radius: 0.875rem;
+  background: var(--pulse-surface);
+  color: var(--pulse-text);
+  box-shadow: var(--pulse-shadow);
+  animation: pulseFadeIn 0.25s ease-out;
+}
+
+@media (max-width: 480px) {
+  .pulse-prompt {
+    left: 16px;
+    bottom: 72px;
+  }
+}
+
+.pulse-prompt__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.pulse-prompt__head .pulse-card__hint {
+  margin-top: 0.125rem;
+}
+
+.pulse-icon-btn {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: -0.5rem -0.5rem 0 0;
+  border: 0;
+  border-radius: 9999px;
+  background: none;
+  color: var(--pulse-muted);
+  cursor: pointer;
+}
+
+.pulse-icon-btn:hover {
+  background: var(--pulse-surface-2);
+  color: var(--pulse-text);
+}
+
+.pulse-icon-btn svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.pulse-nps {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+.pulse-nps__btn {
+  min-height: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--pulse-border);
+  border-radius: 0.5rem;
+  background: var(--pulse-surface);
+  color: var(--pulse-text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.pulse-nps__btn:hover {
+  border-color: var(--pulse-accent);
+}
+
+.pulse-nps__btn[aria-pressed="true"] {
+  border-color: var(--pulse-selected-border);
+  background: var(--pulse-selected-bg);
+  color: var(--pulse-selected-text);
+}
+
+@media (min-width: 480px) {
+  .pulse-nps {
+    grid-template-columns: repeat(11, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+}
+
+.pulse-nps__ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.375rem;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  color: var(--pulse-muted);
+}
+
+.pulse-prompt__later {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.25rem;
+}
+
+/* ── Feature vote ───────────────────────────────────────── */
+
+.pulse-poll {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.pulse-poll__option {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--pulse-border);
+  border-radius: 0.625rem;
+  background: var(--pulse-surface);
+  color: var(--pulse-text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.pulse-poll__option:hover {
+  border-color: var(--pulse-accent);
+}
+
+.pulse-poll__option[aria-pressed="true"] {
+  border-color: var(--pulse-selected-border);
+  background: var(--pulse-selected-bg);
+  color: var(--pulse-selected-text);
+}
+
+.pulse-poll__option[aria-pressed="true"] .pulse-reason__mark {
+  border-color: var(--pulse-selected-text);
+  background: var(--pulse-selected-text);
+  color: var(--pulse-selected-bg);
+}
+
+.pulse-poll__status {
+  margin: 0.625rem 0 0;
+}
+
+/* ── Hub button + "new" dot ─────────────────────────────── */
+
+.pulse-hub-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.5rem;
+  /* Sits right under the feedback button (the sidebar spaces its children far apart). */
+  margin-top: 0.5rem !important;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--pulse-border-soft);
+  border-radius: 0.5rem;
+  background: var(--pulse-surface);
+  color: var(--pulse-accent);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.pulse-hub-btn:hover {
+  border-color: var(--pulse-accent);
+  background: var(--pulse-tint);
+}
+
+.pulse-new {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.0625rem 0.4375rem;
+  border-radius: 9999px;
+  background: var(--pulse-accent);
+  color: var(--pulse-on-accent);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* ── Changelog ──────────────────────────────────────────── */
+
+.pulse-changelog {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pulse-changelog__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.125rem 0.75rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--pulse-border-soft);
+  border-radius: 0.625rem;
+  background: var(--pulse-surface);
+}
+
+.pulse-changelog__item[data-new="true"] {
+  border-color: var(--pulse-tint-border);
+  background: var(--pulse-tint);
+}
+
+.pulse-changelog__date {
+  padding-top: 0.0625rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+  white-space: nowrap;
+  color: var(--pulse-muted);
+}
+
+.pulse-changelog__text {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--pulse-text);
+}
+
+.pulse-changelog__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+}
+
+.pulse-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid var(--pulse-tint-border);
+  border-radius: 9999px;
+  background: var(--pulse-tint);
+  color: var(--pulse-accent);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.pulse-badge--new {
+  border-color: var(--pulse-accent);
+  background: var(--pulse-accent);
+  color: var(--pulse-on-accent);
+}
+
+.pulse-hub-section {
+  margin-top: 1.25rem;
+}
+
+/* ── Full feedback form: thanks state ───────────────────── */
+
+.pulse-thanks-panel {
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--pulse-tint-border);
+  border-radius: 0.75rem;
+  background: var(--pulse-tint);
+}
+
+/* Focused programmatically after sending so the confirmation is read out. */
+.pulse-thanks-panel:focus {
+  outline: none;
+}
+
+.pulse-thanks-panel__text {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: var(--pulse-text);
+}
+
+.pulse-thanks-panel .pulse-xp {
+  margin-top: 0.5rem;
+}
+
+#feedbackModal.pulse-sent [data-pulse-form-only],
+#feedbackModal:not(.pulse-sent) [data-pulse-sent-only] {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-face,
+  .pulse-chip,
+  .pulse-reason,
+  .pulse-poll__option,
+  .pulse-nps__btn,
+  .pulse-hub-btn {
+    transition: none;
+  }
+
+  .pulse-face:hover {
+    transform: none;
+  }
+
+  .pulse-face--pop .pulse-face__emoji,
+  .pulse-followup,
+  .pulse-prompt {
+    animation: none;
+  }
+}
