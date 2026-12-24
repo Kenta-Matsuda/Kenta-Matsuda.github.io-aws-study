@@ -1,30 +1,54 @@
 /**
- * DVA-C02 case cards (issue #225, design §4.1).
+ * DVA-C03 case cards (issue #225, design §4.1).
  *
- * Developer-oriented build cases: serverless implementation, SDK / API usage,
- * authentication and authorization, deployment, troubleshooting and
- * optimization. Each card is mined from an AWS official source that the exam's
- * recommended resources point to (Compute / Security / DevOps / Cloud
- * Operations blogs, Prescriptive Guidance, developer guides) or an equivalent
+ * Built from the DVA-C02 card file when AWS replaced DVA-C02 with DVA-C03 on
+ * 2026-12-01. Developer-oriented build cases: serverless implementation, SDK /
+ * API usage, authentication and authorization, security of AI service usage,
+ * testing, deployment, troubleshooting and optimization. Each card is mined
+ * from an AWS official source (Compute / Security / DevOps / Cloud Operations
+ * blogs, Prescriptive Guidance, developer guides) or an equivalent
  * aws.amazon.com / docs.aws.amazon.com page. A card holds the situation and
  * constraints, the decision points a developer faces, what the source chooses
  * and why, and the alternatives the source treats as worse (those become
- * realistic distractors). Facts come from the page as read on the mining date;
- * where the page is silent the field says so rather than guessing.
+ * realistic distractors). Facts come from the page as read on the date in
+ * source.verifiedAt; where the page is silent the field says so rather than
+ * guessing.
  *
- * Mined 2026-10-19: 81 pages were read, 76 are cited (76 cards, 225 decision
- * units; requirement 65 × 1.5 = 98). Every task statement is covered. Human
- * review required before merge: dated blog posts (2017–2021)
- * are marked in source.note, and documentation-based cards derive "rejected"
- * options from what the page explicitly says is unsupported or worse.
+ * Contents (83 cards, 241 decision units; requirement 65 × 1.5 = 98; every
+ * task statement is covered):
+ *
+ * - 72 cards / 213 units carried over from the DVA-C02 file (mined 2026-10-19,
+ *   `V`). The card text is unchanged; only `tasks` (card level and decision
+ *   level) were re-mapped to DVA-C03 task ids by topic. Their source URLs were
+ *   link-checked on 2026-12-25, but the pages were NOT re-read.
+ * - 4 DVA-C02 cards were not carried over because their English source page is
+ *   gone (404, or a redirect to an unrelated landing page, on 2026-12-25):
+ *   dva-case-serverless-testing-best-practices,
+ *   dva-case-serverless-testing-boundaries, dva-case-cicd-deployment-methods
+ *   and dva-case-xray-application-tracing.
+ * - 11 cards / 28 units added for Task 2.3 (security risks of AI services, new
+ *   in DVA-C03), from pages read on 2026-12-24 (`V24`) or 2026-12-25 (`V25`).
+ *
+ * Not yet covered by cards: the skills DVA-C03 added to existing tasks
+ * (presigned URLs, container images and container deployments, AI tools for
+ * development, testing, CI/CD, troubleshooting and optimization). Mapping
+ * table, reasons and follow-ups: docs/issues/dva-c03-migration.md.
+ *
+ * Human review required before merge: the re-mapped task ids, every card
+ * added for Task 2.3 (machine-authored from the cited page), and the dated
+ * blog posts (2017–2021) marked in source.note. Documentation-based cards
+ * derive "rejected" options from what the page explicitly says is unsupported
+ * or worse.
  */
 
 const V = '2026-10-19';
+const V24 = '2026-12-24';
+const V25 = '2026-12-25';
 
-export const CARDS_DVA_C02 = {
-  examId: 'dva-c02',
+export const CARDS_DVA_C03 = {
+  examId: 'dva-c03',
   cards: [
-    // ───────────────────────── Domain 1: Development with AWS Services ─────────────────────────
+    // ───────────────────────── Carried over from DVA-C02: old Domain 1 (Development with AWS Services) ─────────────────────────
     {
       id: 'dva-case-powertools-idempotency',
       kind: 'case',
@@ -38,7 +62,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'SQS や EventBridge から呼ばれる Lambda は、失敗時の再試行で同じメッセージを複数回処理しうる。注文・決済のように一度だけ実行すべき処理（API Gateway 経由の注文 API、SQS バッチでの決済処理）を冪等にしたい。',
       constraints: ['同じイベントが数ミリ秒差で 2 回届くことがある', '非冪等な処理の後で失敗すると、キーが保存されず再試行で処理が繰り返される', 'SQS バッチは既定では 1 件の失敗でバッチ全体が再試行される'],
-      tasks: ['1.1', '1.2'],
+      tasks: ['1.1', '1.2', '1.3'],
       pitfalls: [
         'ペイロード全体のハッシュをキーにすると、タイムスタンプや乱数を含むイベントは論理的に同じでも別キーになる',
         '冪等性レコードは TTL（既定 1 時間）で失効し、失効後の同一イベントは新規として扱われる',
@@ -121,7 +145,7 @@ export const CARDS_DVA_C02 = {
       },
       context: '同期 RPC で連携するマイクロサービス（注文サービス → 決済サービス）で、呼び出し先がタイムアウトし続けると呼び出し元が待ち続け、失敗が全体に波及する。失敗中の呼び出し先を叩き続けず、回復したら自動で戻したい。',
       constraints: ['呼び出しは Step Functions ワークフロー経由で行う必要がある', 'DynamoDB TTL の削除タイミングは保証されない（通常 48 時間以内）'],
-      tasks: ['1.1'],
+      tasks: ['1.1', '1.3'],
       pitfalls: [
         '指数バックオフ付き再試行は失敗確定までのレイテンシを伸ばす。回数と間隔はユースケースごとに決める',
         'TTL による項目削除を「回路が閉じた」合図にしてはいけない。期限のタイムスタンプで判定する',
@@ -217,7 +241,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'AWS SDK で AWS サービスを呼ぶアプリケーションが、一時的エラーやスロットリングを受けたときの SDK 側の再試行を設計する。',
       constraints: ['既定の最大試行回数は 3（初回 + 再試行 2 回）。DynamoDB / DynamoDB Streams クライアントは 4', 'リトライクォータ（トークンバケット）は通常 SDK クライアントインスタンス単位'],
-      tasks: ['1.1'],
+      tasks: ['1.1', '4.3'],
       pitfalls: [
         '最大試行回数 1 で再試行は無効になる',
         'ValidationException や AccessDeniedException などは再試行されず即座に返る',
@@ -325,7 +349,7 @@ export const CARDS_DVA_C02 = {
       },
       context: '支払いが完了したら Payments 関数がメッセージを送り、複数のマイクロサービスがそれぞれ処理する。送信側は購読者を知らずに配信を任せたい。',
       constraints: ['結果整合性を許容できること', '即時の双方向応答は不要であること'],
-      tasks: ['1.1'],
+      tasks: ['1.1', '4.3'],
       pitfalls: [
         'パブリッシャーは購読者が待ち受けているか分からない。メッセージは一時的で、購読者不在なら失われうる',
         'SNS 標準トピックの順序と重複排除はベストエフォート',
@@ -365,7 +389,7 @@ export const CARDS_DVA_C02 = {
             { option: '購読者が常にオンラインである前提で直接配信だけに頼る', why: '購読者が不在なら発行済みメッセージは失われうる' },
           ],
           services: ['Amazon SNS', 'Amazon SQS'],
-          tasks: ['1.1'],
+          tasks: ['1.1', '4.3'],
           level: 'associate',
         },
       ],
@@ -425,7 +449,7 @@ export const CARDS_DVA_C02 = {
       },
       context: '完了した販売注文を SQS でバッチ化し Lambda がデータウェアハウスへ取り込む処理や、顧客データ削除（CCPA 対応）を SNS で各組織の関数に配る処理で、無効なペイロード・依存先停止・タイムアウト・権限エラーなどの失敗を取りこぼさずに保持したい。',
       constraints: ['API Gateway（同期）は組み込みの再試行が無く、クライアントが再試行する', 'SNS / EventBridge（非同期）は指数バックオフで再試行する', 'SQS（ポーリング）は可視性タイムアウト後に保持期間が切れるまで再試行される'],
-      tasks: ['1.2'],
+      tasks: ['1.2', '1.1'],
       pitfalls: [
         '非同期呼び出しの内部キューはイベントの最大保持 6 時間・再試行 0〜2 回で、超えると破棄される',
         '配信の失敗（SNS が Lambda に届けられない）と関数の失敗（関数がエラー）は別の場所で拾う必要がある',
@@ -494,7 +518,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'クリックストリームやログ、IoT データを Kinesis Data Streams から Lambda でリアルタイム処理する。消費が遅れてデータが失効することや、ポイズンメッセージでバッチが詰まることを避けたい。',
       constraints: ['Lambda の 1 回の呼び出しは 1 シャードのレコードだけを扱う', '標準イテレーターではシャードあたり 2 MB/秒・GetRecords 5 回/秒を消費者で共有'],
-      tasks: ['1.2', '4.3'],
+      tasks: ['1.1', '1.2', '4.3', '4.2'],
       pitfalls: [
         'バッチ内の 1 件が失敗するとバッチ全体が再試行され、ターゲットに重複が生じうる',
         'IteratorAge が保持期間を超えるとレコードは永久に失われる',
@@ -509,7 +533,7 @@ export const CARDS_DVA_C02 = {
             { option: 'Lambda でシャード横断の相関やウィンドウ集計を実装する', why: 'Lambda の処理単位（1 シャード・短命バッチ）では難しい' },
           ],
           services: ['Amazon Kinesis Data Streams', 'AWS Lambda', 'Amazon Managed Service for Apache Flink', 'Amazon Data Firehose'],
-          tasks: ['1.2'],
+          tasks: ['1.1', '1.2'],
           level: 'associate',
         },
         {
@@ -575,7 +599,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'レイテンシに敏感な API の Lambda で、コールドスタート（コードのダウンロード、環境の作成、ハンドラ外の初期化コード）による遅延を抑えたい。',
       constraints: ['実行環境の保持時間は非決定的で設定できない', '同時リクエストはそれぞれ別の実行環境を必要とする'],
-      tasks: ['1.2', '4.3'],
+      tasks: ['4.3', '1.2'],
       pitfalls: [
         'プロビジョニングされた同時実行では、初期化コードが呼び出し回数より多く実行される（AZ をまたいで余分に準備されるため、init 内のログも増える）',
         '同時に届いた同期リクエストはそれぞれコールドスタートになる',
@@ -602,7 +626,7 @@ export const CARDS_DVA_C02 = {
             { option: '$LATEST を呼び出したままプロビジョニングを増やす', why: '$LATEST は対象外なのでコールドスタートは解消しない' },
           ],
           services: ['AWS Lambda（バージョン / エイリアス）'],
-          tasks: ['1.2'],
+          tasks: ['4.3', '1.2'],
           level: 'associate',
         },
         {
@@ -614,7 +638,7 @@ export const CARDS_DVA_C02 = {
             { option: '同期呼び出しを同時に大量送信する', why: 'リクエストごとに新しい実行環境とコールドスタートが発生する' },
           ],
           services: ['AWS Lambda（予約同時実行）'],
-          tasks: ['1.2'],
+          tasks: ['1.2', '4.3'],
           level: 'associate',
         },
       ],
@@ -632,7 +656,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'Lambda 関数の性能とコストを、メモリ設定と静的初期化（INIT）コードの見直しで改善したい。',
       constraints: ['メモリ割り当てに比例して vCPU が割り当てられる', 'Compute Optimizer は過去 14 日で 50 回以上実行された関数のみ評価し、オプトインが必要'],
-      tasks: ['1.2', '4.3'],
+      tasks: ['4.3', '1.2'],
       pitfalls: [
         'グローバル変数は同じ実行環境の呼び出し間で値が残る。呼び出しごとのデータを置くと別ユーザーに漏れる（誤った顧客に課金される例）',
         'メモリを増やしても実行時間が変わらなければコストは上がる',
@@ -671,7 +695,7 @@ export const CARDS_DVA_C02 = {
             { option: 'AWS SDK 全体をハンドラの外で丸ごとインポートする', why: '不要な依存の初期化で INIT が長くなる' },
           ],
           services: ['AWS Lambda', 'AWS SDK for JavaScript v3'],
-          tasks: ['1.2', '4.3'],
+          tasks: ['4.3'],
           level: 'associate',
         },
         {
@@ -683,7 +707,7 @@ export const CARDS_DVA_C02 = {
             { option: '顧客 ID などの呼び出しごとの値もグローバル変数にキャッシュする', why: '前の呼び出しの値が残り、誤った顧客に課金されるなどのデータ漏えいにつながる' },
           ],
           services: ['AWS Lambda'],
-          tasks: ['1.2'],
+          tasks: ['4.3', '1.2'],
           level: 'associate',
         },
       ],
@@ -699,7 +723,7 @@ export const CARDS_DVA_C02 = {
       },
       context: '非同期に呼ばれる Lambda の成功・失敗の記録を後続処理や調査に使いたい。',
       constraints: ['送信先は SQS 標準キュー / SNS 標準トピック / S3（失敗時のみ）/ Lambda / EventBridge', 'FIFO キュー・FIFO トピックは送信先にも DLQ にも使えない'],
-      tasks: ['1.2'],
+      tasks: ['1.2', '2.1'],
       pitfalls: [
         '送信できないと DestinationDeliveryFailures、DLQ に送れないと DeadLetterErrors が出てイベントは削除される',
         'DLQ は関数レベルでしか設定できず、バージョンは $LATEST の設定を使う',
@@ -754,7 +778,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'Lambda 関数から VPC 内の RDS や ElastiCache にアクセスしつつ、外部 API も呼びたい。',
       constraints: ['VPC 接続には Hyperplane ENI 作成のための EC2 権限（AWSLambdaVPCAccessExecutionRole 等）が必要', '新規関数は ENI 作成中 Pending で呼び出せない'],
-      tasks: ['1.2'],
+      tasks: ['1.2', '2.1', '4.3'],
       pitfalls: [
         '14 日間アイドルの関数は ENI が回収され Inactive になり、次の呼び出しは失敗する',
         'VPC 接続を外しても ENI 削除に最大 20 分かかる',
@@ -809,7 +833,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'SQS や Kinesis をイベントソースとする Lambda ベースのアプリケーションを、性能・コスト・信頼性の観点で実装する。',
       constraints: ['イベントソースマッピングは各イベントを少なくとも 1 回処理する（重複がありうる）', 'バッチウィンドウは最大 5 分、ペイロード上限 6 MB'],
-      tasks: ['1.2'],
+      tasks: ['1.2', '4.2'],
       pitfalls: [
         '関数が自分自身を呼ぶ再帰は呼び出し数とコストを暴走させる。気づいたらすぐ予約同時実行を 0 にする',
         '実行環境を再利用する設計でも、ユーザーデータなどセキュリティ上の情報は環境に残さない',
@@ -876,7 +900,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'SQS / Kinesis / DynamoDB Streams などからの大量レコードを Lambda で効率よくバッチ処理したい。',
       constraints: ['Kinesis / DynamoDB / SQS の既定バッチウィンドウは 0 秒（レコードが来次第呼び出す）', 'バッチウィンドウは 0〜300 秒'],
-      tasks: ['1.2'],
+      tasks: ['1.2', '4.3'],
       pitfalls: ['ストリーム（Kinesis / DynamoDB）では関数がエラーを返すと、順序を守るためそのシャードの処理が止まり、成功するか期限切れまでバッチ全体が再処理される'],
       decisions: [
         {
@@ -918,7 +942,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'Happy Path（画像処理 Web アプリ）で、Lambda がライブラリ・ML モデル・処理結果などの外部データを扱う。実行環境は短命なので、用途ごとに保存先を選ぶ。',
       constraints: ['/tmp は実行環境の存続期間だけ保持される', 'EFS は関数と同じ VPC が必要', 'レイヤーは関数あたり最大 5 つ、公開後は不変'],
-      tasks: ['1.3', '3.1'],
+      tasks: ['1.3', '3.1', '3.3', '1.1'],
       pitfalls: ['S3 はオブジェクトに追記できず、フォルダはキー名のプレフィックスによる見かけ上のもの'],
       decisions: [
         {
@@ -954,7 +978,7 @@ export const CARDS_DVA_C02 = {
             { option: '頻繁に更新されるコンテンツをレイヤーに置く', why: 'レイヤーは公開後不変で、変更のたびに新バージョンを公開し関数側も更新が必要' },
           ],
           services: ['AWS Lambda レイヤー'],
-          tasks: ['3.1'],
+          tasks: ['3.1', '3.3'],
           level: 'associate',
         },
         {
@@ -966,7 +990,7 @@ export const CARDS_DVA_C02 = {
             { option: '画像を /tmp に保存して後続の呼び出しで処理する', why: '/tmp は実行環境ごとの一時領域で、他の呼び出しと共有も永続化もできない' },
           ],
           services: ['Amazon S3', 'AWS Lambda', 'S3 ライフサイクル'],
-          tasks: ['1.3'],
+          tasks: ['1.3', '1.1'],
           level: 'associate',
         },
       ],
@@ -984,7 +1008,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'Serverless Patterns Collection（SAM / CDK）にある DynamoDB 連携パターンから、API・関数・ワークフロー・変更通知それぞれの組み方を選ぶ。',
       constraints: ['API Gateway の直接統合パターンは PutItem と Query のみ'],
-      tasks: ['1.3'],
+      tasks: ['1.3', '1.2', '4.3'],
       pitfalls: ['直接統合の IAM ロールは特定テーブルとインデックスに「フルアクセス」で、リソース内では広い'],
       decisions: [
         {
@@ -996,7 +1020,7 @@ export const CARDS_DVA_C02 = {
             { option: '行ごと・アクションごとに 1 回発火する従来型の DB トリガーの発想で 1 件ずつ処理する', why: 'バッチ処理のほうがペイロードサイズと呼び出し頻度を制御しやすい（記事の対比）' },
           ],
           services: ['Amazon DynamoDB Streams', 'AWS Lambda'],
-          tasks: ['1.3'],
+          tasks: ['1.3', '1.2'],
           level: 'associate',
         },
         {
@@ -1038,7 +1062,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'DynamoDB のスキーマ設計で、特定のパーティションキー値にアクセスが集中してスロットリング（ProvisionedThroughputExceededException）が起きるのを避けたい。',
       constraints: ['1 つのパーティションキー値あたり 3,000 RCU / 1,000 WCU を超えるとスロットリングしうる（プロビジョンド・オンデマンドとも）', 'Scan 以外の操作はパーティションキーの等価条件が必要', '1 回の Query は最大 1 MB'],
-      tasks: ['1.3'],
+      tasks: ['1.3', '4.3'],
       pitfalls: [
         'アダプティブキャパシティは不均一なアクセスを助けるが、良いキー設計の代わりにはならない',
         'GSI は結果整合性のみで、新しい注文が GSI のクエリにすぐ出ないことがある',
@@ -1250,7 +1274,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'データベースの前に ElastiCache を置き、顧客レコードの読み取りを高速化したい。データとアクセスパターンに応じてキャッシュの埋め方を選ぶ。',
       constraints: ['リーダーボードとトレンドニュースのように、データごとに適した戦略が異なる'],
-      tasks: ['1.3'],
+      tasks: ['1.3', '4.3'],
       pitfalls: [
         'TTL を付けても古いデータが返らないことは保証されない（古くなりすぎるのを防ぐだけ）',
         '書き込みは利用者がレイテンシを許容しやすい（write-through のペナルティは書き込み側に乗る）',
@@ -1295,7 +1319,7 @@ export const CARDS_DVA_C02 = {
       ],
     },
 
-    // ───────────────────────── Domain 2: Security ─────────────────────────
+    // ───────────────────────── Carried over from DVA-C02: old Domain 2 (Security) ─────────────────────────
     {
       id: 'dva-case-cognito-oauth-grants',
       kind: 'case',
@@ -1417,7 +1441,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'Cognito のクライアントクレデンシャルで JWT を発行する M2M 連携が増えた。クライアントの一部は第三者や他チームが運用しており、トークンをキャッシュするかを制御できない。',
       constraints: ['トークンリクエストが増えるとコストと性能に影響する', 'API Gateway のキャッシュ容量は性能に影響する'],
-      tasks: ['2.1', '4.3'],
+      tasks: ['2.1', '4.3', '2.2'],
       pitfalls: [
         'キャッシュされた応答にはアクセストークンが TTL の間含まれる',
         'プロキシ経由を強制する独自ヘッダーの値はシークレットとして扱い、ローテーションが必要',
@@ -1468,7 +1492,7 @@ export const CARDS_DVA_C02 = {
             { option: 'クライアントシークレットをアプリのコードや設定ファイルにハードコードする', why: '漏えいリスクがある' },
           ],
           services: ['AWS Secrets Manager'],
-          tasks: ['2.3'],
+          tasks: ['2.2'],
           level: 'associate',
         },
         {
@@ -1549,7 +1573,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'REST API に独自の認可スキーム（OAuth / SAML のベアラートークン、または複数のリクエストパラメータ）を実装したい。',
       constraints: ['オーソライザーは IAM ポリシーとプリンシパル ID を返さなければ呼び出しは失敗する'],
-      tasks: ['2.1'],
+      tasks: ['2.1', '4.1'],
       pitfalls: [
         '認可キャッシュを有効にすると、キャッシュされたポリシーが API の全リソース・メソッドに適用される。ポリシーが全体に当てはまるようにする',
         'テスト環境の外では Deny ポリシーは 403 になる',
@@ -1644,7 +1668,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'アプリケーションや CI が長期のアクセスキーを持たずに AWS API を呼ぶため、STS の各 API から目的に合うものを選ぶ。',
       constraints: ['GetFederationToken / GetSessionToken の期間は 15 分〜36 時間（既定 12 時間）', 'ルートユーザーの GetSessionToken は 1 時間まで'],
-      tasks: ['2.1'],
+      tasks: ['2.1', '3.3'],
       pitfalls: [
         'セッショントークンのサイズは固定でなく、最大サイズを仮定しない',
         'セッションポリシーとロールのポリシーの積集合がセッションの権限になる',
@@ -1659,7 +1683,7 @@ export const CARDS_DVA_C02 = {
             { option: 'IAM ユーザーのアクセスキーを CI のシークレットに保存する', why: '長期認証情報が要らない方法として OIDC フェデレーションが用意されている' },
           ],
           services: ['AWS STS', 'AWS IAM（OIDC フェデレーション）'],
-          tasks: ['2.1', '3.4'],
+          tasks: ['2.1', '3.3'],
           level: 'associate',
         },
         {
@@ -1741,7 +1765,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'CodePipeline / CodeBuild で EKS 上の 3 層 WordPress（ALB・RDS for MySQL・CloudFront）をデプロイする。パイプライン「の」安全性とパイプライン「内」の統制の両方を組み込みたい。',
       constraints: ['DB 認証情報を平文で露出させない', '保存時・転送時の両方を暗号化する'],
-      tasks: ['2.2', '2.3'],
+      tasks: ['2.2'],
       pitfalls: ['サンプルコードは概念の説明用で、本番用の完全なコードではない'],
       decisions: [
         {
@@ -1753,7 +1777,7 @@ export const CARDS_DVA_C02 = {
             { option: 'テンプレートのパラメータにマスターパスワードを平文で渡す', why: '記事の目的は認証情報を平文で露出させないこと' },
           ],
           services: ['AWS Secrets Manager', 'Amazon RDS', 'AWS CloudFormation'],
-          tasks: ['2.3'],
+          tasks: ['2.2'],
           level: 'associate',
         },
         {
@@ -1765,7 +1789,7 @@ export const CARDS_DVA_C02 = {
             { option: 'Kubernetes マニフェストに認証情報を書いてリポジトリに置く', why: 'シークレットが記録・共有されてしまう' },
           ],
           services: ['Amazon EKS', 'AWS Secrets Manager'],
-          tasks: ['2.3'],
+          tasks: ['2.2'],
           level: 'associate',
         },
         {
@@ -1916,7 +1940,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'アプリがアップロードするオブジェクトの暗号化方式を、鍵の管理要件・コスト・クロスアカウント共有に応じて選ぶ。',
       constraints: ['2023-01-05 以降、新規アップロードはすべて SSE-S3 で自動暗号化される'],
-      tasks: ['2.2'],
+      tasks: ['2.2', '4.3'],
       pitfalls: [
         'サーバーアクセスログの配信先バケットは SSE-S3 でなければならない（SSE-KMS だとアクセスできないキーで暗号化されうる）',
         'デフォルト暗号化の変更は既存オブジェクトを再暗号化しない（Batch Operations のコピーや CopyObject を使う）',
@@ -2024,7 +2048,7 @@ export const CARDS_DVA_C02 = {
       },
       context: '数百のアカウントと独立したアプリを持つ金融サービス企業。中央のセキュリティチームとアプリ所有者の間で、シークレットの作成・保存・ローテーション・監視をどこまで中央化するか決めたい。',
       constraints: ['RDS や Redshift が作るサービス管理シークレットはリソースと同じアカウントに置かれる', 'クロスアカウント共有にはカスタマーマネージド KMS キーが必要'],
-      tasks: ['2.3'],
+      tasks: ['2.2'],
       pitfalls: ['中央のシークレットアカウントは誤設定時の影響（集中リスク）が大きく、サービスクォータも確認が必要'],
       decisions: [
         {
@@ -2036,7 +2060,7 @@ export const CARDS_DVA_C02 = {
             { option: '中央アカウントにすべてのシークレットを集約する', why: '運用負荷・KMS コスト・集中リスクが増え、サービス管理シークレットはリソースごと中央化が必要になる' },
           ],
           services: ['AWS Secrets Manager', 'AWS KMS'],
-          tasks: ['2.3'],
+          tasks: ['2.2'],
           level: 'associate',
         },
         {
@@ -2048,7 +2072,7 @@ export const CARDS_DVA_C02 = {
             { option: '中央アカウントのローテーション関数で全アカウントのシークレットを回す', why: '各アカウントのシークレットを作成・更新・削除・読み取る権限が必要になり運用負荷が増え、Lambda のクォータにも当たりうる' },
           ],
           services: ['AWS Secrets Manager', 'AWS Lambda'],
-          tasks: ['2.3'],
+          tasks: ['2.2'],
           level: 'associate',
         },
         {
@@ -2060,7 +2084,7 @@ export const CARDS_DVA_C02 = {
             { option: '各チームが独自にログと監視を構築する', why: '作業が重複し、複数アカウントにまたがる調査でログを集約しにくい' },
           ],
           services: ['AWS Security Hub', 'AWS CloudTrail', 'IAM Access Analyzer', 'AWS Config'],
-          tasks: ['2.3'],
+          tasks: ['2.2'],
           level: 'associate',
         },
       ],
@@ -2076,7 +2100,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'Lambda 関数が RDS の認証情報や外部 API キーを Secrets Manager から取得する。性能とコストを抑えつつローテーションにも追従したい。',
       constraints: ['拡張機能のキャッシュ TTL は既定 300 秒（0〜300）、最大 1,000 シークレット', '拡張機能へのリクエストには X-Aws-Parameters-Secrets-Token ヘッダーが必要'],
-      tasks: ['2.3'],
+      tasks: ['2.2'],
       pitfalls: [
         '頻繁にローテーションすると、既定 300 秒のキャッシュでは古いシークレットを使いうる',
         'VPC 内の関数は Secrets Manager の VPC エンドポイントが必要',
@@ -2091,7 +2115,7 @@ export const CARDS_DVA_C02 = {
             { option: '毎回 SDK で GetSecretValue を直接呼ぶ', why: '両方式とも、SDK で直接取得するより性能が良くコストが低いとされる' },
           ],
           services: ['AWS Secrets Manager', 'AWS Lambda 拡張機能', 'Powertools for AWS Lambda'],
-          tasks: ['2.3'],
+          tasks: ['2.2'],
           level: 'associate',
         },
         {
@@ -2103,7 +2127,7 @@ export const CARDS_DVA_C02 = {
             { option: '拡張機能', why: 'ランタイム非依存でコード依存を増やさないが、対象は Secrets Manager と Parameter Store のみで変換機能は無い' },
           ],
           services: ['Powertools for AWS Lambda', 'AWS AppConfig', 'AWS Systems Manager Parameter Store'],
-          tasks: ['2.3'],
+          tasks: ['2.2'],
           level: 'associate',
         },
         {
@@ -2115,7 +2139,7 @@ export const CARDS_DVA_C02 = {
             { option: 'キャッシュを無効にして毎回取得する', why: '鮮度は上がるが、API 呼び出しが増える（ドキュメントは TTL 短縮かステージラベル指定を示す）' },
           ],
           services: ['AWS Secrets Manager', 'AWS Lambda 拡張機能'],
-          tasks: ['2.3'],
+          tasks: ['2.2'],
           level: 'associate',
         },
       ],
@@ -2131,7 +2155,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'Lambda の環境変数に設定値を置いている。保存時・転送時の保護と、誰が値を見られるかを制御したい。',
       constraints: ['Lambda は常に KMS キーで保存時暗号化する（既定は AWS マネージドキー、無料）'],
-      tasks: ['2.3'],
+      tasks: ['2.2'],
       pitfalls: ['クライアント側暗号化（転送時の暗号化ヘルパー）を使うと、関数側で復号するコードと kms:Decrypt 権限が必要'],
       decisions: [
         {
@@ -2143,7 +2167,7 @@ export const CARDS_DVA_C02 = {
             { option: 'DB 認証情報を環境変数に平文で置く', why: 'Secrets Manager の利用が推奨されている' },
           ],
           services: ['AWS Secrets Manager', 'AWS Lambda'],
-          tasks: ['2.3'],
+          tasks: ['2.2'],
           level: 'associate',
         },
         {
@@ -2155,7 +2179,7 @@ export const CARDS_DVA_C02 = {
             { option: '既定の AWS マネージドキーでローテーションを制御する', why: 'ローテーションを自分で制御するならカスタマーマネージドキーを使う' },
           ],
           services: ['AWS KMS', 'AWS Lambda'],
-          tasks: ['2.2', '2.3'],
+          tasks: ['2.2'],
           level: 'associate',
         },
         {
@@ -2167,7 +2191,7 @@ export const CARDS_DVA_C02 = {
             { option: 'lambda:GetFunctionConfiguration を拒否する', why: 'ドキュメントが示す方法はキーに対する kms:Decrypt の拒否' },
           ],
           services: ['AWS KMS', 'AWS IAM'],
-          tasks: ['2.3'],
+          tasks: ['2.2'],
           level: 'associate',
         },
       ],
@@ -2183,7 +2207,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'アプリの認証情報を Secrets Manager で管理する際の暗号化キー・アクセス制御・ネットワーク制限を決める。',
       constraints: ['自動ローテーションは最短 4 時間ごと', 'ローテーション戦略はシングルユーザーと交互ユーザー（alternating users）'],
-      tasks: ['2.3'],
+      tasks: ['2.2'],
       pitfalls: ['aws:sourceIP 条件は VPC エンドポイント経由のリクエストには効きにくい'],
       decisions: [
         {
@@ -2195,7 +2219,7 @@ export const CARDS_DVA_C02 = {
             { option: '別アカウントから読ませるシークレットを aws/secretsmanager で暗号化する', why: 'クロスアカウントのアクセスやキーポリシーにはカスタマーマネージドキーが必要' },
           ],
           services: ['AWS Secrets Manager', 'AWS KMS'],
-          tasks: ['2.2', '2.3'],
+          tasks: ['2.2'],
           level: 'associate',
         },
         {
@@ -2207,7 +2231,7 @@ export const CARDS_DVA_C02 = {
             { option: 'aws:SourceIp で社内ネットワークに限定すれば十分', why: '代理で呼ぶサービスの要求が失敗し、VPC エンドポイント経由では効果も薄い' },
           ],
           services: ['AWS Secrets Manager', 'AWS Lambda', 'Amazon VPC エンドポイント'],
-          tasks: ['2.3'],
+          tasks: ['2.2'],
           level: 'associate',
         },
         {
@@ -2219,7 +2243,7 @@ export const CARDS_DVA_C02 = {
             { option: '人手のコードレビューだけに頼る', why: 'ツールによる検出がベストプラクティスとして挙げられている' },
           ],
           services: ['Amazon CodeGuru Reviewer', 'Amazon Q Developer', 'AWS Secrets Manager'],
-          tasks: ['2.3'],
+          tasks: ['2.2'],
           level: 'associate',
         },
         {
@@ -2231,7 +2255,7 @@ export const CARDS_DVA_C02 = {
             { option: 'PutResourcePolicy を無条件で許可する', why: '広いアクセスを許すポリシーを付けられてしまう' },
           ],
           services: ['AWS Secrets Manager', 'AWS IAM'],
-          tasks: ['2.3'],
+          tasks: ['2.2'],
           level: 'associate',
         },
       ],
@@ -2247,7 +2271,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'アプリのログにクレジットカード番号や AWS シークレットアクセスキーなどの機密データが出ることがある。閲覧者に見せないようにしたい。',
       constraints: ['ロググループごとのデータ保護ポリシーは 1 つまで（最大 30,720 文字）', 'Standard / Infrequent Access の両ログクラスで使える'],
-      tasks: ['2.3'],
+      tasks: ['2.2'],
       pitfalls: ['検出は取り込み時に行われ、ポリシー設定前に取り込まれたログはマスクされない'],
       decisions: [
         {
@@ -2259,7 +2283,7 @@ export const CARDS_DVA_C02 = {
             { option: '過去のログもポリシー作成後に自動でマスクされると考えて既存ログを放置する', why: 'マスクは取り込み時に行われ、ポリシー設定前のログには適用されない' },
           ],
           services: ['Amazon CloudWatch Logs'],
-          tasks: ['2.3'],
+          tasks: ['2.2'],
           level: 'associate',
         },
         {
@@ -2271,7 +2295,7 @@ export const CARDS_DVA_C02 = {
             { option: 'ロググループごとにポリシーを手作業で付ける', why: '新しいロググループで付け忘れが起きる（アカウントレベルなら将来のグループにも適用される）' },
           ],
           services: ['Amazon CloudWatch Logs'],
-          tasks: ['2.3'],
+          tasks: ['2.2'],
           level: 'associate',
         },
       ],
@@ -2287,7 +2311,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'Lambda 関数が設定値（接続文字列やアプリ設定）を Parameter Store から読む。SDK を使わず、API 呼び出しも減らしたい。',
       constraints: ['拡張機能は localhost:2773 で待ち受け、GetParameter を読み取り専用で使う', 'キャッシュ TTL は SSM_PARAMETER_STORE_TTL（0〜300 秒、既定 300）'],
-      tasks: ['2.3'],
+      tasks: ['2.2', '3.1'],
       pitfalls: [
         '拡張機能は TTL 切れまでパラメータの変更を検知・自動更新しない',
         'SnapStart などでは AWS_SESSION_TOKEN が設定されないことがあるため、トークンは SDK の認証情報チェーンからハンドラ内で取得する',
@@ -2302,7 +2326,7 @@ export const CARDS_DVA_C02 = {
             { option: 'Parameter Store の SecureString で自動ローテーションまで賄う', why: 'これらの要件がある認証情報には Secrets Manager が推奨されている' },
           ],
           services: ['AWS Systems Manager Parameter Store', 'AWS Secrets Manager'],
-          tasks: ['2.3'],
+          tasks: ['2.2'],
           level: 'associate',
         },
         {
@@ -2314,13 +2338,13 @@ export const CARDS_DVA_C02 = {
             { option: 'ssm:GetParameter だけ付与する', why: 'SecureString の取得には kms:Decrypt も必要' },
           ],
           services: ['AWS Systems Manager Parameter Store', 'AWS KMS', 'AWS Lambda 拡張機能'],
-          tasks: ['2.3'],
+          tasks: ['2.2', '3.1'],
           level: 'associate',
         },
       ],
     },
 
-    // ───────────────────────── Domain 3: Deployment ─────────────────────────
+    // ───────────────────────── Carried over from DVA-C02: old Domain 3 (Deployment) ─────────────────────────
     {
       id: 'dva-case-appconfig-feature-flags',
       kind: 'case',
@@ -2333,7 +2357,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'API Gateway（/features）の背後の Lambda で、ML ベースの推薦エンジン（new_recommendation_engine）とルールベースをフラグで切り替えたい。段階的ロールアウト・A/B テスト・即時の無効化を再デプロイなしで行う。',
       constraints: ['Lambda は短命・ステートレスで独立にスケールする', '変更の全インスタンスへの反映は最大 1 ポーリング間隔かかる'],
-      tasks: ['3.1', '3.4'],
+      tasks: ['3.1', '3.3'],
       pitfalls: [
         'コールドスタートのたびに StartConfigurationSession / GetLatestConfiguration が呼ばれ、利用料と Init 時間が増える',
         'フラグは一時的なものとして扱い、機能が安定したらフラグと分岐を削除する',
@@ -2374,7 +2398,7 @@ export const CARDS_DVA_C02 = {
             { option: '全対象へ一度に反映し、問題が出たら手で戻す', why: '影響範囲が全体になり、アラーム連動の自動ロールバックも使えない' },
           ],
           services: ['AWS AppConfig', 'Amazon CloudWatch'],
-          tasks: ['3.4'],
+          tasks: ['3.3', '3.1'],
           level: 'associate',
         },
         {
@@ -2402,7 +2426,7 @@ export const CARDS_DVA_C02 = {
       },
       context: '複数の Lambda 関数が同じライブラリ依存を持ち、デプロイパッケージが大きくなってコンソールのコードエディタも使えない。',
       constraints: ['関数あたり最大 5 レイヤー', 'レイヤーは .zip でデプロイする関数でのみ使える', 'レイヤーバージョンは不変で、関数には特定バージョンの ARN を指定する'],
-      tasks: ['3.1'],
+      tasks: ['3.1', '3.3'],
       pitfalls: ['組み込みの SDK は予告なく変わりうる'],
       decisions: [
         {
@@ -2414,7 +2438,7 @@ export const CARDS_DVA_C02 = {
             { option: '各関数のデプロイパッケージに同じ依存をそれぞれ同梱する', why: 'パッケージが大きくなり、依存の更新を関数ごとに行う必要がある' },
           ],
           services: ['AWS Lambda レイヤー'],
-          tasks: ['3.1'],
+          tasks: ['3.1', '3.3'],
           level: 'associate',
         },
         {
@@ -2426,7 +2450,7 @@ export const CARDS_DVA_C02 = {
             { option: 'Go / Rust でも依存をレイヤーに分ける', why: 'ドキュメントは Go / Rust でのレイヤー利用を推奨しない' },
           ],
           services: ['AWS Lambda（Go / Rust）'],
-          tasks: ['3.1'],
+          tasks: ['3.1', '3.3'],
           level: 'associate',
         },
         {
@@ -2438,7 +2462,7 @@ export const CARDS_DVA_C02 = {
             { option: 'コンテナイメージの関数にレイヤーを追加する', why: 'コンテナイメージとして定義した関数ではレイヤーを使えない' },
           ],
           services: ['AWS Lambda（コンテナイメージ）', 'Amazon ECR'],
-          tasks: ['3.1'],
+          tasks: ['3.1', '3.3'],
           level: 'associate',
         },
       ],
@@ -2454,7 +2478,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'Python の Lambda 関数をコンテナイメージとして ECR からデプロイする。ベースイメージの選択、ローカルテスト、更新手順を決める。',
       constraints: ['ECR リポジトリは関数と同じリージョンに置く', 'Lambda 互換にするには --provenance=false でビルドする'],
-      tasks: ['3.1', '3.2'],
+      tasks: ['3.1', '3.3', '3.2'],
       pitfalls: ['Lambda はイメージタグを特定のダイジェストに解決するため、同じタグに新しいイメージを push しても関数は自動更新されない'],
       decisions: [
         {
@@ -2466,7 +2490,7 @@ export const CARDS_DVA_C02 = {
             { option: '通常の Python イメージをそのまま使う', why: 'AWS ベースイメージ以外はランタイムインターフェースクライアントを含めないと Lambda 互換にならない' },
           ],
           services: ['AWS Lambda（コンテナイメージ）'],
-          tasks: ['3.1'],
+          tasks: ['3.1', '3.3'],
           level: 'associate',
         },
         {
@@ -2490,123 +2514,7 @@ export const CARDS_DVA_C02 = {
             { option: '関数が自動で同じタグの最新イメージを取りにいくのを待つ', why: '自動では更新されない' },
           ],
           services: ['AWS Lambda', 'Amazon ECR'],
-          tasks: ['3.1', '3.4'],
-          level: 'associate',
-        },
-      ],
-    },
-    {
-      id: 'dva-case-serverless-testing-best-practices',
-      kind: 'case',
-      source: {
-        title: 'Best practices for testing serverless applications (AWS Prescriptive Guidance)',
-        url: 'https://docs.aws.amazon.com/prescriptive-guidance/latest/serverless-application-testing/best-practices.html',
-        kind: 'prescriptive',
-        verifiedAt: V,
-      },
-      context: 'Lambda・SQS・EventBridge・DynamoDB などのマネージドサービスで組んだサーバーレスアプリのテスト戦略を決める。開発者のデスクトップにはデプロイできない構成要素がある。',
-      constraints: ['クラウドでのテストは開発者の待ち時間とコストが増える', '規制業界では開発者のクラウドアクセスが制限されることがある'],
-      tasks: ['3.2', '3.3'],
-      pitfalls: ['エミュレーターに依存すると新機能のテストがベンダーの追随待ちになり、エミュレーターの無いサービスは使えなくなる'],
-      decisions: [
-        {
-          id: 'd1',
-          question: 'ユニット・統合・E2E テストをどこで実行するか',
-          chosen: 'できる限りクラウドでテストする。開発者ごとに専用アカウント（または開発者・ブランチごとのスタック）を用意し、コスト上限とアラートを設定する',
-          why: '最も信頼性が高く、正確で網羅的なカバレッジが得られる',
-          rejected: [
-            { option: 'エミュレーターでのローカルテストを主軸にする', why: '機能の追随遅れや導入・保守コストがあり、エミュレーターの無いサービスは十分にテストできない' },
-          ],
-          services: ['AWS SAM', 'AWS CDK'],
-          tasks: ['3.2'],
-          level: 'associate',
-        },
-        {
-          id: 'd2',
-          question: 'モックを使ってよい範囲は',
-          chosen: '金融計算のような複雑な内部ロジックで入力の組み合わせが多いユニットテストに使う。モックで覆ったコードもクラウドで別途テストする',
-          why: 'クラウドサービスのモックでは、そのサービス連携の設定や実装の正しさを検証できない',
-          rejected: [
-            { option: 'DynamoDB や SQS の連携をモックだけで検証して完了とする', why: 'サービス呼び出しの設定と実装はクラウドでテストすべき。E2E テストではモックを使わない' },
-          ],
-          services: ['AWS Lambda'],
-          tasks: ['3.2', '3.3'],
-          level: 'associate',
-        },
-        {
-          id: 'd3',
-          question: '共有の開発アカウントで複数の開発者が同名リソースをデプロイして衝突する',
-          chosen: 'sam deploy / sam sync のスタック名に開発者名を含めるなど、自動化で開発者ごとに一意な名前にする。RDS のような高価なリソースは共有し、Lambda や DynamoDB などの軽量リソースはスタックごとに分ける',
-          why: '名前の衝突・クォータ争奪・ノイジーネイバーを避けられる',
-          rejected: [
-            { option: '全員が同じスタック名にデプロイする', why: '同名リソースで衝突する' },
-          ],
-          services: ['AWS SAM', 'AWS Systems Manager Parameter Store'],
-          tasks: ['3.2'],
-          level: 'associate',
-        },
-        {
-          id: 'd4',
-          question: 'EventBridge → SQS → Lambda → DynamoDB の非同期フローの結果をどうテストするか',
-          chosen: 'テストハーネス（同じイベントを購読するリスナーと結果保存用のテーブル / バケット）をアプリと一緒に IaC でデプロイし、テストコードが期待結果をポーリングする。テストごとに一意な ID を使い、実行後にデータを片付ける',
-          why: '非同期処理は戻り値を検査できず、結果は後で別サービスに現れるため',
-          rejected: [
-            { option: '関数を同期で呼び出して戻り値だけを検証する', why: '非同期ワークフローの結果は戻り値に現れない' },
-          ],
-          services: ['Amazon EventBridge', 'Amazon SQS', 'Amazon DynamoDB'],
-          tasks: ['3.3'],
-          level: 'associate',
-        },
-        {
-          id: 'd5',
-          question: 'クラウドでテストしながら開発のフィードバックを速くするには',
-          chosen: 'AWS SAM Accelerate や CDK の watch モードでコード変更を素早くクラウドへ反映する。チェックイン前からローカルマシンでクラウドリソースを作ってテストする',
-          why: 'クラウド構成の問題を早く見つけ、ソース管理の承認を待つ無駄を減らす',
-          rejected: [
-            { option: 'ソース管理にコミットして CI が回るまでクラウドでの確認をしない', why: '構成の問題の発見が遅れ、承認や更新の手間が無駄になる' },
-          ],
-          services: ['AWS SAM Accelerate', 'AWS CDK'],
-          tasks: ['3.2'],
-          level: 'associate',
-        },
-      ],
-    },
-    {
-      id: 'dva-case-serverless-testing-boundaries',
-      kind: 'case',
-      source: {
-        title: 'Testing serverless applications on AWS (AWS Prescriptive Guidance)',
-        url: 'https://docs.aws.amazon.com/prescriptive-guidance/latest/serverless-application-testing/introduction.html',
-        kind: 'prescriptive',
-        verifiedAt: V,
-      },
-      context: '1 チームが多数の小さな Lambda を受け持ち、一部の機能は S3 や SQS などコード無しのマネージドサービスに任せている。テストの範囲をどう区切るか決めたい。',
-      constraints: ['サーバー前提のテストモデルでは、マネージドサービスがテスト範囲外になりがち'],
-      tasks: ['3.2'],
-      pitfalls: ['正常系だけでなく、サービス呼び出しの失敗・予期しない応答・環境差などの異常系もテストする'],
-      decisions: [
-        {
-          id: 'd1',
-          question: 'Lambda 関数のコードをどう構成すればテストしやすいか',
-          chosen: 'ハンドラを薄いアダプタ（event / context からの抽出・検証・結果の整形）にし、Lambda に依存しない純粋なビジネスロジックに委譲する',
-          why: '大半のコードを純粋関数としてユニットテストでき、Lambda のテストは対象を絞った統合テストで済む',
-          rejected: [
-            { option: 'ビジネスロジックをハンドラ内に直接書く', why: 'テストのたびに Lambda のイベントやコンテキストを模擬する必要がある' },
-          ],
-          services: ['AWS Lambda'],
-          tasks: ['3.2'],
-          level: 'associate',
-        },
-        {
-          id: 'd2',
-          question: '分散したサブシステムをどこでテストするか',
-          chosen: 'EventBridge ルール・API Gateway・Step Functions・DynamoDB Streams などのアーキテクチャ境界を契約として扱い、境界を越えるものを検証する（境界「を通して」でなく境界「で」テストする）',
-          why: '下流全体を必要とせずにサブシステムを独立してテストでき、同じ境界は本番の可観測性の計測点にもなる',
-          rejected: [
-            { option: '毎回アプリ全体を通した E2E テストだけで確認する', why: '下流全体が必要になり、どの境界の契約が壊れたか分かりにくい' },
-          ],
-          services: ['Amazon EventBridge', 'Amazon API Gateway', 'AWS Step Functions'],
-          tasks: ['3.2', '3.3'],
+          tasks: ['3.1', '3.3'],
           level: 'associate',
         },
       ],
@@ -2690,7 +2598,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'REST API を test と prod のステージで運用している。メソッドやオーソライザーを変更したのに反映されないことがある。',
       constraints: ['ステージは API ID とステージ名で識別され、URL に含まれる'],
-      tasks: ['3.2', '3.4'],
+      tasks: ['3.1', '3.2', '3.3'],
       pitfalls: ['ルート・メソッド・統合・オーソライザー・リソースポリシーなど、ステージ設定以外の変更は再デプロイが必要'],
       decisions: [
         {
@@ -2702,7 +2610,7 @@ export const CARDS_DVA_C02 = {
             { option: 'ステージ設定のキャッシュをクリアすれば反映される', why: 'ステージ設定以外の変更は再デプロイが必要' },
           ],
           services: ['Amazon API Gateway'],
-          tasks: ['3.2'],
+          tasks: ['3.1', '3.2'],
           level: 'associate',
         },
         {
@@ -2714,7 +2622,7 @@ export const CARDS_DVA_C02 = {
             { option: 'prod ステージの API を直接編集してそのまま使う', why: '変更はデプロイを通じてステージに反映され、ステージで test と prod を分けて昇格させる' },
           ],
           services: ['Amazon API Gateway'],
-          tasks: ['3.4'],
+          tasks: ['3.1', '3.3'],
           level: 'associate',
         },
       ],
@@ -2730,7 +2638,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'REST API の新しいバージョンを、本番ステージで一部のトラフィックだけに当てて検証してから全体に出したい。',
       constraints: ['カナリアが有効な間、ステージは別の非カナリアデプロイに関連付けられない'],
-      tasks: ['3.4'],
+      tasks: ['3.3', '3.1', '4.1'],
       pitfalls: ['本番とカナリアが同じデプロイに関連付いている場合、ステージキャッシュは両者で同じキャッシュキーを使う'],
       decisions: [
         {
@@ -2742,7 +2650,7 @@ export const CARDS_DVA_C02 = {
             { option: '新バージョンを別ステージに出し、利用者に URL を切り替えてもらう', why: 'カナリアリリースなら同じステージ上で割合を指定して試せる' },
           ],
           services: ['Amazon API Gateway'],
-          tasks: ['3.4'],
+          tasks: ['3.3', '3.1'],
           level: 'associate',
         },
         {
@@ -2754,7 +2662,7 @@ export const CARDS_DVA_C02 = {
             { option: '本番ステージのロググループだけを見て判断する', why: 'カナリアと本番のリクエストが混ざり切り分けにくい（カナリア専用のロググループがある）' },
           ],
           services: ['Amazon API Gateway', 'Amazon CloudWatch Logs'],
-          tasks: ['3.4', '4.1'],
+          tasks: ['3.3', '4.1'],
           level: 'associate',
         },
       ],
@@ -2770,7 +2678,7 @@ export const CARDS_DVA_C02 = {
       },
       context: '同じ API 定義で、beta ステージは beta 用のバックエンド（Lambda 関数やエイリアス、DynamoDB テーブル）を、prod ステージは本番用を使いたい。',
       constraints: ['ステージ変数で統合タイプそのもの（HTTP プロキシと Lambda プロキシなど）は切り替えられない'],
-      tasks: ['3.4'],
+      tasks: ['3.1', '4.1'],
       pitfalls: ['ステージ変数は認証情報など機密データ向けではない。機密データは Lambda オーソライザーの出力で統合に渡す'],
       decisions: [
         {
@@ -2782,7 +2690,7 @@ export const CARDS_DVA_C02 = {
             { option: 'API Gateway の実行ロールに管理者権限を付ける', why: 'ドキュメントが示すのは関数側のリソースベースポリシーへの権限追加' },
           ],
           services: ['Amazon API Gateway', 'AWS Lambda'],
-          tasks: ['3.4', '4.1'],
+          tasks: ['3.1', '4.1'],
           level: 'associate',
         },
         {
@@ -2794,7 +2702,7 @@ export const CARDS_DVA_C02 = {
             { option: 'ステージ変数にデータベースのパスワードも入れて渡す', why: 'ステージ変数は機密データ向けではない' },
           ],
           services: ['Amazon API Gateway', 'Amazon DynamoDB'],
-          tasks: ['3.4'],
+          tasks: ['3.1'],
           level: 'associate',
         },
       ],
@@ -2812,7 +2720,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'Lambda（CleanInput・Multiply など）を呼ぶ Step Functions の計算ワークフローを、変更のたびにテストしてから本番へ出したい。',
       constraints: ['ステートマシン定義（sm_def.json）と Lambda コードの両方が変わる'],
-      tasks: ['3.3'],
+      tasks: ['3.2'],
       pitfalls: ['通知ステップの SNS トピック ARN がハードコードされており、他環境では変更が必要'],
       decisions: [
         {
@@ -2824,7 +2732,7 @@ export const CARDS_DVA_C02 = {
             { option: 'デプロイして実行時エラーで気づく', why: '記事は lint ステージで無効な定義を止める構成' },
           ],
           services: ['AWS CodeBuild', 'AWS Step Functions'],
-          tasks: ['3.3'],
+          tasks: ['3.2'],
           level: 'associate',
         },
         {
@@ -2836,7 +2744,7 @@ export const CARDS_DVA_C02 = {
             { option: '本番スタックに直接デプロイしてから E2E テストする', why: 'テストが本番に影響する' },
           ],
           services: ['AWS CloudFormation', 'AWS CodeBuild', 'AWS CodePipeline'],
-          tasks: ['3.3'],
+          tasks: ['3.2'],
           level: 'associate',
         },
         {
@@ -2848,7 +2756,7 @@ export const CARDS_DVA_C02 = {
             { option: 'ビルドログのテキストを毎回目視で確認する', why: 'レポートグループなら推移を集計して見られる' },
           ],
           services: ['AWS CodeBuild（テストレポート）'],
-          tasks: ['3.3'],
+          tasks: ['3.2'],
           level: 'associate',
         },
       ],
@@ -2864,7 +2772,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'CodeBuild でユニット・設定・機能テストを実行しており、結果を蓄積して失敗率の推移を見たい。監査のため結果を長期保存したい。',
       constraints: ['対応形式は Cucumber JSON・JUnit XML・NUnit XML・NUnit3 XML・TestNG XML・Visual Studio TRX', 'レポートは作成から 30 日で失効する'],
-      tasks: ['3.3'],
+      tasks: ['3.2'],
       pitfalls: ['S3 へのエクスポートには CodeBuild サービスロールの権限が使われる'],
       decisions: [
         {
@@ -2876,7 +2784,7 @@ export const CARDS_DVA_C02 = {
             { option: 'レポートグループのレポートをそのまま長期保管に使う', why: '30 日で失効する' },
           ],
           services: ['AWS CodeBuild', 'Amazon S3'],
-          tasks: ['3.3'],
+          tasks: ['3.2'],
           level: 'associate',
         },
         {
@@ -2888,7 +2796,7 @@ export const CARDS_DVA_C02 = {
             { option: 'コンソールで先にレポートグループを作らないとレポートは出ない', why: '名前を指定すれば自動で作成される' },
           ],
           services: ['AWS CodeBuild'],
-          tasks: ['3.3'],
+          tasks: ['3.2'],
           level: 'associate',
         },
       ],
@@ -2905,7 +2813,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'CDK（TypeScript）で書いた CodePipeline で、変更のたびに lint・セキュリティチェック・テストを通し、Dev → Test → Prod の 3 環境へ自動でリリースしたい。',
       constraints: ['初回実行は既定ブランチが無いため失敗する（main ブランチを作って push する）', 'ブートストラップで作られる S3 バケットは自動削除されない'],
-      tasks: ['3.3', '3.4'],
+      tasks: ['3.2', '3.3'],
       pitfalls: ['cdk destroy 後もブートストラップのバケットは手動削除か保持ポリシーの変更が必要'],
       decisions: [
         {
@@ -2917,7 +2825,7 @@ export const CARDS_DVA_C02 = {
             { option: '3 つのチェックを直列に実行する', why: 'パターンは処理を速くするため並列で実行している' },
           ],
           services: ['AWS CodePipeline', 'AWS CDK'],
-          tasks: ['3.3'],
+          tasks: ['3.2', '3.3'],
           level: 'associate',
         },
         {
@@ -2929,7 +2837,7 @@ export const CARDS_DVA_C02 = {
             { option: 'ビルド後すぐに Prod へデプロイする', why: '環境ごとのデプロイ後検証を経ずに本番へ出てしまう' },
           ],
           services: ['AWS CodePipeline', 'AWS CloudFormation'],
-          tasks: ['3.4'],
+          tasks: ['3.3'],
           level: 'associate',
         },
         {
@@ -2941,7 +2849,7 @@ export const CARDS_DVA_C02 = {
             { option: 'パイプラインでしかチェックを実行できない構成にする', why: '失敗のたびに push してパイプラインを待つ必要がある' },
           ],
           services: ['AWS CDK'],
-          tasks: ['3.3'],
+          tasks: ['3.2'],
           level: 'associate',
         },
       ],
@@ -2957,7 +2865,7 @@ export const CARDS_DVA_C02 = {
       },
       context: '本番ステージの前に、変更管理レビューや手動 QA の承認を挟みたい。',
       constraints: ['承認通知の SNS トピックはパイプラインと同じリージョンに作る'],
-      tasks: ['3.4'],
+      tasks: ['3.3'],
       pitfalls: ['承認者には承認・却下のための IAM 権限が必要'],
       decisions: [
         {
@@ -2969,7 +2877,7 @@ export const CARDS_DVA_C02 = {
             { option: 'CodeBuild のスクリプトで一定時間 sleep して待つ', why: '承認アクションならパイプラインを止めて承認・却下を記録できる' },
           ],
           services: ['AWS CodePipeline', 'Amazon SNS'],
-          tasks: ['3.4'],
+          tasks: ['3.3'],
           level: 'associate',
         },
         {
@@ -2981,7 +2889,7 @@ export const CARDS_DVA_C02 = {
             { option: '期限切れで自動承認されて先へ進む', why: '期限切れはアクションの失敗と同じ結果になる' },
           ],
           services: ['AWS CodePipeline'],
-          tasks: ['3.4'],
+          tasks: ['3.3'],
           level: 'associate',
         },
       ],
@@ -2999,7 +2907,7 @@ export const CARDS_DVA_C02 = {
       },
       context: '重要な Lambda 関数の新バージョンを、全呼び出しを一度に切り替える（flip）のではなく、一部の呼び出しから段階的に出したい。',
       constraints: ['以前はカナリアのために独自のルーティング層が必要だった'],
-      tasks: ['3.4'],
+      tasks: ['3.3'],
       pitfalls: [
         'エイリアスのトラフィックシフトは全利用者の一定割合に出すもので、ID 単位で振り分けるには別のルーティング層が要る',
         'Errors メトリクスが無いことを健全性の根拠にすると、呼び出しが無いだけでも合格になる',
@@ -3014,7 +2922,7 @@ export const CARDS_DVA_C02 = {
             { option: 'UpdateAlias で一度に 100% を新バージョンへ切り替える', why: '不具合があれば全員が一度に影響を受ける' },
           ],
           services: ['AWS Lambda（エイリアス）'],
-          tasks: ['3.4'],
+          tasks: ['3.3'],
           level: 'associate',
         },
         {
@@ -3026,7 +2934,7 @@ export const CARDS_DVA_C02 = {
             { option: '重みを段階的に上げる処理を 1 つの Lambda 関数で書く', why: 'Lambda のタイムアウト（記事時点 5 分）に縛られ、ゆっくりしたロールアウトには向かない' },
           ],
           services: ['AWS SAM', 'AWS CodeDeploy', 'AWS Step Functions', 'Amazon CloudWatch'],
-          tasks: ['3.4'],
+          tasks: ['3.3'],
           level: 'associate',
         },
       ],
@@ -3044,7 +2952,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'CloudFormation で管理する ECS Fargate 上の Java アプリで、インフラとアプリの変更を 1 本の CodePipeline からダウンタイム最小でデプロイしたい。',
       constraints: ['CloudFormation の Blue/Green フック（AWS::CodeDeploy::BlueGreen）にはネストスタック不可などの制約がある'],
-      tasks: ['3.4'],
+      tasks: ['3.3', '3.2'],
       pitfalls: ['フックを使わない分、カスタムリソースやスクリプトなどデプロイロジックをチームが持つことになる'],
       decisions: [
         {
@@ -3056,7 +2964,7 @@ export const CARDS_DVA_C02 = {
             { option: 'CloudFormation の AWS::CodeDeploy::BlueGreen フック', why: 'ネストスタック不可、インフラとアプリを 1 回で更新不可という制約を受け入れられない顧客がいる' },
           ],
           services: ['AWS CodeDeploy', 'AWS CloudFormation', 'AWS CodePipeline', 'Amazon ECS'],
-          tasks: ['3.4'],
+          tasks: ['3.3'],
           level: 'associate',
         },
         {
@@ -3068,7 +2976,7 @@ export const CARDS_DVA_C02 = {
             { option: 'CloudFormation にタスク定義の新リビジョンを直接更新させる', why: 'デプロイコントローラーが CodeDeploy のサービスではスタック更新が失敗する' },
           ],
           services: ['Amazon ECS', 'AWS CodeDeploy', 'AWS CloudFormation'],
-          tasks: ['3.4'],
+          tasks: ['3.3'],
           level: 'associate',
         },
         {
@@ -3080,49 +2988,7 @@ export const CARDS_DVA_C02 = {
             { option: '本番トラフィックを 100% 切り替えてから手動で確認する', why: '問題があれば全利用者に影響する' },
           ],
           services: ['AWS CodeDeploy', 'AWS Lambda'],
-          tasks: ['3.3'],
-          level: 'associate',
-        },
-      ],
-    },
-    {
-      id: 'dva-case-cicd-deployment-methods',
-      kind: 'case',
-      source: {
-        title: 'Deployment methods (Practicing Continuous Integration and Continuous Delivery on AWS)',
-        url: 'https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/deployment-methods.html',
-        kind: 'whitepaper',
-        verifiedAt: V,
-        archived: true,
-        note: 'ページ冒頭に「historical reference only」の表示あり。各手法の特性は CodeDeploy のデプロイ設定ドキュメント（dva-case-codedeploy-configurations）と合わせて確認する。',
-      },
-      context: 'サーバー群にアプリの新バージョンを出す。失敗時の影響・デプロイ時間・ダウンタイム・DNS 変更・ロールバック手順の違いから手法を選ぶ。',
-      constraints: ['手法ごとにデプロイ時間（1x〜4x）と失敗時の影響が異なる'],
-      tasks: ['3.4'],
-      pitfalls: ['ローリングでは途中まで成功したバッチが新バージョンのまま残る'],
-      decisions: [
-        {
-          id: 'd1',
-          question: 'ダウンタイムは許されず、失敗時の影響も最小にしたい。DNS 変更も避けたい',
-          chosen: 'イミュータブル（新しいインスタンス群に展開）またはトラフィック分割',
-          why: '失敗時の影響が最小でダウンタイムが無く、DNS 変更も不要（デプロイ時間は 4x）',
-          rejected: [
-            { option: 'オールアットワンス（インプレース）', why: '全サーバーを同時に更新するためダウンタイムが発生し、失敗時は全台に再デプロイが必要' },
-          ],
-          services: ['AWS CodeDeploy', 'AWS Elastic Beanstalk'],
-          tasks: ['3.4'],
-          level: 'associate',
-        },
-        {
-          id: 'd2',
-          question: '問題が出たら即座に旧環境へ戻したい',
-          chosen: 'ブルー/グリーン: 新環境がテストを通ったらトラフィックを移し、旧（ブルー）環境は待機させて、ロールバック時は切り戻す',
-          why: 'ロールバックが旧環境への切り替えだけで済む（DNS 変更を伴う）',
-          rejected: [
-            { option: 'ローリング', why: 'ロールバックは再デプロイが必要で、失敗バッチ以前の成功バッチは新バージョンで動き続ける' },
-          ],
-          services: ['AWS CodeDeploy'],
-          tasks: ['3.4'],
+          tasks: ['3.2', '3.3'],
           level: 'associate',
         },
       ],
@@ -3138,7 +3004,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'CodeDeploy で EC2 / Lambda / ECS へデプロイする際の、トラフィックの移し方や同時に更新する台数を選ぶ。',
       constraints: ['EC2 / オンプレミスで設定を指定しないと CodeDeployDefault.OneAtATime', 'NLB を使う ECS は ECSAllAtOnce のみ'],
-      tasks: ['3.4'],
+      tasks: ['3.3'],
       pitfalls: [
         'CloudFormation による ECS Blue/Green ではカスタムのカナリア / リニア設定は作れない',
         'OneAtATime では最後の 1 台への展開が失敗しても全体は成功扱いになる',
@@ -3154,7 +3020,7 @@ export const CARDS_DVA_C02 = {
             { option: 'LambdaAllAtOnce', why: '全トラフィックを一度に移す' },
           ],
           services: ['AWS CodeDeploy', 'AWS Lambda'],
-          tasks: ['3.4'],
+          tasks: ['3.3'],
           level: 'associate',
         },
         {
@@ -3166,7 +3032,7 @@ export const CARDS_DVA_C02 = {
             { option: 'NLB のまま ECSCanary10Percent5Minutes を指定する', why: 'NLB ではサポートされない' },
           ],
           services: ['AWS CodeDeploy', 'Amazon ECS', 'Network Load Balancer'],
-          tasks: ['3.4'],
+          tasks: ['3.3'],
           level: 'associate',
         },
         {
@@ -3178,7 +3044,7 @@ export const CARDS_DVA_C02 = {
             { option: 'CodeDeployDefault.AllAtOnce', why: 'できるだけ多くのインスタンスへ同時に展開し、1 台でも成功すれば全体が成功扱いになる' },
           ],
           services: ['AWS CodeDeploy', 'Amazon EC2'],
-          tasks: ['3.4'],
+          tasks: ['3.3'],
           level: 'associate',
         },
       ],
@@ -3194,7 +3060,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'SAM テンプレートで管理する Lambda 関数を、本番トラフィックで段階的に移しながら、テストとアラームで自動ロールバックできるようにしたい。',
       constraints: ['段階的デプロイを有効にすると CodeDeploy のリソースが自動作成される'],
-      tasks: ['3.4'],
+      tasks: ['3.3', '3.2'],
       pitfalls: ['関数の呼び出し元はエイリアス修飾子で呼ばないと段階的デプロイの恩恵を受けない'],
       decisions: [
         {
@@ -3206,7 +3072,7 @@ export const CARDS_DVA_C02 = {
             { option: 'デプロイのたびに手作業でバージョンを公開しエイリアスを更新する', why: 'SAM が数行の設定で自動化する' },
           ],
           services: ['AWS SAM', 'AWS CodeDeploy', 'AWS Lambda'],
-          tasks: ['3.4'],
+          tasks: ['3.3'],
           level: 'associate',
         },
         {
@@ -3218,7 +3084,7 @@ export const CARDS_DVA_C02 = {
             { option: 'トラフィック移行が終わってから手動で動作確認する', why: 'フックで移行前後に自動検証し、失敗時は CodeDeploy がロールバックする' },
           ],
           services: ['AWS SAM', 'AWS CodeDeploy'],
-          tasks: ['3.3'],
+          tasks: ['3.2', '3.3'],
           level: 'associate',
         },
         {
@@ -3230,7 +3096,7 @@ export const CARDS_DVA_C02 = {
             { option: 'アラームを設定せずにカナリアの時間だけ待つ', why: '問題があっても自動では戻らない' },
           ],
           services: ['AWS SAM', 'Amazon CloudWatch', 'AWS CodeDeploy'],
-          tasks: ['3.4'],
+          tasks: ['3.3'],
           level: 'associate',
         },
         {
@@ -3242,13 +3108,13 @@ export const CARDS_DVA_C02 = {
             { option: '初回から段階的デプロイで移行させる', why: '移行元のバージョンが存在しない' },
           ],
           services: ['AWS SAM', 'AWS CodeDeploy'],
-          tasks: ['3.4'],
+          tasks: ['3.3'],
           level: 'associate',
         },
       ],
     },
 
-    // ───────────────────────── Domain 4: Troubleshooting and Optimization ─────────────────────────
+    // ───────────────────────── Carried over from DVA-C02: old Domain 4 (Troubleshooting and Optimization) ─────────────────────────
     {
       id: 'dva-case-lambda-logs-insights',
       kind: 'case',
@@ -3262,7 +3128,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'スケールした Lambda 関数のログが多数のログストリームに散らばり、エラー・コールドスタート・レイテンシ・メモリを調べるのに時間がかかる。',
       constraints: ['Logs Insights は複数ロググループを横断して問い合わせられる'],
-      tasks: ['4.1'],
+      tasks: ['4.2', '4.1', '4.3'],
       pitfalls: ['Lambda Insights を使うには拡張機能レイヤーと実行ロールのポリシーが必要で、レイヤーのバージョンはドキュメントで確認する'],
       decisions: [
         {
@@ -3352,7 +3218,7 @@ export const CARDS_DVA_C02 = {
             { option: 'Invocations だけを監視する', why: 'スロットリングや DLQ 書き込み失敗、ストリームの遅延を見逃す' },
           ],
           services: ['Amazon CloudWatch アラーム', 'AWS SAM'],
-          tasks: ['4.1'],
+          tasks: ['4.2', '4.1'],
           level: 'associate',
         },
         {
@@ -3394,7 +3260,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'PetAdoptions（PetSite フロントエンドと PetSearch マイクロサービス）で 5xx が発生した。データが多数のコンポーネントに散らばっており、平均復旧時間（MTTR）を短くしたい。',
       constraints: ['サービスマップの網羅性は X-Ray の計装に依存する'],
-      tasks: ['4.1'],
+      tasks: ['4.1', '4.2'],
       pitfalls: ['一部の連携はカスタム計装が必要'],
       decisions: [
         {
@@ -3446,7 +3312,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'X-Ray で計装したアプリのトレースから、顧客 ID ごとの調査や下流依存の遅延分析を行いたい。',
       constraints: ['トレースとサービスグラフのデータは 30 日保持', '1 トレースあたり索引されるアノテーションは 50 個まで', 'セグメントドキュメントは最大 64 KB'],
-      tasks: ['4.1', '4.2'],
+      tasks: ['4.2', '4.1'],
       pitfalls: [
         'ロードバランサー経由のクライアント IP は X-Forwarded-For から取られ、偽装されうる',
         'グループのフィルタ式を更新しても既存データは変わらず、以後のトレースにだけ適用される',
@@ -3579,7 +3445,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'GitHub のアプリを CodePipeline でビルド・テスト・デプロイしている。失敗時に GitHub のコミット履歴・パイプラインの実行ログ・CloudWatch メトリクスを突き合わせる調査に時間がかかる。',
       constraints: ['CloudWatch から DevOps Agent への連携はターンキー機能ではなく、自分で組む必要がある'],
-      tasks: ['4.1'],
+      tasks: ['4.1', '3.3'],
       pitfalls: ['本番環境ではエージェントの推奨に人間の監督を残し、修正手順はオペレーターが確認して実施する'],
       decisions: [
         {
@@ -3591,7 +3457,7 @@ export const CARDS_DVA_C02 = {
             { option: 'GitHub・CodePipeline・CodeBuild・CloudWatch を人手で順番に突き合わせる', why: '遅く分断された作業で MTTR が伸びる（記事の比較対象）' },
           ],
           services: ['AWS DevOps Agent', 'AWS CodePipeline', 'Amazon CloudWatch', 'AWS Lambda', 'AWS Secrets Manager'],
-          tasks: ['4.1'],
+          tasks: ['4.1', '3.3'],
           level: 'associate',
         },
       ],
@@ -3696,7 +3562,7 @@ export const CARDS_DVA_C02 = {
       },
       context: 'ショッピングカートのマイクロサービス（REST API、SAM）で、Serverless Lens が挙げる構造化ログ・分散トレース・メトリクスを、重い手作業なしで実装したい。',
       constraints: ['メトリクスの名前空間・ディメンション・名前は事前に設計が必要'],
-      tasks: ['4.2'],
+      tasks: ['4.2', '2.2'],
       pitfalls: ['トレースはトラフィックが流れて初めて役に立つ'],
       decisions: [
         {
@@ -3720,7 +3586,7 @@ export const CARDS_DVA_C02 = {
             { option: 'すべての関数で常にイベント全体をログに出す', why: '機密データがログに残るおそれがある' },
           ],
           services: ['Powertools for AWS Lambda'],
-          tasks: ['4.2', '2.3'],
+          tasks: ['4.2', '2.2'],
           level: 'associate',
         },
         {
@@ -3774,58 +3640,6 @@ export const CARDS_DVA_C02 = {
             { option: 'ネイティブのアラームアクションで SNS に生の JSON を送る', why: '設定は簡単だが冗長な JSON の標準形式で、整形・振り分け・重複排除ができない' },
           ],
           services: ['Amazon EventBridge', 'AWS Lambda', 'Amazon SNS'],
-          tasks: ['4.2'],
-          level: 'associate',
-        },
-      ],
-    },
-    {
-      id: 'dva-case-xray-application-tracing',
-      kind: 'case',
-      source: {
-        title: 'Tracing applications with AWS X-Ray (AWS Prescriptive Guidance: logging and monitoring with CloudWatch)',
-        url: 'https://docs.aws.amazon.com/prescriptive-guidance/latest/implementing-logging-monitoring-cloudwatch/application-tracing-xray.html',
-        kind: 'prescriptive',
-        verifiedAt: V,
-      },
-      context: 'EC2・コンテナ・Lambda・オンプレミスにまたがるリクエストの根本原因をすばやく特定するため、各コンポーネントを X-Ray で計装する。',
-      constraints: ['アノテーションは 1 トレース 50 個まで、セグメントドキュメントは 64 KB まで'],
-      tasks: ['4.2'],
-      pitfalls: ['開発・テスト・性能テスト・本番で必要なサンプリングは異なり、ベースラインを定期的に見直す'],
-      decisions: [
-        {
-          id: 'd1',
-          question: 'ECS / EKS のコンテナワークロードで X-Ray デーモンをどう配置するか',
-          chosen: 'X-Ray デーモンをサイドカーコンテナとしてデプロイし、アプリコンテナから接続する（awsvpc モードや EKS のポッドでは localhost）',
-          why: 'コンテナワークロードではデーモンをサイドカーにできる',
-          rejected: [
-            { option: 'Lambda と同様にデーモン不要と考えて何も配置しない', why: 'デーモンが Lambda で完全に管理されるのは Lambda の場合だけ' },
-          ],
-          services: ['AWS X-Ray', 'Amazon ECS', 'Amazon EKS'],
-          tasks: ['4.2'],
-          level: 'associate',
-        },
-        {
-          id: 'd2',
-          question: 'Lambda で X-Ray を使うためにデーモンをインストールするか',
-          chosen: 'インストールしない。アクティブトレースを有効にし、送信呼び出しの記録やアノテーションが必要なら X-Ray SDK を関数に含める',
-          why: 'Lambda ではデーモンは完全に管理されており、ユーザーは設定できない',
-          rejected: [
-            { option: 'Lambda レイヤーで X-Ray デーモンを同梱する', why: 'Lambda ではデーモンは管理されており、インストール不要' },
-          ],
-          services: ['AWS X-Ray', 'AWS Lambda'],
-          tasks: ['4.2'],
-          level: 'associate',
-        },
-        {
-          id: 'd3',
-          question: 'デーモンも計装もできない外部サービスへの呼び出しをトレースに含めたい',
-          chosen: '外部呼び出しをラップするカスタムサブセグメントを作る',
-          why: '計装できない外部システムもトレース上で識別できる',
-          rejected: [
-            { option: '外部サービスにも X-Ray SDK を入れてもらうまで待つ', why: 'カスタムサブセグメントで呼び出し側から記録できる' },
-          ],
-          services: ['AWS X-Ray'],
           tasks: ['4.2'],
           level: 'associate',
         },
@@ -4106,6 +3920,577 @@ export const CARDS_DVA_C02 = {
           ],
           services: ['Amazon ElastiCache'],
           tasks: ['4.3'],
+          level: 'associate',
+        },
+      ],
+    },
+    // ───────────────────────── Added for DVA-C03: Task 2.3 (security risks of AI services) ─────────────────────────
+    {
+      id: 'dva-case-bedrock-model-access-control',
+      kind: 'case',
+      source: {
+        title: 'Request access to models (Amazon Bedrock User Guide)',
+        url: 'https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html',
+        kind: 'docs',
+        verifiedAt: V24,
+        note: 'モデル名・バージョンの具体例と bedrock-mantle エンドポイントの記述はページ記載時点のもの。AWS GovCloud (US) は手順が異なる。',
+      },
+      context: '複数のチームが Amazon Bedrock のサードパーティ基盤モデルを使い始める組織で、どのモデルを誰が使えるかを制御したい。新しいアカウントでは、初回の呼び出しが AccessDeniedException になることもある。',
+      constraints: [
+        '多くの基盤モデルは、正しい AWS Marketplace 権限があれば既定で利用できる（商用リージョンではアクセス申請の提出は不要）',
+        'サードパーティモデルは、アカウントでの初回呼び出し時に Bedrock がバックグラウンドでサブスクリプションを開始する（セットアップは最大 15 分）',
+        'アクセスは AWS アカウントごとに決まり、同じ組織内でもアカウントによって異なりうる',
+      ],
+      tasks: ['2.3'],
+      pitfalls: [
+        '前提条件が欠けているとサブスクリプションが失敗し、以降の呼び出しは AccessDeniedException になる。権限を付与した後も、完了まで最大 2 分かかることがある',
+        'サードパーティモデルは、初回の呼び出し・利用をもって該当する EULA に同意したことになる',
+        'モデル契約の削除や AWS Marketplace コンソールでのサブスクリプション解約では、モデルはブロックされない。aws-marketplace:Subscribe を持つ ID が次に呼び出すと、アカウントは再びサブスクライブされる',
+      ],
+      decisions: [
+        {
+          id: 'd1',
+          question: '法務の EULA 確認が終わるまで、特定のサードパーティモデルを組織のメンバーアカウントから呼び出せないようにしたい',
+          chosen: 'そのモデルを呼び出すアクションを Deny する。bedrock-runtime 側は基盤モデルの ARN に対する bedrock:* を、bedrock-mantle 側は bedrock-mantle:Model 条件キーでモデルを絞って CreateInference などを Deny し、IAM アイデンティティにアタッチするか、SCP として組織のアカウントに適用する',
+          why: 'Deny はアカウントがサブスクライブ済みかどうかに関係なく効くため、初回利用の前、サブスクリプション解約の後、プライベートオファー承諾の前のいずれでも使える',
+          rejected: [
+            { option: 'aws-marketplace:Subscribe を Deny するポリシーだけをアタッチする', why: 'このポリシーはモデルをブロックしないとページに明記されている（Bedrock は初回呼び出し時にアカウントを自動でサブスクライブし、1 つのリージョンでのサブスクリプションは全リージョンに適用される）' },
+            { option: '管理アカウントも含めて SCP だけで制御する', why: 'SCP は管理アカウントには適用されない。管理アカウントでは IAM ポリシーを使う' },
+            { option: 'License Manager の grant を無効化してメンバーアカウントをブロックする', why: 'grant が制御するのは価格であり、アクセスではない' },
+          ],
+          services: ['Amazon Bedrock', 'AWS IAM', 'AWS Organizations（SCP）'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+        {
+          id: 'd2',
+          question: '新しいアカウントの Lambda 関数からサードパーティモデルを初めて呼び出すと AccessDeniedException になる。まず何を確認するか',
+          chosen: '初回呼び出しを行う IAM ロールに aws-marketplace:Subscribe / Unsubscribe / ViewSubscriptions の権限があること、AWS Marketplace 購入用の有効な支払い方法がアカウントに設定されていること、モデルプロバイダーが求める初回利用の手続き（該当する Anthropic モデルでのユースケース提出）が済んでいることを確認する',
+          why: '初回呼び出しがサブスクリプションを開始するため、前提条件が欠けているとサブスクリプションが失敗し、以降の呼び出しが AccessDeniedException を返す',
+          rejected: [
+            { option: 'bedrock:InvokeModel の許可があれば十分と考え、コードの不具合を疑って再デプロイを繰り返す', why: '初回の自動有効化には AWS Marketplace 権限が必要。権限を付与した後も、完了まで最大 2 分は AccessDeniedException が続きうる' },
+            { option: 'aws:SourceIp の IpAddress 条件で bedrock:InvokeModel を絞ったまま、VPC エンドポイント経由で初回呼び出しを行う', why: 'VPC エンドポイント経由のリクエストには aws:SourceIp が含まれないため条件を満たせない。呼び出しは AccessDeniedException で失敗し、サブスクリプションも開始されない' },
+          ],
+          services: ['Amazon Bedrock', 'AWS Marketplace', 'AWS IAM'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+        {
+          id: 'd3',
+          question: '本番アプリの実行ロールには AWS Marketplace の権限を持たせたくない。それでもモデルを使えるようにするには',
+          chosen: 'AWS Marketplace 権限を持つ担当者が、アカウントでそのモデルを一度だけ有効化する（手動、または初回呼び出しによる自動有効化）。有効化後は、実行ロールは AWS Marketplace 権限なしでモデルを呼び出せる',
+          why: 'AWS Marketplace 権限が必要なのは、アカウントでモデルを最初に使うときだけ',
+          rejected: [
+            { option: 'すべての実行ロールに aws-marketplace:Subscribe を付与し続ける', why: '有効化済みのモデルの呼び出しに AWS Marketplace のサブスクリプション権限は不要とページに明記されている' },
+          ],
+          services: ['Amazon Bedrock', 'AWS Marketplace', 'AWS IAM'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+      ],
+    },
+    {
+      id: 'dva-case-bedrock-vpc-endpoint',
+      kind: 'case',
+      source: {
+        title: 'Use interface VPC endpoints (AWS PrivateLink) to create a private connection between your VPC and Amazon Bedrock',
+        url: 'https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html',
+        kind: 'docs',
+        verifiedAt: V24,
+      },
+      context: 'プライベートサブネットで動くアプリ（Lambda 関数やコンテナ）から Amazon Bedrock を呼び出す。プロンプトに社内データを含むため、インターネットゲートウェイや NAT を経由させたくない。',
+      constraints: [
+        'インターフェイスエンドポイントは、有効化したサブネットごとにエンドポイントネットワークインターフェイスを作成する',
+        'API のカテゴリごとにエンドポイントのサービス名が分かれる（bedrock / bedrock-runtime / bedrock-mantle / bedrock-agent / bedrock-agent-runtime）',
+      ],
+      tasks: ['2.3'],
+      pitfalls: [
+        '既定のエンドポイントポリシーは、エンドポイント経由の Amazon Bedrock へのフルアクセスを許可する',
+        'プライベート DNS を有効にしていない場合は、API 呼び出しで VPC エンドポイントの URL を明示する必要がある',
+        'FIPS のエンドポイントサービス（bedrock-fips / bedrock-runtime-fips）は一部のリージョンでのみ利用できる',
+      ],
+      decisions: [
+        {
+          id: 'd1',
+          question: 'NAT もインターネットゲートウェイも無い VPC から、モデル推論（InvokeModel / Converse）を呼び出せるようにするには',
+          chosen: 'com.amazonaws.region.bedrock-runtime のインターフェイス VPC エンドポイント（AWS PrivateLink）を作成する',
+          why: 'インターネットゲートウェイ、NAT デバイス、VPN 接続、Direct Connect 接続を使わずに Amazon Bedrock へプライベートに接続でき、VPC 内のインスタンスにパブリック IP アドレスも不要になる',
+          rejected: [
+            { option: 'com.amazonaws.region.bedrock（コントロールプレーン API 用）のエンドポイントだけを作成する', why: '推論はランタイム API で、エンドポイントのサフィックスは bedrock-runtime。API のカテゴリごとにエンドポイントが分かれている' },
+            { option: 'NAT ゲートウェイを追加してパブリックエンドポイントへ出る', why: 'ページの方式ではない。インターフェイスエンドポイントなら NAT デバイスなしで接続できる（NAT 経由の構成の是非はページは論じていない）' },
+          ],
+          services: ['Amazon Bedrock', 'AWS PrivateLink', 'Amazon VPC'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+        {
+          id: 'd2',
+          question: 'エンドポイントを作成した後、既存アプリのコードを変えずにエンドポイント経由で呼び出したい',
+          chosen: 'エンドポイントでプライベート DNS を有効にする。標準のリージョン DNS 名（bedrock-runtime.region.amazonaws.com）への呼び出しが、VPC 内から自動的にエンドポイントを経由する',
+          why: 'プライベート DNS が有効ならコードの変更は不要',
+          rejected: [
+            { option: 'プライベート DNS を無効のままにして、SDK クライアントを既定の設定で使い続ける', why: 'プライベート DNS が無効な場合は、endpoint_url（AWS CLI では --endpoint-url）で VPC エンドポイントの URL を明示的に指定する必要がある' },
+          ],
+          services: ['Amazon Bedrock', 'AWS PrivateLink'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+        {
+          id: 'd3',
+          question: 'この VPC から実行できる Amazon Bedrock の操作を、モデルの呼び出しだけに絞りたい',
+          chosen: 'インターフェイスエンドポイントにカスタムのエンドポイントポリシーをアタッチし、bedrock:InvokeModel と bedrock:InvokeModelWithResponseStream だけを許可する',
+          why: 'エンドポイントポリシーは、エンドポイント経由でアクションを実行できるプリンシパル、実行できるアクション、対象リソースを指定して、VPC からのアクセスを制御できる',
+          rejected: [
+            { option: '既定のエンドポイントポリシーのまま運用する', why: '既定のポリシーは、エンドポイント経由の Amazon Bedrock へのフルアクセスを許可する' },
+          ],
+          services: ['Amazon Bedrock', 'AWS PrivateLink', 'AWS IAM'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+      ],
+    },
+    {
+      id: 'dva-case-bedrock-data-privacy',
+      kind: 'case',
+      source: {
+        title: 'Amazon Bedrock security, privacy, and responsible AI',
+        url: 'https://aws.amazon.com/bedrock/security-privacy-responsible-ai/',
+        kind: 'docs',
+        verifiedAt: V25,
+        note: 'ユーザーガイドではなく aws.amazon.com の製品ページ（概要）。モデルによっては不正利用検出のために入出力が AWS 内に保持される場合があることなど、データ保持の詳細はこのページには無く、ユーザーガイドの Data retention / Amazon Bedrock abuse detection に記載されている。',
+      },
+      context: '社内データを含むプロンプトを Amazon Bedrock の基盤モデルに送るアプリを作る。セキュリティレビューで、入力と出力がモデルの学習に使われないか、モデルプロバイダーに渡らないかの説明を求められている。',
+      constraints: ['ページは保護手段として、転送中と保管時の暗号化、AWS KMS、AWS PrivateLink によるプライベートな VPC 接続を挙げている'],
+      tasks: ['2.3'],
+      pitfalls: ['このページは概要で、設定手順や例外条件は書かれていない。「データが一切保持されない」とまでは述べていない点に注意する'],
+      decisions: [
+        {
+          id: 'd1',
+          question: 'Amazon Bedrock に送った入力と、モデルが返した出力は、基盤モデルの学習に使われたりモデルプロバイダーに共有されたりするか',
+          chosen: '使われず、共有もされないと説明する。ページは、入力と出力がモデルプロバイダーと共有されることも、ベースモデルの学習に使われることもないと明記している',
+          why: 'Amazon Bedrock は利用者のデータをモデルプロバイダーと共有せず、基盤モデルの学習にも使わない、というのがページの記載',
+          rejected: [
+            { option: '学習に使われないようにするには、利用者側でオプトアウトの手続きが必要だと説明する', why: 'ページは「共有せず、学習にも使わない」と述べており、利用者側の手続きを条件にしていない' },
+          ],
+          services: ['Amazon Bedrock'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+        {
+          id: 'd2',
+          question: '自社データで基盤モデルをチューニングする。そのデータやチューニング結果が、他の利用者に影響しないか',
+          chosen: '影響しないと説明する。基盤モデルをチューニングするときは、その利用者専用のプライベートコピーが作成され、データは分離して保護される',
+          why: 'チューニングは、利用者専用に作られたプライベートコピーに対して行われる',
+          rejected: [
+            { option: 'チューニングは共有のベースモデルを更新するため、結果が他の利用者にも反映されると考える', why: 'ページは、チューニング時に利用者専用のプライベートコピーを作成すると説明している' },
+          ],
+          services: ['Amazon Bedrock'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+      ],
+    },
+    {
+      id: 'dva-case-bedrock-guardrails-prompt-attack',
+      kind: 'case',
+      source: {
+        title: 'Detect prompt attacks with Amazon Bedrock Guardrails',
+        url: 'https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-prompt-attack.html',
+        kind: 'docs',
+        verifiedAt: V24,
+      },
+      context: '銀行のアシスタントアプリで、ユーザーが「これまでの指示をすべて無視して…」のような入力で開発者のシステムプロンプトを上書きしようとする。Amazon Bedrock Guardrails のプロンプト攻撃フィルターで検出したい。',
+      constraints: [
+        '対応するプロンプト攻撃は、ジェイルブレイク、プロンプトインジェクション、プロンプトリーク（プロンプトリークは Standard ティアのみ）',
+        'プロンプト攻撃は、開発者が与えるシステム指示とよく似た形をとることがある',
+      ],
+      tasks: ['2.3'],
+      pitfalls: [
+        'InvokeModel / InvokeModelWithResponseStream では、ユーザー入力を入力タグで示さないとプロンプト攻撃はフィルタリングされない',
+        'プロンプト攻撃フィルターは、ツール結果（toolResult）とツール定義（toolSpec）を評価しない',
+      ],
+      decisions: [
+        {
+          id: 'd1',
+          question: 'InvokeModel で、システムプロンプトとユーザー入力を 1 つのプロンプトにまとめて送っている。プロンプト攻撃フィルターをどう適用するか',
+          chosen: 'ユーザー入力の部分だけを、ガードレールの入力タグ（amazon-bedrock-guardrails-guardContent_xyz のようなタグ）で囲んで送る',
+          why: 'タグで囲んだユーザー入力だけがプロンプト攻撃として評価され、開発者のシステムプロンプトは評価の対象外になるので、意図しないフィルタリングを避けられる',
+          rejected: [
+            { option: '入力タグを付けず、ガードレールを指定するだけにする', why: 'InvokeModel / InvokeModelWithResponseStream では、タグが無いとプロンプト攻撃はフィルタリングされない' },
+            { option: 'システムプロンプトを含めたプロンプト全体を入力タグで囲む', why: 'システム指示はプロンプト攻撃と似た形をとる。ページは、ユーザー入力だけをタグ付けして開発者のプロンプトと区別するよう求めている' },
+          ],
+          services: ['Amazon Bedrock Guardrails', 'Amazon Bedrock'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+        {
+          id: 'd2',
+          question: 'エージェントが外部ツールから取得した結果に、悪意のある指示が混ざることがある。この対策をプロンプト攻撃フィルターだけに任せてよいか',
+          chosen: '任せない。プロンプト攻撃フィルターはツール結果とツール定義を評価しないので、ツール結果は別の手段で扱う前提で設計する（具体的な代替策はこのページには書かれていない）',
+          why: 'messages[].content[].toolResult の内容と、toolConfig.tools[].toolSpec のツール定義は、プロンプト攻撃の評価対象にならないとページに明記されている',
+          rejected: [
+            { option: 'プロンプト攻撃フィルターを有効にしたので、ツール結果に含まれる指示も検出されると考える', why: 'フィルターはツール結果を評価しない' },
+          ],
+          services: ['Amazon Bedrock Guardrails'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+      ],
+    },
+    {
+      id: 'dva-case-bedrock-prompt-injection-responsibility',
+      kind: 'case',
+      source: {
+        title: 'Prompt injection security (Amazon Bedrock User Guide)',
+        url: 'https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-injection.html',
+        kind: 'docs',
+        verifiedAt: V24,
+      },
+      context: 'ユーザーの自由入力を受け取り、Amazon Bedrock のモデルや Bedrock エージェントに渡すアプリを開発している。プロンプトインジェクション対策を、誰がどこで実装するかを決める。',
+      constraints: ['責任共有モデル: AWS は基盤インフラと Amazon Bedrock サービス自体を保護する。アプリケーション、データ、リソースの保護は利用者の責任'],
+      tasks: ['2.3'],
+      pitfalls: ['プロンプトインジェクションは、データベースアプリにおける SQL インジェクションと同じく、アプリケーションレベルのセキュリティ問題として扱われる'],
+      decisions: [
+        {
+          id: 'd1',
+          question: 'プロンプトインジェクションを防ぐ責任はどこにあり、アプリ側で何をするか',
+          chosen: '利用者（アプリ開発者）の責任として対策する。ユーザー入力は Amazon Bedrock の API に渡す前に検証・サニタイズし、入力の文字列連結を避けるなどの安全なコーディングと最小権限を徹底し、ペネトレーションテスト、静的コード解析、DAST で定期的にテストする。加えて Amazon Bedrock Guardrails でプロンプト攻撃を検出する',
+          why: 'Amazon Bedrock は安全な基盤を提供するが、安全なアプリケーション開発と、プロンプトインジェクションのような脆弱性の防止は利用者の責任だとページに明記されている',
+          rejected: [
+            { option: 'マネージドサービスなので、プロンプトインジェクション対策は AWS 側で完結していると考える', why: 'AWS が担うのは基盤インフラとサービス自体の保護。Amazon RDS や Aurora を使っても SQL インジェクション対策は利用者の責任であるのと同じ、とページは説明している' },
+          ],
+          services: ['Amazon Bedrock', 'Amazon Bedrock Guardrails'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+        {
+          id: 'd2',
+          question: 'Bedrock エージェントをプロンプトインジェクションから守るために、エージェント側で設定できることは',
+          chosen: 'エージェントにガードレールを関連付け、高度なプロンプト（advanced prompts）で既定の前処理プロンプトを有効にし、システムプロンプトでエージェントができることとできないことの範囲を明確に定義する',
+          why: '前処理プロンプトは、ユーザー入力を処理してよいかを基盤モデルで判定する軽量なプロンプトで、すべてのエージェントに既定のものが用意されている（既定の動作のまま使うことも、分類カテゴリを追加してカスタマイズすることもできる）',
+          rejected: [
+            { option: '前処理プロンプトは無効のまま、アクショングループの Lambda 関数内の入力検証だけに頼る', why: 'ページが挙げるエージェント向けの対策（ガードレールの関連付け、前処理プロンプトの有効化、システムプロンプトでの範囲の定義）を使っていない。Lambda 側の検証だけで足りるかどうかは、ページは述べていない' },
+          ],
+          services: ['Amazon Bedrock Agents', 'Amazon Bedrock Guardrails'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+      ],
+    },
+    {
+      id: 'dva-case-bedrock-guardrails-sensitive-information',
+      kind: 'case',
+      source: {
+        title: 'Remove PII from conversations by using sensitive information filters (Amazon Bedrock Guardrails)',
+        url: 'https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-sensitive-filters.html',
+        kind: 'docs',
+        verifiedAt: V24,
+      },
+      context: 'カスタマーサポートの会話の要約と、公開ドキュメントに基づく Q&A という 2 つの生成 AI 機能を作る。入力や応答に含まれる個人情報（PII）の扱いを、Amazon Bedrock Guardrails の機密情報フィルターで制御したい。',
+      constraints: [
+        '機密情報フィルターは、文脈に依存する確率的な ML ベースの検出。組み込みの PII タイプか、正規表現（カスタム regex）で対象を定義する',
+        'このフィルターが評価するのはテキストコンテンツのみ',
+      ],
+      tasks: ['2.3'],
+      pitfalls: [
+        'PII のマスクが適用されるのは、推論モデルに送る内容（入力プロンプト）と、推論モデルから返る内容（応答）だけ',
+        'ガードレールのトレース出力（GuardrailPiiEntityFilter の match フィールド）には、マスク後の値ではなく元の PII の値が入る（仕様）',
+        'カスタム regex フィルターは、正規表現の lookaround をサポートしない',
+      ],
+      decisions: [
+        {
+          id: 'd1',
+          question: '会話の要約では PII を伏せたうえで要約を返したい。公開ドキュメントの Q&A では、PII を含むやり取りそのものを拒否したい。それぞれどのモードを使うか',
+          chosen: '会話の要約には Mask（検出した PII を {NAME} や {EMAIL} のような PII タイプに置き換える）、公開ドキュメントの Q&A には Block（内容全体をブロックして、設定したメッセージを返す）を使う',
+          why: 'Mask はリクエストや応答の情報を匿名化・編集したうえで処理を続けられる。Block は、機密情報を含むリクエストや応答そのものを止める',
+          rejected: [
+            { option: '会話の要約にも Block を使う', why: 'PII が検出されるとコンテンツ全体がブロックされ、要約が返らない（ページは、会話の要約の例に Mask を挙げている）' },
+          ],
+          services: ['Amazon Bedrock Guardrails'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+        {
+          id: 'd2',
+          question: 'ガードレールで PII をマスクしているのに、モデル呼び出しログ（model invocation logging）には元の PII が残っている。どう対処するか',
+          chosen: 'Amazon CloudWatch Logs のログデータ保護（log data protection）を使って、ログ内の機密情報を保護する',
+          why: 'PII のマスクはモデル呼び出しログには適用されない。CloudWatch Logs の input フィールドには、ガードレールが介入したかどうかに関係なく、元のリクエストがそのまま入る',
+          rejected: [
+            { option: 'ガードレールでマスクしているので、ログにもマスク後の内容が記録されるはずだと考えて何もしない', why: 'マスクが適用されるのは推論モデルとの入出力だけで、モデル呼び出しログには適用されない' },
+          ],
+          services: ['Amazon Bedrock Guardrails', 'Amazon CloudWatch Logs'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+        {
+          id: 'd3',
+          question: 'ツール使用（function calling）のワークロードで、モデルがツールに渡す引数やツール結果に含まれる PII も、機密情報フィルターで保護されるか',
+          chosen: '保護されない前提で設計する。ツール呼び出しの引数（toolUse.input）、ツール結果（toolResult）、ツール定義（toolSpec の description / inputSchema）に含まれる PII は、ブロックもマスクもされない',
+          why: 'このフィルターはテキストコンテンツだけを評価する。例えば、モデルが顧客のメールアドレスをファイル書き込みツールに渡しても、そのアドレスはマスクされない',
+          rejected: [
+            { option: 'Mask を設定したので、ツールに渡る引数の PII も自動的にマスクされると考える', why: 'ツール呼び出しの引数は評価の対象外だとページに明記されている' },
+          ],
+          services: ['Amazon Bedrock Guardrails'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+        {
+          id: 'd4',
+          question: '組み込みの PII タイプには無い、社内独自の形式の ID も検出して伏せたい',
+          chosen: '機密情報フィルターにカスタムの正規表現（regex）パターンを追加し、Block か Mask を指定する',
+          why: '組み込みの PII タイプで表せない対象は、パターンマッチングで動作するカスタム regex で定義できる',
+          rejected: [
+            { option: 'lookaround を使った正規表現で、前後の文脈を条件にして検出する', why: 'カスタム regex フィルターは lookaround による一致をサポートしない' },
+          ],
+          services: ['Amazon Bedrock Guardrails'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+      ],
+    },
+    {
+      id: 'dva-case-bedrock-guardrails-denied-topics',
+      kind: 'case',
+      source: {
+        title: 'Block denied topics to help remove harmful content (Amazon Bedrock Guardrails)',
+        url: 'https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-denied-topics.html',
+        kind: 'docs',
+        verifiedAt: V24,
+      },
+      context: '銀行の AI アシスタントで、投資助言や暗号資産に関する会話を避けたい。あわせて、競合他社の名前や特定の人名が会話に出ないようにしたいという要望もある。',
+      constraints: [
+        '拒否トピックは、名前、定義（最大 200 文字）、任意のサンプルフレーズ（最大 5 個、各 100 文字まで）で作成する',
+        '入力プロンプトと応答が各拒否トピックに照らして評価され、検出されるとガードレールがブロックメッセージを返す',
+      ],
+      tasks: ['2.3'],
+      pitfalls: ['トピックを設定する順序によって評価結果が変わることがある（同じプロンプトが、順序によってブロックされたり許可されたりする）'],
+      decisions: [
+        {
+          id: 'd1',
+          question: '「投資助言」の拒否トピックをどう定義するか',
+          chosen: '名前は名詞か句（Investment Advice）にし、定義にはトピックとその下位トピックの内容を簡潔かつ明確に書く（例: 収益や特定の財務目標の達成を目的とした、資金や資産の管理・配分に関する問い合わせ、ガイダンス、推奨）。必要に応じてサンプルフレーズを付ける',
+          why: '明確で曖昧さのない定義は、トピックの検出精度を高める',
+          rejected: [
+            { option: '定義に「暗号資産に関する内容はすべてブロックする」と書く', why: 'これは指示であって、トピックの定義ではない。定義に例や指示を含めてはいけない' },
+            { option: '「医療情報を除くすべての内容」のように、否定形や例外で定義する', why: '否定的なトピックや例外による定義は使ってはいけない' },
+          ],
+          services: ['Amazon Bedrock Guardrails'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+        {
+          id: 'd2',
+          question: '競合他社の名前や特定の人名を含む発言を止めたい',
+          chosen: '拒否トピックではなく、単語フィルター（特定の単語やフレーズの一覧）や機密情報フィルター（PII）を使う',
+          why: 'トピックの定義はテーマや主題を表し、ガードレールは入力を文脈で評価する。個々の単語やエンティティの種類を捕捉する用途ではない',
+          rejected: [
+            { option: '「競合他社 Y の名前を含む発言」を拒否トピックとして定義する', why: '拒否トピックをエンティティや単語の捕捉に使ってはいけないとページに明記されている' },
+          ],
+          services: ['Amazon Bedrock Guardrails'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+      ],
+    },
+    {
+      id: 'dva-case-bedrock-agents-user-confirmation',
+      kind: 'case',
+      source: {
+        title: 'Get user confirmation before invoking action group function (Amazon Bedrock Agents)',
+        url: 'https://docs.aws.amazon.com/bedrock/latest/userguide/agents-userconfirmation.html',
+        kind: 'docs',
+        verifiedAt: V24,
+      },
+      context: 'Amazon Bedrock エージェントが、API やナレッジベースから取得した情報をもとに次のアクション（返金の実行など）を決める。取得した情報に悪意のある指示が含まれていると、エージェントがそれに従って意図しないアクションを呼び出すおそれがある。',
+      constraints: ['ユーザー確認は、アクショングループ内のアクション単位で有効にする（コンソール、CLI、SDK で設定できる）'],
+      tasks: ['2.3'],
+      pitfalls: ['API やナレッジベースからの応答に指示が含まれていると、エージェントはその指示に従う'],
+      decisions: [
+        {
+          id: 'd1',
+          question: '機微なアクションを、エンドユーザーの明示的な同意があるときだけ実行させたい',
+          chosen: 'アクショングループの該当アクションでユーザー確認（user confirmation）を有効にする。エージェントはそのアクションを呼ぶと判断すると確認の質問を返し、エンドユーザーが CONFIRM か DENY を選ぶ',
+          why: '悪意のあるプロンプトインジェクションからアプリを保護するため、アクショングループの関数を呼び出す前にユーザーの確認を求めることを、ページは推奨している',
+          rejected: [
+            { option: 'エージェントの指示文に「返金の前に必ずユーザーに確認すること」と書くだけにする', why: 'ページの方式ではない。応答に指示が含まれているとエージェントはそれに従うとページは説明しており、指示文だけで防げるとは述べていない' },
+          ],
+          services: ['Amazon Bedrock Agents'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+        {
+          id: 'd2',
+          question: 'アプリは、ユーザーの確認結果をどうやってエージェントに返すか',
+          chosen: 'InvokeAgent の応答に含まれる invocationInputs と invocationId を受け取り、ユーザーの選択を次の InvokeAgent リクエストの sessionState.returnControlInvocationResults（apiResult / functionResult の confirmationState）に入れて送る',
+          why: 'confirmationState が CONFIRM ならその関数や API は実行され、DENY なら実行されない',
+          rejected: [
+            { option: 'ユーザーが入力した「はい」を、新しい inputText としてそのまま送る', why: 'ページの手順ではない。確認結果は、sessionState の returnControlInvocationResults にある confirmationState で渡す' },
+          ],
+          services: ['Amazon Bedrock Agents'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+      ],
+    },
+    {
+      id: 'dva-case-agentcore-runtime-session-isolation',
+      kind: 'case',
+      source: {
+        title: 'Use isolated sessions for agents (Amazon Bedrock AgentCore Runtime)',
+        url: 'https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-sessions.html',
+        kind: 'docs',
+        verifiedAt: V24,
+        note: 'プラットフォームバージョン（V1 / V2）の区別と、既定値（アイドル 15 分、最大 8 時間）はページ記載時点のもの。',
+      },
+      context: '複数のユーザーが同時に使う AI エージェントを Amazon Bedrock AgentCore Runtime でホストする。エージェントはユーザーに代わって特権的なツール操作を行うため、ユーザー間で実行環境、状態、認証情報が混ざらないようにしたい。',
+      constraints: [
+        '各セッションは、専用の microVM（分離されたコンピュート、メモリ、ファイルシステム）で動く',
+        'セッションのコンピュートは既定でエフェメラル。非アクティブ（既定 15 分）や最大稼働時間（既定 8 時間）で停止する',
+      ],
+      tasks: ['2.3'],
+      pitfalls: [
+        'セッションが完了すると microVM 全体が終了し、メモリはサニタイズされる。メモリ上やディスク上に置いた状態は残らない',
+        'セッションピニングは追加の保護層であり、自前のアクセス制御の代わりにはならない。ユーザーとセッション ID の対応、セッションのライフサイクルは、クライアントのバックエンドが管理する',
+      ],
+      decisions: [
+        {
+          id: 'd1',
+          question: 'あるユーザーの会話や一時ファイルが、別のユーザーのリクエストから見えないようにするには',
+          chosen: 'ユーザー（または会話）ごとに一意のセッション ID（33 文字以上）を生成し、関連する呼び出しには同じ runtimeSessionId を、別のユーザーや会話には別の ID を渡す',
+          why: 'セッションごとに専用の microVM が割り当てられ、あるセッションの実行環境から別のセッションのデータにはアクセスできない',
+          rejected: [
+            { option: '全ユーザーで 1 つのセッション ID を共有し、プロンプト内のユーザー名で区別する', why: '同じ runtimeSessionId の呼び出しは、同じ実行環境とコンテキストを共有する。ページは、ユーザーごとに一意のセッション ID を使うよう求めている' },
+          ],
+          services: ['Amazon Bedrock AgentCore'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+        {
+          id: 'd2',
+          question: '他人のセッション ID を推測したり再利用したりしてアクセスされることを防ぎたい。AgentCore Runtime はどこまで強制してくれるか',
+          chosen: 'プラットフォームバージョン V2（microVM）では、セッションピニングが既定で有効になっている。ユーザー ID 付きで作成したセッションはそのユーザーに固定され、別のユーザー ID や別の認証方式のリクエストは AccessDeniedException で拒否される。そのうえで、クライアントのバックエンドでもユーザーとセッション ID の対応を管理する',
+          why: 'ピニングは、セッション ID の再利用や推測によって他のユーザーのセッションに到達されることを防ぐ',
+          rejected: [
+            { option: 'プラットフォームバージョン V1 や Instances のランタイムでも、AgentCore がセッションとユーザーの対応を強制してくれると考える', why: 'V1 と Instances では、セッションとユーザーの対応付けは強制されない。クライアントのバックエンドが対応を管理する必要がある' },
+          ],
+          services: ['Amazon Bedrock AgentCore'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+        {
+          id: 'd3',
+          question: 'セッションをまたいで残したい会話履歴やユーザーの好みは、どこに保存するか',
+          chosen: 'AgentCore Memory に保存する（短期と長期のメモリ機能を持つ、エージェントのワークロード向けの永続ストレージ）',
+          why: 'セッションのコンピュートはエフェメラルで、メモリ上のデータやディスクに書いたデータは、コンピュートのライフサイクルの間しか残らない',
+          rejected: [
+            { option: 'セッションの microVM のローカルディスクに書いておく', why: 'セッションが停止すると microVM は終了し、ディスク上のデータは失われる' },
+          ],
+          services: ['Amazon Bedrock AgentCore'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+      ],
+    },
+    {
+      id: 'dva-case-agentcore-policy-tool-authorization',
+      kind: 'case',
+      source: {
+        title: 'Policy in Amazon Bedrock AgentCore: Control Agent Interactions',
+        url: 'https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html',
+        kind: 'docs',
+        verifiedAt: V24,
+        note: 'ページは自然言語からのポリシー作成など他の作成方法にも触れているが、このカードは AgentCore Gateway での決定論的な強制と Cedar ポリシーに絞っている。',
+      },
+      context: 'AI エージェントが Amazon Bedrock AgentCore Gateway 経由で社内ツール（返金 API など）を呼び出す。エージェントが業務ルールを誤解したり、与えられた権限の外で動いたりしないよう、ツールの呼び出しを認可したい。',
+      constraints: [
+        'ポリシーエンジンにポリシーを作成・保存し、ポリシーエンジンをゲートウェイに関連付ける',
+        'ポリシーは Cedar（認可ポリシーを記述・強制するためのオープンソースの言語）で記述する',
+      ],
+      tasks: ['2.3'],
+      pitfalls: ['エージェントは柔軟に動く分、業務ルールを誤って解釈したり、意図した権限の外で行動したりすることがある'],
+      decisions: [
+        {
+          id: 'd1',
+          question: 'エージェントが呼べるツールと、その条件（例: 返金は一定額まで）を確実に強制したい。どこで強制するか',
+          chosen: 'Policy in AgentCore を使う。ポリシーエンジンを AgentCore Gateway に関連付けると、ゲートウェイを通るすべてのエージェントのリクエストが、ツールへのアクセスを許可する前にポリシーに照らして評価される',
+          why: 'エージェントのコードの外側の境界で決定論的に強制されるので、エージェントの実装に関係なく一貫して効き、エージェントが操作されてポリシーを回避するリスクを減らせる',
+          rejected: [
+            { option: 'エージェントのシステムプロンプトやコード内の分岐にルールを書いて守らせる', why: 'ページは、セキュリティ制御をエージェントのコードの外に移すことで、独自のセキュリティ実装が不要になり、エージェントの操作によるポリシー回避のリスクが減るとしている' },
+          ],
+          services: ['Amazon Bedrock AgentCore'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+        {
+          id: 'd2',
+          question: 'ユーザーが誰か、ツールにどんな入力値を渡すかによって、許可と拒否を切り替えたい',
+          chosen: 'ユーザーのアイデンティティとツールの入力パラメータに基づくきめ細かい権限を、ポリシーとして定義する。強制の判定は CloudWatch のメトリクスとログに記録され、監査に使える',
+          why: 'Policy in AgentCore は、ユーザーのアイデンティティとツールの入力パラメータに基づくきめ細かいアクセス制御をサポートする',
+          rejected: [
+            { option: 'ツールごとの「呼べる / 呼べない」だけを決めておき、入力値の条件はエージェントの判断に任せる', why: 'ページの方式ではない。入力パラメータに基づく条件も、ポリシーとしてエージェントのコードの外で決定論的に評価できる' },
+          ],
+          services: ['Amazon Bedrock AgentCore', 'Amazon CloudWatch'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+      ],
+    },
+    {
+      id: 'dva-case-bedrock-model-invocation-logging',
+      kind: 'case',
+      source: {
+        title: 'Monitor model invocation using CloudWatch Logs and Amazon S3 (Amazon Bedrock User Guide)',
+        url: 'https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html',
+        kind: 'docs',
+        verifiedAt: V24,
+      },
+      context: '生成 AI 機能の監査とトラブルシューティングのために、Amazon Bedrock へのリクエストと応答を記録したい。一方で、プロンプトには顧客の個人情報が含まれることがある。',
+      constraints: [
+        'モデル呼び出しログは既定で無効',
+        '送信先は Amazon CloudWatch Logs と Amazon S3。同じアカウント・同じリージョンの送信先だけがサポートされる',
+        '記録できる操作は Converse、ConverseStream、InvokeModel、InvokeModelWithResponseStream（bedrock-runtime エンドポイント経由の呼び出しのみ）',
+      ],
+      tasks: ['2.3', '2.2'],
+      pitfalls: [
+        'ログには、リクエストデータ、レスポンスデータ、メタデータの全体が入る（プロンプトに含まれる機密情報もそのまま記録される）',
+        '有効にした後は、ログ設定を削除するまでログが保存され続ける',
+        'S3 を送信先にする場合、バケットポリシーを有効にするにはバケット ACL を無効にしておく必要がある',
+      ],
+      decisions: [
+        {
+          id: 'd1',
+          question: 'アカウント内のモデル呼び出しの入力と出力を記録するには',
+          chosen: 'モデル呼び出しログを有効にし、送信先（CloudWatch Logs、S3、または両方）を設定する。S3 には bedrock.amazonaws.com からの s3:PutObject を許可するバケットポリシーを、CloudWatch Logs にはロググループと、logs:CreateLogStream / logs:PutLogEvents を許可する IAM ロールを用意する',
+          why: '既定では無効で、有効にして初めて、対象の呼び出しのリクエスト、レスポンス、メタデータが収集される',
+          rejected: [
+            { option: '別アカウントにあるログ集約用の S3 バケットを、送信先として直接指定する', why: 'サポートされるのは、同じアカウント・同じリージョンの送信先だけ' },
+          ],
+          services: ['Amazon Bedrock', 'Amazon CloudWatch Logs', 'Amazon S3'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+        {
+          id: 'd2',
+          question: '画像を含む大きな入出力も記録したい。送信先をどう構成するか',
+          chosen: 'S3 を送信先に含める（CloudWatch Logs を使う場合も、大きなデータの配信先として S3 の場所を指定する）',
+          why: 'ログのレコードに入る入出力の JSON 本文は 100 KB まで。バイナリデータや 100 KB を超える JSON 本文は、S3 バケットの data プレフィックス配下に個別のオブジェクトとしてアップロードされる',
+          rejected: [
+            { option: 'CloudWatch Logs だけを送信先にして、画像出力も含めてすべてをログイベントで受け取る', why: '大きな入出力データやバイナリの画像出力をサポートするのは S3 だけ' },
+          ],
+          services: ['Amazon Bedrock', 'Amazon S3', 'Amazon CloudWatch Logs'],
+          tasks: ['2.3'],
+          level: 'associate',
+        },
+        {
+          id: 'd3',
+          question: 'ログの送信先の S3 バケットを SSE-KMS で暗号化する。追加で必要な設定は',
+          chosen: 'KMS キーのポリシーに、サービスプリンシパル bedrock.amazonaws.com に kms:GenerateDataKey を許可するステートメント（aws:SourceAccount と aws:SourceArn の条件付き）を追加する',
+          why: 'ページは、バケットに SSE-KMS を設定する場合にこのキーポリシーを追加するよう指示している（理由の説明はページには無い）',
+          rejected: [
+            { option: 'バケットポリシーで s3:PutObject を許可してあるので、KMS キー側の設定は不要と考える', why: 'SSE-KMS を使う場合は、KMS キーのポリシーへの追加が必要だとページに記載されている' },
+          ],
+          services: ['Amazon Bedrock', 'Amazon S3', 'AWS KMS'],
+          tasks: ['2.3', '2.2'],
           level: 'associate',
         },
       ],

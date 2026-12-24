@@ -1,4 +1,6 @@
-import { getPublicExams, getExamById, resolveExamFromHash } from './exams.js';
+import { getPublicExams, getExamById, resolveExamFromHash, getDomainIdOfTask } from './exams.js';
+import { EXAM_SUCCESSIONS } from './data/exam-successions.js';
+import { migrateStoredExamRecords } from './examMigration.js';
 import { DEFAULT_EXAM_ID } from './config.js';
 import { initApp } from './ui.js';
 import { initI18n, setLocale, getLocale, translateStaticElements } from './i18n.js';
@@ -55,6 +57,10 @@ async function boot() {
       if (langLabel) langLabel.textContent = next.toUpperCase();
     });
   }
+
+  // Learning records saved under a replaced exam version (sap-c02, dva-c02) move to
+  // its successor before the UI reads them.
+  migrateStoredExamRecords(EXAM_SUCCESSIONS, { domainOfTask: getDomainIdOfTask });
 
   const initialExamId = getInitialExamId();
 
