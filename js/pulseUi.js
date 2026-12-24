@@ -1375,6 +1375,14 @@ export function pulseOnFeedbackOpen({ context } = {}) {
   if (preview) preview.textContent = context?.preview || '';
   const xp = $('feedbackThanksXp');
   if (xp) xp.hidden = true;
+  // A report continued here has its own length budget, so the default
+  // placeholder ("…within 1000 characters") would contradict the counter.
+  const textarea = $('feedbackTextarea');
+  if (textarea) {
+    textarea.placeholder = context?.preview
+      ? t('pulse.report.notePlaceholder')
+      : t('feedbackModal.contentPlaceholder');
+  }
   if (ready) renderFormMood();
 }
 
