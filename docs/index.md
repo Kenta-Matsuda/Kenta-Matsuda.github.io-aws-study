@@ -38,6 +38,7 @@
 - [模擬問題生成: 解きながら生成・並列化・作問品質の底上げ・本番試験の形式](issues/exam-generation-progressive.md)
 - [試験バージョンの改定・廃止のお知らせ（対応資格の最新化 2026-10）](issues/exam-version-lifecycle.md)
 - [試験バージョンの切り替え（2026-12）— SAP-C03 / DVA-C03 / MLA-C02](issues/exam-versions-2026-12.md)
+- [SAP-C03 への移行（Solutions Architect - Professional の試験データ・カード・移行マップ）](issues/sap-c03-migration.md)
 
 ## 成長・配布（docs/growth/）
 
