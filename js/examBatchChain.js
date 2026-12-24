@@ -28,6 +28,8 @@
 import { parseQuizResponse, appendMissingResourceRefs } from './quiz.js';
 import {
   runDeterministicChecks,
+  sanitizeExplanationUrls,
+  citesAnyUrl,
   buildSolverPrompt,
   buildJudgePrompt,
   buildEditorPrompt,
@@ -36,6 +38,7 @@ import {
   decideVerdict,
   summarizeJudging,
   HARD_FLAGS,
+  EDIT_BLOCKING_FLAGS,
 } from './examJudge.js';
 
 export const CHAIN_STAGE = Object.freeze({
@@ -45,8 +48,10 @@ export const CHAIN_STAGE = Object.freeze({
   READY: 'ready',
 });
 
-/** Flags an edited item must not have to replace the original (same rule as the foreground path). */
-const EDIT_BLOCKING_FLAGS = ['choice-count', 'duplicate-choices', 'all-of-the-above', 'missing-question', 'correct-index'];
+/** The URLs a slot's explanation may cite (saved with the slot; older sets only have the resources). */
+function allowedUrlsOf(slot) {
+  return Array.isArray(slot?.allowedUrls) ? slot.allowedUrls : (slot?.resources || []).map((r) => r.url);
+}
 
 /**
  * True when a saved pipeline can be picked up on boot: a chained set in a
@@ -62,6 +67,15 @@ export function isResumableChain(pipeline) {
   // READY too: the page may close after the last job but before final assembly
   // (callers only consider sets whose status is still in progress).
   return Boolean(pipeline.chain) && [CHAIN_STAGE.JUDGING, CHAIN_STAGE.FIXING, CHAIN_STAGE.READY].includes(pipeline.stage);
+}
+
+/**
+ * The form the item is compared with (js/examStyle.js). A batch is always a
+ * practice exam, so every slot that knows its level is checked — unless the
+ * set was submitted with the form checks switched off.
+ */
+function styleOf(slot) {
+  return slot?.level && slot.formChecks !== false ? { level: slot.level, typeId: slot.typeId || '' } : null;
 }
 
 function slotAt(slots, q) {
@@ -90,10 +104,7 @@ export function parseWriterResults(texts, slots = []) {
     parsed.domainId = slot.domainId ?? null;
     parsed.taskId = slot.taskId ?? null;
     parsed.unitId = slot.unitId ?? null;
-    const flags = runDeterministicChecks(parsed, {
-      expectedLetter: slot.answerLetter,
-      allowedUrls: Array.isArray(slot.allowedUrls) ? slot.allowedUrls : (slot.resources || []).map((r) => r.url),
-    });
+    const flags = runDeterministicChecks(parsed, { expectedLetter: slot.answerLetter, allowedUrls: allowedUrlsOf(slot), style: styleOf(slot) });
     parsed.judge = { outcome: 'pending', flags };
     questions.push(parsed);
   });
@@ -118,10 +129,10 @@ export function buildJudgingRequests(questions, slots = []) {
   return { requests, pending };
 }
 
-function withVerdict(q, { judgeResult = null, solverLetter = null }) {
+function withVerdict(q, { judgeResult = null, solverLetter = null, level = '' }) {
   const info = chainInfo(q);
   const flags = Array.isArray(info.flags) ? info.flags : [];
-  const verdict = decideVerdict({ flags, judge: judgeResult, solverLetter, correctLetter: 'ABCD'[q.correctIndex] });
+  const verdict = decideVerdict({ flags, judge: judgeResult, solverLetter, correctLetter: 'ABCD'[q.correctIndex], level });
   return {
     ...q,
     judge: {
@@ -141,10 +152,10 @@ function withVerdict(q, { judgeResult = null, solverLetter = null }) {
 /**
  * Apply the solver + judge job results. Missing / unparseable responses leave
  * that question unjudged (or "fix" when it has a structural flag).
- * @param {{ questions: object[], pending: Array<{q:number,kind:string}>, texts: (string|null)[] }} opts
+ * @param {{ questions: object[], slots?: object[], pending: Array<{q:number,kind:string}>, texts: (string|null)[] }} opts
  * @returns {object[]}
  */
-export function applyJudgingResults({ questions, pending = [], texts = [] }) {
+export function applyJudgingResults({ questions, slots = [], pending = [], texts = [] }) {
   const solver = new Map();
   const judge = new Map();
   pending.forEach((p, i) => {
@@ -153,7 +164,7 @@ export function applyJudgingResults({ questions, pending = [], texts = [] }) {
     if (p.kind === 'solver') solver.set(p.q, parseSolverResponse(text).letter);
     else if (p.kind === 'judge') judge.set(p.q, parseJudgeResponse(text));
   });
-  return questions.map((q, k) => withVerdict(q, { judgeResult: judge.get(k) || null, solverLetter: solver.get(k) || null }));
+  return questions.map((q, k) => withVerdict(q, { judgeResult: judge.get(k) || null, solverLetter: solver.get(k) || null, level: slotAt(slots, q).level || '' }));
 }
 
 /** Verdicts from the deterministic flags only (judging disabled). */
@@ -193,10 +204,7 @@ export function applyFixingResults({ questions, slots = [], pending = [], texts 
     const slot = slotAt(slots, q);
     const edited = edits.has(k) ? parseQuizResponse(edits.get(k)) : null;
     if (edited) {
-      const editedFlags = runDeterministicChecks(edited, {
-        expectedLetter: slot.answerLetter,
-        allowedUrls: Array.isArray(slot.allowedUrls) ? slot.allowedUrls : (slot.resources || []).map((r) => r.url),
-      });
+      const editedFlags = runDeterministicChecks(edited, { expectedLetter: slot.answerLetter, allowedUrls: allowedUrlsOf(slot), style: styleOf(slot) });
       if (!editedFlags.some((f) => EDIT_BLOCKING_FLAGS.includes(f))) {
         return {
           ...q,
@@ -214,8 +222,10 @@ export function applyFixingResults({ questions, slots = [], pending = [], texts 
 }
 
 /**
- * Final assembly: drop rejected items, append the curated resource links the
- * explanation does not cite, and strip chain-internal fields.
+ * Final assembly: drop rejected items, remove links the explanation cites from
+ * outside the slot's sources, append the curated links when none is cited, and
+ * strip chain-internal fields. (Same treatment as the foreground generator;
+ * the judge has by then reviewed the explanation as the writer produced it.)
  * @returns {{ questions: object[], rejected: number }}
  */
 export function finalizeChainQuestions(questions, slots = [], { dropRejected = true } = {}) {
@@ -225,9 +235,12 @@ export function finalizeChainQuestions(questions, slots = [], { dropRejected = t
     const info = chainInfo(q);
     if (info.outcome === 'reject' && dropRejected) { rejected++; continue; }
     const { fixHint, ...judge } = info;
+    const slot = slotAt(slots, q);
+    const allowed = allowedUrlsOf(slot);
+    const explanation = sanitizeExplanationUrls(q.explanation, allowed).text;
     out.push({
       ...q,
-      explanation: appendMissingResourceRefs(q.explanation, slotAt(slots, q).resources || []),
+      explanation: citesAnyUrl(explanation, allowed) ? explanation : appendMissingResourceRefs(explanation, slot.resources || []),
       judge: info.outcome === 'pending' ? { ...judge, outcome: 'unjudged' } : judge,
     });
   }
@@ -333,7 +346,7 @@ export async function runBatchChain({ state, judge = true, dropRejected = true, 
       const { texts, pending } = await runEvaluationJob(s.stage, () => buildJudgingRequests(s.questions, s.slots));
       s.calls.solver += pending.filter((p) => p.kind === 'solver').length;
       s.calls.judge += pending.filter((p) => p.kind === 'judge').length;
-      s.questions = applyJudgingResults({ questions: s.questions, pending, texts });
+      s.questions = applyJudgingResults({ questions: s.questions, slots: s.slots, pending, texts });
       await persist({ stage: hasFixes(s.questions) ? CHAIN_STAGE.FIXING : CHAIN_STAGE.READY, jobName: null, pending: null }, { withQuestions: true });
       continue;
     }
