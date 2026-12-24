@@ -4,6 +4,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ALL_EXAMS, EXAM_ID_TO_HASH, getExamOfficialRefs } from '../js/exams.js';
+import { SHARE_PAGE_IDS, listStaleExamDirs } from '../scripts/generate-seo-pages.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = 'https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study';
@@ -108,10 +109,38 @@ test.describe('static exam landing pages', () => {
     expect(sitemap).toContain(`hreflang="en" href="${ORIGIN}/en/exams/clf-c02/"`);
   });
 
-  test('superseded exams point learners to the current exam version', () => {
-    for (const [examId, successor] of [['sap-c02', 'SAP-C03'], ['dva-c02', 'DVA-C03']]) {
-      expect(readPage('ja', examId)).toContain(successor);
-      expect(readPage('en', examId)).toContain(successor);
+  test('replaced exam versions have no page, and MLA-C01 points to MLA-C02', () => {
+    // SAP-C02 and DVA-C02 left the site when their successors became the current version.
+    expect(listStaleExamDirs()).toEqual([]);
+    for (const examId of ['sap-c02', 'dva-c02']) {
+      expect(fs.existsSync(pageFile('ja', examId)), examId).toBe(false);
+      expect(fs.existsSync(pageFile('en', examId)), examId).toBe(false);
+    }
+    for (const examId of ['sap-c03', 'dva-c03', 'mla-c02']) {
+      expect(fs.existsSync(pageFile('ja', examId)), examId).toBe(true);
+      expect(fs.existsSync(pageFile('en', examId)), examId).toBe(true);
+    }
+    // Both MLA versions are listed until MLA-C01 closes; the notice links to the other one.
+    expect(readPage('ja', 'mla-c01')).toContain('<a href="../mla-c02/">MLA-C02 の学習ガイドを見る</a>');
+    expect(readPage('en', 'mla-c01')).toContain('<a href="../mla-c02/">See the MLA-C02 study guide</a>');
+  });
+
+  test('the sitemap lists every title share page', () => {
+    const files = fs.readdirSync(path.join(ROOT, 'share'))
+      .filter((name) => name.endsWith('.html'))
+      .map((name) => name.replace(/\.html$/, ''))
+      .sort();
+    expect([...SHARE_PAGE_IDS].sort()).toEqual(files);
+    const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
+    for (const id of SHARE_PAGE_IDS) expect(sitemap).toContain(`<loc>${ORIGIN}/share/${id}.html</loc>`);
+  });
+
+  test('pages share with the large site image, and the image exists', () => {
+    expect(fs.existsSync(path.join(ROOT, 'assets', 'og', 'default.png'))).toBe(true);
+    expect(fs.existsSync(path.join(ROOT, 'assets', 'favicon.svg'))).toBe(true);
+    for (const html of [readPage('ja', 'clf-c02'), readPage('en', 'sap-c03'), fs.readFileSync(path.join(ROOT, 'exams', 'index.html'), 'utf8')]) {
+      expect(html).toContain(`<meta property="og:image" content="${ORIGIN}/assets/og/default.png">`);
+      expect(html).toContain('<meta name="twitter:card" content="summary_large_image">');
     }
   });
 

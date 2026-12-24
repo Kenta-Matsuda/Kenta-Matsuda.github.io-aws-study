@@ -15,8 +15,17 @@ import { getExamLifecycleNotice } from '../js/examLifecycle.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = 'https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study';
-const CONTENT_LASTMOD = '2026-12-13';
-const GENERATED_ON = new Date('2026-12-13T00:00:00+09:00');
+// Bump both when the content changes. GENERATED_ON also fixes which lifecycle notice a page
+// carries (for example "last day to take" vs "retired"), so regenerate after such a date passes.
+const CONTENT_LASTMOD = '2026-12-25';
+const GENERATED_ON = new Date('2026-12-25T00:00:00+09:00');
+// Title share pages (share/<id>.html), in rank order. tests/seo-pages.spec.mjs checks this
+// list against the files in share/.
+export const SHARE_PAGE_IDS = Object.freeze([
+  'rookie', 'beginner', 'architect', 'solution_architect', 'senior_architect',
+  'specialist', 'master', 'king', 'sage',
+]);
+const SHARE_LASTMOD = '2026-12-25';
 
 const COPY = {
   ja: {
@@ -41,6 +50,7 @@ const COPY = {
     related: 'ほかの資格',
     note: 'このページは AWS の公式サイトではありません。最新の受験条件・料金・提供状況は AWS 公式ページで確認してください。',
     verified: '試験改定情報の確認日',
+    relatedVersion: (code) => `${code} の学習ガイドを見る`,
     ctaNote: 'アプリでは、公式リソース、AI クイズ、API キー不要の問題バンクを利用できます。',
     breadcrumbHome: 'ホーム',
     breadcrumbDirectory: '資格別ガイド',
@@ -72,6 +82,7 @@ const COPY = {
     related: 'Other certifications',
     note: 'This is an independent, unofficial site. Check the official AWS pages for current exam policies, pricing, and availability.',
     verified: 'Exam update verified',
+    relatedVersion: (code) => `See the ${code} study guide`,
     ctaNote: 'The app includes official resources, AI quizzes, and an API-key-free question bank.',
     breadcrumbHome: 'Home',
     breadcrumbDirectory: 'Exam guides',
@@ -167,15 +178,18 @@ function renderHead({ locale, title, description, canonical, alternates, jsonLd,
   <link rel="alternate" hreflang="ja" href="${alternates.ja}">
   <link rel="alternate" hreflang="en" href="${alternates.en}">
   <link rel="alternate" hreflang="x-default" href="${alternates.ja}">
-  <link rel="icon" type="image/svg+xml" href="${cssPath}icon.svg">
+  <link rel="icon" type="image/svg+xml" href="${cssPath}favicon.svg">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AWS Study Navigator">
   <meta property="og:locale" content="${locale === 'ja' ? 'ja_JP' : 'en_US'}">
   <meta property="og:url" content="${canonical}">
   <meta property="og:title" content="${escapeHtml(title)}">
   <meta property="og:description" content="${escapeHtml(description)}">
-  <meta property="og:image" content="${ORIGIN}/assets/icon-512.png">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="${ORIGIN}/assets/og/default.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="${ORIGIN}/assets/og/default.png">
   <meta name="twitter:title" content="${escapeHtml(title)}">
   <meta name="twitter:description" content="${escapeHtml(description)}">
   <link rel="stylesheet" href="${cssPath}seo.css">
@@ -217,6 +231,8 @@ function renderExamPage(exam, locale) {
   const examPage = refs.find((ref) => ref.key === 'official-page');
   const lifecycle = getExamLifecycleNotice(exam.id, { locale, now: GENERATED_ON });
   const verifiedAt = EXAM_LIFECYCLE[exam.id]?.verifiedAt;
+  // The other version of the same certification, when this site lists it.
+  const relatedExam = lifecycle?.relatedExam && ALL_EXAMS.some((entry) => entry.id === lifecycle.relatedExam.id) ? lifecycle.relatedExam : null;
   const taskCount = (exam.domains || []).reduce((sum, domain) => sum + (domain.tasks?.length || 0), 0);
   const cssPath = locale === 'en' ? '../../../assets/' : '../../assets/';
   const jsonLd = {
@@ -289,7 +305,7 @@ function renderExamPage(exam, locale) {
       </div>
     </section>
     <div class="wrap content">
-      ${lifecycle ? `<aside class="notice ${escapeHtml(lifecycle.status)}"><strong>${escapeHtml(lifecycle.successorCode || exam.code)}</strong><p>${escapeHtml(lifecycle.message)}</p>${lifecycle.sources.length ? `<ul>${lifecycle.sources.map((source) => `<li><a href="${escapeHtml(source.url)}" rel="noopener noreferrer">${escapeHtml(source.title)}</a></li>`).join('')}</ul>` : ''}${verifiedAt ? `<small>${copy.verified}: <time datetime="${verifiedAt}">${verifiedAt}</time></small>` : ''}</aside>` : ''}
+      ${lifecycle ? `<aside class="notice ${escapeHtml(lifecycle.status)}"><strong>${escapeHtml(lifecycle.successorCode || exam.code)}</strong><p>${escapeHtml(lifecycle.message)}</p>${lifecycle.sources.length ? `<ul>${lifecycle.sources.map((source) => `<li><a href="${escapeHtml(source.url)}" rel="noopener noreferrer">${escapeHtml(source.title)}</a></li>`).join('')}</ul>` : ''}${relatedExam ? `<p><a href="../${escapeHtml(relatedExam.id)}/">${escapeHtml(copy.relatedVersion(relatedExam.code))}</a></p>` : ''}${verifiedAt ? `<small>${copy.verified}: <time datetime="${verifiedAt}">${verifiedAt}</time></small>` : ''}</aside>` : ''}
       <section aria-labelledby="overview">
         <h2 id="overview">${copy.overview}</h2>
         <div class="stats">
@@ -408,11 +424,11 @@ function buildSitemap() {
       changefreq: 'weekly',
       priority: '1.0',
     }),
-    ...['rookie', 'beginner', 'architect', 'solution_architect', 'senior_architect'].map((id) => sitemapUrl({
+    ...SHARE_PAGE_IDS.map((id) => sitemapUrl({
       loc: `${ORIGIN}/share/${id}.html`,
       changefreq: 'monthly',
       priority: '0.3',
-      lastmod: '2026-08-08',
+      lastmod: SHARE_LASTMOD,
     })),
     sitemapUrl({ loc: pageUrl('ja'), alternates: { ja: pageUrl('ja'), en: pageUrl('en') }, priority: '0.9' }),
     sitemapUrl({ loc: pageUrl('en'), alternates: { ja: pageUrl('ja'), en: pageUrl('en') }, priority: '0.8' }),
@@ -460,10 +476,34 @@ export function buildSeoFiles() {
   return files;
 }
 
+/** Exam page directories that exist on disk but belong to no listed exam (a replaced version). */
+export function listStaleExamDirs() {
+  const known = new Set(ALL_EXAMS.map((exam) => exam.id));
+  const stale = [];
+  for (const base of ['exams', path.join('en', 'exams')]) {
+    const dir = path.join(ROOT, base);
+    if (!fs.existsSync(dir)) continue;
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory() && !known.has(entry.name)) stale.push(path.join(base, entry.name));
+    }
+  }
+  return stale;
+}
+
 function main() {
   const check = process.argv.includes('--check');
   const files = buildSeoFiles();
   const changed = [];
+  const stale = listStaleExamDirs();
+  if (stale.length) {
+    if (check) {
+      console.error(`Pages of exam versions that are no longer listed:\n${stale.join('\n')}`);
+      process.exitCode = 1;
+      return;
+    }
+    for (const dir of stale) fs.rmSync(path.join(ROOT, dir), { recursive: true, force: true });
+    console.log(`Removed ${stale.length} stale exam page director${stale.length === 1 ? 'y' : 'ies'}: ${stale.join(', ')}`);
+  }
   for (const [relativePath, content] of files) {
     const file = path.join(ROOT, relativePath);
     const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;

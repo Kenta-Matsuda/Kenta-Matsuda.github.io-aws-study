@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { listUnits, validateCards, coverageReport, indexUnitsByTask, renderUnitForPrompt, COVERAGE_FACTOR } from '../js/cards.js';
-import { buildExamBlueprint, buildSlotPromptSuffix, compactBlueprint } from '../js/examPipeline.js';
+import { buildExamBlueprint, buildSlotPromptSuffix, compactBlueprint, TYPE_WEIGHTS_BY_KIND } from '../js/examPipeline.js';
 import { CARDS_AIB_C01 } from '../js/data/cards/aib-c01.js';
 import { CARDS_SAA_C03 } from '../js/data/cards/saa-c03.js';
 import { AIB_C01 } from '../js/data/aib-c01.js';
@@ -51,7 +51,7 @@ test.describe('card data files', () => {
 
   // Every other exam got its own card file (#225, rolled out to all exams):
   // case cards for architecture exams, concept + framework for CLF / AIF.
-  const OTHER_EXAMS = ['aif-c01', 'aip-c01', 'ans-c01', 'clf-c02', 'dea-c01', 'dop-c02', 'dva-c02', 'mla-c01', 'sap-c02', 'scs-c03', 'soa-c03'];
+  const OTHER_EXAMS = ['aif-c01', 'aip-c01', 'ans-c01', 'clf-c02', 'dea-c01', 'dop-c02', 'dva-c03', 'mla-c01', 'mla-c02', 'sap-c03', 'scs-c03', 'soa-c03'];
   for (const examId of OTHER_EXAMS) {
     test(`${examId} cards are valid and cover every task with enough units`, async () => {
       const cardData = Object.values(await import(`../js/data/cards/${examId}.js`))[0];
@@ -112,7 +112,54 @@ test.describe('units in the pipeline', () => {
     const suffix = buildSlotPromptSuffix({ slot: bp[0] });
     // Node has no saved locale, so the suffix may be English or Japanese.
     expect(suffix).toMatch(/【フレームワークのセル】|\[Framework cell\]/);
-    expect(suffix).toMatch(/誤答は列挙された不採用案・誤解から|build the wrong choices from the rejected alternatives/);
+    expect(suffix).toMatch(/誤答は列挙された誤解から|build the wrong choices from the misconceptions listed/);
+  });
+
+  test('a unit is not tested twice in one exam while the task has unused units, and its question type suits its kind', () => {
+    const seeded = (seed) => () => {
+      seed = (seed + 0x6d2b79f5) >>> 0;
+      let t = seed;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const unitsByTask = indexUnitsByTask(listUnits(CARDS_SAA_C03));
+    let repeats = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const bp = buildExamBlueprint({ exam: SAA_C03, count: 65, unitsByTask, rng: seeded(seed) });
+      const seen = new Map();
+      for (const s of bp) {
+        // `unitRepeat` counts the earlier slots of the exam that use the same unit.
+        expect(s.unitRepeat).toBe(seen.get(s.unit.id) || 0);
+        seen.set(s.unit.id, (seen.get(s.unit.id) || 0) + 1);
+        // A repeat only happens once every unit of the task is in use somewhere in the exam.
+        if (s.unitRepeat > 0) {
+          const before = new Set(bp.slice(0, s.index).map((x) => x.unit.id));
+          expect(unitsByTask.get(String(s.task.id)).every((u) => before.has(u.id))).toBe(true);
+          repeats++;
+        }
+        // Case units are asked as decisions, never as "define the term" / "pick a metric".
+        expect(Object.keys(TYPE_WEIGHTS_BY_KIND.case)).toContain(s.type.id);
+      }
+    }
+    // Cycling per task alone repeated about 9 of 65 units on SAA-C03; the exam-wide preference about 3.
+    expect(repeats / 20).toBeLessThan(5);
+    // A repeated unit is asked from a different facet.
+    const bp = buildExamBlueprint({ exam: SAA_C03, count: 65, unitsByTask, rng: seeded(1) });
+    const repeated = bp.find((s) => s.unitRepeat > 0);
+    if (repeated) expect(buildSlotPromptSuffix({ slot: repeated })).toMatch(/別の側面|a different facet/);
+    expect(buildSlotPromptSuffix({ slot: bp.find((s) => s.unitRepeat === 0) })).not.toMatch(/別の側面|a different facet/);
+  });
+
+  test('concept and framework units get the question types of their kind', () => {
+    const unitsByTask = indexUnitsByTask(listUnits(CARDS_AIB_C01));
+    const bp = buildExamBlueprint({ exam: AIB_C01, count: 65, level: 'Business', unitsByTask, rng: () => 0.42 });
+    const used = new Set(bp.map((s) => s.type.id));
+    for (const id of used) expect(Object.keys(TYPE_WEIGHTS_BY_KIND.framework)).toContain(id);
+    expect(used.has('diagnose')).toBe(false);
+    // The weights are relative frequencies: "select-best" is the most common framework type.
+    const count = (id) => bp.filter((s) => s.type.id === id).length;
+    expect(count('select-best')).toBeGreaterThan(count('metric'));
   });
 
   test('tasks without units fall back to task-statement items (partial SAA inventory)', () => {
