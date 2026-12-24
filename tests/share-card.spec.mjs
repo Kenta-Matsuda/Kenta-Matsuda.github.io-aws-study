@@ -47,20 +47,20 @@ const translator = (locale) => createCardTranslator(DICT[locale], DICT.ja);
 
 const NOW = new Date(2026, 11, 25, 12, 0, 0); // 2026-12-25（金）ローカル時刻
 const SAMPLE = {
-  today: { name: 'まつけん', examCode: 'SAA-C03', xpToday: 85, answeredToday: 12, correctToday: 10, streakDays: 5, titleLabel: 'AWSスペシャリスト', totalXp: 1240 },
+  today: { name: 'ナビ太郎', examCode: 'SAA-C03', xpToday: 85, answeredToday: 12, correctToday: 10, streakDays: 5, titleLabel: 'AWSスペシャリスト', totalXp: 1240 },
   weekly: {
-    name: 'まつけん',
+    name: 'ナビ太郎',
     examCode: 'SAA-C03',
     days: ['2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25']
       .map((date, i) => ({ date, xp: [40, 0, 120, 65, 210, 30, 85][i], answered: [6, 0, 18, 10, 30, 5, 12][i], correct: [5, 0, 14, 7, 26, 3, 10][i] })),
   },
   result: {
-    name: 'まつけん', examCode: 'SAA-C03', mode: 'mock', correct: 52, total: 65, maxCombo: 9, xpEarned: 320, elapsedSec: 5400,
+    name: 'ナビ太郎', examCode: 'SAA-C03', mode: 'mock', correct: 52, total: 65, maxCombo: 9, xpEarned: 320, elapsedSec: 5400,
     domains: [{ label: 'セキュアなアーキテクチャの設計', correct: 16, total: 20 }, { label: '弾力性に優れたアーキテクチャの設計', correct: 13, total: 17 }],
   },
-  title: { name: 'まつけん', examCode: 'SAA-C03', titleLabel: 'AWSスペシャリスト', totalXp: 1240, fresh: true, milestoneXp: 1000 },
-  streak: { name: 'まつけん', examCode: 'SAA-C03', days: 7, fresh: true, activeDays: [true, true, true, true, true, true, true] },
-  passed: { name: 'まつけん', examCode: 'SAA-C03', examTitle: 'AWS Certified Solutions Architect - Associate', totalXp: 5000, answered: 800, correct: 640 },
+  title: { name: 'ナビ太郎', examCode: 'SAA-C03', titleLabel: 'AWSスペシャリスト', totalXp: 1240, fresh: true, milestoneXp: 1000 },
+  streak: { name: 'ナビ太郎', examCode: 'SAA-C03', days: 7, fresh: true, activeDays: [true, true, true, true, true, true, true] },
+  passed: { name: 'ナビ太郎', examCode: 'SAA-C03', examTitle: 'AWS Certified Solutions Architect - Associate', totalXp: 5000, answered: 800, correct: 640 },
 };
 
 test.describe('share card model (pure logic)', () => {
@@ -75,7 +75,7 @@ test.describe('share card model (pure logic)', () => {
         expect(SHARE_CARD_HEIGHT).toBe(675);
         expect(String(model.headline).length).toBeGreaterThan(0);
         expect(String(model.kicker).length).toBeGreaterThan(0);
-        expect(model.name).toBe('まつけん');
+        expect(model.name).toBe('ナビ太郎');
         expect(model.footer.hashtag).toMatch(/^#/);
         expect(model.footer.url).toContain('github.io');
         expect(String(model.alt).length).toBeGreaterThan(0);
