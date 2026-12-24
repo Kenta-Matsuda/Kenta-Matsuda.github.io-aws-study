@@ -64,6 +64,18 @@ async function readSets(page) {
   });
 }
 
+// A practice exam starts right away by default (questions are generated while
+// answering); generating the whole set with the Batch API is the opt-in
+// "in the background" choice, offered when the Batch API is usable.
+async function startMockInBackground(page) {
+  await page.click('#mainStudyCtaBtn');
+  await page.click('.quiz-mode-card[data-quiz-mode="mock"]');
+  await expect(page.locator('#quizMockStartOptions')).toBeVisible();
+  await expect(page.locator('input[name="quizMockStart"][value="now"]')).toBeChecked();
+  await page.check('input[name="quizMockStart"][value="batch"]');
+  await page.click('#quizModeStartBtn');
+}
+
 test.describe('batch job resume (#225)', () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript((state) => {
@@ -83,13 +95,10 @@ test.describe('batch job resume (#225)', () => {
   test('a mock batch survives a reload: the job name is saved, polling resumes, the set becomes ready', async ({ page }) => {
     const flags = { created: 0, polls: 0, complete: false };
     await stubBatch(page, flags);
-    page.on('dialog', (d) => d.accept());
 
     await page.goto('/#saa');
     await page.waitForSelector('#siteTitle');
-    await page.click('#mainStudyCtaBtn');
-    await page.click('.quiz-mode-card[data-quiz-mode="mock"]');
-    await page.click('#quizModeStartBtn');
+    await startMockInBackground(page);
 
     // The job was created and its name persisted on the set while still generating.
     await expect(page.locator('#batchProgressToast')).toBeVisible();
@@ -124,13 +133,10 @@ test.describe('batch job resume (#225)', () => {
   test('a batch that fails on resume marks the set failed and shows the error toast', async ({ page }) => {
     const flags = { created: 0, polls: 0, complete: false };
     await stubBatch(page, flags);
-    page.on('dialog', (d) => d.accept());
 
     await page.goto('/#saa');
     await page.waitForSelector('#siteTitle');
-    await page.click('#mainStudyCtaBtn');
-    await page.click('.quiz-mode-card[data-quiz-mode="mock"]');
-    await page.click('#quizModeStartBtn');
+    await startMockInBackground(page);
     await expect.poll(async () => (await readSets(page))[0]?.jobName, { timeout: 10000 }).toBe(JOB);
 
     // After the reload the job reports a terminal failure.
@@ -190,13 +196,10 @@ test.describe('background job chain with quality evaluation (#241, PR 6b)', () =
       });
       await route.fulfill({ json: { name, done: true, metadata: { '@type': BATCH_TYPE, name, state: 'BATCH_STATE_SUCCEEDED', batchStats: { requestCount: job.prompts.length, successfulRequestCount: job.prompts.length } }, response: { output: { inlinedResponses: { inlinedResponses } } } } });
     });
-    page.on('dialog', (d) => d.accept());
 
     await page.goto('/#saa');
     await page.waitForSelector('#siteTitle');
-    await page.click('#mainStudyCtaBtn');
-    await page.click('.quiz-mode-card[data-quiz-mode="mock"]');
-    await page.click('#quizModeStartBtn');
+    await startMockInBackground(page);
 
     // The writer job finished; the chain submitted the solver + judge job and saved its name.
     await expect.poll(async () => (await readSets(page))[0], { timeout: 15000 }).toMatchObject({ status: 'judging', stage: 'judging', jobName: 'batches/chain-2', n: TOTAL });

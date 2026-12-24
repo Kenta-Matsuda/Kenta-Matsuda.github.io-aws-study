@@ -30,8 +30,17 @@ export const RUBRIC_AXES = ['accuracy', 'uniqueness', 'distractors', 'fit', 'cue
 export const PASS_MIN_AXIS = 3;
 export const PASS_MIN_TOTAL = 18; // 5 axes × 3.6 average
 
-/** Flags that make an item unusable as-is regardless of the judge. */
-export const HARD_FLAGS = new Set(['choice-count', 'duplicate-choices', 'all-of-the-above', 'missing-question']);
+/**
+ * Flags that make an item unusable as-is regardless of the judge: they force
+ * one Editor pass, and the item is dropped when that does not clear them.
+ * `explanation-key-mismatch` (the explanation argues for a different choice
+ * than the key) is one of them — whichever of the two is wrong, a learner must
+ * not be shown the item.
+ */
+export const HARD_FLAGS = new Set(['choice-count', 'duplicate-choices', 'all-of-the-above', 'missing-question', 'explanation-key-mismatch']);
+
+/** Flags an edited item must not have for the edit to replace the original. */
+export const EDIT_BLOCKING_FLAGS = Object.freeze(['choice-count', 'duplicate-choices', 'all-of-the-above', 'missing-question', 'correct-index', 'explanation-key-mismatch']);
 
 function isEn() {
   return getLocale() === 'en';
@@ -41,7 +50,65 @@ function stripLabel(s) {
   return String(s ?? '').replace(/^\s*[a-d][.)、．]\s*/i, '').trim();
 }
 
-const URL_RE = /https?:\/\/[^\s)\]」』"'<>]+/g;
+// A URL as it appears in an explanation: ASCII URL characters only. Japanese
+// prose has no space after a URL ("（<url>）を参照してください"), so anything
+// broader swallows the rest of the sentence into the "URL". Brackets, quotes,
+// backticks and "*" are left out as well: they wrap URLs far more often than
+// they occur in them.
+const URL_RE = /https?:\/\/[A-Za-z0-9\-._~:/?#@!$&+,;=%]+/g;
+// Sentence punctuation that directly follows a URL is not part of it.
+const URL_TRAILING_RE = /[.,;:!?]+$/;
+
+/**
+ * Comparison key of a URL: without trailing punctuation, fragment and slash,
+ * and without the locale segment of docs.aws.amazon.com (`/ja_jp/`), so the
+ * Japanese and English address of one page count as the same citation.
+ */
+function urlKey(url) {
+  return String(url ?? '').trim()
+    .replace(URL_TRAILING_RE, '')
+    .replace(/#.*$/, '')
+    .replace(/^(https?:\/\/[^/]+)\/[a-z]{2}_[a-z]{2}(?=\/|$)/i, '$1')
+    .replace(/\/+$/, '')
+    .toLowerCase();
+}
+
+// Sentences in which an explanation names the correct choice by its letter.
+//
+// Deliberately narrow: a match makes the item a HARD failure, so only an
+// unmistakable declaration counts. The letter must stand alone — not be part of
+// a term ("SSE-C", "A/B テスト", "C5 インスタンス", "B2B", "D2 instances") — and
+// what follows must end the statement ("です", "。", ":", end of line, "because"
+// …). That also leaves out negations ("正解は B ではありません", "A が正解では
+// ない") and nouns that begin with a letter ("正解は A レコード…", "Correct
+// answer: A NAT gateway"). A declaration that is missed costs nothing (the
+// judge still reads the item); a false one would drop a valid question.
+const LONE_LETTER = String.raw`([A-D])(?![A-Za-z0-9/\-])`;
+const NOT_IN_TERM = String.raw`(?:^|[^A-Za-z0-9\-/])`;
+const DECLARED_KEY_RES = [
+  new RegExp(String.raw`正解\s*(?:は|[:：])\s*(?:選択肢\s*)?[「(（]?\s*${LONE_LETTER}(?=\s*[」)）]?\s*(?:です|であ[るり]|で[、,]|[。、，,.:：（(*]|$))`, 'gm'),
+  new RegExp(String.raw`${NOT_IN_TERM}${LONE_LETTER}\s*が\s*正解(?=\s*(?:です|である|とな[るり]|[。、，,.]|$))`, 'gm'),
+  new RegExp(String.raw`[Cc]orrect (?:answer|choice|option)\s*(?:is|:)\s*(?:(?:option|choice)\s+)?\(?${LONE_LETTER}\)?(?=\s*(?:[.,;:(]|because\b|since\b|as\b|[—–]|-\s|$))`, 'gm'),
+  new RegExp(String.raw`${NOT_IN_TERM}(?:[Oo]ption|[Cc]hoice|[Aa]nswer)\s+\(?${LONE_LETTER}\)?\s+is\s+(?:the\s+)?correct\b(?!\s*(?:only|if|when|unless)\b)`, 'gm'),
+];
+
+/**
+ * The choice letters an explanation declares to be correct ("正解は B です",
+ * "The correct answer is B.").
+ * @param {string} explanation
+ * @returns {string[]} distinct letters, in order of appearance
+ */
+export function declaredKeyLetters(explanation) {
+  const text = String(explanation || '');
+  const found = [];
+  for (const re of DECLARED_KEY_RES) {
+    re.lastIndex = 0;
+    let m;
+    while ((m = re.exec(text)) !== null) found.push([m.index, m[1]]);
+  }
+  found.sort((a, b) => a[0] - b[0]);
+  return [...new Set(found.map((f) => f[1]))];
+}
 
 /**
  * Layer 1: structural and cue checks that need no model.
@@ -64,14 +131,117 @@ export function runDeterministicChecks(q, { expectedLetter, allowedUrls } = {}) 
     // The key being clearly the longest choice is the classic cue leak.
     if (choices.length >= 3 && correctLen === lens[0] && correctLen >= 1.3 * lens[1]) flags.push('longest-is-correct');
     if (expectedLetter && 'ABCD'[ci] !== String(expectedLetter).toUpperCase()) flags.push('letter-mismatch');
+    // The explanation names a correct choice, and it is never the key.
+    const declared = declaredKeyLetters(q?.explanation);
+    if (declared.length && !declared.includes('ABCD'[ci])) flags.push('explanation-key-mismatch');
   }
   if (!String(q?.explanation || '').trim()) flags.push('missing-explanation');
   if (Array.isArray(allowedUrls) && allowedUrls.length) {
-    const allowed = new Set(allowedUrls.map((u) => String(u).replace(/\/+$/, '')));
+    const allowed = new Set(allowedUrls.map(urlKey));
     const cited = String(q?.explanation || '').match(URL_RE) || [];
-    if (cited.some((u) => !allowed.has(u.replace(/[.,、。]+$/, '').replace(/\/+$/, '')))) flags.push('url-not-allowed');
+    if (cited.some((u) => !allowed.has(urlKey(u)))) flags.push('url-not-allowed');
   }
   return flags;
+}
+
+/**
+ * True when the explanation cites at least one of `urls` (the Japanese and the
+ * English address of a documentation page count as the same citation).
+ * @param {string} explanation
+ * @param {string[]} urls
+ * @returns {boolean}
+ */
+export function citesAnyUrl(explanation, urls) {
+  const wanted = new Set((urls || []).map(urlKey));
+  return (String(explanation || '').match(URL_RE) || []).some((u) => wanted.has(urlKey(u)));
+}
+
+// A Markdown link (with an optional "title"), or a bare URL. One pattern, so a
+// link's target is never also seen as a bare URL.
+const LINK_OR_URL_RE = /\[([^\]\n]*)\]\(\s*<?(https?:\/\/[^\s)>]+)>?(?:\s+"[^"\n]*")?\s*\)|https?:\/\/[A-Za-z0-9\-._~:/?#@!$&+,;=%]+/g;
+
+const REFERENCE_LABELS = new Set(['参考', '参考資料', '参考リンク', '参考url', '参考文献', '参照', '出典', '根拠', 'reference', 'references', 'ref', 'refs', 'source', 'sources', 'see', 'seealso']);
+
+// What is left of a line without whitespace, list / emphasis markers and
+// punctuation: '' for a line that is only decoration, the label for "参考:" /
+// "**Reference:**". (One character class, so it cannot backtrack.)
+function lineCore(line) {
+  return String(line ?? '').replace(/[\s*_`#>\-・•:：.,、。()（）[\]「」]+/g, '').toLowerCase();
+}
+
+// Whitespace and wrappers a removed URL leaves behind.
+function tidyLine(line) {
+  return line
+    .replace(/（\s*）|\(\s*\)|「\s*」|\[\s*\]|<\s*>|`\s*`/g, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/\s+([。、.,])/g, '$1')
+    .trimEnd();
+}
+
+/**
+ * Remove every URL the explanation cites that is not in `allowedUrls` (the
+ * resources and the card source the writer was given).
+ *
+ * The writer is told to cite only from that list, and a URL from anywhere else
+ * cannot be checked in the browser — models produce documentation paths that
+ * look right and do not exist. Rather than only flagging it (`url-not-allowed`),
+ * the link is taken out, so every link a learner sees is one the site curated:
+ * a Markdown link keeps its label, a bare URL is dropped, a line left with
+ * nothing but a "Reference:" label goes with it, and so does a heading whose
+ * entries were all removed. Text that is not a URL is never touched. With no
+ * allow-list (no resources for the slot) the text is returned unchanged.
+ * @param {string} explanation
+ * @param {string[]} allowedUrls
+ * @returns {{ text: string, removed: string[] }}
+ */
+export function sanitizeExplanationUrls(explanation, allowedUrls) {
+  const text = String(explanation || '');
+  if (!Array.isArray(allowedUrls) || !allowedUrls.length) return { text, removed: [] };
+  const allowed = new Set(allowedUrls.map(urlKey));
+  const isAllowed = (url) => allowed.has(urlKey(url));
+  const removed = [];
+  const kept = [];
+  /** Indexes (in `kept`) of the line above a dropped citation: possibly a heading that lost its entries. */
+  const headings = new Set();
+  for (const line of text.split('\n')) {
+    const out = line.replace(LINK_OR_URL_RE, (match, label, target) => {
+      if (target !== undefined) {
+        if (isAllowed(target)) return match;
+        removed.push(target);
+        // The label stays as plain text — unless it is itself a URL that may not be shown.
+        const shown = label.trim();
+        return /^https?:\/\//i.test(shown) && !isAllowed(shown) ? '' : label;
+      }
+      const trailing = (match.match(URL_TRAILING_RE) || [''])[0];
+      const core = trailing ? match.slice(0, -trailing.length) : match;
+      if (isAllowed(core)) return match;
+      removed.push(core);
+      return trailing;
+    });
+    if (out === line) { kept.push(line); continue; }
+    const tidied = tidyLine(out);
+    const core = lineCore(tidied);
+    if (core === '' || REFERENCE_LABELS.has(core)) {
+      // The line only held the citation ("参考: <url>", "- <url>").
+      let above = kept.length - 1;
+      while (above >= 0 && !kept[above].trim()) above -= 1;
+      if (above >= 0) headings.add(above);
+      continue;
+    }
+    kept.push(tidied);
+  }
+  if (!removed.length) return { text, removed };
+  const isEntry = (line) => /^\s*(?:[-*・•]|\d+[.)])\s*\S/.test(line) || /https?:\/\//.test(line);
+  const orphaned = new Set();
+  for (const k of headings) {
+    if (!REFERENCE_LABELS.has(lineCore(kept[k]))) continue;
+    let next = k + 1;
+    while (next < kept.length && !kept[next].trim()) next += 1;
+    if (next >= kept.length || !isEntry(kept[next])) orphaned.add(k);
+  }
+  const lines = kept.filter((_, i) => !orphaned.has(i));
+  while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+  return { text: lines.join('\n'), removed };
 }
 
 function renderQuestion(q) {
@@ -212,7 +382,13 @@ export function decideVerdict({ flags = [], judge = null, solverLetter = null, c
   if (solverAgrees === false) allFlags.push('solver-disagrees');
 
   const hard = allFlags.filter((f) => HARD_FLAGS.has(f));
-  if (hard.length) issues.push(...hard.map((f) => `structural: ${f}`));
+  if (hard.length) {
+    issues.push(...hard.map((f) => (f === 'explanation-key-mismatch'
+      ? (isEn()
+        ? 'The explanation argues for a different choice than the key. Check both against the reference material and make the key and the explanation agree.'
+        : '解説が、正解キーとは別の選択肢を正解として説明しています。参照資料に照らして確認し、正解キーと解説を一致させてください。')
+      : `structural: ${f}`)));
+  }
 
   if (!judge) {
     // No judge available: structural problems still need a fix; otherwise pass through.

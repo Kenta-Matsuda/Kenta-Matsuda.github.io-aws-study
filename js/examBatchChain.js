@@ -28,6 +28,8 @@
 import { parseQuizResponse, appendMissingResourceRefs } from './quiz.js';
 import {
   runDeterministicChecks,
+  sanitizeExplanationUrls,
+  citesAnyUrl,
   buildSolverPrompt,
   buildJudgePrompt,
   buildEditorPrompt,
@@ -36,6 +38,7 @@ import {
   decideVerdict,
   summarizeJudging,
   HARD_FLAGS,
+  EDIT_BLOCKING_FLAGS,
 } from './examJudge.js';
 
 export const CHAIN_STAGE = Object.freeze({
@@ -45,8 +48,10 @@ export const CHAIN_STAGE = Object.freeze({
   READY: 'ready',
 });
 
-/** Flags an edited item must not have to replace the original (same rule as the foreground path). */
-const EDIT_BLOCKING_FLAGS = ['choice-count', 'duplicate-choices', 'all-of-the-above', 'missing-question', 'correct-index'];
+/** The URLs a slot's explanation may cite (saved with the slot; older sets only have the resources). */
+function allowedUrlsOf(slot) {
+  return Array.isArray(slot?.allowedUrls) ? slot.allowedUrls : (slot?.resources || []).map((r) => r.url);
+}
 
 /**
  * True when a saved pipeline can be picked up on boot: a chained set in a
@@ -90,10 +95,7 @@ export function parseWriterResults(texts, slots = []) {
     parsed.domainId = slot.domainId ?? null;
     parsed.taskId = slot.taskId ?? null;
     parsed.unitId = slot.unitId ?? null;
-    const flags = runDeterministicChecks(parsed, {
-      expectedLetter: slot.answerLetter,
-      allowedUrls: Array.isArray(slot.allowedUrls) ? slot.allowedUrls : (slot.resources || []).map((r) => r.url),
-    });
+    const flags = runDeterministicChecks(parsed, { expectedLetter: slot.answerLetter, allowedUrls: allowedUrlsOf(slot) });
     parsed.judge = { outcome: 'pending', flags };
     questions.push(parsed);
   });
@@ -193,10 +195,7 @@ export function applyFixingResults({ questions, slots = [], pending = [], texts 
     const slot = slotAt(slots, q);
     const edited = edits.has(k) ? parseQuizResponse(edits.get(k)) : null;
     if (edited) {
-      const editedFlags = runDeterministicChecks(edited, {
-        expectedLetter: slot.answerLetter,
-        allowedUrls: Array.isArray(slot.allowedUrls) ? slot.allowedUrls : (slot.resources || []).map((r) => r.url),
-      });
+      const editedFlags = runDeterministicChecks(edited, { expectedLetter: slot.answerLetter, allowedUrls: allowedUrlsOf(slot) });
       if (!editedFlags.some((f) => EDIT_BLOCKING_FLAGS.includes(f))) {
         return {
           ...q,
@@ -214,8 +213,10 @@ export function applyFixingResults({ questions, slots = [], pending = [], texts 
 }
 
 /**
- * Final assembly: drop rejected items, append the curated resource links the
- * explanation does not cite, and strip chain-internal fields.
+ * Final assembly: drop rejected items, remove links the explanation cites from
+ * outside the slot's sources, append the curated links when none is cited, and
+ * strip chain-internal fields. (Same treatment as the foreground generator;
+ * the judge has by then reviewed the explanation as the writer produced it.)
  * @returns {{ questions: object[], rejected: number }}
  */
 export function finalizeChainQuestions(questions, slots = [], { dropRejected = true } = {}) {
@@ -225,9 +226,12 @@ export function finalizeChainQuestions(questions, slots = [], { dropRejected = t
     const info = chainInfo(q);
     if (info.outcome === 'reject' && dropRejected) { rejected++; continue; }
     const { fixHint, ...judge } = info;
+    const slot = slotAt(slots, q);
+    const allowed = allowedUrlsOf(slot);
+    const explanation = sanitizeExplanationUrls(q.explanation, allowed).text;
     out.push({
       ...q,
-      explanation: appendMissingResourceRefs(q.explanation, slotAt(slots, q).resources || []),
+      explanation: citesAnyUrl(explanation, allowed) ? explanation : appendMissingResourceRefs(explanation, slot.resources || []),
       judge: info.outcome === 'pending' ? { ...judge, outcome: 'unjudged' } : judge,
     });
   }

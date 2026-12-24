@@ -1,6 +1,9 @@
 import { test, expect } from '@playwright/test';
 import {
   runDeterministicChecks,
+  declaredKeyLetters,
+  sanitizeExplanationUrls,
+  citesAnyUrl,
   parseSolverResponse,
   parseJudgeResponse,
   decideVerdict,
@@ -8,6 +11,8 @@ import {
   buildSolverPrompt,
   buildEditorPrompt,
   summarizeJudging,
+  HARD_FLAGS,
+  EDIT_BLOCKING_FLAGS,
   JUDGE_MARKER,
   SOLVER_MARKER,
   EDITOR_MARKER,
@@ -44,6 +49,128 @@ test.describe('deterministic checks', () => {
     expect(runDeterministicChecks(q(), { expectedLetter: 'C' })).toContain('letter-mismatch');
     expect(runDeterministicChecks(q(), { allowedUrls: ['https://docs.aws.amazon.com/ebs/'] })).toContain('url-not-allowed');
     expect(runDeterministicChecks(q(), { allowedUrls: ['https://docs.aws.amazon.com/s3/'] })).not.toContain('url-not-allowed');
+    // The Japanese and the English address of one documentation page are the same citation.
+    const ja = q({ explanation: '根拠: https://docs.aws.amazon.com/ja_jp/AmazonS3/latest/userguide/Welcome.html。' });
+    expect(runDeterministicChecks(ja, { allowedUrls: ['https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html'] })).not.toContain('url-not-allowed');
+  });
+
+  test('an explanation that argues for a different choice than the key is a hard flag', () => {
+    expect(declaredKeyLetters('正解は B です。A は要件を満たしません。')).toEqual(['B']);
+    expect(declaredKeyLetters('**正解: C**\nC が正解です。')).toEqual(['C']);
+    expect(declaredKeyLetters('The correct answer is D. Option A is incorrect.')).toEqual(['D']);
+    expect(declaredKeyLetters('Option B is correct because it is managed.')).toEqual(['B']);
+    expect(declaredKeyLetters('正解は「B」です。')).toEqual(['B']);
+    expect(declaredKeyLetters('選択肢 D が正解となります。')).toEqual(['D']);
+    expect(declaredKeyLetters('The correct answer is A because it is serverless.\nCorrect answer: A')).toEqual(['A']);
+    // Negations and plain mentions of a letter declare nothing.
+    expect(declaredKeyLetters('正解は B ではなく、要件を満たす構成です。')).toEqual([]);
+    expect(declaredKeyLetters('正解は C ではありません。')).toEqual([]);
+    expect(declaredKeyLetters('A が正解ではない理由は、可用性の要件です。')).toEqual([]);
+    expect(declaredKeyLetters('B が正解とは言えません。')).toEqual([]);
+    expect(declaredKeyLetters('A は高コスト、B は運用負荷が高い。')).toEqual([]);
+    expect(declaredKeyLetters('')).toEqual([]);
+    // A letter that is part of a term, or the start of a noun phrase, is not a choice letter.
+    for (const text of [
+      'SSE-C が正解です。',
+      '正解は A/B テストを使う構成です。',
+      '正解は C5 インスタンスです。',
+      '正解は B2B 連携の構成です。',
+      '正解は A レコードのエイリアスです。',
+      '正解は AWS Lambda です。',
+      'Correct answer: A NAT gateway in each Availability Zone.',
+      'The correct answer is D2 instances.',
+      'Option A is incorrect.',
+    ]) expect(declaredKeyLetters(text), text).toEqual([]);
+
+    const mismatch = q({ explanation: '正解は B です。EBS は…' });
+    expect(runDeterministicChecks(mismatch)).toContain('explanation-key-mismatch');
+    expect(HARD_FLAGS.has('explanation-key-mismatch')).toBe(true);
+    expect(EDIT_BLOCKING_FLAGS).toContain('explanation-key-mismatch');
+    expect(runDeterministicChecks(q({ explanation: '正解は A です。' }))).not.toContain('explanation-key-mismatch');
+    // Without a judge it still forces a fix, with an instruction the editor can act on.
+    const verdict = decideVerdict({ flags: runDeterministicChecks(mismatch), judge: null, correctLetter: 'A' });
+    expect(verdict.outcome).toBe('fix');
+    expect(verdict.issues.join(' ')).toMatch(/different choice than the key|正解キーとは別の選択肢/);
+  });
+});
+
+test.describe('explanation links', () => {
+  const allowed = ['https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html', 'https://aws.amazon.com/blogs/storage/a-post/'];
+
+  test('links outside the allow-list are removed; allowed ones (either language) stay', () => {
+    const text = [
+      'S3 は耐久性が高いためです。',
+      '参考: https://docs.aws.amazon.com/ja_jp/AmazonS3/latest/userguide/Welcome.html',
+      '参考: https://docs.aws.amazon.com/made/up/page.html',
+      '- [ブログ](https://aws.amazon.com/blogs/storage/a-post/)',
+      '- [存在しないページ](https://docs.aws.amazon.com/nope.html)',
+      '詳細は https://example.com/x を参照してください。',
+    ].join('\n');
+    const { text: out, removed } = sanitizeExplanationUrls(text, allowed);
+    expect(removed).toEqual(['https://docs.aws.amazon.com/made/up/page.html', 'https://docs.aws.amazon.com/nope.html', 'https://example.com/x']);
+    expect(out).toContain('https://docs.aws.amazon.com/ja_jp/AmazonS3/latest/userguide/Welcome.html');
+    expect(out).toContain('[ブログ](https://aws.amazon.com/blogs/storage/a-post/)');
+    expect(out).not.toContain('made/up');
+    // A Markdown link keeps its label; a line that only held the citation goes; prose stays readable.
+    expect(out).toContain('- 存在しないページ');
+    expect(out.split('\n')).toHaveLength(5);
+    expect(out).toContain('詳細は を参照してください。');
+    expect(citesAnyUrl(out, allowed)).toBe(true);
+  });
+
+  test('nothing is touched without an allow-list or when every link is allowed', () => {
+    const text = '参考: https://docs.aws.amazon.com/anything.html';
+    expect(sanitizeExplanationUrls(text, [])).toEqual({ text, removed: [] });
+    expect(sanitizeExplanationUrls(text, undefined)).toEqual({ text, removed: [] });
+    const ok = '参考: https://aws.amazon.com/blogs/storage/a-post/。';
+    expect(sanitizeExplanationUrls(ok, allowed)).toEqual({ text: ok, removed: [] });
+  });
+
+  test('a reference heading whose every entry was removed does not dangle', () => {
+    const { text: out } = sanitizeExplanationUrls('正解は A です。\n\n参考:\n- https://docs.aws.amazon.com/x.html\n- https://docs.aws.amazon.com/y.html', allowed);
+    expect(out).toBe('正解は A です。');
+    expect(citesAnyUrl(out, allowed)).toBe(false);
+    // In the middle of the text too — but a heading that keeps an entry stays.
+    expect(sanitizeExplanationUrls('前文。\n**参考**\n- https://docs.aws.amazon.com/x.html\n\n補足です。', allowed).text).toBe('前文。\n\n補足です。');
+    const partly = `参考:\n- https://docs.aws.amazon.com/x.html\n- ${allowed[1]}`;
+    expect(sanitizeExplanationUrls(partly, allowed).text).toBe(`参考:\n- ${allowed[1]}`);
+  });
+
+  test('text glued to a URL is never taken for part of it (Japanese prose has no space after a URL)', () => {
+    const ok = allowed[0];
+    // An allowed URL stays, and so does everything around it.
+    for (const text of [
+      `詳細は公式ドキュメント（${ok}）を参照してください。A は可用性の要件を満たしません。`,
+      `詳細は${ok}を参照してください。選択肢Aは誤りです。`,
+      `参考: ${ok}、${allowed[1]}`,
+      `**Reference: ${ok}**`,
+      `出典は \`${ok}\` です。`,
+      `「${ok}」より。`,
+    ]) {
+      expect(sanitizeExplanationUrls(text, allowed), text).toEqual({ text, removed: [] });
+      expect(citesAnyUrl(text, allowed), text).toBe(true);
+      expect(runDeterministicChecks(q({ explanation: text }), { allowedUrls: allowed }), text).not.toContain('url-not-allowed');
+    }
+    // A URL that is not allowed goes; the prose around it does not.
+    const bad = 'https://docs.aws.amazon.com/invented.html';
+    expect(sanitizeExplanationUrls(`詳細は公式ドキュメント（${bad}）を参照してください。A は可用性の要件を満たしません。`, allowed))
+      .toEqual({ text: '詳細は公式ドキュメントを参照してください。A は可用性の要件を満たしません。', removed: [bad] });
+    expect(sanitizeExplanationUrls(`根拠は${bad}と${ok}です。`, allowed)).toEqual({ text: `根拠はと${ok}です。`, removed: [bad] });
+    expect(sanitizeExplanationUrls(`**Reference: ${bad}**`, allowed)).toEqual({ text: '', removed: [bad] });
+    expect(sanitizeExplanationUrls(`See \`${bad}\` for details.`, allowed)).toEqual({ text: 'See for details.', removed: [bad] });
+  });
+
+  test('Markdown links: a title is understood, and a link shown by its own URL is removed once', () => {
+    const bad = 'https://evil.example/x';
+    expect(sanitizeExplanationUrls(`- [doc](${bad} "title")\n- [ok](${allowed[0]} "t")`, allowed)).toEqual({ text: `- doc\n- [ok](${allowed[0]} "t")`, removed: [bad] });
+    expect(sanitizeExplanationUrls(`読む: [${bad}](${bad})。次へ。`, allowed)).toEqual({ text: '読む:。次へ。', removed: [bad] });
+  });
+
+  test('a line of whitespace does not stall the check', () => {
+    const started = Date.now();
+    const text = `${' '.repeat(5000)}https://docs.aws.amazon.com/x.html\n${' '.repeat(5000)}x`;
+    expect(sanitizeExplanationUrls(text, allowed).removed).toHaveLength(1);
+    expect(Date.now() - started).toBeLessThan(500);
   });
 });
 
@@ -101,7 +228,11 @@ function scriptedModel(log, { badSlot = 3, rejectSlot = 4 } = {}) {
       const n = (userPrompt.match(/^\d+\. /gm) || []).length;
       return JSON.stringify(Array.from({ length: n }, (_, i) => ({ slot: i + 1, concept: `計画概念 ${i + 1}: ${CONCEPTS[i % CONCEPTS.length]}`, scenario: 's', distractors: ['d1', 'd2'] })));
     }
-    if (userPrompt.includes(SOLVER_MARKER)) return '{"answer":"A","confidence":3}';
+    if (userPrompt.includes(SOLVER_MARKER)) {
+      // A competent solver: the key is the choice that carries the planned concept.
+      const key = (userPrompt.match(/^([A-D])\. 計画概念/m) || [])[1] || 'A';
+      return JSON.stringify({ answer: key, confidence: 3 });
+    }
     if (userPrompt.includes(JUDGE_MARKER)) {
       // The judge sees the design line; use the slot's concept number to script outcomes.
       const m = userPrompt.match(/計画概念 (\d+)/);
@@ -127,6 +258,10 @@ function scriptedModel(log, { badSlot = 3, rejectSlot = 4 } = {}) {
   };
 }
 
+// The concurrent / streaming behaviour of the generator (several slots at once,
+// questions handed over one by one, replacements, abort, error stops) is covered
+// in tests/exam-generator.spec.mjs. These two run ONE slot at a time, without
+// replacements, to pin down the stages a single question goes through.
 test.describe('generateExamQuestions', () => {
   test('runs plan → write → judge → fix, drops rejected items and reports metrics', async () => {
     const log = [];
@@ -138,27 +273,33 @@ test.describe('generateExamQuestions', () => {
       resourcesFor: () => [{ title: 'CAF', url: 'https://docs.aws.amazon.com/whitepapers/latest/aws-caf-for-ai/aws-caf-for-ai.html', note: '' }],
       callModel: scriptedModel(log),
       judge: { enabled: true, dropRejected: true },
+      concurrency: 1,
+      maxReplacements: 0,
       hooks: { onQuestion: (question, index) => saved.push([index, question.unitId]) },
     });
     const m = result.metrics;
-    expect(m.calls.planner).toBe(1);
+    expect(m.calls.planner).toBe(1);         // no card units were given: every slot is planned
     expect(m.calls.writer).toBe(7);          // 6 slots + 1 duplicate regeneration
-    expect(m.calls.solver).toBe(6);
+    expect(m.calls.solver).toBe(7);          // 6 items + the re-solve of the edited one
     expect(m.calls.judge).toBe(6);
     expect(m.calls.editor).toBe(1);          // the "fix" verdict
     expect(m.duplicatesRegenerated).toBe(1);
     expect(m.fixed).toBe(1);
     expect(m.rejected).toBe(1);
+    expect(m.replaced).toBe(0);
     expect(m.generated).toBe(5);
     expect(result.questions).toHaveLength(5);
     expect(saved).toHaveLength(5);
     expect(result.questions.every((x) => x.judge && ['pass', 'unjudged'].includes(x.judge.outcome))).toBe(true);
     const fixedQ = result.questions.find((x) => x.judge.fixed);
     expect(fixedQ.explanation).toContain('(edited)');
+    // The solver confirmed the edited item's key.
+    expect(fixedQ.judge.solverAgrees).toBe(true);
     expect(m.passed).toBe(5);
     expect(m.largestCluster).toBe(1);
-    // Call order per question: writer(s) → solver → judge (→ editor).
+    // Call order per question: writer(s) → solver + judge together (→ editor → solver).
     expect(log.slice(0, 4)).toEqual(['planner', 'writer', 'solver', 'judge']);
+    expect(log.join(' ')).toContain('editor solver');
   });
 
   test('without judging only planner and writers are called; a failing planner falls back to the blueprint', async () => {

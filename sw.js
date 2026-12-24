@@ -13,7 +13,7 @@
  *  - CACHE_VERSION を上げると activate で旧キャッシュが削除され、更新が反映される。
  */
 
-const CACHE_VERSION = 'v14';
+const CACHE_VERSION = 'v15';
 const CACHE_NAME = `aws-study-nav-${CACHE_VERSION}`;
 
 // スコープ (登録元ディレクトリ) を基準にした相対パス。
@@ -29,6 +29,8 @@ const APP_SHELL = [
   './manifest.json',
   './js/app.js',
   './js/ai.js',
+  './js/aiErrors.js',
+  './js/aiScheduler.js',
   './js/chat.js',
   './js/config.js',
   './js/exams.js',
