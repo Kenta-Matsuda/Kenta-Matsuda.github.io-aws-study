@@ -37,6 +37,13 @@
 - [問題単位の学習イベントの蓄積と送信（`/events`） (#225 / PR 7)](issues/learning-events-225.md)
 - [試験バージョンの改定・廃止のお知らせ（対応資格の最新化 2026-10）](issues/exam-version-lifecycle.md)
 
+## 成長・配布（docs/growth/）
+
+流入を学習行動へ変えるための計測・記事配布・SNS 共有の運用です。
+
+- [成長・配布ドキュメント](growth/README.md)
+- [配布プレイブック](growth/distribution-playbook.md)
+
 ## 設計ドキュメント（docs/design/）
 
 実装が複数 PR にまたがる機能の、確定した設計を置きます。各 PR の解説（docs/issues/）はここを参照します。

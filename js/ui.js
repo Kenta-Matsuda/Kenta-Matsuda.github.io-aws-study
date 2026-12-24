@@ -1,5 +1,6 @@
 import { callAi, callAiStream, submitAiBatch, resumeAiBatch, getActiveProvider, getActiveProviderLabel, isAiBatchEligible, markAiBatchUnavailable } from './ai.js';
 import { EXAM_ID_TO_HASH, EXAM_CATEGORIES } from './exams.js';
+import { trackEvent } from './analytics.js';
 import { COMMON_STEPS, COMMON_STEP_TITLES } from './data/common-steps.js';
 import { applyResourceGroupDefaults } from './data/common-defaults.js';
 import {
@@ -118,6 +119,15 @@ import {
 } from './examSchedule.js';
 import { buildResourceIndex, searchResources, searchResourcesMulti, selectAiCandidates, buildExamKeywordCatalog, augmentTermsWithCatalog, buildAugmentedScoringQuery } from './resourceSearch.js';
 import { AI_RELIABILITY_CONFIG } from './config.js';
+
+function createTrackedQuizSession(options) {
+  const session = createQuizSession(options);
+  trackEvent('quiz_start', {
+    exam_id: options?.examId,
+    mode: options?.mode || 'single',
+  });
+  return session;
+}
 
 /**
  * Return locale-aware title: jpTitle for 'ja', title (English) for 'en'.
@@ -455,7 +465,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   function startExamSetSession(set) {
     const exam = getExamById(set.examId);
     if (!exam) return;
-    const session = createQuizSession({ examId: set.examId, mode: set.mode });
+    const session = createTrackedQuizSession({ examId: set.examId, mode: set.mode });
     session.sessionId = 'qs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
     session.questionCount = set.questions.length;
     session.questions = set.questions.map((q) => ({ ...q }));
@@ -691,7 +701,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       }
       closeModal(els.quizModeModal);
 
-      quizSession = createQuizSession({ examId: lastAiRequest.examId, mode: 'quick5' });
+      quizSession = createTrackedQuizSession({ examId: lastAiRequest.examId, mode: 'quick5' });
       quizSession.sessionId = 'qs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       quizSession.questionCount = reviewQuestions.length;
       quizSession.questions = reviewQuestions.map(h => ({
@@ -746,7 +756,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       closeModal(els.quizModeModal);
 
       // Create session (questions will be filled later)
-      const session = createQuizSession({ examId: lastAiRequest.examId, mode });
+      const session = createTrackedQuizSession({ examId: lastAiRequest.examId, mode });
       session.sessionId = 'qs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       // Don't set startedAt yet — start when user clicks "クイズを開始する"
       startMockBatchInBackground({ els, session, request: lastAiRequest, config });
@@ -756,7 +766,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     closeModal(els.quizModeModal);
 
     // Create session
-    quizSession = createQuizSession({ examId: lastAiRequest.examId, mode });
+    quizSession = createTrackedQuizSession({ examId: lastAiRequest.examId, mode });
     quizSession.sessionId = 'qs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
     quizSession.startedAt = Date.now();
 
@@ -811,7 +821,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     const questions = getDailyChallengeQuestions(5, new Date(), getLocale());
     if (!questions.length) return;
 
-    quizSession = createQuizSession({ examId: dailyExamId, mode: 'quick5' });
+    quizSession = createTrackedQuizSession({ examId: dailyExamId, mode: 'quick5' });
     quizSession.sessionId = 'qs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
     quizSession.questionCount = questions.length;
     quizSession.questions = questions.map(q => ({
@@ -865,7 +875,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     const offlineExamId = isRealExamId(state.examId) ? state.examId : 'clf-c02';
     const poolSize = getOfflineExamPoolSize(offlineExamId);
     // mock セッションを作り、本番形式（時間制限・65問枠）の枠組みを適用する。
-    quizSession = createQuizSession({ examId: offlineExamId, mode: 'mock' });
+    quizSession = createTrackedQuizSession({ examId: offlineExamId, mode: 'mock' });
     quizSession.sessionId = 'qs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
     // 静的プールのサイズで出題数をクランプ（多くの試験で65、プールが小さい試験は最大数）。
     const targetCount = Math.min(quizSession.questionCount || 65, poolSize);
@@ -978,7 +988,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     closeModal(els.quizHistoryModal);
 
     const retryExamId = examId || unique[0].examId;
-    quizSession = createQuizSession({ examId: retryExamId, mode: 'quick5' });
+    quizSession = createTrackedQuizSession({ examId: retryExamId, mode: 'quick5' });
     quizSession.sessionId = 'qs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
     quizSession.questionCount = unique.length;
     quizSession.questions = unique.map(h => ({
@@ -1134,6 +1144,11 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     if (!quizSession) return;
     const summary = getSessionSummary(quizSession);
     const exam = getExamById(quizSession.examId);
+    trackEvent('share_click', {
+      method: 'x',
+      exam_id: quizSession.examId,
+      score_pct: Math.round(summary.accuracy * 100),
+    });
     const name = getUserName() || (getLocale() === 'ja' ? '名無し' : 'Anonymous');
     const text = buildTweetScoreText({
       userName: name,
@@ -1492,7 +1507,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     const exam = getExamById(set.examId);
     if (!exam) return;
 
-    const session = createQuizSession({ examId: set.examId, mode: set.mode });
+    const session = createTrackedQuizSession({ examId: set.examId, mode: set.mode });
     session.sessionId = 'qs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
     session.setId = set.id;
     const request = {
@@ -1827,11 +1842,16 @@ export function initApp({ exams, getExamById, defaultExamId }) {
 
     // Track in session
     if (!quizSession) {
-      quizSession = createQuizSession({ examId: appState.examId });
+      quizSession = createTrackedQuizSession({ examId: appState.examId });
       quizSession.sessionId = 'qs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
     }
     quizSession.questions[quizSession.currentIndex] = quiz;
     const result = recordAnswer(quizSession, answerIndex, XP_RULES.quiz);
+    trackEvent('question_answered', {
+      exam_id: quizSession.examId,
+      mode: quizSession.mode,
+      is_correct: isCorrect,
+    });
 
     // Pause timer during explanation display
     if (quizSession.timeLimitSec > 0 && !quizTimerExpired) {
@@ -2076,6 +2096,21 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   initAccessibility();
   wireGlobalUiHandlers({ els, state, exams });
 
+  // External study-resource clicks are part of the learning funnel. Only the
+  // destination hostname is sent; the full URL and query string stay local.
+  document.addEventListener('click', (event) => {
+    const anchor = event.target?.closest?.('a[href]');
+    if (!anchor) return;
+    let url;
+    try {
+      url = new URL(anchor.href, location.href);
+    } catch {
+      return;
+    }
+    if (!/^https?:$/.test(url.protocol) || url.hostname === location.hostname) return;
+    trackEvent('resource_open', { exam_id: state.examId, resource_host: url.hostname });
+  });
+
   // Apply theme on boot
   applyTheme();
   wireThemeSwitch(els);
@@ -2155,6 +2190,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     if (examId === '__beginner__') {
       state.examId = '__beginner__';
       state.currentDomainId = null;
+      trackEvent('exam_view', { exam_id: '__beginner__', locale: getLocale() });
 
       // Update URL hash
       const newHash = '#beginner';
@@ -2184,6 +2220,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     const exam = getExamById(examId);
 
     state.examId = examId;
+    trackEvent('exam_view', { exam_id: examId, locale: getLocale() });
     const hasExamSteps = Array.isArray(exam.steps) && exam.steps.length > 0;
     state.currentDomainId = hasExamSteps ? 'all' : (exam.domains?.[0]?.id ?? null);
 
@@ -2300,7 +2337,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       lastAiRequest = { type: 'quiz', examId, taskId: btn.dataset.taskId || '', taskTitle: btn.dataset.taskTitle || '', taskContext };
       reflectAiVoteUi();
       // Task-level quiz: direct single-question generation (no mode modal)
-      quizSession = createQuizSession({ examId, mode: 'single' });
+      quizSession = createTrackedQuizSession({ examId, mode: 'single' });
       quizSession.startedAt = Date.now();
       await runAiRequest(lastAiRequest);
       return;
@@ -3030,6 +3067,7 @@ function wireProfileHandlers({ els, state, getExamById }) {
     const exam = getExamById(state.examId);
     const summary = getXpSummary();
     const name = getUserName() || '名無し';
+    trackEvent('share_click', { method: 'x', exam_id: state.examId });
     const text = buildTweetText({
       userName: name,
       examCode: exam.code,
@@ -6569,6 +6607,12 @@ function showQuizSummary({ els, session }) {
   if (!session) return;
   if (session.attemptId) finishAttempt(session.attemptId, { maxCombo: session.maxCombo }).catch(() => {});
   const summary = getSessionSummary(session);
+  trackEvent('quiz_complete', {
+    exam_id: session.examId,
+    mode: session.mode,
+    total: summary.total,
+    accuracy_pct: Math.round(summary.accuracy * 100),
+  });
   if (session.setId) {
     recordLearningEvent({ type: 'set_completed', examId: session.examId, mode: session.mode, setId: session.setId, score: summary.accuracy, total: summary.total });
   }

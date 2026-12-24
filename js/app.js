@@ -3,6 +3,7 @@ import { DEFAULT_EXAM_ID } from './config.js';
 import { initApp } from './ui.js';
 import { initI18n, setLocale, getLocale, translateStaticElements } from './i18n.js';
 import { getRegisteredLocaleCodes, nextLocale } from './localeRegistry.js';
+import { initGrowthAnalytics } from './analytics.js';
 
 function handleBootError(e) {
   // index.html のフォールバックバナーで表示する
@@ -40,6 +41,7 @@ async function boot() {
   const { localeData, urls } = await loadLocales();
   initI18n(localeData, urls);
   translateStaticElements();
+  initGrowthAnalytics();
 
   // Wire up the language toggle button
   const langBtn = document.getElementById('langToggleBtn');
