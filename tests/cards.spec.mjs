@@ -51,7 +51,7 @@ test.describe('card data files', () => {
 
   // Every other exam got its own card file (#225, rolled out to all exams):
   // case cards for architecture exams, concept + framework for CLF / AIF.
-  const OTHER_EXAMS = ['aif-c01', 'aip-c01', 'ans-c01', 'clf-c02', 'dea-c01', 'dop-c02', 'dva-c02', 'mla-c01', 'sap-c02', 'scs-c03', 'soa-c03'];
+  const OTHER_EXAMS = ['aif-c01', 'aip-c01', 'ans-c01', 'clf-c02', 'dea-c01', 'dop-c02', 'dva-c03', 'mla-c01', 'mla-c02', 'sap-c03', 'scs-c03', 'soa-c03'];
   for (const examId of OTHER_EXAMS) {
     test(`${examId} cards are valid and cover every task with enough units`, async () => {
       const cardData = Object.values(await import(`../js/data/cards/${examId}.js`))[0];

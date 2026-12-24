@@ -18,27 +18,27 @@
 | Foundational | CLF-C02 | AWS Certified Cloud Practitioner | |
 | Foundational | AIF-C01 | AWS Certified AI Practitioner | |
 | Associate | SAA-C03 | AWS Certified Solutions Architect – Associate | |
-| Associate | DVA-C02 | AWS Certified Developer – Associate | DVA-C03 へ改定（DVA-C02 は 2026/11/30 まで。教材は移行中） |
+| Associate | DVA-C03 | AWS Certified Developer – Associate | 2026/12/1 に DVA-C02 から改定（教材は DVA-C03 準拠） |
 | Associate | SOA-C03 | AWS Certified CloudOps Engineer – Associate | |
-| Associate | MLA-C01 | AWS Certified Machine Learning Engineer – Associate | MLA-C02 へ改定中（日本語の MLA-C01 は MLA-C02 の一般提供 2027/1/14 予定まで） |
+| Associate | MLA-C02 / MLA-C01 | AWS Certified Machine Learning Engineer – Associate | MLA-C02 へ改定中。教材は両方を掲載（MLA-C01 は 2027/1/13 まで、MLA-C02 の一般提供は 2027/1/14 予定） |
 | Associate | DEA-C01 | AWS Certified Data Engineer – Associate | |
-| Professional | SAP-C02 | AWS Certified Solutions Architect – Professional | SAP-C03 へ改定（SAP-C02 は 2026/11/16 まで。教材は移行中） |
+| Professional | SAP-C03 | AWS Certified Solutions Architect – Professional | 2026/11/17 に SAP-C02 から改定（教材は SAP-C03 準拠） |
 | Professional | DOP-C02 | AWS Certified DevOps Engineer – Professional | |
 | Professional | AIP-C01 | AWS Certified Generative AI Developer – Professional | |
 | Specialty | ANS-C01 | AWS Certified Advanced Networking – Specialty | 2026/12/31 で廃止（後継なし） |
 | Specialty | SCS-C03 | AWS Certified Security – Specialty | |
-| Business | AIB-C01 | AWS Certified AI Business Strategist | |
+| Business | AIB-C01 | AWS Certified AI Business Strategist | ベータ試験として提供中（2026/12/24 確認） |
 
 ### 試験の改定・廃止スケジュール
 
 AWS が発表している日程です（出典: [AWS Training and Certification Blog — September 2026](https://aws.amazon.com/blogs/training-and-certification/september-2026-new-offerings/)、各試験の公式ページ）。
 
-- **MLA-C01 → MLA-C02**: 英語の MLA-C01 は 2026/9/28 で終了し、MLA-C02 のベータ試験（英語のみ）が 2026/9/29 から始まっています。日本語・韓国語・簡体字中国語の MLA-C01 は、MLA-C02 の一般提供（2027/1/14 予定）まで受験できます。
-- **SAP-C02 → SAP-C03**: SAP-C02 は 2026/11/16 まで。SAP-C03 は 2026/11/17 から（受験登録は 2026/10/27 から）。
-- **DVA-C02 → DVA-C03**: DVA-C02 は 2026/11/30 まで。DVA-C03 は 2026/12/1 から（受験登録は 2026/10/27 から）。
+- **MLA-C01 → MLA-C02**: 英語の MLA-C01 は 2026/9/28 で終了し、MLA-C02 のベータ試験（英語のみ）が 2026/9/29 から始まっています。日本語・韓国語・簡体字中国語の MLA-C01 は 2027/1/13 まで受験でき、MLA-C02 は 2027/1/14 から全言語で一般提供される予定です。サイトには両方の教材があります（受験日に合わせて選んでください）。
+- **SAP-C02 → SAP-C03**: SAP-C02 は 2026/11/16 で終了し、2026/11/17 から SAP-C03 が提供されています。教材は SAP-C03 に切り替え済みです。
+- **DVA-C02 → DVA-C03**: DVA-C02 は 2026/11/30 で終了し、2026/12/1 から DVA-C03 が提供されています。教材は DVA-C03 に切り替え済みです。
 - **ANS-C01**: 2026/12/31 が最終受験日で、後継の試験はありません。取得済みの認定は通常どおり 3 年間有効です。
 
-学習内容は、受験できるバージョンの試験ガイドに準拠するよう更新しています。SAP-C02 / DVA-C02 など移行中の教材は、旧バージョン準拠であることと後継試験を明示しています。最新の提供状況は各試験の公式ページで確認してください。移行作業は [試験バージョンと学習コンテンツの鮮度管理](./docs/action-required/exam-content-freshness.md) で管理しています。
+学習内容は、受験できるバージョンの試験ガイドに準拠するよう更新しています。SAP-C02 / DVA-C02 で記録したクイズ履歴・受験予定日・保存した問題セットは、SAP-C03 / DVA-C03 に引き継がれます（旧 URL `#sap-c02` / `#dva-c02` も新しいページを開きます）。最新の提供状況は各試験の公式ページで確認してください。移行作業は [試験バージョンと学習コンテンツの鮮度管理](./docs/action-required/exam-content-freshness.md) で管理しています。
 
 該当する試験を選ぶと、サイト上にも日付に応じたお知らせ（移行日を過ぎると自動で文言が切り替わります）とサイドバーのバッジが表示されます。予定は [`js/data/exam-lifecycle.js`](./js/data/exam-lifecycle.js) で管理しており、新バージョンへの切り替え手順は [docs/issues/exam-version-lifecycle.md](./docs/issues/exam-version-lifecycle.md) にまとめています。
 

@@ -4537,6 +4537,7 @@ const LIFECYCLE_ICONS = {
   superseded: 'fa-circle-exclamation',
   retiring: 'fa-hourglass-half',
   retired: 'fa-ban',
+  upcoming: 'fa-calendar-plus',
 };
 
 /**
@@ -4566,7 +4567,19 @@ function renderExamLifecycleNotice({ els, exam }) {
       successor: notice.successorCode || '',
     });
   }
-  if (els.examLifecycleNoticeText) els.examLifecycleNoticeText.textContent = notice.message;
+  if (els.examLifecycleNoticeText) {
+    els.examLifecycleNoticeText.textContent = notice.message;
+    // Both versions have a study page (MLA-C01 ⇄ MLA-C02): link to the other one.
+    // A plain hash link, so the normal exam routing handles the switch.
+    if (notice.relatedExam) {
+      const link = document.createElement('a');
+      link.id = 'examLifecycleNoticeRelated';
+      link.href = `#${EXAM_ID_TO_HASH[notice.relatedExam.id] || notice.relatedExam.id}`;
+      link.className = 'ml-1 font-bold underline hover:no-underline whitespace-nowrap';
+      link.textContent = t('examLifecycle.openRelated', { exam: notice.relatedExam.code });
+      els.examLifecycleNoticeText.append(' ', link);
+    }
+  }
   if (els.examLifecycleNoticeSources) {
     const label = document.createElement('span');
     label.className = 'font-bold';
