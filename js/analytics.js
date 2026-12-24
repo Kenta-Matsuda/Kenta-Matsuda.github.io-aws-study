@@ -17,6 +17,11 @@ export const ANALYTICS_EVENTS = Object.freeze({
   question_answered: ['exam_id', 'mode', 'is_correct'],
   quiz_complete: ['exam_id', 'mode', 'total', 'accuracy_pct'],
   share_click: ['method', 'exam_id', 'score_pct'],
+  // Daily hub (js/dailyHub.js): the return-visit loop. Counts and booleans only.
+  daily_bonus_claim: ['day', 'streak'],
+  daily_question_answered: ['is_correct', 'exam_id'],
+  daily_ritual_complete: ['streak'],
+  calendar_reminder_add: ['method'],
 });
 
 const ATTRIBUTION_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
@@ -29,6 +34,8 @@ const CHANNEL_MEDIUM = Object.freeze({
   twitter: 'social',
   newsletter: 'email',
   site: 'internal',
+  // Link inside the daily calendar reminder a learner adds to their own calendar.
+  calendar: 'reminder',
 });
 
 function cleanString(value, maxLength = 120) {

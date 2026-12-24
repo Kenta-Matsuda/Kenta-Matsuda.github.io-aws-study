@@ -1230,6 +1230,7 @@
         }
     </style>
     <link rel="stylesheet" href="./assets/a11y.css">
+    <link rel="stylesheet" href="./assets/daily.css">
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -1376,6 +1377,22 @@
 
         <!-- Right Content: Domain Explorer -->
         <section class="lg:col-span-8 xl:col-span-9 space-y-6">
+
+            <!-- Daily hub ("今日"): greeting, streak, login stamp, question of the day and today's routine.
+                 Rendered by js/dailyHub.js, styled by assets/daily.css (docs/issues/daily-hub.md).
+                 On one-column layouts the script below lifts it above the chart, so it is the first
+                 thing a phone visitor sees; js/dailyHub.js keeps the placement in sync on resize. -->
+            <section id="dailyHub" class="dh"></section>
+            <script hidden>
+              (function () {
+                try {
+                  var hub = document.getElementById('dailyHub');
+                  var main = hub && hub.closest('main');
+                  var aside = main && main.querySelector(':scope > aside');
+                  if (aside && !window.matchMedia('(min-width: 1024px)').matches) main.insertBefore(hub, aside);
+                } catch (e) { /* keep the default position */ }
+              })();
+            </script>
 
             <!-- Learning Status Panel -->
             <div id="learningStatusPanel" class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
@@ -1935,6 +1952,9 @@
                         <i class="fas fa-info-circle mr-1"></i>
                         This is a local reminder shown while the app is open. Push notifications while the app is closed require a server and are not available.
                     </p>
+                    <!-- Daily calendar reminder (.ics / Google Calendar): works while the app is closed,
+                         no server needed. Rendered by js/dailyHub.js. -->
+                    <div id="dailyCalendarSettings" class="mt-3"></div>
                 </div>
 
                 <hr class="border-gray-200">
@@ -2129,7 +2149,7 @@
             </div>
             <div class="p-6">
                 <p class="text-sm text-gray-600 mb-4" data-i18n="userModal.description">
-                    Please register a username to save your study progress. The name will be displayed on the dashboard and posts.
+                    This name appears on your dashboard, shared posts and the leaderboard. You can keep studying without one.
                 </p>
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-bold mb-2" for="userNameInput" data-i18n="userModal.label">Username</label>

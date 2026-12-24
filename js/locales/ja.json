@@ -224,7 +224,7 @@
   },
   "userModal": {
     "title": "ユーザー名登録",
-    "description": "学習進捗を保存するため、まずユーザー名を登録してください。ダッシュボードや投稿に表示されます。",
+    "description": "ダッシュボードやシェア投稿、ランキングに表示する名前です。設定しなくても学習は続けられます。",
     "placeholder": "例: matsu",
     "note": "後からいつでも変更できます。",
     "label": "ユーザー名",
@@ -328,6 +328,140 @@
       "weekly_quiz_20": "今週クイズに20問回答する",
       "weekly_correct_10": "今週クイズに10問正解する",
       "monthly_xp_500": "今月500 XPを獲得する"
+    }
+  },
+  "daily": {
+    "guestName": "ゲスト",
+    "eyebrow": "今日",
+    "xpGain": "+{{xp}} XP",
+    "nameInvite": "名前を設定する（任意）",
+    "greeting": {
+      "morning": "おはようございます、{{name}}さん",
+      "afternoon": "こんにちは、{{name}}さん",
+      "evening": "こんばんは、{{name}}さん",
+      "night": "遅くまでおつかれさまです、{{name}}さん",
+      "comeback": "おかえりなさい、{{name}}さん"
+    },
+    "subline": {
+      "firstEver": "まずは今日の1問からどうぞ。登録もAPIキーもいりません。",
+      "start": "今日のルーティンは3つ。2〜3分で終わります。",
+      "progress": "今日のルーティンは、あと{{count}}つです。",
+      "complete": "今日のルーティンを達成しました。また明日お待ちしています。",
+      "atRisk": "今日の1問に答えると、{{count}}日連続の記録がつながります。",
+      "comeback": "また来てくれてうれしいです。今日の1問から再開しましょう。",
+      "comebackDays": "{{days}}日ぶりですね。今日の1問から、ゆっくり再開しましょう。"
+    },
+    "streak": {
+      "unit": "日連続",
+      "aria": "連続学習 {{count}}日",
+      "statusStart": "今日の1問に答えると、連続学習が始まります。",
+      "statusStarted": "今日から連続学習がスタートしました。",
+      "statusDone": "今日の分は達成済みです。",
+      "statusAtRisk": "今日学習すると{{next}}日連続になります。",
+      "statusProtected": "昨日はおやすみチケットが連続記録を守りました。",
+      "statusEarned": "おやすみチケットを1枚獲得しました。"
+    },
+    "freeze": {
+      "name": "おやすみチケット",
+      "count": "おやすみチケット {{count}}枚（最大{{max}}枚）。押すと説明を表示します",
+      "hint": "おやすみチケットは、7日続けるごとに1枚もらえます（最大{{max}}枚）。学習できなかった日があっても、1枚につき1日ぶん、自動で連続記録を守ります。",
+      "next": "次の1枚まで、あと{{days}}日です。"
+    },
+    "week": {
+      "label": "直近7日間の学習",
+      "done": "{{day}}: 学習済み",
+      "frozen": "{{day}}: おやすみチケットで保護",
+      "missed": "{{day}}: 学習なし",
+      "today": "{{day}}: 今日（これから）"
+    },
+    "stamp": {
+      "title": "ログインスタンプ",
+      "claim": "今日のスタンプを押す",
+      "hint": "1日1回押せます。7日目は +{{xp}} XP です。",
+      "restarted": "間が空いたので、新しいカードの1日目からです。",
+      "tomorrow": "明日は{{day}}日目（+{{xp}} XP）です。",
+      "cycleDone": "7日分そろいました。明日から新しいカードです。",
+      "slotDone": "{{day}}日目: 押印済み",
+      "slotNext": "{{day}}日目: 今日押せます（+{{xp}} XP）",
+      "slotOpen": "{{day}}日目: +{{xp}} XP"
+    },
+    "question": {
+      "title": "今日の1問",
+      "levelLabel": "{{level}} レベルの問題",
+      "countdownLabel": "次の問題まで",
+      "correct": "正解です！",
+      "wrong": "惜しい！ 正解は {{letter}} です。",
+      "correctAnswer": "正解",
+      "yourAnswer": "あなたの回答",
+      "explanation": "解説",
+      "source": "出典: AWS公式ドキュメント",
+      "next": "続けてデイリーチャレンジ（5問）",
+      "answeredNote": "今日の1問は回答済みです。明日また新しい問題が届きます。",
+      "comebackBonus": "おかえりなさいボーナス +{{xp}} XP",
+      "unavailable": "今日の問題を読み込めませんでした。時間をおいて再読み込みしてください。"
+    },
+    "ritual": {
+      "title": "今日のルーティン",
+      "bonusHint": "3つで +{{xp}} XP",
+      "progressAria": "今日のルーティン: {{total}}つのうち{{done}}つ完了",
+      "done": "完了",
+      "steps": {
+        "question": "今日の1問に答える",
+        "practice": "演習を1セット終える",
+        "explore": "復習する、または教材を1つ開く"
+      },
+      "actions": {
+        "question": "答える",
+        "practice": "5問に挑戦",
+        "explore": "見る"
+      },
+      "completeTitle": "デイリーコンプリート！",
+      "completeBody": "今日の3つをすべて達成しました。また明日。"
+    },
+    "share": {
+      "today": "今日の学習ログをシェア"
+    },
+    "waiting": {
+      "label": "待っているもの",
+      "reviews": "復習待ち {{count}}問",
+      "missions": "今日のミッション あと{{count}}つ",
+      "exam": "{{exam}} の受験日まであと{{days}}日",
+      "examToday": "今日は {{exam}} の受験日です"
+    },
+    "calendar": {
+      "open": "毎日のリマインダーをカレンダーに追加",
+      "timeLabel": "リマインドする時刻",
+      "ics": ".ics をダウンロード",
+      "google": "Google カレンダーで開く",
+      "hint": "毎日くり返す予定として追加します。通知はお使いのカレンダーアプリから届くので、このサイトを閉じていても大丈夫です。",
+      "done": "ファイルを保存しました。開くとカレンダーに追加できます。",
+      "googleOpened": "Google カレンダーを別のタブで開きました。「保存」を押すと追加されます。",
+      "eventTitle": "AWS学習の時間です（今日の1問）",
+      "eventDescription": "今日の1問に答えて、連続学習をつなげましょう。"
+    },
+    "recap": {
+      "title": "先週のふりかえり",
+      "range": "{{from}}〜{{to}}",
+      "xp": "獲得XP",
+      "questions": "回答した問題",
+      "accuracy": "正答率",
+      "activeDays": "学習した日",
+      "daysValue": "{{count}}日",
+      "message": "今週もこの調子で続けましょう。",
+      "share": "先週の記録をシェア",
+      "dismiss": "先週のふりかえりを閉じる"
+    },
+    "live": {
+      "stamp": "{{day}}日目のスタンプを押しました。+{{xp}} XP"
+    },
+    "xpReasons": {
+      "stamp": "ログインスタンプ",
+      "question": "今日の1問",
+      "ritual": "デイリーコンプリート",
+      "comeback": "おかえりなさいボーナス"
+    },
+    "nameRequired": {
+      "leaderboard": "ランキングに参加するには、表示する名前を設定してください。"
     }
   },
   "greeting": {

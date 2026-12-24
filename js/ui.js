@@ -41,6 +41,7 @@ import {
 } from './storage.js';
 import { clearVote, getExistingVote, submitVote } from './votes.js';
 import { initLeaderboardUi } from './leaderboardUi.js';
+import { initDailyHub, refreshDailyHub, dailyXpReasonLabel } from './dailyHub.js';
 import { encodeFeedbackImage, isFeedbackApiEnabled, MAX_FEEDBACK_IMAGES, sendFeedback } from './feedbackApi.js';
 import { quizHistoryToCsv } from './quizCsv.js';
 import { taskStatementLines, taskStatementCopyText } from './roadmapTaskStatement.js';
@@ -1150,7 +1151,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       exam_id: quizSession.examId,
       score_pct: Math.round(summary.accuracy * 100),
     });
-    const name = getUserName() || (getLocale() === 'ja' ? '名無し' : 'Anonymous');
+    const name = getUserName() || t('daily.guestName');
     const text = buildTweetScoreText({
       userName: name,
       examCode: exam ? exam.code : quizSession.examId,
@@ -2043,6 +2044,10 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       // Session complete — show summary after brief delay
       quizSession.finishedAt = Date.now();
       stopQuizTimer();
+      // Tell other features (e.g. the daily hub's routine, js/dailyHub.js) that a practice set ended.
+      window.dispatchEvent(new CustomEvent('asn:quiz-session-complete', {
+        detail: { mode: quizSession.mode, examId: quizSession.examId, total: quizSession.questionCount, daily: Boolean(quizSession._isDailyChallenge) },
+      }));
       if (els.quizNextBtn) {
         els.quizNextBtn.innerHTML = '<i class="fas fa-chart-bar"></i> 結果を見る';
         els.quizNextBtn.classList.remove('hidden');
@@ -2152,10 +2157,30 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   wireStudyReminder(els);
 
   // ── Global XP leaderboard (issue #32, opt-in) ──
+  // Registered before initLeaderboardUi() so the name check runs first (see the function).
+  wireLeaderboardNameGate(els);
   initLeaderboardUi();
 
   // ── Dashboard: planned exam date countdown (issue #200) ──
   wireExamDateControls(els);
+
+  // ── Daily hub: greeting, streak, login stamp, question of the day, routine (js/dailyHub.js) ──
+  initDailyHub({
+    getExamId: () => state.examId,
+    getExamCode: (examId) => {
+      try { return getExamById(examId).code; } catch { return ''; }
+    },
+    onProgress: () => {
+      if (state.examId === '__beginner__') return;
+      const exam = getExamById(state.examId);
+      renderXpDashboard({ els, exam, state });
+      renderLearningStatus({ els, exam, state });
+    },
+    onMilestones: (unlocked) => showMilestoneToast({ els, unlocked }),
+    onMissionResult: (missionRes) => handleMissionCompletions({ els, missionRes }),
+    launchConfetti: () => launchConfetti(els.confettiCanvas),
+    openUserModal: () => openUserModal({ els, locked: false, returnToDashboard: false }),
+  });
 
   // 初期表示
   setExam(defaultExamId);
@@ -2218,6 +2243,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
 
       // Update sidebar active state
       updateSidebarActiveState({ els, examId });
+      refreshDailyHub();
       return;
     }
 
@@ -2266,8 +2292,8 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     renderContent({ els, exam, state });
   }
 
-  // First visit: require username
-  enforceUserNameIfNeeded({ els });
+  // A username is not required on the first visit any more: new visitors start as a guest
+  // and are invited to set a name from the daily hub (docs/issues/daily-hub.md).
 
   // AI vote buttons are enabled only when an AI result exists
   reflectAiVoteUi();
@@ -2553,6 +2579,11 @@ function wireXpLinkHandlers({ els, state, getExamById }) {
     if (result?.applied) {
       const missionRes = recordMissionEvent('link');
       handleMissionCompletions({ els, missionRes });
+    }
+    // The beginner guide is not an exam (getExamById would throw); only the daily hub shows XP there.
+    if (state.examId === '__beginner__') {
+      refreshDailyHub();
+      return;
     }
     renderXpDashboard({ els, exam: getExamById(state.examId), state });
   };
@@ -3032,10 +3063,17 @@ function wireProfileHandlers({ els, state, getExamById }) {
   if (!els.userModal || !els.userNameInput || !els.userNameSaveBtn) return;
 
   const afterProfileSaved = () => {
+    const { onSaved, returnToDashboard } = userModalRequest;
+    userModalRequest = { onSaved: null, returnToDashboard: true };
     els.userModal.setAttribute('data-locked', 'false');
     closeModal(els.userModal);
-    renderXpDashboard({ els, exam: getExamById(state.examId), state });
-    smoothReturnToDashboard({ els });
+    if (state.examId === '__beginner__') {
+      refreshDailyHub();
+    } else {
+      renderXpDashboard({ els, exam: getExamById(state.examId), state });
+    }
+    if (returnToDashboard) smoothReturnToDashboard({ els });
+    if (typeof onSaved === 'function') onSaved();
   };
 
   const saveFromModal = () => {
@@ -3070,7 +3108,7 @@ function wireProfileHandlers({ els, state, getExamById }) {
   els.tweetBtn?.addEventListener('click', () => {
     const exam = getExamById(state.examId);
     const summary = getXpSummary();
-    const name = getUserName() || '名無し';
+    const name = getUserName() || t('daily.guestName');
     trackEvent('share_click', { method: 'x', exam_id: state.examId });
     const text = buildTweetText({
       userName: name,
@@ -3150,21 +3188,53 @@ function hideFeedbackNudge({ els }) {
   els.feedbackNudge?.classList?.add('hidden');
 }
 
-function enforceUserNameIfNeeded({ els }) {
-  const current = getUserName();
-  if (current) return;
-  openUserModal({ els, locked: true });
+// What to do once the name in the user modal is saved. Reset on every open, so an action
+// requested by one open (e.g. "join the leaderboard") never runs after an unrelated later save.
+let userModalRequest = { onSaved: null, returnToDashboard: true };
+
+/**
+ * A display name is optional (guests are shown as t('daily.guestName')). Joining the public
+ * leaderboard is the one moment that needs one: when a guest turns the opt-in on, hold the
+ * change, ask for a name, and continue the opt-in only after the name is saved. Closing the
+ * modal without saving leaves the toggle off. Must be wired before initLeaderboardUi() so
+ * this listener runs first.
+ */
+function wireLeaderboardNameGate(els) {
+  for (const id of ['leaderboardOptInToggle', 'leaderboardModalOptInToggle']) {
+    const toggle = document.getElementById(id);
+    if (!toggle) continue;
+    toggle.addEventListener('change', (event) => {
+      if (!toggle.checked || getUserName()) return;
+      event.stopImmediatePropagation();
+      toggle.checked = false;
+      openUserModal({
+        els,
+        locked: false,
+        returnToDashboard: false,
+        message: t('daily.nameRequired.leaderboard'),
+        onSaved: () => {
+          toggle.checked = true;
+          toggle.dispatchEvent(new Event('change', { bubbles: true }));
+        },
+      });
+    });
+  }
 }
 
-function openUserModal({ els, locked }) {
+function openUserModal({ els, locked, message = '', onSaved = null, returnToDashboard = true }) {
   if (!els.userModal) return;
+  userModalRequest = { onSaved, returnToDashboard };
 
   const current = getUserName();
   if (els.userNameInput) {
     els.userNameInput.value = current || '';
     setTimeout(() => els.userNameInput.focus(), 0);
   }
-  els.userMessage?.classList?.add('hidden');
+  if (message) {
+    showInlineMessage(els.userMessage, message, 'text-gray-700');
+  } else {
+    els.userMessage?.classList?.add('hidden');
+  }
   els.userModal.setAttribute('data-locked', locked ? 'true' : 'false');
   if (els.userModalCloseBtn) {
     els.userModalCloseBtn.classList.toggle('hidden', Boolean(locked));
@@ -3180,7 +3250,7 @@ function showInlineMessage(messageEl, text, colorClass) {
 }
 
 function buildTweetText({ userName, examCode, totalXp, weekXp, title }) {
-  const name = String(userName || (getLocale() === 'ja' ? '名無し' : 'Anonymous'));
+  const name = String(userName || t('daily.guestName'));
   const code = String(examCode || '');
   const total = Number(totalXp || 0);
   const week = Number(weekXp || 0);
@@ -3193,7 +3263,7 @@ function buildTweetText({ userName, examCode, totalXp, weekXp, title }) {
 // user-uploadable avatars/character icons are intentionally NOT handled here —
 // they require a backend/DB and are 要人間対応 (out of scope for this static client).
 function buildTweetScoreText({ userName, examCode, accuracy, correct, total }) {
-  const name = String(userName || (getLocale() === 'ja' ? '名無し' : 'Anonymous'));
+  const name = String(userName || t('daily.guestName'));
   const code = String(examCode || '');
   const pct = Math.round(Number(accuracy || 0) * 100);
   const tpl = t('tweet.scoreTemplate', {
@@ -3493,6 +3563,9 @@ function renderXpDashboard({ els, exam, state }) {
 
   // Render daily highlight (narrative)
   renderDailyHighlight({ els, exam, state });
+
+  // Keep the daily hub (js/dailyHub.js) in step with XP / streak / name changes.
+  refreshDailyHub();
 }
 
 let carouselInitialized = false;
@@ -3626,9 +3699,13 @@ function renderStreakDisplay(els) {
     els.streakWeekDots.innerHTML = dayLabels.map((label, i) => {
       // For now, show today as active if hadActivityToday, and fill based on streak
       const daysAgo = 6 - i;
-      const isActive = streak.hadActivityToday
-        ? daysAgo < streak.current || (daysAgo === 0)
-        : daysAgo > 0 && daysAgo <= streak.current;
+      // streak.week (oldest → today) is the real per-day record; rest-ticket days are not "studied".
+      const dayInfo = Array.isArray(streak.week) ? streak.week[i] : null;
+      const isActive = dayInfo
+        ? dayInfo.status === 'done'
+        : streak.hadActivityToday
+          ? daysAgo < streak.current || (daysAgo === 0)
+          : daysAgo > 0 && daysAgo <= streak.current;
       return `
         <div class="flex flex-col items-center gap-0.5">
           <div class="w-5 h-5 rounded-full ${isActive ? 'bg-orange-400' : 'bg-gray-200'} flex items-center justify-center">
@@ -4190,7 +4267,7 @@ function renderRecentXpActionsHtml(actions) {
               ? t('xpActions.quiz')
               : reason === 'mission'
                 ? t('xpActions.mission')
-                : reason || t('xpActions.xp');
+                : dailyXpReasonLabel(reason) || reason || t('xpActions.xp');
 
       let timeText = '';
       try {
@@ -4240,6 +4317,9 @@ function stablePick(list, seedText) {
 
 function buildDashboardHeadline({ userName }) {
   const name = String(userName || '').trim();
+  // The daily hub (js/dailyHub.js) greets by name at the top of the page; keep only the
+  // one-liner here so the same greeting is not shown twice.
+  if (document.getElementById('dailyHub')) return buildDashboardOneLiner({ userName: name });
 
   const now = new Date();
   const hour = now.getHours();

@@ -4,6 +4,7 @@ import {
   recordMissionMetric,
   claimMissions,
 } from './missions.js';
+import { DAILY_STORAGE_KEY, resolveStreak } from './dailyStore.js';
 
 const API_KEY_STORAGE_KEY = 'gemini_api_key';
 const OPENAI_KEY_STORAGE_KEY = 'openai_api_key';
@@ -27,6 +28,7 @@ export function resetAppStorage() {
   localStorage.removeItem(EXAM_DATE_STORAGE_KEY);
   localStorage.removeItem(STUDY_STATE_STORAGE_KEY);
   localStorage.removeItem(MISSIONS_STORAGE_KEY);
+  localStorage.removeItem(DAILY_STORAGE_KEY);
   try { localStorage.removeItem('gemini_batch_unavailable'); } catch { /* ignore */ }
 }
 
@@ -695,33 +697,34 @@ export function getQuizAnalytics(examId) {
 // ─── Streak Tracking ────────────────────────────────────────
 
 /**
- * Calculate the current learning streak (consecutive days with XP activity).
- * Uses the week ring buffer which already tracks daily XP.
- * @returns {{ current: number, hadActivityToday: boolean }}
+ * Recent daily XP from the week ring buffer (offsets[0] = today, [1] = yesterday, ...).
+ * Read-only helper for the daily hub (js/dailyHub.js).
+ * @returns {{ today: string, offsets: number[] }}
  */
-export function getStreakInfo() {
+export function getRecentDailyXp() {
   const today = getLocalDayString();
   const state = loadStudyState();
   const ex = ensureXpState(state, today);
-  const offsets = weekRingToOffsets(ex.week, today);
+  return { today, offsets: weekRingToOffsets(ex.week, today) };
+}
 
-  // offsets[0] = today, offsets[1] = yesterday, ...
-  let current = 0;
-  // If today has XP, start counting from today
-  // If not, streak is "at risk" — check from yesterday
-  const startFrom = offsets[0] > 0 ? 0 : 1;
-  for (let i = startFrom; i < 7; i += 1) {
-    if (offsets[i] > 0) {
-      current += 1;
-    } else {
-      break;
-    }
-  }
-
-  return {
-    current,
-    hadActivityToday: offsets[0] > 0,
-  };
+/**
+ * Calculate the current learning streak (consecutive days with study activity).
+ *
+ * The week ring buffer only remembers 7 days, so on its own a streak could never
+ * exceed 7. The ring is therefore folded into a persisted record (`asn_daily_v1`,
+ * see js/dailyStore.js / js/dailyRitual.js): days the ring reports as studied are
+ * appended once, so the count keeps growing past a week and never counts a day
+ * that was not studied. A "rest ticket" (streak freeze) earned every 7 days
+ * bridges one missed day automatically. XP from the login stamp alone does not
+ * count as a study day.
+ *
+ * `current` / `hadActivityToday` keep their previous meaning.
+ * @returns {{ current: number, hadActivityToday: boolean, atRisk: boolean, freezes: number, maxFreezes: number, best: number, frozenDays: string[], protectedYesterday: boolean, earnedFreezeToday: boolean, nextFreezeIn: number, lastActive: string, week: Array<{ day: string, weekday: number, status: string, isToday: boolean }> }}
+ */
+export function getStreakInfo() {
+  const { today, offsets } = getRecentDailyXp();
+  return resolveStreak({ today, offsets });
 }
 
 // ─── Study Reminder (opt-in local notification) ─────────────

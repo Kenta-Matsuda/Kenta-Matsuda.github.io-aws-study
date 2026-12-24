@@ -224,7 +224,7 @@
   },
   "userModal": {
     "title": "Register Username",
-    "description": "Please register a username to save your study progress. The name will be displayed on the dashboard and posts.",
+    "description": "This name appears on your dashboard, shared posts and the leaderboard. You can keep studying without one.",
     "placeholder": "e.g. matsu",
     "note": "You can change it anytime later.",
     "label": "Username",
@@ -328,6 +328,140 @@
       "weekly_quiz_20": "Answer 20 quiz questions this week",
       "weekly_correct_10": "Get 10 quiz questions correct this week",
       "monthly_xp_500": "Earn 500 XP this month"
+    }
+  },
+  "daily": {
+    "guestName": "Guest",
+    "eyebrow": "Today",
+    "xpGain": "+{{xp}} XP",
+    "nameInvite": "Set your name (optional)",
+    "greeting": {
+      "morning": "Good morning, {{name}}",
+      "afternoon": "Good afternoon, {{name}}",
+      "evening": "Good evening, {{name}}",
+      "night": "Up late, {{name}}?",
+      "comeback": "Welcome back, {{name}}"
+    },
+    "subline": {
+      "firstEver": "Start with today's question. No sign-up or API key needed.",
+      "start": "Today's routine has three steps and takes 2–3 minutes.",
+      "progress": "{{count}} more to finish today's routine.",
+      "complete": "Today's routine is done. See you tomorrow.",
+      "atRisk": "Answer today's question to keep your {{count}}-day streak going.",
+      "comeback": "Good to see you again. Pick things up with today's question.",
+      "comebackDays": "It's been {{days}} days. Ease back in with today's question."
+    },
+    "streak": {
+      "unit": "day streak",
+      "aria": "{{count}}-day study streak",
+      "statusStart": "Answer today's question to start a streak.",
+      "statusStarted": "Your streak starts today.",
+      "statusDone": "Today is counted.",
+      "statusAtRisk": "Study today to reach day {{next}}.",
+      "statusProtected": "A rest ticket kept your streak safe yesterday.",
+      "statusEarned": "You earned a rest ticket."
+    },
+    "freeze": {
+      "name": "Rest tickets",
+      "count": "Rest tickets: {{count}} of {{max}}. Press for details",
+      "hint": "You earn a rest ticket for every 7 days in a row (up to {{max}}). If you miss a day, one ticket covers it automatically and keeps your streak.",
+      "next": "Days until the next one: {{days}}."
+    },
+    "week": {
+      "label": "Last 7 days",
+      "done": "{{day}}: studied",
+      "frozen": "{{day}}: covered by a rest ticket",
+      "missed": "{{day}}: no study",
+      "today": "{{day}}: today, not yet"
+    },
+    "stamp": {
+      "title": "Login stamps",
+      "claim": "Stamp today's card",
+      "hint": "One stamp a day. Day 7 gives +{{xp}} XP.",
+      "restarted": "A day was skipped, so this is a fresh card starting at day 1.",
+      "tomorrow": "Tomorrow is day {{day}} (+{{xp}} XP).",
+      "cycleDone": "All 7 collected. A new card starts tomorrow.",
+      "slotDone": "Day {{day}}: stamped",
+      "slotNext": "Day {{day}}: ready to stamp today (+{{xp}} XP)",
+      "slotOpen": "Day {{day}}: +{{xp}} XP"
+    },
+    "question": {
+      "title": "Question of the day",
+      "levelLabel": "{{level}}-level question",
+      "countdownLabel": "Next question in",
+      "correct": "Correct!",
+      "wrong": "Not quite. The answer is {{letter}}.",
+      "correctAnswer": "Correct answer",
+      "yourAnswer": "Your answer",
+      "explanation": "Explanation",
+      "source": "Source: AWS documentation",
+      "next": "Keep going: Daily Challenge (5 questions)",
+      "answeredNote": "You've answered today's question. A new one arrives tomorrow.",
+      "comebackBonus": "Welcome-back bonus +{{xp}} XP",
+      "unavailable": "Today's question could not be loaded. Please reload in a moment."
+    },
+    "ritual": {
+      "title": "Today's routine",
+      "bonusHint": "+{{xp}} XP for all three",
+      "progressAria": "Today's routine: {{done}} of {{total}} done",
+      "done": "done",
+      "steps": {
+        "question": "Answer today's question",
+        "practice": "Finish one practice set",
+        "explore": "Review, or open one study resource"
+      },
+      "actions": {
+        "question": "Answer",
+        "practice": "Start",
+        "explore": "Browse"
+      },
+      "completeTitle": "Daily complete!",
+      "completeBody": "You finished all three for today. See you tomorrow."
+    },
+    "share": {
+      "today": "Share today's study log"
+    },
+    "waiting": {
+      "label": "Waiting for you",
+      "reviews": "To review: {{count}}",
+      "missions": "Daily missions left: {{count}}",
+      "exam": "Days until your {{exam}} exam: {{days}}",
+      "examToday": "Your {{exam}} exam is today"
+    },
+    "calendar": {
+      "open": "Add a daily reminder to your calendar",
+      "timeLabel": "Reminder time",
+      "ics": "Download .ics",
+      "google": "Open in Google Calendar",
+      "hint": "This adds an event that repeats every day. Your calendar app sends the notification, so it works even when this site is closed.",
+      "done": "File saved. Open it to add the event to your calendar.",
+      "googleOpened": "Google Calendar opened in a new tab. Press Save there to add the event.",
+      "eventTitle": "Time to study AWS (question of the day)",
+      "eventDescription": "Answer today's question and keep your study streak going."
+    },
+    "recap": {
+      "title": "Last week in review",
+      "range": "{{from}} – {{to}}",
+      "xp": "XP earned",
+      "questions": "Questions answered",
+      "accuracy": "Accuracy",
+      "activeDays": "Active days",
+      "daysValue": "{{count}}",
+      "message": "Let's keep it going this week.",
+      "share": "Share last week",
+      "dismiss": "Dismiss last week in review"
+    },
+    "live": {
+      "stamp": "Day {{day}} stamped. +{{xp}} XP"
+    },
+    "xpReasons": {
+      "stamp": "Login stamp",
+      "question": "Question of the day",
+      "ritual": "Daily complete",
+      "comeback": "Welcome-back bonus"
+    },
+    "nameRequired": {
+      "leaderboard": "Set a display name to join the leaderboard."
     }
   },
   "greeting": {
