@@ -608,7 +608,7 @@
     "periods": {
       "daily": "Aujourd'hui",
       "weekly": "Cette semaine",
-      "monthly": "Ce mois-ci",
+      "monthly": "Ce mois",
       "all": "Depuis toujours"
     },
     "settingsLabel": "Classement mondial",
