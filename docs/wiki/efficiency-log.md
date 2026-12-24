@@ -1,7 +1,7 @@
 # 効率化・自己拡張ログ
 
 
-- 最終更新日: 2026-12-01
+- 最終更新日: 2026-12-25
 - 対象範囲: 作業の効率化・低コスト化（繰り返し作業のスクリプト化によるトークン削減）の検討ログと、自己拡張（プロンプト・skill の改善）提案ログ
 - 出典/参照: issue #69 #184 / `.kiro/agents/exam-content-maintainer.md` / `.kiro/agents/github-issue-resolver.md` / `scripts/issue-triage.mjs` / `scripts/check-resource-links.mjs` / `scripts/list-aws-doc-pages.mjs` / `scripts/list-action-required.mjs` / `scripts/list-open-prs.mjs`
 
@@ -393,6 +393,16 @@
 - **想定リスク**: 権限緩和・既存制約の削除は無し。ACTIONABLE=0 時の chore PR 禁止という制約の追加のみ。
 - **状態**: 実装済み（本 PR: `chore/prevent-duplicate-chore-prs`）。
 
+### 2026-12-25: `list-open-prs.mjs` / `issue-triage.mjs` が Windows では何もせずに終了していた不具合を修正
+
+- **日付**: 2026-12-25
+- **症状**: Windows（Git Bash / PowerShell）で `node scripts/list-open-prs.mjs --write` を実行しても、出力もエラーも無く終了コード 0 で終わり、`docs/wiki/open-prs-review-queue.md` が更新されなかった。`scripts/issue-triage.mjs` も同じ。
+- **原因**: 「直接実行されたときだけ main() を走らせる」判定が `import.meta.url === `file://${process.argv[1]}`` だった。Windows では `import.meta.url` が `file:///C:/…`、`process.argv[1]` が `C:\…` になるため一致しない。Linux の実行環境でしか動かしていなかったので気づかなかった。
+- **対策**: `pathToFileURL(process.argv[1]).href` と比較するように変更（空白を含むパスも正しく扱える）。`scripts/list-action-required.mjs` はこの判定を持たないため影響なし。
+- **あわせて行ったこと**: 滞留していた docs / chore の PR 3 本（#266 / #267 / #268）は、いずれも `docs/action-required/CHECKLIST.md` の同じ行を書き換えていて互いに衝突するため、1 本にまとめた。機械生成の 2 ファイル（`CHECKLIST.md` / `open-prs-review-queue.md`）は衝突を手で解かず、元ファイルを直してからスクリプトで再生成している。リーダーボードの実装状況は、PR #242 がマージされて main 側に詳しい記述が入ったため、そちらを残した。
+- **次回以降の注意**: 機械生成の索引を含む PR を複数並行で開くと必ず衝突する。索引の再生成は 1 本の PR にまとめる（A-16 と同じ趣旨）。
+- **想定リスク**: 権限緩和・既存制約の削除は無し。スクリプトの起動判定と docs の更新のみ。
+
 ### 2026-12-01: 2026-12 バッチ retrospective — ACTIONABLE=0 / open-prs-review-queue 再生成
 
 - **日付**: 2026-12-01
@@ -441,6 +451,7 @@
 
 ## 更新履歴
 
+- 2026-12-25: `list-open-prs.mjs` / `issue-triage.mjs` が Windows で何もせずに終了する不具合（起動判定のパス比較）を修正。滞留していた docs / chore PR 3 本（#266 / #267 / #268）を 1 本に統合し、`CHECKLIST.md` と `open-prs-review-queue.md` を再生成。権限緩和は無し。
 - 2026-12-01: 2026-12 バッチ retrospective を追記（ACTIONABLE=0 / landscape 分析 / 自己改善の判断）。`docs/wiki/open-prs-review-queue.md` と `docs/action-required/CHECKLIST.md` を再生成。権限緩和は無し。
 - 2026-11-07: open-prs-review-queue.md を 5 件（PR #268 自身を含む）に再生成。今回バッチの retrospective を追記（`issues?state=open` に PR が混入し真の issue 4 件の把握に余分なターンを要した経緯と、`scripts/issue-triage.mjs` を第一手順とするルールの再確認）。権限緩和は無し。
 - 2026-11-06: issue #240 / #241 に agent:skipped マーカーを付与（残作業: AWS 操作 / 実 API キー必須）。issue #197 に現状整理コメント追加（PR #243 マージ待ち）。docs/wiki/open-prs-review-queue.md と docs/action-required/CHECKLIST.md を再生成。権限緩和は無し。
