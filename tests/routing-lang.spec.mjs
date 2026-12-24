@@ -140,7 +140,7 @@ test.describe('Routing and Language switching', () => {
     // beginner -> DVA
     await page.click('#sidebarToggleBtn');
     await page.waitForTimeout(300);
-    await page.click('[data-exam-id="dva-c02"]');
+    await page.click('[data-exam-id="dva-c03"]');
     await page.waitForTimeout(1000);
     title = await page.textContent('#siteTitle');
     expect(title).toContain('Developer');

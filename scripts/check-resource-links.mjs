@@ -63,6 +63,9 @@ const DATA_DIR = path.resolve('js/data');
 const SKIP_FILES = new Set([
   '_placeholder.js',
   'common-defaults.js', // URL を持たない共通既定値
+  'exam-successions.js', // 試験バージョンの対応表（URL なし）
+  'changelog.js', // 変更履歴（URL なし）
+  'feature-poll.js', // 機能投票の候補（URL なし）
 ]);
 
 /** 既定の User-Agent（既定値のままだと 403 を返す配信元があるため明示する）。 */

@@ -19,6 +19,7 @@ export const LIFECYCLE_STATUSES = Object.freeze({
   SUPERSEDED: 'superseded', // 新バージョンへ移行済み（このページは旧バージョン準拠）
   RETIRING: 'retiring', // 後継なしの廃止予定
   RETIRED: 'retired', // 廃止済み
+  UPCOMING: 'upcoming', // 一般提供前の新バージョン（学習ページは先に用意してある）
 });
 
 /**
@@ -67,6 +68,7 @@ function pickLocalized(obj, jaKey, enKey, isEn) {
  *   examId: string,
  *   status: string,
  *   successorCode: string | null,
+ *   relatedExam: { id: string, code: string } | null,
  *   message: string,
  *   sources: Array<{ title: string, url: string }>,
  * } | null}
@@ -85,10 +87,18 @@ export function getExamLifecycleNotice(examId, { now = new Date(), locale = 'ja'
     }))
     .filter((source) => /^https:\/\//.test(source.url));
 
+  // 新旧どちらの学習ページもサイトにあるとき、相手のページ（旧 → 新、一般提供前の新 → 旧）。
+  const relatedExam = entry.successorExamId
+    ? { id: entry.successorExamId, code: entry.successorCode || '' }
+    : entry.predecessorExamId
+      ? { id: entry.predecessorExamId, code: entry.predecessorCode || '' }
+      : null;
+
   return {
     examId,
     status: phase.status,
     successorCode: entry.successorCode || null,
+    relatedExam,
     message: pickLocalized(phase, 'message', 'messageEn', isEn),
     sources,
   };
