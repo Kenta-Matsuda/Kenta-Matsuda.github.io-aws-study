@@ -1446,6 +1446,14 @@ export const DVA_C03 = {
                   recommend: true,
                 },
                 {
+                  title: 'Amazon Bedrock のセキュリティ、プライバシー、責任ある AI',
+                  titleEn: 'Amazon Bedrock security, privacy, and responsible AI',
+                  url: 'https://aws.amazon.com/jp/bedrock/security-privacy-responsible-ai/',
+                  urlEn: 'https://aws.amazon.com/bedrock/security-privacy-responsible-ai/',
+                  note: '製品ページ: 入力と出力がモデルプロバイダーと共有されず、ベースモデルのトレーニングにも使用されないこと、基盤モデルのチューニングはお客様専用のプライベートコピーで行われること、転送中と保管中の暗号化・AWS KMS・AWS PrivateLink によるデータ保護の概要',
+                  noteEn: 'Product page: an overview stating that inputs and outputs are not shared with model providers or used to train base models, that tuning a foundation model creates a private copy for your use, and that data is protected with encryption in transit and at rest, AWS KMS, and AWS PrivateLink',
+                },
+                {
                   title: 'インターフェイス VPC エンドポイント (AWS PrivateLink) を使用して VPC と Amazon Bedrock 間にプライベート接続を作成する',
                   titleEn: 'Use interface VPC endpoints (AWS PrivateLink) to create a private connection between your VPC and Amazon Bedrock',
                   url: 'https://docs.aws.amazon.com/ja_jp/bedrock/latest/userguide/vpc-interface-endpoints.html',
