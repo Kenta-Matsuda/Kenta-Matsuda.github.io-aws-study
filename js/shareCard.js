@@ -1544,20 +1544,27 @@ export function loadShareImage(url, { size = 512, timeoutMs = 4000 } = {}) {
   return imageCache.get(key);
 }
 
+/** 画像の URL の基準（index.html のある場所）。 */
+function pageBaseUrl() {
+  if (typeof document !== 'undefined' && document.baseURI) return document.baseURI;
+  if (typeof location !== 'undefined' && location.href) return location.href;
+  return 'http://localhost/';
+}
+
 /** マスコット画像の URL（assets/mascot/mascot-<mood>.svg）。 */
-export function getMascotUrl(mood, baseUrl = import.meta.url) {
+export function getMascotUrl(mood, baseUrl = pageBaseUrl()) {
   const safe = SHARE_MASCOT_MOODS.includes(mood) ? mood : 'idle';
-  return new URL(`../assets/mascot/mascot-${safe}.svg`, baseUrl).href;
+  return new URL(`assets/mascot/mascot-${safe}.svg`, baseUrl).href;
 }
 
 /**
  * カードに使う画像（マスコットとサイトアイコン）を読み込む。読み込めなかったものは null。
  * @returns {Promise<{ mascot: HTMLImageElement | null, icon: HTMLImageElement | null }>}
  */
-export async function loadShareCardAssets(model, { baseUrl = import.meta.url } = {}) {
+export async function loadShareCardAssets(model, { baseUrl = pageBaseUrl() } = {}) {
   const [mascot, icon] = await Promise.all([
     loadShareImage(getMascotUrl(model?.mood, baseUrl), { size: 480 }),
-    loadShareImage(new URL('../assets/icon.svg', baseUrl).href, { size: 512 }),
+    loadShareImage(new URL('assets/icon.svg', baseUrl).href, { size: 512 }),
   ]);
   return { mascot, icon };
 }
