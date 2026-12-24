@@ -6,6 +6,7 @@
 
 実装済み / 対応方針が確定した issue の解説を置きます。ユーザー向けの挙動を変える実装は、既存スタイルに合わせた解説をここに追加します。
 
+- [アーキテクチャ道場（APIキー不要の設計シミュレーション）](issues/architecture-dojo.md)
 - [UI構造の全面リファクタリング](issues/ui-restructure.md)
 - [試験作成/更新用エージェントの作成と最適化 (#69)](issues/exam-content-maintainer-agent.md)
 - [フィードバックのハードルを下げる (#100 / #101)](issues/feedback-nudge-and-account-free.md)

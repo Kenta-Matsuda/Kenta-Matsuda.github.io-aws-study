@@ -19,6 +19,7 @@ test.describe('growth analytics contract', () => {
 
   test('allows only documented events and primitive, non-PII parameters', () => {
     expect(Object.keys(ANALYTICS_EVENTS).sort()).toEqual([
+      'dojo_complete', 'dojo_open', 'dojo_run',
       'exam_view', 'question_answered', 'quiz_complete', 'quiz_start', 'resource_open', 'share_click',
     ]);
     expect(sanitizeEventParams('question_answered', {
