@@ -121,12 +121,13 @@ function hostOf(url) {
 // ─── progress storage ───────────────────────────────────────
 
 function readState() {
+  // After a failed write the newest progress only exists in memory.
+  if (fallbackState) return fallbackState;
   try {
     const raw = localStorage.getItem(LESSON_STORAGE_KEY);
     if (raw) return normalizeLessonState(JSON.parse(raw));
-    if (fallbackState) fallbackState = null;
   } catch {
-    if (fallbackState) return fallbackState;
+    // Storage blocked or unreadable: start empty.
   }
   return normalizeLessonState(null);
 }

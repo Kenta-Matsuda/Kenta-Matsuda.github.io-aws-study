@@ -744,6 +744,25 @@ test.describe('case lessons: UI', () => {
     await expect(player(page)).toHaveAttribute('data-lsn-item', items[2].id);
   });
 
+  test('progress is kept for the visit when storage cannot be written', async ({ page }) => {
+    await page.addInitScript(() => {
+      const original = Storage.prototype.setItem;
+      Storage.prototype.setItem = function setItem(key, value) {
+        if (key === 'asn_lessons_v1') throw new DOMException('full', 'QuotaExceededError');
+        return original.call(this, key, value);
+      };
+    });
+    await openApp(page);
+    const items = await loadLessonItems('saa-c03');
+    await page.locator('#lessonsEntry [data-lessons-open="home"]').click();
+    await modal(page).locator('[data-lsn-act="quick"]').click();
+    await answer(page, true);
+    expect(await lessonState(page)).toBeNull();
+    await expect(page.locator('#lessonsEntry')).toContainText(`習得 1 / ${items.length}`);
+    await modal(page).locator('[data-lsn-act="home"]').click();
+    await expect(modal(page).locator('.lsn-stats dd').nth(2)).toHaveText('1');
+  });
+
   test('a task card opens a session for that task', async ({ page }) => {
     await openApp(page);
     const items = await loadLessonItems('saa-c03');
