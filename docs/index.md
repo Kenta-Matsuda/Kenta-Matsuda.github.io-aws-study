@@ -40,6 +40,7 @@
 - [試験バージョンの切り替え（2026-12）— SAP-C03 / DVA-C03 / MLA-C02](issues/exam-versions-2026-12.md)
 - [SAP-C03 への移行（Solutions Architect - Professional の試験データ・カード・移行マップ）](issues/sap-c03-migration.md)
 - [DVA-C02 から DVA-C03 への移行: 試験データ・カード・タスク対応表（2026-12）](issues/dva-c03-migration.md)
+- [MLA-C02 の教材を追加（MLA-C01 と併載）](issues/mla-c02-migration.md)
 
 ## 成長・配布（docs/growth/）
 
@@ -65,6 +66,7 @@
 - [恒久ブロック中の issue 索引（人間 / AWS 対応待ち）](wiki/blocked-issues-index.md)
 - [効率化・自己拡張ログ](wiki/efficiency-log.md)
 - [レビュー待ちオープン PR キュー](wiki/open-prs-review-queue.md) — `scripts/list-open-prs.mjs` が生成
+- [AWS 認定の提供状況 一次情報チェック（2026-12）](wiki/certification-lineup-2026-12.md) — 13 試験の現行コード・改定 / 廃止予定・試験形式を一次情報の引用つきで確認
 
 ## 要人間対応事項（docs/action-required/）
 
