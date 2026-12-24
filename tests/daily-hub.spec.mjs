@@ -827,6 +827,20 @@ test.describe('daily hub – in the page [browser]', () => {
     expect(detail.data).toMatchObject({
       weekStart: '2026-12-21', weekEnd: '2026-12-27', xp: 270, questions: 16, correct: 12, activeDays: 5,
     });
+    // The share card draws from per-day rows: Monday → Sunday of the same week, same totals.
+    expect(detail.data.days.map((d) => d.date)).toEqual([
+      '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27',
+    ]);
+    expect(detail.data.days.reduce((sum, d) => sum + d.xp, 0)).toBe(270);
+    expect(detail.data.days.reduce((sum, d) => sum + d.answered, 0)).toBe(16);
+    expect(detail.data.days.reduce((sum, d) => sum + d.correct, 0)).toBe(12);
+
+    // The request opens the share dialog on the 7-day card. Close it before going on.
+    const shareDialog = page.locator('#shareModal');
+    await expect(shareDialog).toBeVisible();
+    await expect(page.locator('#shareTab-weekly')).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('Escape');
+    await expect(shareDialog).toBeHidden();
 
     await page.click('#dhRecap [data-dh-action="recap-dismiss"]');
     await expect(page.locator('#dhRecap')).toBeHidden();
