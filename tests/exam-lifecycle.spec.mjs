@@ -229,6 +229,9 @@ test.describe('AI chat grounding includes the version schedule', () => {
 });
 
 test.describe('exam lifecycle banner – browser', () => {
+  // Page loads can take 10–20 s on a busy local machine (CDN assets, uncached modules).
+  test.describe.configure({ timeout: 90000 });
+
   async function open(page, { hash, locale = 'ja', date }) {
     await page.clock.setFixedTime(date);
     await page.addInitScript((lang) => {

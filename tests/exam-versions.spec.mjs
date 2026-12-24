@@ -175,6 +175,9 @@ test.describe('files of the replaced versions', () => {
 });
 
 test.describe('old links and old records – browser', () => {
+  // Page loads can take 10–20 s on a busy local machine (CDN assets, uncached modules).
+  test.describe.configure({ timeout: 90000 });
+
   const STATE = { schemaVersion: 2, profile: { name: 'testuser' }, xp: { total: 0, history: [], weekRing: [] }, quizHistory: [] };
 
   async function seed(page, extra = {}) {
