@@ -4,7 +4,10 @@
  * Three layers, cheapest first:
  *   1. runDeterministicChecks  code only — structure, answer position, cue leaks
  *                              (longest choice is the key, "all of the above"),
- *                              citations outside the material given to the writer.
+ *                              citations outside the material given to the writer,
+ *                              and the form of the real exam (js/examStyle.js:
+ *                              stem length, closing question, negative or
+ *                              second-person stems, one-line choices).
  *   2. Solver                  one model call that answers the question WITHOUT the
  *                              key or explanation; disagreement with the key is a
  *                              uniqueness/ambiguity signal.
@@ -21,6 +24,7 @@
 
 import { getLocale } from './i18n.js';
 import { correctChoiceText } from './examPipeline.js';
+import { checkExamStyle, styleIssueText, buildStyleBrief, STYLE_FIX_FLAGS } from './examStyle.js';
 
 export const JUDGE_MARKER = '[Judge]';
 export const SOLVER_MARKER = '[Solver]';
@@ -113,10 +117,12 @@ export function declaredKeyLetters(explanation) {
 /**
  * Layer 1: structural and cue checks that need no model.
  * @param {{ question: string, choices: string[], correctIndex: number, explanation?: string }} q
- * @param {{ expectedLetter?: string, allowedUrls?: string[] }} [opts]
- * @returns {string[]} flag codes (see HARD_FLAGS for the fatal ones)
+ * @param {{ expectedLetter?: string, allowedUrls?: string[], style?: { level?: string, typeId?: string }|null }} [opts]
+ *   `style`: also compare the item with the form of the exam at that level
+ *   (omitted for short-answer styles, which are not meant to look like it)
+ * @returns {string[]} flag codes (see HARD_FLAGS for the fatal ones, STYLE_FIX_FLAGS for the form)
  */
-export function runDeterministicChecks(q, { expectedLetter, allowedUrls } = {}) {
+export function runDeterministicChecks(q, { expectedLetter, allowedUrls, style = null } = {}) {
   const flags = [];
   if (!q || !String(q.question || '').trim()) flags.push('missing-question');
   const choices = Array.isArray(q?.choices) ? q.choices.map(stripLabel) : [];
@@ -141,6 +147,7 @@ export function runDeterministicChecks(q, { expectedLetter, allowedUrls } = {}) 
     const cited = String(q?.explanation || '').match(URL_RE) || [];
     if (cited.some((u) => !allowed.has(urlKey(u)))) flags.push('url-not-allowed');
   }
+  if (style && !flags.includes('missing-question')) flags.push(...checkExamStyle(q, style).flags);
   return flags;
 }
 
@@ -287,12 +294,12 @@ export function buildJudgePrompt({ question, material = '', design = '', level =
         'You are a strict reviewer of AWS certification exam items. Score the item on five axes from 1 (bad) to 5 (excellent):\n' +
         '- accuracy: consistent with the reference material / official AWS facts; the key is actually correct.\n' +
         '- uniqueness: exactly one defensible correct answer; no other choice is arguably right.\n' +
-        '- distractors: wrong choices are plausible, clearly wrong, and ideally reflect real misconceptions or rejected alternatives.\n' +
-        '- fit: matches the requested item, question type and exam level.\n' +
+        '- distractors: how close the wrong choices are to the key. 5 = each is a near miss that a prepared candidate could pick: it can really be built, shares most of the correct choice and fails exactly one requirement or constraint of the stem. 3 = plausible, but one of them can be discarded at a glance. 1-2 = two or more are obviously wrong, unrelated or unrealistic.\n' +
+        '- fit: matches the requested item, question type and exam level, and has the form of the real exam given under [Level].\n' +
         '- cues: no giveaways (key is not the only long/specific choice, no absolute words, no grammar mismatch).\n' +
         'Return ONLY JSON: {"accuracy":n,"uniqueness":n,"distractors":n,"fit":n,"cues":n,"verdict":"pass|fix|reject","issues":["<specific issue>"],"fix":"<how to fix in one or two sentences>"}\n' +
         'Use "reject" only when the key is wrong or the item cannot be repaired; use "fix" for repairable problems.',
-      userPrompt: `${JUDGE_MARKER}\n${design ? `[Design]\n${design}\n\n` : ''}${material ? `[Reference material]\n${material}\n\n` : ''}${level ? `[Level] ${level}\n\n` : ''}[Item]\n${body}\n${solverLine ? `\n${solverLine}` : ''}`,
+      userPrompt: `${JUDGE_MARKER}\n${design ? `[Design]\n${design}\n\n` : ''}${material ? `[Reference material]\n${material}\n\n` : ''}${level ? `[Level] ${level} — ${buildStyleBrief(level, true)}\n\n` : ''}[Item]\n${body}\n${solverLine ? `\n${solverLine}` : ''}`,
     };
   }
   return {
@@ -300,12 +307,12 @@ export function buildJudgePrompt({ question, material = '', design = '', level =
       'あなたは AWS 認定試験の問題を厳しく査読するレビュアーです。次の 5 軸を 1（悪い）〜5（優れている）で採点してください:\n' +
       '- accuracy: 参照資料・AWS 公式の事実と矛盾せず、正解キーが実際に正しい。\n' +
       '- uniqueness: 正解が 1 つに決まり、他の選択肢が正解だと主張できない。\n' +
-      '- distractors: 誤答がもっともらしく、かつ明確に誤りで、実際の誤解や不採用案を反映している。\n' +
-      '- fit: 指定された項目・設問タイプ・試験レベルに合っている。\n' +
+      '- distractors: 誤答が正解にどれだけ近いか。5 = どの誤答も、準備した受験者が選びうる「惜しい案」（実際に構成でき、正解と大部分が共通で、問題文の要件・制約をちょうど 1 つ満たさない）。3 = もっともらしいが、1 つはひと目で除外できる。1〜2 = 2 つ以上が明らかな誤り・無関係・非現実的。\n' +
+      '- fit: 指定された項目・設問タイプ・試験レベルに合い、【レベル】に示した本番試験の形式になっている。\n' +
       '- cues: 手がかり漏れがない（正解だけが長い／具体的、「常に」「絶対」などの極端語、文法の不一致がない）。\n' +
       'JSON のみを返してください: {"accuracy":n,"uniqueness":n,"distractors":n,"fit":n,"cues":n,"verdict":"pass|fix|reject","issues":["<具体的な問題点>"],"fix":"<直し方を 1〜2 文で>"}\n' +
       '"reject" は正解キーが誤っている、または修復不能な場合のみ。修復できる問題は "fix"。',
-    userPrompt: `${JUDGE_MARKER}\n${design ? `【出題設計】\n${design}\n\n` : ''}${material ? `【参照資料】\n${material}\n\n` : ''}${level ? `【レベル】${level}\n\n` : ''}【問題】\n${body}\n${solverLine ? `\n${solverLine}` : ''}`,
+    userPrompt: `${JUDGE_MARKER}\n${design ? `【出題設計】\n${design}\n\n` : ''}${material ? `【参照資料】\n${material}\n\n` : ''}${level ? `【レベル】${level} — ${buildStyleBrief(level, false)}\n\n` : ''}【問題】\n${body}\n${solverLine ? `\n${solverLine}` : ''}`,
   };
 }
 
@@ -321,12 +328,12 @@ export function buildEditorPrompt({ question, issues = [], fix = '', material = 
   const issueLines = issues.map((x) => `- ${x}`).join('\n');
   if (isEn()) {
     return {
-      systemPrompt: 'You repair AWS certification exam items. Return ONLY one JSON object with the same contract: {"question","choices":["A. …","B. …","C. …","D. …"],"correct":"A|B|C|D","explanation"}. Keep the correct answer at the same letter unless an issue says the key is wrong. Do not change what the item tests.',
+      systemPrompt: 'You repair AWS certification exam items. Return ONLY one JSON object with the same contract: {"question","choices":["A. …","B. …","C. …","D. …"],"correct":"A|B|C|D","explanation"}. Keep the correct answer at the same letter unless an issue says the key is wrong. Do not change what the item tests. When you rewrite a wrong choice, make it a near miss: something that can really be built, shares most of the correct choice and fails exactly one requirement or constraint stated in the question. Keep all four choices in the same form and of similar length.',
       userPrompt: `${EDITOR_MARKER}\n${material ? `[Reference material]\n${material}\n\n` : ''}[Issues]\n${issueLines}${fix ? `\n[Suggested fix] ${fix}` : ''}\n\n[Item]\n${payload}`,
     };
   }
   return {
-    systemPrompt: 'あなたは AWS 認定試験の問題を修正する編集者です。同じ契約の JSON オブジェクトのみを返してください: {"question","choices":["A. …","B. …","C. …","D. …"],"correct":"A|B|C|D","explanation"}。正解キーが誤りだという指摘がない限り、正解は同じ記号に置いたままにしてください。問う内容は変えないこと。',
+    systemPrompt: 'あなたは AWS 認定試験の問題を修正する編集者です。同じ契約の JSON オブジェクトのみを返してください: {"question","choices":["A. …","B. …","C. …","D. …"],"correct":"A|B|C|D","explanation"}。正解キーが誤りだという指摘がない限り、正解は同じ記号に置いたままにしてください。問う内容は変えないこと。誤答を書き直すときは「惜しい案」にしてください（実際に構成でき、正解と大部分が共通で、問題文の要件・制約をちょうど 1 つ満たさない）。4 つの選択肢は同じ文型・同程度の長さにそろえること。',
     userPrompt: `${EDITOR_MARKER}\n${material ? `【参照資料】\n${material}\n\n` : ''}【指摘】\n${issueLines}${fix ? `\n【修正案】${fix}` : ''}\n\n【問題】\n${payload}`,
   };
 }
@@ -372,10 +379,11 @@ export function parseJudgeResponse(text) {
 
 /**
  * Combine the layers into one outcome.
- * @param {{ flags: string[], judge: object|null, solverLetter?: string|null, correctLetter: string }} opts
+ * @param {{ flags: string[], judge: object|null, solverLetter?: string|null, correctLetter: string, level?: string }} opts
+ *   `level`: the exam level, for the wording of form issues (STYLE_FIX_FLAGS)
  * @returns {{ outcome: 'pass'|'fix'|'reject'|'unjudged', issues: string[], flags: string[], score: number|null, solverAgrees: boolean|null }}
  */
-export function decideVerdict({ flags = [], judge = null, solverLetter = null, correctLetter }) {
+export function decideVerdict({ flags = [], judge = null, solverLetter = null, correctLetter, level = '' }) {
   const issues = [];
   const allFlags = flags.slice();
   const solverAgrees = solverLetter ? solverLetter === correctLetter : null;
@@ -402,7 +410,14 @@ export function decideVerdict({ flags = [], judge = null, solverLetter = null, c
   const ambiguous = solverAgrees === false && judge.scores.uniqueness <= 3;
   if (ambiguous) issues.push(isEn() ? 'An independent solver chose a different answer; make the key unambiguous.' : '独立した解答者が別の選択肢を選びました。正解が一意になるようにしてください。');
   if (allFlags.includes('longest-is-correct')) issues.push(isEn() ? 'The key is clearly the longest choice; balance choice lengths.' : '正解だけが明らかに長い選択肢です。長さを揃えてください。');
-  const needsFix = hard.length > 0 || judge.verdict === 'fix' || lowAxis || judge.total < PASS_MIN_TOTAL || ambiguous || allFlags.includes('longest-is-correct');
+  // The item is sound but does not have the form of the exam: one Editor pass.
+  // (Without a judge — the review is switched off — the flags are only recorded.)
+  const offForm = allFlags.filter((f) => STYLE_FIX_FLAGS.has(f));
+  for (const f of offForm) {
+    const text = styleIssueText(f, { level: level || undefined, en: isEn() });
+    if (text) issues.push(text);
+  }
+  const needsFix = hard.length > 0 || judge.verdict === 'fix' || lowAxis || judge.total < PASS_MIN_TOTAL || ambiguous || allFlags.includes('longest-is-correct') || offForm.length > 0;
   return { outcome: needsFix ? 'fix' : 'pass', issues, flags: allFlags, score: judge.total, solverAgrees };
 }
 

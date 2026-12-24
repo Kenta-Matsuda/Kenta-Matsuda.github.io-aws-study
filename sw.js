@@ -54,6 +54,7 @@ const APP_SHELL = [
   './js/examJudge.js',
   './js/examLifecycle.js',
   './js/examPipeline.js',
+  './js/examStyle.js',
   './js/examSets.js',
   './js/examSchedule.js',
   './js/feedbackApi.js',

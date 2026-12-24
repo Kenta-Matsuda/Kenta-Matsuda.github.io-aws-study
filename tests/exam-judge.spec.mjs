@@ -254,7 +254,9 @@ function scriptedModel(log, { badSlot = 3, rejectSlot = 4 } = {}) {
     // The 2nd writer call repeats the 1st answer to trigger the duplicate regeneration.
     const answer = writerCalls === 2 ? `計画概念 1: ${CONCEPTS[0]}` : concept;
     const choices = ['A', 'B', 'C', 'D'].map((l, k) => `${l}. ${l === L ? answer : `誤答 ${writerCalls}: ${CONCEPTS[(writerCalls + k) % CONCEPTS.length]}`}`);
-    return JSON.stringify({ question: `問題 ${writerCalls}: ${concept}?`, choices, correct: L, explanation: `解説 ${writerCalls}` });
+    // A stem in the form of the exam (js/examStyle.js), so only the scripted verdicts decide what is edited.
+    const stem = `ある企業は、生成 AI を全社の業務に導入する計画を進めており、経営層は投資判断の根拠を求めています（問題 ${writerCalls}: ${concept}）。この状況で最も適切な対応はどれですか。`;
+    return JSON.stringify({ question: stem, choices, correct: L, explanation: `解説 ${writerCalls}` });
   };
 }
 

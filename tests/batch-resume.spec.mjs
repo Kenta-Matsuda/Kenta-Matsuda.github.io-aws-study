@@ -19,8 +19,11 @@ const JOB = 'batches/test-job-1';
 const TOTAL = 65; // SAA-C03 mock exam
 const BATCH_TYPE = 'type.googleapis.com/google.ai.generativelanguage.v1beta.GenerateContentBatch';
 
+// A stem in the form of the exam (js/examStyle.js): third person, ends with a
+// question, long enough for the Associate level — so no item is sent to the
+// editor because of its form.
 const quizJson = (i) => JSON.stringify({
-  question: `Batch question ${i + 1}?`,
+  question: `ある企業は、単一の AWS リージョンで社内向けのウェブアプリケーションを運用しており、可用性を高めながら運用上のオーバーヘッドを抑えたいと考えています（Batch question ${i + 1}）。これらの要件を満たすソリューションはどれですか。`,
   choices: ['A. a', 'B. b', 'C. c', 'D. d'],
   correct: 'A',
   explanation: `Explanation ${i + 1}`,

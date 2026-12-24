@@ -19,6 +19,9 @@ async function boot(page, { concurrency = null, hash = '#saa', extra = {} } = {}
     localStorage.setItem('ai_provider', 'gemini');
     localStorage.setItem('asn_locale', 'ja');
     localStorage.setItem('asn_study_state_v1', JSON.stringify(state));
+    // The scripted questions are one-liners. Whether a question has the form of
+    // the exam, and what happens when it does not, is covered in tests/exam-style.spec.mjs.
+    localStorage.setItem('asn_pipeline_form', 'off');
     if (c) localStorage.setItem('asn_pipeline_concurrency', String(c));
     for (const [k, v] of Object.entries(more)) localStorage.setItem(k, v);
     if (!sessionStorage.getItem('asn_test_idb_cleared')) {

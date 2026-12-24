@@ -1476,7 +1476,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       ? buildSpeedQuizSystemPrompt(exam.code, exam.shortLabel)
       : session.mode === 'mock'
         ? buildMockQuizSystemPrompt(exam.code, exam.shortLabel, getExamLevel(request.examId))
-        : buildQuizSystemPrompt(exam.code, exam.shortLabel);
+        : buildQuizSystemPrompt(exam.code, exam.shortLabel, getExamLevel(request.examId));
 
     const requestTask = request.isDashboardQuiz ? null : findExamTask(exam, request.taskId);
 
@@ -1522,6 +1522,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
         concurrency,
         // A speed-run question is one or two sentences without a scenario.
         scenario: session.mode !== 'speed',
+        formChecks: isFormCheckEnabled(session.mode),
         signal: controller.signal,
         hooks: {
           onPlan: async (planRows, blueprint) => {
@@ -1848,6 +1849,8 @@ export function initApp({ exams, getExamById, defaultExamId }) {
         // (built by the same helpers as the foreground generator).
         answerLetter: slot.answerLetter || null,
         level: getExamLevel(request.examId),
+        typeId: slot.type?.id || null,
+        formChecks: isFormCheckEnabled('mock'),
         design: designFor(slot),
         material: materialFor(slot, slotResources[i]),
         allowedUrls: allowedUrlsFor(slot, slotResources[i]),
@@ -5265,6 +5268,18 @@ export function isJudgeEnabled(mode) {
   return mode === 'mock' && getActiveProvider() === 'gemini';
 }
 
+// Comparing each question with the form of the real exam (js/examStyle.js) and
+// having the editor repair what is off costs up to two more calls for such a
+// question. It applies to every scenario mode; a speed run is short by design.
+// localStorage `asn_pipeline_form` = 'off' switches it off (the writer is still
+// given the form in its prompt).
+export function isFormCheckEnabled(mode) {
+  let pref = null;
+  try { pref = localStorage.getItem('asn_pipeline_form'); } catch { /* ignore */ }
+  if (pref === 'off') return false;
+  return mode !== 'speed';
+}
+
 // Concepts the writer must not use as the correct answer of slot `index`:
 // answers already generated (most recent first), then — when the slot has no
 // pinned plan concept — the concepts planned for the other slots.
@@ -6684,7 +6699,7 @@ async function generateQuiz({ els, exam, taskTitle, taskId, taskContext, session
 
   const systemPrompt = (session && session.mode === 'mock')
     ? buildMockQuizSystemPrompt(exam.code, exam.shortLabel, getExamLevel(session.examId))
-    : buildQuizSystemPrompt(exam.code, exam.shortLabel);
+    : buildQuizSystemPrompt(exam.code, exam.shortLabel, getExamLevel(session?.examId || exam.id));
   // One blueprint slot (#225): question type / perspective / industry vary per
   // call, and answers already given in this session must not recur.
   const task = isDashboardQuiz ? null : findExamTask(exam, taskId);

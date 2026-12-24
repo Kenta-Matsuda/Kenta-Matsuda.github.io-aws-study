@@ -61,6 +61,7 @@ import {
   summarizeJudging,
 } from './examJudge.js';
 import { getLocale } from './i18n.js';
+import { summarizeStyle, STYLE_FIX_FLAGS } from './examStyle.js';
 
 const MAX_WRITER_ATTEMPTS = 3;
 const PARSE_RETRY_HINT = '\n\n【重要】前回の応答は解析できませんでした。有効なJSONオブジェクトのみを返してください（コードフェンスや説明文は不要です）。/ The previous response could not be parsed. Return only a single valid JSON object (no code fences or prose).';
@@ -173,6 +174,8 @@ export async function planBlueprint({ exam, blueprint, callModel, signal = null,
  * @param {number} [opts.concurrency]          slots worked on at the same time
  * @param {number} [opts.maxReplacements]      replacement slots for failed / rejected ones (default 15% of count, at least 1)
  * @param {boolean} [opts.scenario]            false for short-answer styles: no perspective / industry in the design
+ * @param {boolean} [opts.formChecks]          compare each item with the form of the real exam (js/examStyle.js) and have the
+ *                                             editor repair what is off; default: the same as `scenario`
  * @param {AbortSignal|null} [opts.signal]     stop: no new slots, in-flight calls are cancelled
  * @param {() => number} [opts.now]
  * @param {object} [opts.hooks]  onPlan(rows, blueprint, info) · onQuestion(question, index) · onProgress({ stage, done, total, active })
@@ -186,6 +189,7 @@ export async function generateExamQuestions({
   concurrency = DEFAULT_SLOT_CONCURRENCY,
   maxReplacements,
   scenario = true,
+  formChecks = scenario,
   signal = null,
   now = Date.now,
   hooks = {},
@@ -212,6 +216,8 @@ export async function generateExamQuestions({
   let duplicateCount = 0;
   let rejectedCount = 0;
   let fixedCount = 0;
+  /** First drafts that did not have the form of the exam (js/examStyle.js). */
+  let offFormCount = 0;
   let replacedCount = 0;
   let urlsRemoved = 0;
   let firstQuestionMs = null;
@@ -378,7 +384,8 @@ export async function generateExamQuestions({
 
     // Stage 3/4: quality evaluation.
     const material = materialFor(slot, resources);
-    const checkOpts = { expectedLetter: slot.answerLetter, allowedUrls };
+    // Short-answer styles (speed run) are not meant to look like the exam: no form checks.
+    const checkOpts = { expectedLetter: slot.answerLetter, allowedUrls, style: formChecks ? { level, typeId: slot.type?.id || '' } : null };
     const clean = (q) => {
       const { text, removed } = sanitizeExplanationUrls(q.explanation, allowedUrls);
       q.explanation = text;
@@ -386,6 +393,7 @@ export async function generateExamQuestions({
     };
     // Flags record what the writer did (including a foreign URL); the link itself is then removed.
     const flags = runDeterministicChecks(candidate, checkOpts);
+    if (flags.some((f) => STYLE_FIX_FLAGS.has(f))) offFormCount++;
     clean(candidate);
 
     let judgeResult = null;
@@ -401,7 +409,7 @@ export async function generateExamQuestions({
       // generation — quota — still lets this question through, unjudged.)
       if (aborted()) { unclaim(); return; }
     }
-    let verdict = decideVerdict({ flags, judge: judgeResult, solverLetter, correctLetter: 'ABCD'[candidate.correctIndex] });
+    let verdict = decideVerdict({ flags, judge: judgeResult, solverLetter, correctLetter: 'ABCD'[candidate.correctIndex], level });
     let fixed = false;
     if (verdict.outcome === 'fix' && !halted()) {
       progress('fixing');
@@ -509,6 +517,7 @@ export async function generateExamQuestions({
       duplicatesRegenerated: duplicateCount,
       rejected: rejectedCount,
       fixed: fixedCount,
+      offForm: offFormCount,
       replaced: replacedCount,
       urlsRemoved,
       planFailed: planInfo.failed,
@@ -521,6 +530,8 @@ export async function generateExamQuestions({
       passed: judging.passed,
       unjudged: judging.unjudged,
       avgJudgeScore: judging.avgScore,
+      // How close the set is to the form of the real exam (null for short-answer styles).
+      style: formChecks ? summarizeStyle(generated, { level }) : null,
       calls,
       concurrency: workers,
       elapsedMs: now() - startedAt,

@@ -78,7 +78,7 @@ const systemPrompt = mode === 'mock'
   ? quiz.buildMockQuizSystemPrompt(exam.code, exam.shortLabel, level)
   : mode === 'speed'
     ? quiz.buildSpeedQuizSystemPrompt(exam.code, exam.shortLabel)
-    : quiz.buildQuizSystemPrompt(exam.code, exam.shortLabel);
+    : quiz.buildQuizSystemPrompt(exam.code, exam.shortLabel, level);
 
 // Same selection as pickQuizResources in js/ui.js: resources about the card
 // unit when there are any, otherwise the rotating window over the task's list.
@@ -142,6 +142,13 @@ console.log(`diversity: clusters ${m.clusters}  largestCluster ${m.largestCluste
 console.log(`coverage: ${unitsCovered}/${unitsPlanned} planned units = ${(coverage * 100).toFixed(0)}%  (${verdict(coverage >= 0.9)} target ≥90%)`);
 console.log(`judge: judged ${m.judged} passed ${m.passed} unjudged ${m.unjudged} avgScore ${m.avgJudgeScore}  passRate ${passRate === null ? '-' : `${(passRate * 100).toFixed(0)}%`}  (${passRate === null ? '-' : verdict(passRate >= 0.85)} target ≥85%)`);
 console.log(`time: first question ${firstSec === null ? '-' : `${firstSec}s`}  total ${elapsedSec}s  (concurrency ${concurrency}; rate-limited ${snapshot.rateLimited}x, retries ${snapshot.retries}, final limit ${snapshot.limit})`);
+if (m.style) {
+  const st = m.style;
+  const unitLabel = st.unit === 'ja' ? 'chars' : 'words';
+  const pctOf = (x) => `${Math.round(x * 100)}%`;
+  console.log(`exam form (${level}): stem avg ${st.stemAvg} ${unitLabel} (target ${st.stemRange.join('-')}, in range ${pctOf(st.stemInRange)})  choice avg ${st.choiceAvg} ${unitLabel} (target ${st.choiceRange.join('-')}, in range ${pctOf(st.choiceInRange)})  closing question ${pctOf(st.closingQuestion)}  (${verdict(st.stemInRange >= 0.8 && st.closingQuestion >= 0.95)} target: stem in range ≥80%, closing question ≥95%)`);
+  console.log(`exam form: first drafts off form ${m.offForm}/${m.generated + m.rejected}  remaining flags ${JSON.stringify(st.flags)}`);
+}
 console.log(`calls: ${JSON.stringify(m.calls)}  ~input chars/3 ≈ ${tokensIn} tokens  model(s): ${[...models].join(', ') || '-'}`);
 console.log('--- answers ---');
 result.questions.forEach((q, i) => {

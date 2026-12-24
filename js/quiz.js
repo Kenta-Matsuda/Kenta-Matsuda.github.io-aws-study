@@ -4,6 +4,7 @@
  */
 
 import { getLocale } from './i18n.js';
+import { buildExamStyleGuide } from './examStyle.js';
 
 // ─── Quiz Parsing ───────────────────────────────────────────
 
@@ -421,8 +422,14 @@ function itemWritingRules(en) {
 
 /**
  * Build a system prompt that asks the AI for JSON-formatted quiz output.
+ *
+ * With `examLevel` the question is written in the form of that exam (stem and
+ * choice length, closing question, near-miss wrong choices — js/examStyle.js),
+ * so a 5-question drill reads like the practice exam does. Without it the
+ * prompt only asks for a practical scenario.
  */
-export function buildQuizSystemPrompt(examCode, examShortLabel) {
+export function buildQuizSystemPrompt(examCode, examShortLabel, examLevel) {
+  const styleGuide = (en) => (examLevel ? `${buildExamStyleGuide(examLevel, en)}\n\n` : '');
   if (getLocale() === 'en') {
     return (
       `You are an AWS certification exam expert. Create 1 multiple-choice question at the ${examCode} (${examShortLabel}) level.\n\n` +
@@ -430,6 +437,7 @@ export function buildQuizSystemPrompt(examCode, examShortLabel) {
       `- Base the question ONLY on content documented in the official AWS documentation. Do NOT guess or speculate.\n` +
       `- Include at least one supporting URL in the explanation (format: Reference: URL). ${citationRule(true)}\n\n` +
       `${itemWritingRules(true)}\n\n` +
+      styleGuide(true) +
       `You MUST output ONLY the following JSON format (no markdown or other text):\n` +
       '```json\n' +
       '{\n' +
@@ -448,6 +456,7 @@ export function buildQuizSystemPrompt(examCode, examShortLabel) {
     `- AWS公式ドキュメントに記載がある内容のみに基づいて出題してください。推測や憶測で出題しないでください。\n` +
     `- 解説には根拠となるURLを1件以上含めてください（形式: 参考: URL）。${citationRule(false)}\n\n` +
     `${itemWritingRules(false)}\n\n` +
+    styleGuide(false) +
     `必ず以下のJSON形式のみで出力してください（マークダウンやそれ以外のテキストは不要です）：\n` +
     '```json\n' +
     '{\n' +
@@ -583,75 +592,59 @@ export function buildGeneralQuizUserPrompt(examCode, targetDomain, targetTask) {
 }
 
 /**
- * Build a system prompt for mock exam mode — realistic exam-level questions
- * with detailed explanations and AWS documentation citations.
+ * Build a system prompt for mock exam mode — questions in the form of the real
+ * exam at this level (js/examStyle.js), with detailed explanations and AWS
+ * documentation citations.
  */
 export function buildMockQuizSystemPrompt(examCode, examShortLabel, examLevel) {
   const levelGuide = {
     'Foundational': {
       questionDesc: '基礎的なAWSクラウドの知識を幅広く問う問題',
-      questionLength: '問題文は2〜4文で、基本的な状況設定を含む',
-      choiceLength: '選択肢はそれぞれ1文（サービス名や基本概念を問う形式）',
       difficultyNote: 'AWS初学者が6ヶ月程度の学習で解答できるレベル',
     },
     'Business': {
       questionDesc: 'AIの導入判断・ガバナンス・ビジネス価値を問うシナリオ問題（技術実装の詳細は問わない）',
-      questionLength: '問題文は2〜4文で、ビジネス上の状況設定を含む',
-      choiceLength: '選択肢はそれぞれ1〜2文（戦略・判断・ガバナンスの選択肢）',
       difficultyNote: 'AIの技術実装ではなくビジネス判断を問うレベル（AI/ML/生成AIの基礎用語の理解を前提とする）',
     },
     'Associate': {
       questionDesc: '実務で直面するシナリオベースの問題',
-      questionLength: '問題文は3〜5文の具体的なビジネスシナリオ（要件・制約を含む）',
-      choiceLength: '選択肢はそれぞれ1〜2文の具体的なソリューション提案',
       difficultyNote: 'AWS実務経験1年以上を想定した中級レベル',
     },
     'Professional': {
       questionDesc: '複雑なマルチサービス・マルチアカウント環境のアーキテクチャ判断を問う問題',
-      questionLength: '問題文は5〜8文の複雑なシナリオ（複数の要件・制約・既存環境の記述を含む）',
-      choiceLength: '選択肢はそれぞれ2〜3文で、具体的なアーキテクチャ戦略や手順を記述',
       difficultyNote: 'AWS実務経験2年以上を想定した上級レベル。トレードオフの判断力を問う',
     },
     'Specialty': {
       questionDesc: '専門領域の深い技術知識とベストプラクティスを問うシナリオ問題',
-      questionLength: '問題文は4〜7文の専門的なシナリオ（技術的な制約や要件を詳述）',
-      choiceLength: '選択肢はそれぞれ1〜3文で、技術的に異なるアプローチを提案',
       difficultyNote: '当該専門分野でのAWS実務経験2〜5年を想定した高度なレベル',
     },
   };
 
   const guide = levelGuide[examLevel] || levelGuide['Associate'];
+  // The form of the item (lengths, closing question, wrong choices) is one
+  // definition shared with the checks and the judge: js/examStyle.js.
+  const styleLevel = levelGuide[examLevel] ? examLevel : 'Associate';
 
   if (getLocale() === 'en') {
     const enLevelGuide = {
       'Foundational': {
         questionDesc: 'Questions testing broad foundational AWS cloud knowledge',
-        questionLength: 'Question text is 2-4 sentences with basic situational context',
-        choiceLength: 'Each choice is 1 sentence (testing service names or basic concepts)',
         difficultyNote: 'Level suitable for someone with ~6 months of AWS study',
       },
       'Business': {
         questionDesc: 'Scenario questions about AI adoption decisions, governance, and business value (not technical implementation details)',
-        questionLength: 'Question text is 2-4 sentences with a business situational context',
-        choiceLength: 'Each choice is 1-2 sentences (strategy, judgment, or governance options)',
         difficultyNote: 'Level testing business judgment rather than technical implementation (assumes command of foundational AI/ML/GenAI terminology)',
       },
       'Associate': {
         questionDesc: 'Scenario-based questions reflecting real-world situations',
-        questionLength: 'Question text is 3-5 sentences with specific business scenarios (including requirements and constraints)',
-        choiceLength: 'Each choice is 1-2 sentences proposing specific solutions',
         difficultyNote: 'Intermediate level assuming 1+ years of AWS hands-on experience',
       },
       'Professional': {
         questionDesc: 'Questions about complex multi-service, multi-account architecture decisions',
-        questionLength: 'Question text is 5-8 sentences with complex scenarios (multiple requirements, constraints, existing infrastructure)',
-        choiceLength: 'Each choice is 2-3 sentences describing specific architecture strategies or procedures',
         difficultyNote: 'Advanced level assuming 2+ years of AWS experience. Tests trade-off judgment',
       },
       'Specialty': {
         questionDesc: 'Scenario-based questions testing deep technical knowledge and best practices in specialized domains',
-        questionLength: 'Question text is 4-7 sentences with specialized scenarios (detailed technical constraints and requirements)',
-        choiceLength: 'Each choice is 1-3 sentences proposing technically different approaches',
         difficultyNote: 'Advanced level assuming 2-5 years of AWS experience in the specialty domain',
       },
     };
@@ -660,9 +653,8 @@ export function buildMockQuizSystemPrompt(examCode, examShortLabel, examLevel) {
       `You are an expert AWS certification exam question author. Create 1 multiple-choice question of identical quality to the real ${examCode} (${examShortLabel}) exam.\n\n` +
       `[Exam Level] ${examLevel}\n` +
       `[Question Format] ${enGuide.questionDesc}\n` +
-      `[Question Length] ${enGuide.questionLength}\n` +
-      `[Choice Length] ${enGuide.choiceLength}\n` +
       `[Difficulty] ${enGuide.difficultyNote}\n\n` +
+      `${buildExamStyleGuide(styleLevel, true)}\n\n` +
       `[Explanation Requirements — IMPORTANT]\n` +
       `Create a detailed explanation with the following structure:\n` +
       `1. Explain specifically why the correct choice is right\n` +
@@ -687,9 +679,8 @@ export function buildMockQuizSystemPrompt(examCode, examShortLabel, examLevel) {
     `あなたはAWS認定試験のエキスパート問題作成者です。${examCode}（${examShortLabel}）の本番試験とまったく同等品質の4択問題を1問作成してください。\n\n` +
     `【試験レベル】${examLevel}\n` +
     `【出題形式】${guide.questionDesc}\n` +
-    `【問題文の長さ】${guide.questionLength}\n` +
-    `【選択肢の長さ】${guide.choiceLength}\n` +
     `【難易度】${guide.difficultyNote}\n\n` +
+    `${buildExamStyleGuide(styleLevel, false)}\n\n` +
     `【解説の要件 — 重要】\n` +
     `以下の構成で詳細な解説を作成してください：\n` +
     `1. 正解の選択肢が正しい理由を具体的に説明\n` +

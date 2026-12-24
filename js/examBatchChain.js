@@ -69,6 +69,15 @@ export function isResumableChain(pipeline) {
   return Boolean(pipeline.chain) && [CHAIN_STAGE.JUDGING, CHAIN_STAGE.FIXING, CHAIN_STAGE.READY].includes(pipeline.stage);
 }
 
+/**
+ * The form the item is compared with (js/examStyle.js). A batch is always a
+ * practice exam, so every slot that knows its level is checked — unless the
+ * set was submitted with the form checks switched off.
+ */
+function styleOf(slot) {
+  return slot?.level && slot.formChecks !== false ? { level: slot.level, typeId: slot.typeId || '' } : null;
+}
+
 function slotAt(slots, q) {
   return (Array.isArray(slots) && Number.isInteger(q?.slotIndex) && slots[q.slotIndex]) || {};
 }
@@ -95,7 +104,7 @@ export function parseWriterResults(texts, slots = []) {
     parsed.domainId = slot.domainId ?? null;
     parsed.taskId = slot.taskId ?? null;
     parsed.unitId = slot.unitId ?? null;
-    const flags = runDeterministicChecks(parsed, { expectedLetter: slot.answerLetter, allowedUrls: allowedUrlsOf(slot) });
+    const flags = runDeterministicChecks(parsed, { expectedLetter: slot.answerLetter, allowedUrls: allowedUrlsOf(slot), style: styleOf(slot) });
     parsed.judge = { outcome: 'pending', flags };
     questions.push(parsed);
   });
@@ -120,10 +129,10 @@ export function buildJudgingRequests(questions, slots = []) {
   return { requests, pending };
 }
 
-function withVerdict(q, { judgeResult = null, solverLetter = null }) {
+function withVerdict(q, { judgeResult = null, solverLetter = null, level = '' }) {
   const info = chainInfo(q);
   const flags = Array.isArray(info.flags) ? info.flags : [];
-  const verdict = decideVerdict({ flags, judge: judgeResult, solverLetter, correctLetter: 'ABCD'[q.correctIndex] });
+  const verdict = decideVerdict({ flags, judge: judgeResult, solverLetter, correctLetter: 'ABCD'[q.correctIndex], level });
   return {
     ...q,
     judge: {
@@ -143,10 +152,10 @@ function withVerdict(q, { judgeResult = null, solverLetter = null }) {
 /**
  * Apply the solver + judge job results. Missing / unparseable responses leave
  * that question unjudged (or "fix" when it has a structural flag).
- * @param {{ questions: object[], pending: Array<{q:number,kind:string}>, texts: (string|null)[] }} opts
+ * @param {{ questions: object[], slots?: object[], pending: Array<{q:number,kind:string}>, texts: (string|null)[] }} opts
  * @returns {object[]}
  */
-export function applyJudgingResults({ questions, pending = [], texts = [] }) {
+export function applyJudgingResults({ questions, slots = [], pending = [], texts = [] }) {
   const solver = new Map();
   const judge = new Map();
   pending.forEach((p, i) => {
@@ -155,7 +164,7 @@ export function applyJudgingResults({ questions, pending = [], texts = [] }) {
     if (p.kind === 'solver') solver.set(p.q, parseSolverResponse(text).letter);
     else if (p.kind === 'judge') judge.set(p.q, parseJudgeResponse(text));
   });
-  return questions.map((q, k) => withVerdict(q, { judgeResult: judge.get(k) || null, solverLetter: solver.get(k) || null }));
+  return questions.map((q, k) => withVerdict(q, { judgeResult: judge.get(k) || null, solverLetter: solver.get(k) || null, level: slotAt(slots, q).level || '' }));
 }
 
 /** Verdicts from the deterministic flags only (judging disabled). */
@@ -195,7 +204,7 @@ export function applyFixingResults({ questions, slots = [], pending = [], texts 
     const slot = slotAt(slots, q);
     const edited = edits.has(k) ? parseQuizResponse(edits.get(k)) : null;
     if (edited) {
-      const editedFlags = runDeterministicChecks(edited, { expectedLetter: slot.answerLetter, allowedUrls: allowedUrlsOf(slot) });
+      const editedFlags = runDeterministicChecks(edited, { expectedLetter: slot.answerLetter, allowedUrls: allowedUrlsOf(slot), style: styleOf(slot) });
       if (!editedFlags.some((f) => EDIT_BLOCKING_FLAGS.includes(f))) {
         return {
           ...q,
@@ -337,7 +346,7 @@ export async function runBatchChain({ state, judge = true, dropRejected = true, 
       const { texts, pending } = await runEvaluationJob(s.stage, () => buildJudgingRequests(s.questions, s.slots));
       s.calls.solver += pending.filter((p) => p.kind === 'solver').length;
       s.calls.judge += pending.filter((p) => p.kind === 'judge').length;
-      s.questions = applyJudgingResults({ questions: s.questions, pending, texts });
+      s.questions = applyJudgingResults({ questions: s.questions, slots: s.slots, pending, texts });
       await persist({ stage: hasFixes(s.questions) ? CHAIN_STAGE.FIXING : CHAIN_STAGE.READY, jobName: null, pending: null }, { withQuestions: true });
       continue;
     }

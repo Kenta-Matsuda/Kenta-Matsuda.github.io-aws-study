@@ -81,6 +81,9 @@ const base = (over = {}) => ({
   systemPrompt: 'SYS',
   baseUserPrompt: (slot) => `BASE ${slot.task?.id}`,
   judge: { enabled: false },
+  // The scripted items are one-liners; whether an item has the form of the exam
+  // is covered in tests/exam-style.spec.mjs.
+  formChecks: false,
   ...over,
 });
 
