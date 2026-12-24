@@ -1,0 +1,62 @@
+name: PR Policy
+
+# 安価な read-only の PR ポリシーを 1 ジョブにまとめる (KiroCrew の pr-policy / pr-hygiene 相当)。
+# - タイトルは Conventional Commits (squash merge のコミットメッセージになる)
+# - 本文に ## Summary と ## Testing があり、中身が空でない
+# - PR サイズ: 変更ファイル数が閾値を超えたら警告 (SHADOW: 赤にはしない)
+# 書き込み権限が必要なものはここに入れない。
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: pr-policy-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-policy:
+    name: PR Policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PR_TITLE: ${{ github.event.pull_request.title }}
+      PR_BODY: ${{ github.event.pull_request.body }}
+      PR_FILES: ${{ github.event.pull_request.changed_files }}
+      SIZE_WARN_FILES: '60'
+    steps:
+      - name: Title is a conventional commit
+        if: ${{ !cancelled() && !endsWith(github.event.pull_request.user.login, '[bot]') }}
+        run: |
+          re='^(feat|fix|docs|style|refactor|perf|test|chore|ci|build|revert)(\([a-z0-9._/-]+\))?!?: .+'
+          if ! printf '%s' "$PR_TITLE" | grep -Eq "$re"; then
+            echo "::error::PR title must be 'type(scope): description'. Got: $PR_TITLE"
+            exit 1
+          fi
+
+      - name: Body has Summary and Testing
+        if: ${{ !cancelled() && !endsWith(github.event.pull_request.user.login, '[bot]') }}
+        run: |
+          fail=0
+          for sec in Summary Testing; do
+            content=$(printf '%s\n' "$PR_BODY" | awk -v s="## $sec" '
+              index($0, s) == 1 {f=1; next}
+              /^## / {f=0}
+              f {print}' | sed -e 's/<!--.*-->//g' | tr -d '[:space:]')
+            if [ -z "$content" ]; then
+              echo "::error::PR body needs a non-empty '## $sec' section (see .github/pull_request_template.md)."
+              fail=1
+            fi
+          done
+          exit $fail
+
+      - name: PR size (shadow)
+        if: ${{ !cancelled() }}
+        run: |
+          if [ "$PR_FILES" -gt "$SIZE_WARN_FILES" ]; then
+            echo "::warning::This PR changes $PR_FILES files (> $SIZE_WARN_FILES). Consider splitting. Shadow mode: not failing."
+          fi

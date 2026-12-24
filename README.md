@@ -11,18 +11,18 @@
 
 ---
 
-## 対応資格（2026年10月時点）
+## 対応資格（2026年12月時点の教材）
 
 | レベル | コード | 正式名称 | 改定・廃止の予定 |
 |--------|--------|----------|------------------|
 | Foundational | CLF-C02 | AWS Certified Cloud Practitioner | |
 | Foundational | AIF-C01 | AWS Certified AI Practitioner | |
 | Associate | SAA-C03 | AWS Certified Solutions Architect – Associate | |
-| Associate | DVA-C02 | AWS Certified Developer – Associate | DVA-C03 へ改定（DVA-C02 は 2026/11/30 まで） |
+| Associate | DVA-C02 | AWS Certified Developer – Associate | DVA-C03 へ改定（DVA-C02 は 2026/11/30 まで。教材は移行中） |
 | Associate | SOA-C03 | AWS Certified CloudOps Engineer – Associate | |
 | Associate | MLA-C01 | AWS Certified Machine Learning Engineer – Associate | MLA-C02 へ改定中（日本語の MLA-C01 は MLA-C02 の一般提供 2027/1/14 予定まで） |
 | Associate | DEA-C01 | AWS Certified Data Engineer – Associate | |
-| Professional | SAP-C02 | AWS Certified Solutions Architect – Professional | SAP-C03 へ改定（SAP-C02 は 2026/11/16 まで） |
+| Professional | SAP-C02 | AWS Certified Solutions Architect – Professional | SAP-C03 へ改定（SAP-C02 は 2026/11/16 まで。教材は移行中） |
 | Professional | DOP-C02 | AWS Certified DevOps Engineer – Professional | |
 | Professional | AIP-C01 | AWS Certified Generative AI Developer – Professional | |
 | Specialty | ANS-C01 | AWS Certified Advanced Networking – Specialty | 2026/12/31 で廃止（後継なし） |
@@ -38,7 +38,9 @@ AWS が発表している日程です（出典: [AWS Training and Certification 
 - **DVA-C02 → DVA-C03**: DVA-C02 は 2026/11/30 まで。DVA-C03 は 2026/12/1 から（受験登録は 2026/10/27 から）。
 - **ANS-C01**: 2026/12/31 が最終受験日で、後継の試験はありません。取得済みの認定は通常どおり 3 年間有効です。
 
-学習内容は、いま受験できるバージョンの試験ガイドに準拠しています。該当する試験を選ぶと、サイト上にも日付に応じたお知らせ（移行日を過ぎると自動で文言が切り替わります）とサイドバーのバッジが表示されます。予定は [`js/data/exam-lifecycle.js`](./js/data/exam-lifecycle.js) で管理しており、新バージョンへの切り替え手順は [docs/issues/exam-version-lifecycle.md](./docs/issues/exam-version-lifecycle.md) にまとめています。
+学習内容は、受験できるバージョンの試験ガイドに準拠するよう更新しています。SAP-C02 / DVA-C02 など移行中の教材は、旧バージョン準拠であることと後継試験を明示しています。最新の提供状況は各試験の公式ページで確認してください。移行作業は [試験バージョンと学習コンテンツの鮮度管理](./docs/action-required/exam-content-freshness.md) で管理しています。
+
+該当する試験を選ぶと、サイト上にも日付に応じたお知らせ（移行日を過ぎると自動で文言が切り替わります）とサイドバーのバッジが表示されます。予定は [`js/data/exam-lifecycle.js`](./js/data/exam-lifecycle.js) で管理しており、新バージョンへの切り替え手順は [docs/issues/exam-version-lifecycle.md](./docs/issues/exam-version-lifecycle.md) にまとめています。
 
 ## 主な機能
 
@@ -120,6 +122,7 @@ npx playwright test
 | `scripts/` | 保守用スクリプト（リンク死活チェック、リソースのカバレッジ分析など） |
 | `infra/feedback/` | フィードバック収集バックエンド（AWS SAM） |
 | `docs/` | 設計・解説ドキュメント（索引: [docs/index.md](./docs/index.md)） |
+| `docs/growth/` | 計測・記事配布・SNS 共有の[配布プレイブック](./docs/growth/distribution-playbook.md) |
 | `tests/` | Playwright のテスト |
 
 ## Contributing

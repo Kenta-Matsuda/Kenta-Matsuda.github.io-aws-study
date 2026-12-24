@@ -4,6 +4,7 @@ import { initApp } from './ui.js';
 import { initI18n, setLocale, getLocale, translateStaticElements } from './i18n.js';
 import { getRegisteredLocaleCodes, nextLocale, matchBrowserLocale } from './localeRegistry.js';
 import { loadContentOverlays } from './localeContent.js';
+import { initGrowthAnalytics } from './analytics.js';
 
 function handleBootError(e) {
   // index.html のフォールバックバナーで表示する
@@ -46,6 +47,7 @@ async function boot() {
   const langFromUrl = langParam ? matchBrowserLocale([langParam], getRegisteredLocaleCodes()) : null;
   if (langFromUrl && langFromUrl !== getLocale()) setLocale(langFromUrl);
   translateStaticElements();
+  initGrowthAnalytics();
 
   // Wire up the language toggle button
   const langBtn = document.getElementById('langToggleBtn');

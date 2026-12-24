@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>運営方針と学習コンテンツの品質 | AWS Study Navigator</title>
+  <meta name="description" content="AWS Study Navigator の情報源、AI コンテンツの限界、試験バージョン、訂正方針、合格報告の取り扱いを公開します。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/trust/">
+  <link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/trust/">
+  <link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/trust/">
+  <link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/trust/">
+  <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+  <link rel="stylesheet" href="../assets/trust.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    "name": "運営方針と学習コンテンツの品質",
+    "url": "https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/trust/",
+    "inLanguage": "ja",
+    "about": {
+      "@type": "WebApplication",
+      "name": "AWS Study Navigator",
+      "url": "https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ移動</a>
+  <header>
+    <div class="wrap header-inner">
+      <a class="brand" href="../">AWS Study Navigator</a>
+      <a href="../en/trust/" lang="en">English</a>
+    </div>
+  </header>
+  <div class="hero">
+    <div class="wrap">
+      <h1>運営方針と学習コンテンツの品質</h1>
+      <p>AWS 認定の学習情報を、出典と確認日を示しながら改善します。AI の利用範囲と限界も明示します。</p>
+    </div>
+  </div>
+  <main id="main" class="wrap">
+    <section class="notice">
+      <h2>このサイトについて</h2>
+      <p>AWS Study Navigator は、Kenta Matsuda が運営する非公式の学習サイトです。AWS による運営・承認・保証を示すものではありません。AWS、Amazon Web Services、各認定名称は、Amazon.com, Inc. またはその関連会社の商標です。</p>
+      <p>受験条件、料金、試験範囲、提供状況は変わります。最終判断は AWS 公式の試験ページと試験ガイドで行ってください。</p>
+    </section>
+
+    <section>
+      <h2>情報の作り方</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>1. 一次情報を優先</h3>
+          <p>試験コード、出題範囲、配点、提供日程は、AWS 公式の試験ページ、試験ガイド、AWS Training and Certification Blog を根拠にします。</p>
+        </div>
+        <div class="card">
+          <h3>2. 学習手順を構造化</h3>
+          <p>ドメイン、タスク、AWS 公式資料を対応付けます。ブログや Black Belt などの補助資料は、公式情報と区別して掲載します。</p>
+        </div>
+        <div class="card">
+          <h3>3. 改定を追跡</h3>
+          <p>改定・廃止の予定をデータとして管理し、旧バージョン準拠の教材には注意を表示します。確認日は lifecycle データの <code>verifiedAt</code> と出典で追跡します。</p>
+        </div>
+        <div class="card">
+          <h3>4. 誤りを修正</h3>
+          <p>報告を受けたら公式資料を再確認し、必要な修正を優先します。対応状況は GitHub Issue で公開します。</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>試験バージョンの状態</h2>
+      <p>2026年12月時点の確認事項です。教材の更新状況と、受験できる試験バージョンは同じではありません。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>試験</th><th>AWS の提供状況</th><th>このサイトの教材</th></tr></thead>
+          <tbody>
+            <tr><td>SAP-C02 / SAP-C03</td><td>SAP-C03 が提供中</td><td><span class="badge">更新が必要</span> SAP-C02 準拠。SAP-C03 への更新を管理します。</td></tr>
+            <tr><td>DVA-C02 / DVA-C03</td><td>DVA-C03 が提供中</td><td><span class="badge">更新が必要</span> DVA-C02 準拠。DVA-C03 への更新を管理します。</td></tr>
+            <tr><td>MLA-C01 / MLA-C02</td><td>MLA-C02 は 2027-01-14 の一般提供予定</td><td><span class="badge">確認中</span> 言語別の提供状況を確認し、更新します。</td></tr>
+            <tr><td>ANS-C01</td><td>2026-12-31 で廃止予定</td><td><span class="badge">廃止対応</span> 廃止後は受験不可であることを明示します。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">各教材の「最終確認」は、公式情報を確認した日を示します。すべての問題が人間による検証済みであることを意味しません。</p>
+    </section>
+
+    <section>
+      <h2>AI コンテンツの限界</h2>
+      <ul>
+        <li>AI チューターと AI 生成問題は、誤った説明や根拠のない内容を生成する可能性があります。</li>
+        <li>AI 生成問題は、AWS の実際の試験問題ではありません。出題傾向や合格を保証するものでもありません。</li>
+        <li>重要な判断は、問題文や解説に表示された AWS 公式資料で確認してください。</li>
+        <li>API キー不要の問題バンクと、AI が生成する問題を区別します。</li>
+        <li>問題品質の自動評価と人間レビューの範囲は、<a href="https://github.com/Kenta-Matsuda/Kenta-Matsuda.github.io-aws-study/issues/241">Issue #241</a> で管理します。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>誤りの報告と訂正</h2>
+      <p>問題、解説、リンク、翻訳、試験バージョンに関する誤りは、GitHub Issue で受け付けます。問題文を貼り付ける場合は、個人情報や API キーを含めないでください。</p>
+      <p><a class="button" href="https://github.com/Kenta-Matsuda/Kenta-Matsuda.github.io-aws-study/issues/new?title=%5B%E8%A8%82%E6%AD%A3%5D%20&body=%E5%AF%BE%E8%B1%A1%E3%83%9A%E3%83%BC%E3%82%B8%3A%0A%E8%AA%A4%E3%82%8A%E3%81%AE%E5%86%85%E5%AE%B9%3A%0A%E5%85%AC%E5%BC%8F%E8%B3%87%E6%96%99%3A%0A">訂正を報告する</a></p>
+      <p class="muted">公開 Issue には個人情報や秘密情報を書かないでください。セキュリティ上の問題は <a href="https://github.com/Kenta-Matsuda/Kenta-Matsuda.github.io-aws-study/security/policy">SECURITY.md</a> の手順で報告してください。</p>
+    </section>
+
+    <section>
+      <h2>合格報告と掲載許諾</h2>
+      <p>合格体験は、学習方法の改善と、これから受験する人の参考情報として扱います。収集する場合も公開には本人の明示的な同意を必要とし、氏名、顔写真、スコア、連絡先を勝手に掲載しません。</p>
+      <p>公開済みの声には、掲載許諾を得た範囲と公開日を示します。現時点で合格率や合格者数を断定できる集計はありません。</p>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p><a href="../">学習サイトへ戻る</a> · <a href="../privacy/">プライバシー</a></p>
+      <p>&copy; 2024 AWS Study Navigator</p>
+    </div>
+  </footer>
+</body>
+</html>

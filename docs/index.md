@@ -37,6 +37,13 @@
 - [問題単位の学習イベントの蓄積と送信（`/events`） (#225 / PR 7)](issues/learning-events-225.md)
 - [試験バージョンの改定・廃止のお知らせ（対応資格の最新化 2026-10）](issues/exam-version-lifecycle.md)
 
+## 成長・配布（docs/growth/）
+
+流入を学習行動へ変えるための計測・記事配布・SNS 共有の運用です。
+
+- [成長・配布ドキュメント](growth/README.md)
+- [配布プレイブック](growth/distribution-playbook.md)
+
 ## 設計ドキュメント（docs/design/）
 
 実装が複数 PR にまたがる機能の、確定した設計を置きます。各 PR の解説（docs/issues/）はここを参照します。
@@ -74,3 +81,4 @@ AWS 操作など、人間しか実施できない**未対応（要対応）**の
 - [NotebookLM 向け学習パックと学習分析 API（保存 / 他 SaaS 連携）](action-required/issue-165-notebooklm-pack-and-apis.md) — 🟡 一部対応 / 関連: #165 / PR #180 ※ クライアント側の学習パック生成（リソースリンク集 Markdown・CSV / 学習ルート Markdown / リソース用語集 CSV。`js/studyPack.js`）は実装済み。検索 API・分析 API・継続収集パイプラインは 🔴 未対応（要対応）
 - [AWS 公式ドキュメントが対応する全言語へのサイト対応（多言語化）](action-required/issue-197-multilanguage-support.md) — 🔴 未対応（要対応） / 関連: #197 ※ AWS 操作は不要。対象言語の確定・翻訳ソース / 品質基準・コンテンツ翻訳の保守体制はプロダクト判断（要人間）
 - [推奨リソースに基づく模擬試験の生成（エージェント型パイプラインの検討）](action-required/issue-225-resource-grounded-exam-generation.md) — 🔴 未対応（要対応） / 関連: #225 ※ 現状監査と段階導入案。Step A/B はコスト・外部依存なしでエージェント対応可
+- [試験バージョンと学習コンテンツの鮮度管理](action-required/exam-content-freshness.md) — 🔴 未対応（要対応） / 関連: #273 ※ SAP-C03 / DVA-C03 / MLA-C02 / ANS-C01 の公式情報確認と移行 SLA
