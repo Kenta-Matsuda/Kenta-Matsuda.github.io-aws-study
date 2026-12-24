@@ -1305,6 +1305,7 @@
             color: #ffffff;
         }
     </style>
+    <link rel="stylesheet" href="./assets/a11y.css">
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -1380,7 +1381,7 @@
                     <button id="resourceSearchBtn" type="button" class="bg-gray-700 bg-opacity-50 hover:bg-gray-600 rounded-lg p-2.5 transition" title="Search Resources" data-i18n-title="search.title" data-i18n-aria="search.title" aria-label="Search Resources">
                         <i class="fas fa-search text-lg text-gray-300 hover:text-white"></i>
                     </button>
-                    <button id="settingsBtn" type="button" class="bg-gray-700 bg-opacity-50 hover:bg-gray-600 rounded-lg p-2.5 transition" title="Settings" data-i18n-title="settings.title">
+                    <button id="settingsBtn" type="button" class="bg-gray-700 bg-opacity-50 hover:bg-gray-600 rounded-lg p-2.5 transition" title="Settings" data-i18n-title="settings.title" data-i18n-aria="settings.title" aria-label="Settings">
                         <i class="fas fa-cog text-lg text-gray-300 hover:text-white"></i>
                     </button>
                 </div>
@@ -1404,7 +1405,7 @@
         <div class="p-4">
             <div class="flex items-center justify-between mb-4">
                 <span class="text-sm font-bold text-gray-700" data-i18n="sidebar.title">Select Exam</span>
-                <button id="sidebarCloseBtn" type="button" class="text-gray-400 hover:text-gray-600 p-1">
+                <button id="sidebarCloseBtn" type="button" class="text-gray-400 hover:text-gray-600 p-1" aria-label="Close" data-i18n-aria="common.close">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
@@ -1710,7 +1711,7 @@
                     <div class="dashboard-carousel-dots" id="carouselDots"></div>
                 </div>
 
-                <div id="appBootError" class="hidden mt-4 p-3 bg-red-50 text-red-800 text-xs rounded border border-red-200">
+                <div id="appBootError" class="hidden mt-4 p-3 bg-red-50 text-red-800 text-xs rounded border border-red-200" role="alert" aria-live="assertive">
                     <i class="fas fa-triangle-exclamation mr-1"></i>
                     <span data-i18n="dashboard.bootError">Failed to load page data. Please reload the page. If opening locally, you need to open via a local server.</span>
                 </div>
@@ -1742,7 +1743,7 @@
                 <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
                     <i class="fas fa-gamepad text-indigo-500"></i> <span data-i18n="quiz.modeSelect">Select Quiz Mode</span>
                 </h3>
-                <button type="button" data-close-modal="quizModeModal" class="text-gray-400 hover:text-gray-600 focus:outline-none">
+                <button type="button" data-close-modal="quizModeModal" class="text-gray-400 hover:text-gray-600 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
                     <i class="fas fa-times text-xl"></i>
                 </button>
             </div>
@@ -1805,7 +1806,7 @@
                 <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
                     <i class="fas fa-robot text-purple-500"></i> <span id="modalTitle">AI Response</span>
                 </h3>
-                <button type="button" data-close-modal="aiModal" class="text-gray-400 hover:text-gray-600 focus:outline-none">
+                <button type="button" data-close-modal="aiModal" class="text-gray-400 hover:text-gray-600 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
                     <i class="fas fa-times text-xl"></i>
                 </button>
             </div>
@@ -1870,7 +1871,7 @@
                         <!-- Choice buttons injected by JS -->
                     </div>
 
-                    <div id="quizResult" class="hidden mt-4">
+                    <div id="quizResult" class="hidden mt-4" role="status" aria-live="polite" aria-atomic="true">
                         <div id="quizResultBanner" class="rounded-lg p-4 mb-3">
                             <div class="flex items-center gap-2">
                                 <span id="quizResultIcon" class="text-xl"></span>
@@ -1882,7 +1883,7 @@
                     </div>
 
                     <!-- Session Summary (hidden until session ends) -->
-                    <div id="quizSummary" class="hidden">
+                    <div id="quizSummary" class="hidden" role="status" aria-live="polite" aria-atomic="true">
                         <div class="text-center py-4">
                             <div class="text-3xl mb-2" id="quizSummaryEmoji">🎉</div>
                             <h3 class="text-lg font-bold text-gray-800 mb-1" id="quizSummaryTitle" data-i18n="quiz.complete">Quiz Complete!</h3>
@@ -1976,7 +1977,7 @@
                 <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
                     <i class="fas fa-cog text-gray-600"></i> <span data-i18n="settings.title">Settings</span>
                 </h3>
-                <button type="button" data-close-modal="settingsModal" class="text-gray-400 hover:text-gray-600 focus:outline-none">
+                <button type="button" data-close-modal="settingsModal" class="text-gray-400 hover:text-gray-600 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
                     <i class="fas fa-times text-xl"></i>
                 </button>
             </div>
@@ -2163,7 +2164,7 @@
                 <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
                     <i class="fas fa-user text-gray-700"></i> <span data-i18n="userModal.title">Register Username</span>
                 </h3>
-                <button id="userModalCloseBtn" type="button" data-close-modal="userModal" class="text-gray-400 hover:text-gray-600 focus:outline-none">
+                <button id="userModalCloseBtn" type="button" data-close-modal="userModal" class="text-gray-400 hover:text-gray-600 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
                     <i class="fas fa-times text-xl"></i>
                 </button>
             </div>
@@ -2193,7 +2194,7 @@
                 <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
                     <i class="fas fa-paper-plane text-teal-500"></i> <span data-i18n="feedbackModal.title">Feedback</span>
                 </h3>
-                <button type="button" data-close-modal="feedbackModal" class="text-gray-400 hover:text-gray-600 focus:outline-none">
+                <button type="button" data-close-modal="feedbackModal" class="text-gray-400 hover:text-gray-600 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
                     <i class="fas fa-times text-xl"></i>
                 </button>
             </div>
@@ -2255,7 +2256,7 @@
                 <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
                     <i class="fas fa-layer-group text-indigo-500"></i> <span data-i18n="examSets.title">Question Sets</span>
                 </h3>
-                <button type="button" data-close-modal="examSetsModal" class="text-gray-400 hover:text-gray-600 focus:outline-none">
+                <button type="button" data-close-modal="examSetsModal" class="text-gray-400 hover:text-gray-600 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
                     <i class="fas fa-times text-xl"></i>
                 </button>
             </div>
@@ -2277,7 +2278,7 @@
                 <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
                     <i class="fas fa-book-open text-indigo-500"></i> <span data-i18n="quizHistory.title">Review Past Questions</span>
                 </h3>
-                <button type="button" data-close-modal="quizHistoryModal" class="text-gray-400 hover:text-gray-600 focus:outline-none">
+                <button type="button" data-close-modal="quizHistoryModal" class="text-gray-400 hover:text-gray-600 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
                     <i class="fas fa-times text-xl"></i>
                 </button>
             </div>
@@ -2324,7 +2325,7 @@
     </div>
 
     <!-- Milestone Toast (fixed) -->
-    <div id="milestoneToast" class="hidden fixed top-4 right-4 z-[1100] max-w-sm">
+    <div id="milestoneToast" class="hidden fixed top-4 right-4 z-[1100] max-w-sm" role="status" aria-live="polite" aria-atomic="true">
         <div class="bg-white border border-orange-200 shadow-lg rounded-xl p-4">
             <div class="flex items-start gap-3">
                 <div class="w-9 h-9 rounded-full bg-orange-100 text-orange-700 flex items-center justify-center flex-shrink-0">
@@ -2366,7 +2367,7 @@
     </div>
 
     <!-- Streak Milestone Toast (fixed, dedicated so it never clobbers the XP milestone toast) -->
-    <div id="streakMilestoneToast" class="hidden fixed top-24 right-4 z-[1100] max-w-sm">
+    <div id="streakMilestoneToast" class="hidden fixed top-24 right-4 z-[1100] max-w-sm" role="status" aria-live="polite" aria-atomic="true">
         <div class="bg-white border border-orange-200 shadow-lg rounded-xl p-4">
             <div class="flex items-start gap-3">
                 <div class="w-9 h-9 rounded-full bg-orange-100 text-orange-700 flex items-center justify-center flex-shrink-0">
@@ -2384,7 +2385,7 @@
     </div>
 
     <!-- Mission Complete Toast (issue #193) — announces a completed local mission and its XP reward -->
-    <div id="missionToast" class="hidden fixed top-44 right-4 z-[1100] max-w-sm">
+    <div id="missionToast" class="hidden fixed top-44 right-4 z-[1100] max-w-sm" role="status" aria-live="polite" aria-atomic="true">
         <div class="bg-white border border-indigo-200 shadow-lg rounded-xl p-4">
             <div class="flex items-start gap-3">
                 <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center flex-shrink-0">
@@ -2399,7 +2400,7 @@
     </div>
 
     <!-- Exam Pass Celebration Toast (issue #200; fixed, dedicated timer) -->
-    <div id="examPassToast" class="hidden fixed top-24 right-4 z-[1100] max-w-sm">
+    <div id="examPassToast" class="hidden fixed top-24 right-4 z-[1100] max-w-sm" role="status" aria-live="polite" aria-atomic="true">
         <div class="bg-white border border-green-200 shadow-lg rounded-xl p-4">
             <div class="flex items-start gap-3">
                 <div class="w-9 h-9 rounded-full bg-green-100 text-green-700 flex items-center justify-center flex-shrink-0">
@@ -2417,7 +2418,7 @@
     </div>
 
     <!-- Batch (Gemini 3) Progress Toast (fixed) -->
-    <div id="batchProgressToast" class="hidden fixed bottom-4 right-4 z-[1100] max-w-sm">
+    <div id="batchProgressToast" class="hidden fixed bottom-4 right-4 z-[1100] max-w-sm" role="status" aria-live="polite" aria-atomic="true">
         <div class="bg-white border border-indigo-200 shadow-lg rounded-xl p-4">
             <div class="flex items-start gap-3">
                 <div id="batchProgressIcon" class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center flex-shrink-0">
