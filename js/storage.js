@@ -27,6 +27,7 @@ export function resetAppStorage() {
   localStorage.removeItem(EXAM_DATE_STORAGE_KEY);
   localStorage.removeItem(STUDY_STATE_STORAGE_KEY);
   localStorage.removeItem(MISSIONS_STORAGE_KEY);
+  localStorage.removeItem('asn_share_v1'); // share counts / daily share bonus (js/shareLogic.js)
   try { localStorage.removeItem('gemini_batch_unavailable'); } catch { /* ignore */ }
 }
 

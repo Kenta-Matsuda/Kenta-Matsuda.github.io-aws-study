@@ -362,9 +362,87 @@
     "scoreTemplate": "{{name}} scored {{accuracy}}% ({{correct}}/{{total}} correct) on the {{code}} Practice Exam! 🎉",
     "hashtag": "#AWS #AWSStudyNavigator",
     "cta": "Study efficiently with the free \"AWS Study Navigator\"!",
-    "shareScore": "Share this score on X"
+    "shareScore": "Share this result as a card"
   },
   "share": {
+    "dialog": {
+      "title": "Share your progress",
+      "tabsLabel": "Card type",
+      "previewLoading": "Creating your card…",
+      "textLabel": "Post text (edit freely)",
+      "resetText": "Reset text",
+      "counter": "{{count}} / {{limit}}",
+      "overLimit": "This is {{over}} over X's character limit. Shorten it before posting.",
+      "hintWebShare": "Opens the share sheet. Choose X to post with the image attached.",
+      "hintClipboard": "Copies the image and opens X's post screen. Press {{keys}} there to paste the image.",
+      "hintClipboardMobile": "Copies the image and opens X's post screen. Long-press the text box there and choose Paste to add the image.",
+      "hintDownload": "Saves the image and opens X's post screen. Add the saved image to your post there.",
+      "privacy": "The card image is created in your browser and is never sent to this site's servers. It shows only your display name and your own study stats."
+    },
+    "tabs": {
+      "today": "Today",
+      "weekly": "7 days",
+      "result": "Result",
+      "title": "Title",
+      "streak": "Streak",
+      "passed": "Passed"
+    },
+    "actions": {
+      "post": "Post on X",
+      "save": "Save image",
+      "copyImage": "Copy image",
+      "copyText": "Copy text",
+      "native": "Share via another app",
+      "textOnly": "Open X without the image",
+      "openX": "Open X's post screen"
+    },
+    "status": {
+      "renderFailed": "Couldn't create the card image. You can still post the text.",
+      "shared": "Shared.",
+      "shareCancelled": "Sharing was cancelled.",
+      "shareFailed": "Couldn't open the share sheet, so we switched to another way.",
+      "nativeFailed": "Couldn't open the share sheet. Use “Save image” or “Copy image” instead.",
+      "copiedDesktop": "Image copied. Paste it on the post screen ({{keys}}).",
+      "copiedMobile": "Image copied. Long-press the text box on the post screen and choose Paste.",
+      "savedThenAttach": "Couldn't copy the image, so it was saved instead ({{file}}). Add it from the image button on the post screen.",
+      "popupHint": "If the post screen didn't open, open it here.",
+      "imageSaved": "Image saved ({{file}}).",
+      "saveFailed": "Couldn't save the image. Right-click (or long-press) the preview to save it.",
+      "imageCopied": "Image copied. Paste it into X or anywhere else.",
+      "imageCopyFailed": "Couldn't copy the image in this browser. Use “Save image” instead.",
+      "textCopied": "Text copied.",
+      "textCopyFailed": "Couldn't copy automatically. The text is selected — press {{keys}} to copy.",
+      "textOnlyOpened": "Opened X's post screen (without the image).",
+      "unexpected": "Something went wrong. You can still use “Save image” and the button below to post."
+    },
+    "bonus": {
+      "available": "Share to earn +{{xp}} XP (once a day)",
+      "claimedNow": "Share bonus: +{{xp}} XP earned!",
+      "claimedToday": "Today's share bonus is already claimed",
+      "monthCount": "Shares this month: {{count}}",
+      "streak": "{{days}}-day sharing streak",
+      "pill": "+{{xp}} XP"
+    },
+    "prompt": {
+      "label": "Share suggestion",
+      "title": "You unlocked the title “{{title}}” 🏅",
+      "streak": "You're on a {{days}}-day study streak 🔥",
+      "passed": "Congratulations on passing {{code}} 🎉",
+      "result": "New personal best on a practice exam: {{pct}}% 🎯",
+      "today": "You completed today's daily mission ✅",
+      "subBonus": "Share it as a card for +{{xp}} XP (once a day)",
+      "sub": "You can share it as a card",
+      "go": "Share",
+      "dismiss": "Dismiss suggestion"
+    },
+    "toast": {
+      "share": "Share as a card"
+    },
+    "personalBest": {
+      "first": "🎉 {{pct}}% on your first practice exam",
+      "improved": "🎉 New personal best ({{prev}}% → {{pct}}%)"
+    },
+    "xpAction": "Share",
     "mode": {
       "mock": "Practice Exam",
       "daily": "Daily Challenge",

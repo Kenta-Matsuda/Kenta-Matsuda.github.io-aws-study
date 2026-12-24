@@ -41,6 +41,7 @@ import {
 } from './storage.js';
 import { clearVote, getExistingVote, submitVote } from './votes.js';
 import { initLeaderboardUi } from './leaderboardUi.js';
+import { initShareUi, notifyShareMoment, openShareDialog } from './shareUi.js';
 import { encodeFeedbackImage, isFeedbackApiEnabled, MAX_FEEDBACK_IMAGES, sendFeedback } from './feedbackApi.js';
 import { quizHistoryToCsv } from './quizCsv.js';
 import { taskStatementLines, taskStatementCopyText } from './roadmapTaskStatement.js';
@@ -1143,6 +1144,8 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   // (no auto-popup). Reuses the same intent-URL builder + window.open pattern as tweetBtn.
   els.shareScoreBtn?.addEventListener('click', () => {
     if (!quizSession) return;
+    // 画像カードつきのシェアダイアログを開く。Canvas が使えない環境だけ、下のテキスト投稿に切り替える。
+    if (openShareDialog({ type: 'result', source: 'quiz_summary' })) return;
     const summary = getSessionSummary(quizSession);
     const exam = getExamById(quizSession.examId);
     trackEvent('share_click', {
@@ -2154,6 +2157,20 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   // ── Global XP leaderboard (issue #32, opt-in) ──
   initLeaderboardUi();
 
+  // ── シェアカード（X 投稿用の画像つきダイアログ。docs/issues/share-cards.md） ──
+  initShareUi({
+    getContext: () => ({
+      exam: isRealExamId(state.examId) ? getExamById(state.examId) : null,
+      session: quizSession,
+      getExamById,
+    }),
+    openModal,
+    onXpAwarded: (result) => {
+      if (result?.unlocked?.length) showMilestoneToast({ els, unlocked: result.unlocked });
+      if (isRealExamId(state.examId)) renderXpDashboard({ els, exam: getExamById(state.examId), state });
+    },
+  });
+
   // ── Dashboard: planned exam date countdown (issue #200) ──
   wireExamDateControls(els);
 
@@ -3068,6 +3085,8 @@ function wireProfileHandlers({ els, state, getExamById }) {
   });
 
   els.tweetBtn?.addEventListener('click', () => {
+    // 画像カードつきのシェアダイアログを開く。Canvas が使えない環境だけ、下のテキスト投稿に切り替える。
+    if (openShareDialog({ type: 'today', source: 'dashboard' })) return;
     const exam = getExamById(state.examId);
     const summary = getXpSummary();
     const name = getUserName() || '名無し';
@@ -3222,6 +3241,7 @@ function showMilestoneToast({ els, unlocked }) {
   const localTitle = t(`milestones.${latest.id}`) !== `milestones.${latest.id}` ? t(`milestones.${latest.id}`) : latest.title;
   els.milestoneToastText.textContent = t('milestones.toastText', { title: localTitle, xp: latest.xp });
   els.milestoneToast.classList.remove('hidden');
+  notifyShareMoment('title', { unlocked });
 
   // Launch confetti celebration!
   launchConfetti(els.confettiCanvas);
@@ -3415,6 +3435,8 @@ function handleMissionCompletions({ els, missionRes }) {
   if (Array.isArray(missionRes.completed) && missionRes.completed.length) {
     const first = missionRes.completed[0];
     showMissionToast({ els, mission: first, xpAwarded: missionRes.xpAwarded });
+    // 今日のクイズ目標（デイリーミッション）を達成したら、「今日の積み上げ」のシェアを提案する候補にする。
+    if (missionRes.completed.some((m) => m?.period === 'daily' && m?.metric === 'quiz')) notifyShareMoment('today');
   }
   renderMissionsPanel(els);
 }
@@ -3663,6 +3685,7 @@ function showStreakMilestoneToast({ els, days }) {
   if (!els.streakMilestoneToast || !els.streakMilestoneToastText) return;
   els.streakMilestoneToastText.textContent = t('dashboard.streak.milestoneToast', { days });
   els.streakMilestoneToast.classList.remove('hidden');
+  notifyShareMoment('streak', { days });
   launchConfetti(els.confettiCanvas);
   window.clearTimeout?.(els.__streakMilestoneToastTimer);
   els.__streakMilestoneToastTimer = window.setTimeout(() => {
@@ -3740,6 +3763,7 @@ function showExamPassToast({ els, exam }) {
   if (!els.examPassToast || !els.examPassToastText) return;
   els.examPassToastText.textContent = t('examDate.passToast', { exam: exam?.code || '' });
   els.examPassToast.classList.remove('hidden');
+  notifyShareMoment('passed', { exam });
   launchConfetti(els.confettiCanvas);
   window.clearTimeout?.(els.__examPassToastTimer);
   els.__examPassToastTimer = window.setTimeout(() => {
@@ -4190,7 +4214,9 @@ function renderRecentXpActionsHtml(actions) {
               ? t('xpActions.quiz')
               : reason === 'mission'
                 ? t('xpActions.mission')
-                : reason || t('xpActions.xp');
+                : reason === 'share'
+                  ? t('share.xpAction')
+                  : reason || t('xpActions.xp');
 
       let timeText = '';
       try {
@@ -6699,14 +6725,15 @@ function showQuizSummary({ els, session }) {
     if (els.scheduleReviewMsg) els.scheduleReviewMsg.classList.add('hidden');
   }
 
-  // Offer a share affordance after a strong practice (mock) exam result (issue #33).
-  // Threshold: mock mode + accuracy >= 80% (a good, shareable score). The button
-  // itself opens the X intent URL on click, never as an auto popup.
-  const SCORE_SHARE_THRESHOLD = 0.8;
+  // Offer a share affordance after a finished session (issue #33; result cards:
+  // docs/issues/share-cards.md). Any session of 5+ answers can be shared as a
+  // result card. The button opens the share dialog on click, never as an auto popup.
+  const SCORE_SHARE_MIN_ANSWERS = 5;
   if (els.quizSumShareScore) {
-    const shareable = session.mode === 'mock' && acc >= SCORE_SHARE_THRESHOLD;
+    const shareable = summary.total >= SCORE_SHARE_MIN_ANSWERS;
     els.quizSumShareScore.classList.toggle('hidden', !shareable);
   }
+  notifyShareMoment('result', { session });
 }
 
 function resetQuizUi(els) {

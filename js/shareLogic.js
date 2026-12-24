@@ -34,6 +34,8 @@ export const BEST_MIN_QUESTIONS = 20;
 export const PROMPT_IGNORE_LIMIT = 3;
 /** 提案を閉じたあとに空ける日数の上限。 */
 export const PROMPT_SNOOZE_MAX_DAYS = 30;
+/** 連続学習の節目（日数）。この日数に到達した日に、連続学習カードのシェアを提案する。 */
+export const SHARE_STREAK_MILESTONES = Object.freeze([3, 7, 14, 30, 50, 100]);
 
 // ─── 日付ヘルパー（ローカル暦日） ─────────────────────────────
 
@@ -372,6 +374,155 @@ export function computeShareStats({ studyState, quizHistory, now = new Date() } 
   return { todayKey, days, today: days[6], week };
 }
 
+// ─── カードの入力データ ──────────────────────────────────────
+
+/** 分野別の内訳をカードに載せる最小の問題数（数問のクイズでは内訳に意味が無い）。 */
+export const RESULT_DOMAIN_MIN_QUESTIONS = 10;
+
+/**
+ * クイズのセッション（js/quiz.js の createQuizSession の形）から `result` カードの入力を作る。
+ * 合格ラインの目安（passPct）は、渡されたときだけ載せる（試験設定に値が無ければ出さない）。
+ *
+ * @param {{ session?: object, exam?: { code?: string, domains?: Array<{ id: unknown, title?: string, jpTitle?: string }> }, locale?: string, passPct?: number }} input
+ * @returns {object} buildShareCardModel('result', …) / buildSharePostText('result', …) の data
+ */
+export function buildResultShareData({ session, exam, locale = 'ja', passPct } = {}) {
+  const questions = Array.isArray(session?.questions) ? session.questions : [];
+  const answers = Array.isArray(session?.answers) ? session.answers : [];
+  const total = answers.length;
+  let correct = 0;
+  const byDomain = new Map();
+
+  answers.forEach((answer, i) => {
+    const q = questions[i];
+    const ok = Boolean(q) && answer === q.correctIndex;
+    if (ok) correct += 1;
+    const id = q?.domainId;
+    if (id === undefined || id === null || id === '') return;
+    const key = String(id);
+    const entry = byDomain.get(key) || { correct: 0, total: 0 };
+    entry.total += 1;
+    if (ok) entry.correct += 1;
+    byDomain.set(key, entry);
+  });
+
+  const domains = [];
+  for (const d of Array.isArray(exam?.domains) ? exam.domains : []) {
+    const entry = byDomain.get(String(d?.id));
+    if (!entry) continue;
+    const label = locale === 'ja' ? (d.jpTitle || d.title) : (d.title || d.jpTitle);
+    if (label) domains.push({ label: String(label), correct: entry.correct, total: entry.total });
+  }
+
+  const started = num(session?.startedAt);
+  const finished = num(session?.finishedAt);
+  const pass = num(passPct);
+  const data = {
+    examCode: String(exam?.code || ''),
+    mode: session?._isDailyChallenge ? 'daily' : String(session?.mode || 'single'),
+    correct,
+    total,
+    domains: total >= RESULT_DOMAIN_MIN_QUESTIONS && domains.length >= 2 ? domains : [],
+    maxCombo: Math.max(0, Math.round(num(session?.maxCombo))),
+    xpEarned: Math.max(0, Math.round(num(session?.totalXpEarned))),
+    elapsedSec: started > 0 && finished > started ? Math.round((finished - started) / 1000) : 0,
+  };
+  if (pass > 0 && pass <= 100) data.passPct = pass;
+  return data;
+}
+
+/**
+ * 保存済みの学習記録から、結果以外のカード（today / weekly / title / streak / passed）の入力を作る。
+ * 表示用の文字列（称号名など）は呼び出し側が現在の言語で渡す。
+ *
+ * @param {{
+ *   name?: string,
+ *   exam?: { code?: string, title?: string },
+ *   xpSummary?: { totalXp?: number, remainingXp?: number, progress01?: number },
+ *   streak?: { current?: number },
+ *   stats?: ReturnType<typeof computeShareStats>,
+ *   titleLabel?: string,
+ *   nextTitleLabel?: string,
+ *   examTotals?: { answered?: number, correct?: number },
+ * }} input
+ */
+export function buildShareDataSet({
+  name = '', exam = null, xpSummary = null, streak = null, stats = null,
+  titleLabel = '', nextTitleLabel = '', examTotals = null,
+} = {}) {
+  const base = { name: String(name || ''), examCode: String(exam?.code || '') };
+  const totalXp = Math.max(0, num(xpSummary?.totalXp));
+  const streakDays = Math.max(0, Math.round(num(streak?.current)));
+  const days = Array.isArray(stats?.days) ? stats.days : [];
+  const today = stats?.today || { xp: 0, answered: 0, correct: 0 };
+  return {
+    today: {
+      ...base,
+      xpToday: num(today.xp),
+      answeredToday: num(today.answered),
+      correctToday: num(today.correct),
+      streakDays,
+      titleLabel,
+      totalXp,
+    },
+    weekly: { ...base, days },
+    title: {
+      ...base,
+      titleLabel,
+      totalXp,
+      fresh: false,
+      nextTitleLabel,
+      remainingXp: Math.max(0, num(xpSummary?.remainingXp)),
+      progress01: Math.max(0, Math.min(1, num(xpSummary?.progress01))),
+    },
+    streak: {
+      ...base,
+      days: streakDays,
+      fresh: false,
+      ...(days.length === 7 ? { activeDays: days.map((d) => num(d?.xp) > 0 || num(d?.answered) > 0) } : {}),
+    },
+    passed: {
+      ...base,
+      examTitle: String(exam?.title || ''),
+      totalXp,
+      answered: Math.max(0, num(examTotals?.answered)),
+      correct: Math.max(0, num(examTotals?.correct)),
+    },
+  };
+}
+
+/**
+ * ダイアログに並べるカード種別（タブ）を決める。
+ * today / weekly / title は常に出す。result は結果データがあるとき、streak は 2 日以上続いているとき、
+ * passed は合格を記録済みのときだけ。明示的に要求された種別は必ず含める。
+ *
+ * @param {{ requested?: string, hasResult?: boolean, streakDays?: number, passed?: boolean }} input
+ * @returns {string[]} SHARE_CARD_TYPE_IDS の順
+ */
+export function listShareCardTypes({ requested = '', hasResult = false, streakDays = 0, passed = false } = {}) {
+  const on = new Set(['today', 'weekly', 'title']);
+  if (hasResult) on.add('result');
+  if (num(streakDays) >= 2) on.add('streak');
+  if (passed) on.add('passed');
+  if (SHARE_CARD_TYPE_IDS.includes(requested) && (requested !== 'result' || hasResult)) on.add(requested);
+  return SHARE_CARD_TYPE_IDS.filter((id) => on.has(id));
+}
+
+/**
+ * 最初に開くタブ。要求された種別が基本だが、「今日」を要求されて今日の記録がまだ無いときは、
+ * 0 だらけのカードを避けて 7 日間 → 称号 の順に切り替える（「今日」タブ自体は残る）。
+ */
+export function pickInitialCardType({ requested = 'today', types = [], stats = null } = {}) {
+  const list = Array.isArray(types) && types.length ? types : ['today'];
+  const want = list.includes(requested) ? requested : list[0];
+  if (want !== 'today') return want;
+  const today = stats?.today;
+  if (today && (num(today.xp) > 0 || num(today.answered) > 0)) return 'today';
+  if (stats?.week && num(stats.week.activeDays) > 0 && list.includes('weekly')) return 'weekly';
+  if (stats && list.includes('title')) return 'title';
+  return 'today';
+}
+
 // ─── 共有方法の選択 ──────────────────────────────────────────
 
 /**
@@ -414,6 +565,7 @@ export function detectMobile({ userAgent = '', platform = '', maxTouchPoints = 0
  * @property {number} bonusCount                シェアボーナスを受け取った回数
  * @property {{ lastShownDay: string, snoozeUntilDay: string, dismissStreak: number, ignoreStreak: number }} prompt
  * @property {Record<string, number>} bestMockPct  試験ごとの模擬試験の自己ベスト（%）
+ * @property {{ days: number, day: string }} streakMoment  最後に提案した連続学習の節目と、その日
  */
 
 /** @returns {ShareState} */
@@ -429,6 +581,7 @@ export function defaultShareState() {
     bonusCount: 0,
     prompt: { lastShownDay: '', snoozeUntilDay: '', dismissStreak: 0, ignoreStreak: 0 },
     bestMockPct: {},
+    streakMoment: { days: 0, day: '' },
   };
 }
 
@@ -478,6 +631,9 @@ export function normalizeShareState(raw) {
       if (/^[a-z0-9-]{1,24}$/.test(examId) && n >= 0 && n <= 100) out.bestMockPct[examId] = n;
     }
   }
+  const streakMoment = raw.streakMoment && typeof raw.streakMoment === 'object' ? raw.streakMoment : {};
+  out.streakMoment = { days: countOf(streakMoment.days), day: dayKeyOrEmpty(streakMoment.day) };
+  if (!out.streakMoment.day) out.streakMoment.days = 0;
   return out;
 }
 
@@ -627,6 +783,25 @@ export function registerMockResult(state, { examId, pct: score, total } = {}) {
     return { state: next, personalBest: true, previousBest: previous };
   }
   return { state: next, personalBest: false, previousBest: previous };
+}
+
+/**
+ * 連続学習が節目（3 / 7 / 14 / 30 / 50 / 100 日）に届いたかを調べ、届いていれば記録する。
+ * 同じ連続記録の中で同じ節目を 2 度は提案しない（途切れてやり直した場合は、また提案する）。
+ *
+ * @param {ShareState} state
+ * @param {{ days?: number, hadActivityToday?: boolean, now?: Date }} info
+ * @returns {{ state: ShareState, reached: boolean, days: number }}
+ */
+export function checkStreakMoment(state, { days, hadActivityToday = true, now = new Date() } = {}) {
+  const next = normalizeShareState(state);
+  const n = Math.round(num(days));
+  if (!hadActivityToday || !SHARE_STREAK_MILESTONES.includes(n)) return { state: next, reached: false, days: n };
+  const today = localDayKey(now);
+  const gap = next.streakMoment.day ? dayKeyDiff(next.streakMoment.day, today) : null;
+  if (next.streakMoment.days === n && gap != null && gap >= 0 && gap < n) return { state: next, reached: false, days: n };
+  next.streakMoment = { days: n, day: today };
+  return { state: next, reached: true, days: n };
 }
 
 // ─── 永続化 ──────────────────────────────────────────────────

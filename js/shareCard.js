@@ -1464,6 +1464,8 @@ export function drawShareCard(ctx, model, assets = {}) {
 // ─── 画像の読み込みと PNG 化 ──────────────────────────────────
 
 const imageCache = new Map();
+// 読み込めなかった画像を、次に読み直すまでの間隔。
+const FAILED_IMAGE_RETRY_MS = 20000;
 
 function loadImageElement(src, timeoutMs) {
   return new Promise((resolve) => {
@@ -1520,13 +1522,23 @@ async function loadSvgImage(url, size, timeoutMs) {
 
 /**
  * 画像を 1 枚読み込む（結果は URL ごとにキャッシュ）。失敗・タイムアウト時は null。
+ * 失敗は少しの間だけ覚えておき、そのあとは読み直す（一時的な通信エラーで、ずっと画像無しにならないように）。
  * @returns {Promise<HTMLImageElement | null>}
  */
 export function loadShareImage(url, { size = 512, timeoutMs = 4000 } = {}) {
   const key = String(url);
   if (!imageCache.has(key)) {
     const task = (/\.svg(?:$|[?#])/i.test(key) ? loadSvgImage(key, size, timeoutMs) : loadImageElement(key, timeoutMs))
-      .catch(() => null);
+      .catch(() => null)
+      .then((image) => {
+        if (!image) {
+          const timer = setTimeout(() => {
+            if (imageCache.get(key) === task) imageCache.delete(key);
+          }, FAILED_IMAGE_RETRY_MS);
+          if (timer && typeof timer.unref === 'function') timer.unref();
+        }
+        return image;
+      });
     imageCache.set(key, task);
   }
   return imageCache.get(key);
@@ -1550,8 +1562,14 @@ export async function loadShareCardAssets(model, { baseUrl = import.meta.url } =
   return { mascot, icon };
 }
 
-/** カード用のキャンバスを作る。作れない環境では null。 */
+/** カード用のキャンバス（1200×675）を作る。作れない環境では null。 */
 export function createShareCanvas() {
+  if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    return canvas;
+  }
   if (typeof OffscreenCanvas === 'function') {
     try {
       return new OffscreenCanvas(W, H);
@@ -1559,27 +1577,50 @@ export function createShareCanvas() {
       // fall through
     }
   }
-  if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
-    const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
-    return canvas;
-  }
   return null;
 }
 
 /** Canvas 2D でカードを描ける環境か。 */
 export function isShareCardSupported() {
   try {
-    const canvas = createShareCanvas();
-    return Boolean(canvas && canvas.getContext('2d'));
+    if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
+      return Boolean(document.createElement('canvas').getContext('2d'));
+    }
+    return typeof OffscreenCanvas === 'function' && Boolean(new OffscreenCanvas(1, 1).getContext('2d'));
   } catch {
     return false;
   }
 }
 
-/** @returns {Promise<Blob>} */
+/** `data:image/png;base64,...` を Blob にする。PNG でなければ null。 */
+function pngDataUrlToBlob(dataUrl) {
+  const prefix = 'data:image/png;base64,';
+  if (typeof dataUrl !== 'string' || !dataUrl.startsWith(prefix)) return null;
+  const binary = atob(dataUrl.slice(prefix.length));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return new Blob([bytes], { type: 'image/png' });
+}
+
+/**
+ * キャンバスを PNG の Blob にする。
+ *
+ * <canvas> では toDataURL（同期処理）を使う。toBlob() や OffscreenCanvas の convertToBlob() は
+ * ブラウザの空き時間や GPU の処理を待つので、ページが忙しいと数秒かかることがある。
+ * シェアはボタンを押した直後に画像が要る（共有シートやクリップボードはユーザー操作の直後しか
+ * 使えない）ため、すぐ結果が返る方法を優先する。
+ *
+ * @returns {Promise<Blob>}
+ */
 export function canvasToPngBlob(canvas) {
+  if (typeof canvas.toDataURL === 'function' && typeof atob === 'function') {
+    try {
+      const blob = pngDataUrlToBlob(canvas.toDataURL('image/png'));
+      if (blob) return Promise.resolve(blob);
+    } catch (err) {
+      return Promise.reject(err);
+    }
+  }
   if (typeof canvas.convertToBlob === 'function') return canvas.convertToBlob({ type: 'image/png' });
   return new Promise((resolve, reject) => {
     if (typeof canvas.toBlob !== 'function') {
@@ -1594,6 +1635,15 @@ export function canvasToPngBlob(canvas) {
   });
 }
 
+async function paintPngBlob(model, assets, canvas) {
+  const surface = canvas || createShareCanvas();
+  // willReadFrequently: CPU 側で描くキャンバスにして、書き出すときの GPU からの読み戻し待ちを避ける。
+  const ctx = surface ? surface.getContext('2d', { willReadFrequently: true }) : null;
+  if (!ctx) throw new Error('canvas_unavailable');
+  drawShareCard(ctx, model, assets);
+  return canvasToPngBlob(surface);
+}
+
 /**
  * カードを PNG（1200×675）にする。
  * @param {object} model
@@ -1602,20 +1652,12 @@ export function canvasToPngBlob(canvas) {
  * @returns {Promise<Blob>}
  */
 export async function renderShareCardBlob(model, { assets, canvas, baseUrl } = {}) {
-  const surface = canvas || createShareCanvas();
-  const ctx = surface ? surface.getContext('2d') : null;
-  if (!ctx) throw new Error('canvas_unavailable');
   const resolved = assets || await loadShareCardAssets(model, baseUrl ? { baseUrl } : {});
-  drawShareCard(ctx, model, resolved);
   try {
-    return await canvasToPngBlob(surface);
+    return await paintPngBlob(model, resolved, canvas);
   } catch (err) {
     // 画像が原因でキャンバスを書き出せない環境では、画像無しで描き直す。
     if (!resolved.mascot && !resolved.icon) throw err;
-    const retry = createShareCanvas();
-    const retryCtx = retry ? retry.getContext('2d') : null;
-    if (!retryCtx) throw err;
-    drawShareCard(retryCtx, model, {});
-    return canvasToPngBlob(retry);
+    return paintPngBlob(model, {}, null);
   }
 }
