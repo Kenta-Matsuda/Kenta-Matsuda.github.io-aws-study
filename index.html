@@ -523,84 +523,8 @@
         .dashboard-carousel-nav:hover { background: #f3f4f6; }
         .dashboard-carousel-prev { left: 2px; }
         .dashboard-carousel-next { right: 2px; }
-        .book-promo-card {
-            background: linear-gradient(135deg, #ff9900 0%, #f59e0b 52%, #1f2937 52%, #111827 100%);
-            color: #fff;
-        }
-        .book-promo-layout {
-            display: grid;
-            grid-template-columns: 72px minmax(0, 1fr);
-            gap: 14px;
-            align-items: center;
-            height: 100%;
-        }
-        .book-promo-cover {
-            width: 100%;
-            max-width: 124px;
-            aspect-ratio: 1080 / 1500;
-            object-fit: cover;
-            border-radius: 8px;
-            transform: translateY(-2px);
-            box-shadow: 0 22px 36px rgba(0,0,0,0.42), 0 0 0 3px rgba(255,255,255,0.92), 0 0 0 6px rgba(17,24,39,0.24);
-        }
-        .book-promo-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            border-radius: 6px;
-            background: rgba(17,24,39,0.94);
-            color: #fff;
-            padding: 4px 10px;
-            font-size: 11px;
-            font-weight: 800;
-            box-shadow: 0 6px 14px rgba(0,0,0,0.18);
-        }
-        .book-promo-title {
-            font-size: 16px;
-            line-height: 1.16;
-            font-weight: 800;
-        }
-        .book-promo-title span {
-            display: block;
-            white-space: nowrap;
-        }
-        .book-promo-link {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            min-height: 40px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 800;
-            transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
-        }
-        .book-promo-link:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 8px 18px rgba(0,0,0,0.16);
-        }
-        .book-promo-amazon {
-            background: #ffad33;
-            color: #111827;
-            border: 1px solid rgba(255,255,255,0.45);
-        }
-        .book-promo-amazon:hover {
-            background: #ff9900;
-        }
-        @media (min-width: 420px) {
-            .book-promo-layout {
-                grid-template-columns: 92px minmax(0, 1fr);
-                gap: 16px;
-            }
-            .book-promo-title { font-size: 18px; }
-        }
-        @media (min-width: 640px) {
-            .book-promo-layout { grid-template-columns: 112px minmax(0, 1fr); }
-        }
         @media (min-width: 768px) {
             .dashboard-carousel-slide { min-width: 50%; }
-            .book-promo-layout { grid-template-columns: 124px minmax(0, 1fr); }
-            .book-promo-title { font-size: 20px; }
         }
 
         /* ── Quiz Timer Overtime ── */
@@ -1688,29 +1612,6 @@
                                 <div id="skillRadarLegend" class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] leading-tight"></div>
                             </div>
                         </div>
-                        <!-- Slide 6: Book Promo (last so the promotion comes after the study features, #168) -->
-                        <div class="dashboard-carousel-slide" data-carousel-slide="book-promo">
-                            <div class="book-promo-card rounded-xl border border-orange-200 p-5 md:p-6 h-full overflow-hidden">
-                                <div class="book-promo-layout">
-                                    <img src="./assets/books/aws-zenkan-kouryakubon-cover.jpg" alt="AWS認定 全冠攻略本の表紙" class="book-promo-cover" loading="lazy">
-                                    <div class="min-w-0">
-                                        <div class="book-promo-badge">
-                                            <i class="fas fa-book-open"></i> <span data-i18n="dashboard.bookPromo.onSale">On Sale</span>
-                                        </div>
-                                        <div class="book-promo-title mt-3"><span data-i18n="dashboard.bookPromo.title">AWS Certification</span><span data-i18n="dashboard.bookPromo.subtitle">Complete Guide</span></div>
-                                        <p class="mt-2 text-xs md:text-sm leading-relaxed text-orange-50/90" data-i18n="dashboard.bookPromo.description">All AWS certification know-how in one book!</p>
-                                        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                            <a href="https://amzn.asia/d/0hIOAXuc" target="_blank" rel="noopener noreferrer" class="book-promo-link book-promo-amazon" aria-label="AWS認定 全冠攻略本をAmazonで見る">
-                                                <i class="fa-brands fa-amazon"></i>
-                                            </a>
-                                            <a href="https://techbookfest.org/product/1Vy2rcDFtWJuK15ihfVwns" target="_blank" rel="noopener noreferrer" class="book-promo-link bg-green-500 text-white hover:bg-green-400" aria-label="AWS認定 全冠攻略本を技術書典で見る">
-                                                技術<br>書典
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
                     </div>
                     <div class="dashboard-carousel-dots" id="carouselDots"></div>
                 </div>
@@ -1790,6 +1691,18 @@
                         <div class="mt-1.5 text-[10px] text-emerald-600 font-bold" id="smartReviewCount"></div>
                     </div>
                 </div>
+                <!-- How to generate a practice exam: shown for "mock" when the Gemini Batch API is usable -->
+                <fieldset id="quizMockStartOptions" class="hidden mt-3 rounded-lg border border-indigo-200 bg-indigo-50 p-3">
+                    <legend class="px-1 text-xs font-bold text-gray-700" data-i18n="quiz.mockStart.title">How to generate the practice exam</legend>
+                    <label class="flex items-start gap-2 text-xs text-gray-700 cursor-pointer">
+                        <input type="radio" name="quizMockStart" value="now" checked class="mt-0.5">
+                        <span><span class="font-bold" data-i18n="quiz.mockStart.now">Start right away</span><br><span class="text-gray-500" data-i18n="quiz.mockStart.nowDesc">Starts as soon as the first question is ready; the rest is generated while you answer. Keep this tab open.</span></span>
+                    </label>
+                    <label class="flex items-start gap-2 text-xs text-gray-700 cursor-pointer mt-2">
+                        <input type="radio" name="quizMockStart" value="batch" class="mt-0.5">
+                        <span><span class="font-bold" data-i18n="quiz.mockStart.batch">Generate in the background</span><br><span class="text-gray-500" data-i18n="quiz.mockStart.batchDesc">All questions are generated with the Gemini Batch API (lower API cost). It takes several minutes to tens of minutes, continues even if you close the tab, and you are notified when it is ready.</span></span>
+                    </label>
+                </fieldset>
             </div>
             <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-xl flex justify-between gap-2">
                 <button id="quizModeSetsBtn" type="button" class="px-4 py-2 bg-white hover:bg-gray-50 text-indigo-700 border border-indigo-200 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
@@ -1827,19 +1740,6 @@
 
                 <!-- Quiz Interactive Area (hidden until quiz mode) -->
                 <div id="quizArea" class="hidden">
-                    <!-- Pre-generation overlay (for speed/mock) -->
-                    <div id="quizPregenOverlay" class="hidden">
-                        <div class="text-center py-8">
-                            <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600 mx-auto mb-4"></div>
-                            <p class="text-gray-700 font-bold text-sm mb-2" data-i18n="quiz.generating">Generating questions...</p>
-                            <p id="quizPregenStatus" class="text-gray-500 text-xs mb-4">0 / 10</p>
-                            <div class="quiz-pregen-bar max-w-xs mx-auto">
-                                <div id="quizPregenFill" class="quiz-pregen-fill" style="width: 0%"></div>
-                            </div>
-                            <p class="text-gray-400 text-xs mt-3" data-i18n="quiz.generatingSubtext">The quiz will start once all questions are generated</p>
-                        </div>
-                    </div>
-
                     <!-- Partial-generation notice (survives overlay teardown; shown when fewer questions were generated than requested) -->
                     <div id="quizPartialNotice" class="hidden mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 flex items-start gap-2">
                         <i class="fas fa-exclamation-triangle mt-0.5 flex-shrink-0"></i>
@@ -1848,9 +1748,13 @@
 
                     <!-- Timer + Progress header -->
                     <div id="quizComboBar" class="flex items-center justify-between mb-4">
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
                             <span id="quizModeLabel" class="text-xs font-bold text-gray-500 uppercase">Quiz</span>
                             <span id="quizSessionProgress" class="text-xs text-gray-400"></span>
+                            <!-- Shown while later questions are still being generated in the background -->
+                            <span id="quizGenStatus" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-bold">
+                                <i class="fas fa-circle-notch fa-spin"></i> <span id="quizGenStatusText"></span>
+                            </span>
                         </div>
                         <div class="flex items-center gap-3">
                             <div id="quizTimerDisplay" class="hidden flex items-center gap-1.5">
@@ -1870,6 +1774,21 @@
                     <div id="quizProgressBar" class="hidden mb-4">
                         <div class="quiz-progress-track">
                             <div id="quizProgressFill" class="quiz-progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Generation overlay: shown until the first question is ready, and again — in the
+                         place of the question, under the timer / progress header — whenever the learner
+                         is ahead of the generator (5 questions / speed / mock) -->
+                    <div id="quizPregenOverlay" class="hidden" role="status" aria-live="polite">
+                        <div class="text-center py-8">
+                            <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600 mx-auto mb-4"></div>
+                            <p id="quizPregenTitle" class="text-gray-700 font-bold text-sm mb-2" data-i18n="quiz.preparingFirst">Preparing the first question...</p>
+                            <p id="quizPregenStatus" class="text-gray-500 text-xs mb-4">0 / 10</p>
+                            <div class="quiz-pregen-bar max-w-xs mx-auto">
+                                <div id="quizPregenFill" class="quiz-pregen-fill" style="width: 0%"></div>
+                            </div>
+                            <p id="quizPregenSubtext" class="text-gray-400 text-xs mt-3" data-i18n="quiz.preparingFirstSubtext">You can start as soon as the first question is ready. The rest is generated while you answer.</p>
                         </div>
                     </div>
 
