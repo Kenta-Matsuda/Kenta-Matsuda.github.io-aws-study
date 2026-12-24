@@ -18,9 +18,11 @@
  *    keeps the original mining date. The only other edits are reviewer notes
  *    in `source.note` and an end-of-life annotation on the `services` entry
  *    of two decisions; they are listed in docs/issues/sap-c03-migration.md.
- * 2. Cards mined on 2026-12-25 (verifiedAt '2026-12-25') for topics SAP-C02
- *    did not have: task 1.2 (AI/ML integration) and task 2.5 (security and
- *    responsible AI controls).
+ * 2. Cards mined on 2026-12-25 (verifiedAt '2026-12-25'): six cards for topics
+ *    SAP-C02 did not have — task 1.2 (AI/ML integration) and task 2.5 (security
+ *    and responsible AI controls) — and two top-up cards for task statements
+ *    the carried-over cards covered thinly (5.3 observability, 1.5 database
+ *    selection).
  *
  * Professional level: each card carries 4–6 decision points, and many points
  * span several services / task statements so the pipeline can chain 2–3 of
@@ -2767,6 +2769,206 @@ export const CARDS_SAP_C03 = {
           ],
           services: ['Amazon Bedrock AgentCore Identity'],
           tasks: ['2.5', '2.1'],
+          level: 'professional',
+        },
+      ],
+    },
+
+    // ── top-ups for thinly covered tasks: 5.3 observability, 1.5 databases ──
+    {
+      id: 'sap-case-cloudwatch-multi-account-observability',
+      kind: 'case',
+      source: {
+        title: 'CloudWatch cross-account observability',
+        url: 'https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Unified-Cross-Account.html',
+        kind: 'docs',
+        verifiedAt: '2026-12-25',
+        note: '同じ CloudWatch のドキュメントから、Cross-account cross-Region CloudWatch console（monitoring/Cross-Account-Cross-Region.html）、Cross-account cross-Region log centralization（logs/CloudWatchLogs_Centralization.html）、Cross-account cross-Region subscriptions（logs/CrossAccountSubscriptions.html）も読んで採掘。不採用案は各ページが説明する他の機能の範囲から。リンク数などの上限値は取得日時点のページ記載値。',
+      },
+      context: 'AWS Organizations で多数のアカウントを運用しており、アプリケーションは複数のアカウント・リージョンにまたがって動いている。運用チームはアカウントを切り替えずにメトリクス・ログ・トレースを横断して調査したい。セキュリティ部門は全アカウントのログを 1 か所に集めて保持・分析したい。',
+      constraints: ['今後作成されるアカウントも自動的に監視の対象に入れたい', 'アカウントごとに共有するテレメトリの種類を選びたい', 'ログは複数のリージョンで発生する', 'セキュリティ部門は既存の分析システムでログをリアルタイムに処理している'],
+      tasks: ['5.3', '2.3'],
+      pitfalls: [
+        'CloudWatch クロスアカウントオブザーバビリティは、リージョン内で複数のアカウントにまたがるアプリケーションを監視するための機能',
+        'ソースアカウント側でモニタリングアカウント側より多くのテレメトリタイプを選ぶと、リンクの作成が失敗して何も共有されない',
+        'モニタリングアカウント兼ソースアカウントにしたアカウントは、自分自身のデータだけを送り、自分のソースアカウントのデータは中継しない',
+        'ログの集約ルールが処理するのはルール作成後に届いた新しいログデータだけで、作成前からあるログは集約されない',
+        'クロスアカウント・クロスリージョンの CloudWatch コンソールはログの横断的な可視性を提供せず、モニタリングアカウントから他のアカウント・リージョンのメトリクスにアラームを作成することもできない',
+        'リンクを作成したあと、メトリクスが新しいデータポイントを出すまで、そのメトリクス名はモニタリングアカウントのコンソールに表示されない',
+        '集約済みのロググループにはメトリクスフィルターやサブスクリプションフィルターを作成でき、@aws.account / @aws.region / @source.log で発生元のアカウント・リージョン・ロググループを絞り込める',
+      ],
+      decisions: [
+        {
+          id: 'd1',
+          question: '複数のアカウントにまたがるアプリケーションについて、リージョン内のメトリクス・ログ・トレース・Application Signals の SLO を、アカウントの境界を意識せずに検索・可視化・分析したい',
+          chosen: 'CloudWatch クロスアカウントオブザーバビリティを設定する。中央のアカウントをモニタリングアカウントにし（シンクを作成）、各ソースアカウントからシンクへリンクしてオブザーバビリティデータを共有する',
+          why: 'リンクされたどのアカウントのメトリクス、ログ、トレース、Application Signals のサービスと SLO なども、アカウントの境界なしに検索・可視化・分析できる。ログとメトリクスと Application Signals の共有に追加料金はかからず、トレースも最初のコピーは無料',
+          rejected: [
+            { option: 'クロスアカウント・クロスリージョンの CloudWatch コンソール（アカウント・リージョンのセレクターとクロスアカウントダッシュボード）', why: 'ログの横断的な可視性を提供せず、モニタリングアカウントから他のアカウント・リージョンのメトリクスへのアラーム作成もサポートしない。AWS は、リージョン内のメトリクス・ログ・トレースで最も充実した体験としてクロスアカウントオブザーバビリティを推奨している' },
+          ],
+          services: ['Amazon CloudWatch', 'AWS X-Ray', 'CloudWatch Application Signals'],
+          tasks: ['5.3'],
+          level: 'professional',
+        },
+        {
+          id: 'd2',
+          question: 'ソースアカウントをモニタリングアカウントにリンクする。今後組織に作成されるアカウントも自動的に取り込みたい',
+          chosen: 'AWS Organizations を使い、組織または組織単位（OU）のアカウントをモニタリングアカウントにリンクする',
+          why: 'Organizations を使うと、あとから組織に作成された新しいアカウントが、ソースアカウントとして自動的にクロスアカウントオブザーバビリティに取り込まれる。AWS はこの方法を推奨している',
+          rejected: [
+            { option: '個々の AWS アカウントを 1 つずつモニタリングアカウントに接続する', why: 'この方法も使える（両方の併用も可能）が、新しく作成されたアカウントは自動では取り込まれない' },
+          ],
+          services: ['Amazon CloudWatch', 'AWS Organizations'],
+          tasks: ['5.3'],
+          level: 'professional',
+        },
+        {
+          id: 'd3',
+          question: 'あるソースアカウントは、メトリクスの一部の名前空間と一部のロググループだけを共有したい。モニタリングアカウント側とソースアカウント側のテレメトリの選択をどう設定するか',
+          chosen: 'モニタリングアカウント側では受け入れるテレメトリタイプをソース側が共有したいもの以上に選び、ソースアカウント側で共有したいタイプと範囲（メトリクスは名前空間のサブセット、ログはロググループのサブセット）を選ぶ',
+          why: 'モニタリングアカウントは共有を受けられるテレメトリタイプを、ソースアカウントは共有したいテレメトリタイプを指定する。モニタリング側で選んだタイプのほうが多ければリンクは成立し、両方で選ばれたタイプだけが共有される',
+          rejected: [
+            { option: 'ソースアカウント側で、モニタリングアカウント側が選んでいないテレメトリタイプまで選ぶ', why: 'ソース側で選んだタイプのほうが多いと、リンクの作成が失敗して何も共有されない' },
+          ],
+          services: ['Amazon CloudWatch'],
+          tasks: ['5.3'],
+          level: 'professional',
+        },
+        {
+          id: 'd4',
+          question: '部門ごとのモニタリングアカウントに加えて、全社のモニタリングアカウントからも全ソースアカウントのデータを見たい',
+          chosen: '各ソースアカウントを、部門のモニタリングアカウントと全社のモニタリングアカウントの両方に直接リンクする（1 つのソースアカウントは最大 5 つのモニタリングアカウントとデータを共有できる）',
+          why: '1 つのアカウントをモニタリングアカウント兼ソースアカウントにすることはできるが、そのアカウントがリンク先のモニタリングアカウントへ送るのは自分自身のオブザーバビリティデータだけ',
+          rejected: [
+            { option: '部門のモニタリングアカウントを全社のモニタリングアカウントのソースアカウントにして、配下のデータを中継させる', why: 'モニタリングアカウント兼ソースアカウントは、自分のソースアカウントのデータを中継しない' },
+          ],
+          services: ['Amazon CloudWatch'],
+          tasks: ['5.3'],
+          level: 'professional',
+        },
+        {
+          id: 'd5',
+          question: '組織内の複数のアカウント・リージョンのログデータを、1 つのアカウントのロググループへ自動的に複製して集約し、監視・分析・コンプライアンスに使いたい。集約先のリージョンの障害にも備える',
+          chosen: 'CloudWatch Logs のデータ集約（centralization）ルールを使う。AWS Organizations と連携し、複数のアカウントとリージョンのログデータを組織内の集約先アカウントへ自動的に複製する。ルールの設定時に集約先アカウント内のバックアップリージョンを指定する',
+          why: 'クロスアカウント・クロスリージョンの集約ルールで、複数のメンバーアカウントのログを 1 つのデータリポジトリに集められる。バックアップリージョンで回復力を高められ、カスタマーマネージド KMS キーで暗号化されたロググループの扱いも制御できる。ルールは Organizations の管理アカウントまたは委任管理者が管理し、ソースにはメンバーアカウントの一覧、組織単位（OU）、組織全体を指定できる',
+          rejected: [
+            { option: 'CloudWatch クロスアカウントオブザーバビリティだけで対応する', why: 'リージョン内で複数のアカウントにまたがるアプリケーションを監視・トラブルシューティングするための機能。複数リージョンのログを集約先アカウントへ複製し、バックアップリージョンを持たせるのは集約ルールの機能' },
+            { option: '集約ルールを作れば過去のログも集約されると見込む', why: '集約ルールが処理するのはルール作成後にソースアカウントへ届いた新しいログデータだけで、作成前からあるログは集約されない' },
+          ],
+          services: ['Amazon CloudWatch Logs', 'AWS Organizations', 'AWS KMS'],
+          tasks: ['5.3', '2.3'],
+          level: 'professional',
+        },
+        {
+          id: 'd6',
+          question: '情報セキュリティ部門が、全部門の本番ログをリアルタイムのストリームとして受け取り、既存のセキュリティ分析システムでカスタム処理したい',
+          chosen: 'クロスアカウント・クロスリージョンのサブスクリプションを使う。各アカウントのロググループのログイベントを、受信側アカウントの Amazon Kinesis Data Streams や Amazon Data Firehose のストリームへ配信する',
+          why: '別のアカウントのログイベントを自分の AWS リソースで受け取り、集中管理するストリームからカスタム処理と分析ができる。Kinesis Data Streams を使えば既存のセキュリティ分析システムにデータを渡せる。ロググループと送信先（destination）は同じリージョンに置く必要があるが、送信先が指す AWS リソースは別のリージョンにあってもよい',
+          rejected: [
+            { option: 'CloudWatch Logs のデータ集約（centralization）ルールだけで対応する', why: '集約ルールはログデータを集約先アカウントの CloudWatch Logs のロググループへ複製する機能。ストリームへ配信して既存の分析システムで処理するにはサブスクリプションフィルターが必要になる' },
+            { option: 'OTLP エンドポイントへ送信するサブスクリプションフィルターをクロスアカウントで使う', why: 'OTLP エンドポイントへ送るサブスクリプションフィルターは同一アカウント内でしか使えない' },
+          ],
+          services: ['Amazon CloudWatch Logs', 'Amazon Kinesis Data Streams', 'Amazon Data Firehose'],
+          tasks: ['5.3', '2.3'],
+          level: 'professional',
+        },
+      ],
+    },
+    {
+      id: 'sap-case-database-service-selection',
+      kind: 'case',
+      source: {
+        title: 'Choosing an AWS database service (AWS Decision Guide)',
+        url: 'https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html',
+        kind: 'docs',
+        verifiedAt: '2026-12-25',
+        note: 'ページ記載の最終更新日は 2026-12-17。不採用案は同ページの各データベースエンジンの「いつ使うか / 何に最適化されているか」の表から。ガイドは Amazon Aurora DSQL や Amazon Aurora PostgreSQL Limitless Database も扱うが、SAP-C03 の対象サービス一覧に個別には載っていない（Amazon Aurora は載っている）ため、判断ポイントの正解にはしていない。',
+      },
+      context: '基幹業務、セッション管理、不正検知、大規模な分析など性質の異なるワークロードを持つ組織が、ワークロードごとに AWS のデータベースサービスを選ぶ。データモデル、アクセスパターン、レイテンシー、運用負荷の要件から判断する。',
+      constraints: ['データモデル（リレーショナル、キーバリュー、ドキュメント、グラフ、ワイドカラム、インメモリ、時系列）', 'データへのアクセス方法と、どこまでリアルタイム性が必要か', 'セルフホストかフルマネージドか、サーバーレスかプロビジョンドか', '回復力（バックアップと復元、レプリケーション、フェイルオーバー、ポイントインタイムリカバリ）、性能、セキュリティ'],
+      tasks: ['1.5'],
+      pitfalls: [
+        'このガイドが扱うのは OLTP アプリケーション向けのデータベース。大量のデータを高速に保存・分析する OLAP の要件には Amazon Redshift が案内されている',
+        '「サーバーレス」は 2 つの意味で使われる。インスタンスの用意・サイズ決め・パッチ適用が要らない「サーバーレス運用」（DynamoDB、Amazon Keyspaces など）と、クラスターやキャッシュは作成・運用するがコンピュートとストレージが自動で拡張する「サーバーレスキャパシティ」（Aurora Serverless v2 など）',
+        'Aurora Serverless v1 は 2025-03-31 に終了（end of life）している',
+        '選んだデータベースがすべての要件を完全に満たすとは限らない。通常は最適なデータベースを組み合わせて要件を満たす（ガイドの例: 商品カタログとユーザープロファイルに DocumentDB、カタログ閲覧時の低く予測可能なレイテンシーに DynamoDB、在庫と注文処理に Aurora）',
+      ],
+      decisions: [
+        {
+          id: 'd1',
+          question: 'オンプレミスのリレーショナルワークロードを移行してモダナイズする。クエリのパターンは予測しにくく、アプリケーションは PostgreSQL の拡張機能に依存している',
+          chosen: 'Amazon Aurora（PostgreSQL 互換）',
+          why: 'ガイドは、オンプレミスのリレーショナルワークロードの移行・モダナイズ、クエリパターンが予測しにくい場合、アプリケーションが PostgreSQL や MySQL の拡張機能に依存する場合に Aurora を挙げる。テーブル・行・列の構造化データと結合による複雑なクエリに最適化されており、サーバーレスキャパシティとプロビジョンドインスタンスを選べる',
+          rejected: [
+            { option: 'Amazon DynamoDB', why: 'キーで項目を検索し結合を必要としないアプリケーション（セッションストア、ショッピングカートなど）に合うキーバリュー型' },
+            { option: 'Amazon Aurora DSQL', why: '特定の PostgreSQL の拡張機能や機能を必要としない新しいリレーショナルアプリケーションに合う。pgvector や PostGIS などの拡張機能、手続き型言語、トリガーに依存する場合や、既存の PostgreSQL データベースからの移行には Aurora PostgreSQL が合う' },
+          ],
+          services: ['Amazon Aurora'],
+          tasks: ['1.5', '4.1'],
+          level: 'professional',
+        },
+        {
+          id: 'd2',
+          question: 'ショッピングカートのように、キーで項目を検索し結合を必要としないワークロード。数百万の同時ユーザーと毎秒数百万リクエストまで拡張したい。キャパシティの計画もしたくない',
+          chosen: 'Amazon DynamoDB（オンデマンドキャパシティモード）',
+          why: 'キーバリュー型のデータベースは大量のデータと毎秒数百万リクエストのレートまで拡張でき、分散処理とストレージで数百万の同時ユーザーに対応できる。DynamoDB はサーバーレスのフルマネージドな NoSQL データベースで、あらゆる規模で 1 桁ミリ秒のパフォーマンスを提供するよう最適化されている。オンデマンドキャパシティモードはキャパシティの計画が要らない',
+          rejected: [
+            { option: 'Amazon Aurora', why: '結合による複雑なクエリを伴う構造化データに最適化されたリレーショナルデータベース。キーで検索し結合が不要なアプリケーションに合うとガイドが挙げるのは DynamoDB' },
+            { option: 'Amazon DynamoDB のプロビジョンドキャパシティモード', why: 'スループットを指定する、予測可能なワークロード向けのモード。キャパシティの計画をしたくないという要件に合わない' },
+            { option: 'Amazon DocumentDB', why: 'JSON に似たドキュメントを、フィールドを横断する豊富なクエリで扱いたい場合のドキュメントデータベース' },
+          ],
+          services: ['Amazon DynamoDB'],
+          tasks: ['1.5', '3.4'],
+          level: 'professional',
+        },
+        {
+          id: 'd3',
+          question: '既存のデータベースはそのまま使いながら、読み取りのレスポンスタイムを 1 桁ミリ秒ではなくマイクロ秒の単位にしたい',
+          chosen: 'データベースと併用するインメモリのキャッシュ層として Amazon ElastiCache を使う',
+          why: 'ガイドは、マイクロ秒単位の極めて高い読み取り性能が必要な場合に、データベースと併用する ElastiCache などのインメモリキャッシュを検討するよう勧めている。ElastiCache はキャッシュとしてマイクロ秒の読み取りとサブミリ秒の書き込みを提供する',
+          rejected: [
+            { option: 'Amazon MemoryDB', why: '耐久性のある永続的なインメモリデータベース。ガイドは、複数のリージョンでアクティブ/アクティブの書き込みを受け付けるインメモリのプライマリデータベースが必要な場合の選択肢としている。既存のデータベースと併用するキャッシュ層としてガイドが挙げるのは ElastiCache' },
+          ],
+          services: ['Amazon ElastiCache'],
+          tasks: ['1.5'],
+          level: 'professional',
+        },
+        {
+          id: 'd4',
+          question: 'ソーシャルネットワーク、不正検知、レコメンデーションエンジンのように、オブジェクト間の複雑なネットワークをモデル化して関係をたどる',
+          chosen: 'Amazon Neptune',
+          why: '多数の関係をたどって評価し、最小限のレイテンシーでパターンを特定することに最適化されたグラフデータベース',
+          rejected: [
+            { option: 'Amazon DocumentDB', why: '多層の属性を持つ半構造化データをドキュメントとして保存することに最適化されたドキュメントデータベース' },
+            { option: 'Amazon Keyspaces (for Apache Cassandra)', why: '大量の読み書きと高スループット、低レイテンシー、線形のスケーラビリティに最適化されたワイドカラム型。オンプレミスの Cassandra ワークロードの移行などに使う' },
+          ],
+          services: ['Amazon Neptune'],
+          tasks: ['1.5'],
+          level: 'professional',
+        },
+        {
+          id: 'd5',
+          question: '大量のデータを高速かつ効率的に保存・分析したい（OLAP の要件）',
+          chosen: 'Amazon Redshift',
+          why: '大規模な分析ワークロードを処理するよう設計された、フルマネージドのクラウドデータウェアハウスサービス',
+          rejected: [
+            { option: 'Amazon Aurora や Amazon DynamoDB などの OLTP 向けデータベースで分析も行う', why: 'ガイドが扱うデータベースは OLTP アプリケーション向けで、OLAP の要件には Amazon Redshift を案内している' },
+          ],
+          services: ['Amazon Redshift'],
+          tasks: ['1.5'],
+          level: 'professional',
+        },
+        {
+          id: 'd6',
+          question: '使用量の変動が非常に大きいリレーショナルワークロード（短時間の高負荷のあとに、長い低負荷や無負荷の時間が続く）。MySQL / PostgreSQL 互換のまま、容量を需要に自動で追従させたい',
+          chosen: 'Amazon Aurora Serverless v2',
+          why: 'ガイドは Aurora Serverless v2 を、変動の大きいワークロードに適すると説明している。クラスターは作成・運用するが、コンピュートとストレージがワークロードの需要に合わせて自動で拡張する（サーバーレスキャパシティ）',
+          rejected: [
+            { option: 'Amazon Aurora Serverless v1', why: '2025-03-31 に終了（end of life）している' },
+            { option: 'Amazon DynamoDB（オンデマンドキャパシティモード）', why: 'キャパシティの計画は要らないが、キーバリュー型のデータベースで、MySQL / PostgreSQL 互換のリレーショナルデータベースではない' },
+          ],
+          services: ['Amazon Aurora'],
+          tasks: ['1.5', '3.4'],
           level: 'professional',
         },
       ],
