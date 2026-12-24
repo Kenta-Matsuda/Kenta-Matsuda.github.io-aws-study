@@ -348,6 +348,19 @@
       "Keep going, you'll get there."
     ]
   },
+  "mascot": {
+    "name": "Navimaru",
+    "alt": "Navimaru, the Study Navigator mascot",
+    "intro": "Navimaru: a daruma good-luck charm whose belly compass guides you to a pass.",
+    "mood": {
+      "idle": "Navimaru",
+      "happy": "Navimaru looking happy",
+      "cheer": "Navimaru celebrating",
+      "think": "Navimaru thinking",
+      "sleepy": "Navimaru looking sleepy",
+      "wave": "Navimaru waving"
+    }
+  },
   "days": {
     "mon": "Mon",
     "tue": "Tue",

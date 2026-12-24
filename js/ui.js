@@ -1,6 +1,7 @@
 import { callAi, callAiStream, submitAiBatch, resumeAiBatch, getActiveProvider, getActiveProviderLabel, isAiBatchEligible, markAiBatchUnavailable } from './ai.js';
 import { EXAM_ID_TO_HASH, EXAM_CATEGORIES } from './exams.js';
 import { trackEvent } from './analytics.js';
+import { hydrateMascots, renderMascot, mascotMoodForEmoji } from './mascot.js';
 import { COMMON_STEPS, COMMON_STEP_TITLES } from './data/common-steps.js';
 import { applyResourceGroupDefaults } from './data/common-defaults.js';
 import {
@@ -268,6 +269,9 @@ function feedbackLocalDayString(d = new Date()) {
 
 export function initApp({ exams, getExamById, defaultExamId }) {
   const els = getElements();
+
+  // Brand mascot (ナビ丸): fill the static [data-mascot] placeholders (toasts, XP walker).
+  hydrateMascots(document);
 
   /**
    * True only when `examId` maps to a real exam in the exams catalog. Guards
@@ -2826,7 +2830,7 @@ function getElements() {
 
     // Daily Highlight (narrative)
     dailyHighlight: document.getElementById('dailyHighlight'),
-    highlightEmoji: document.getElementById('highlightEmoji'),
+    highlightMascot: document.getElementById('highlightMascot'),
     highlightText: document.getElementById('highlightText'),
     confettiCanvas: document.getElementById('confettiCanvas'),
 
@@ -3979,7 +3983,8 @@ function renderDailyHighlight({ els, exam, state }) {
 
   if (highlight) {
     els.dailyHighlight.classList.remove('hidden');
-    if (els.highlightEmoji) els.highlightEmoji.textContent = highlight.emoji;
+    // The mascot's expression follows the kind of highlight (the emoji is kept as the mood key).
+    renderMascot(els.highlightMascot, mascotMoodForEmoji(highlight.emoji), { animate: true });
     if (els.highlightText) els.highlightText.textContent = highlight.text;
   }
 }

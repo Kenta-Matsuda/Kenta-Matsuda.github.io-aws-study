@@ -31,7 +31,8 @@
     <link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
     <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
 
@@ -53,7 +54,7 @@
     <meta property="og:url" content="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/">
     <meta property="og:title" content="AWS Study Navigator | AWS認定 合格ナビゲーター">
     <meta property="og:description" content="AWS認定全13資格の学習をXPと称号で効率的に進める無料学習ナビゲーター。AI搭載クイズで合格を目指そう。">
-    <meta property="og:image" content="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/assets/og/solution_architect.png">
+    <meta property="og:image" content="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/assets/og/default.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
 
@@ -61,7 +62,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="AWS Study Navigator | AWS認定 合格ナビゲーター">
     <meta name="twitter:description" content="AWS認定全13資格の学習をXPと称号で効率的に進める無料学習ナビゲーター。AI搭載クイズで合格を目指そう。">
-    <meta name="twitter:image" content="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/assets/og/solution_architect.png">
+    <meta name="twitter:image" content="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/assets/og/default.png">
 
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json">
@@ -86,7 +87,7 @@
       },
       "inLanguage": ["ja", "en"],
       "keywords": "AWS認定, AWS資格, クラウドプラクティショナー, ソリューションアーキテクト, AWS学習, AWS試験対策, AWS certification, AWS study",
-      "image": "https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/assets/og/solution_architect.png"
+      "image": "https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/assets/og/default.png"
     }
     </script>
     <script type="application/ld+json">
@@ -618,7 +619,7 @@
         /* ── RPG-style XP Bar (dashboard title slide) ── */
         .xp-rpg-wrap {
             position: relative;
-            padding-top: 20px; /* room for the walker standing on the bar */
+            padding-top: 30px; /* room for the mascot sitting on the bar */
         }
         .xp-rpg-track {
             position: relative;
@@ -670,89 +671,32 @@
             transition: left 0.6s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: left;
             pointer-events: none;
+            z-index: 1; /* sits in front of the bar */
         }
-        .xp-walker__svg {
+        /* the walker is the brand mascot (ナビ丸, js/mascot.js); it rocks like a roly-poly on top of the bar */
+        .xp-walker .xp-walker__mascot {
             display: block;
-            overflow: visible;
+            margin-top: -3px;
             filter: drop-shadow(0 2px 3px rgba(35, 47, 62, 0.35));
         }
-        /* the whole character gently bobs while walking */
-        .xp-walker__body {
-            transform-box: fill-box;
-            transform-origin: 50% 100%;
-            animation: xpWalkBob 0.72s ease-in-out infinite;
+        .xp-walker .mascot--animate .mascot-figure {
+            animation: xpWalkRoll 1.1s ease-in-out infinite;
         }
-        .xp-walker__shadow {
-            fill: rgba(35, 47, 62, 0.22);
-            transform-box: fill-box;
-            transform-origin: 50% 50%;
-            animation: xpWalkShadow 0.72s ease-in-out infinite;
+        .xp-walker .mascot-shadow {
+            display: none;
         }
-        .xp-walker__torso { fill: #ea580c; }
-        .xp-walker__pack { fill: #232f3e; }
-        .xp-walker__head { fill: #f8d9b0; }
-        .xp-walker__cap { fill: #f59e0b; }
-        .xp-walker__leg,
-        .xp-walker__arm {
-            fill: none;
-            stroke: #232f3e;
-            stroke-width: 3;
-        }
-        /* legs and arm swing in step with the bob */
-        .xp-walker__leg--front {
-            transform-box: fill-box;
-            transform-origin: 0% 0%;
-            animation: xpWalkLegFront 0.72s ease-in-out infinite;
-        }
-        .xp-walker__leg--back {
-            transform-box: fill-box;
-            transform-origin: 100% 0%;
-            animation: xpWalkLegBack 0.72s ease-in-out infinite;
-        }
-        .xp-walker__arm {
-            transform-box: fill-box;
-            transform-origin: 0% 0%;
-            animation: xpWalkArm 0.72s ease-in-out infinite;
-        }
-        @keyframes xpWalkBob {
-            0%, 100% { transform: translateY(0) rotate(0deg); }
-            25% { transform: translateY(-1.6px) rotate(-2deg); }
-            50% { transform: translateY(0) rotate(0deg); }
-            75% { transform: translateY(-1.6px) rotate(2deg); }
-        }
-        @keyframes xpWalkLegFront {
-            0%, 100% { transform: rotate(22deg); }
-            50% { transform: rotate(-22deg); }
-        }
-        @keyframes xpWalkLegBack {
-            0%, 100% { transform: rotate(-22deg); }
-            50% { transform: rotate(22deg); }
-        }
-        @keyframes xpWalkArm {
-            0%, 100% { transform: rotate(-18deg); }
-            50% { transform: rotate(18deg); }
-        }
-        @keyframes xpWalkShadow {
-            0%, 100% { transform: scaleX(1); opacity: 0.55; }
-            50% { transform: scaleX(0.82); opacity: 0.35; }
+        @keyframes xpWalkRoll {
+            0%, 100% { transform: rotate(-7deg); }
+            50% { transform: rotate(7deg); }
         }
         @media (prefers-reduced-motion: reduce) {
             .xp-rpg-fill::after { animation: none; }
-            .xp-walker,
-            .xp-walker__body,
-            .xp-walker__shadow,
-            .xp-walker__leg--front,
-            .xp-walker__leg--back,
-            .xp-walker__arm { animation: none; }
+            .xp-walker .mascot--animate .mascot-figure { animation: none; }
         }
         /* dark mode: keep the character readable against the dark track */
-        html.dark .xp-walker__svg {
+        html.dark .xp-walker__mascot {
             filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
         }
-        html.dark .xp-walker__pack,
-        html.dark .xp-walker__leg,
-        html.dark .xp-walker__arm { stroke: #10151d; }
-        html.dark .xp-walker__pack { fill: #10151d; }
         html.dark .xp-rpg-track {
             background: #333333;
             border-color: rgba(255, 255, 255, 0.08);
@@ -1230,6 +1174,7 @@
         }
     </style>
     <link rel="stylesheet" href="./assets/a11y.css">
+    <link rel="stylesheet" href="./assets/mascot.css">
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -1292,7 +1237,7 @@
                     <button id="sidebarToggleBtn" type="button" class="bg-gray-700 bg-opacity-50 hover:bg-gray-600 rounded-lg p-2 transition" aria-label="Toggle sidebar">
                         <i class="fas fa-bars text-lg"></i>
                     </button>
-                    <img src="./assets/icon.svg" alt="" width="36" height="36" class="hidden sm:block w-9 h-9 rounded-lg flex-shrink-0" aria-hidden="true">
+                    <img id="brandMark" src="./assets/favicon.svg" alt="" width="40" height="40" class="brand-mark hidden sm:block" aria-hidden="true">
                     <div>
                         <h1 id="siteTitle" class="text-xl md:text-2xl font-bold tracking-tight">AWS Study Navigator</h1>
                         <p id="siteSubtitle" class="text-gray-300 mt-1 text-xs md:text-sm" data-i18n="header.subtitle">
@@ -1449,7 +1394,7 @@
                 <!-- Daily Highlight (物語化パネル) -->
                 <div id="dailyHighlight" class="hidden mt-5 rounded-xl border border-indigo-100 bg-gradient-to-r from-indigo-50 to-purple-50 p-4">
                     <div class="flex items-start gap-3">
-                        <div class="flex-shrink-0 text-2xl" id="highlightEmoji">✨</div>
+                        <div id="highlightMascot" class="mascot-slot mascot-slot--highlight" data-mascot="idle" data-mascot-animate="true" data-i18n-title="mascot.intro"></div>
                         <div class="min-w-0 flex-1">
                             <div class="text-xs font-bold text-indigo-600 uppercase tracking-wide mb-1" data-i18n="dashboard.dailyHighlight">Today's Highlight</div>
                             <p id="highlightText" class="text-sm text-gray-800 font-medium leading-relaxed">-</p>
@@ -1575,25 +1520,7 @@
                                 </div>
                                 <div class="mt-5 xp-rpg-wrap">
                                     <div id="xpWalker" class="xp-walker" aria-hidden="true" style="left: 0%">
-                                        <svg class="xp-walker__svg" viewBox="0 0 32 40" width="26" height="32" role="presentation" focusable="false" aria-hidden="true">
-                                            <ellipse class="xp-walker__shadow" cx="16" cy="37" rx="9" ry="2.4"/>
-                                            <g class="xp-walker__body">
-                                                <!-- back leg -->
-                                                <path class="xp-walker__leg xp-walker__leg--back" d="M15 26 l-4 8" stroke-linecap="round"/>
-                                                <!-- front leg -->
-                                                <path class="xp-walker__leg xp-walker__leg--front" d="M17 26 l4 7" stroke-linecap="round"/>
-                                                <!-- torso / tunic -->
-                                                <path class="xp-walker__torso" d="M11 15 q5 -3 10 0 l-1.5 12 h-7 z"/>
-                                                <!-- backpack -->
-                                                <rect class="xp-walker__pack" x="9.5" y="15.5" width="4.5" height="8" rx="1.6"/>
-                                                <!-- swinging arm -->
-                                                <path class="xp-walker__arm" d="M19 17 l4 6" stroke-linecap="round"/>
-                                                <!-- head -->
-                                                <circle class="xp-walker__head" cx="16" cy="9.5" r="5"/>
-                                                <!-- explorer cap brim -->
-                                                <path class="xp-walker__cap" d="M10.5 8 q5.5 -6 11 0 z"/>
-                                            </g>
-                                        </svg>
+                                        <span class="mascot-slot xp-walker__mascot" data-mascot="happy" data-mascot-size="40" data-mascot-animate="true"></span>
                                     </div>
                                     <div class="xp-rpg-track h-4 rounded-full overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                                         <div id="xpProgressBar" class="xp-rpg-fill h-4 rounded-full" style="width: 0%"></div>
@@ -2287,8 +2214,9 @@
     <div id="milestoneToast" class="hidden fixed top-4 right-4 z-[1100] max-w-sm" role="status" aria-live="polite" aria-atomic="true">
         <div class="bg-white border border-orange-200 shadow-lg rounded-xl p-4">
             <div class="flex items-start gap-3">
-                <div class="w-9 h-9 rounded-full bg-orange-100 text-orange-700 flex items-center justify-center flex-shrink-0">
-                    <i class="fas fa-trophy"></i>
+                <div class="mascot-toast" aria-hidden="true">
+                    <span class="mascot-slot" data-mascot="cheer" data-mascot-size="52" data-mascot-animate="true"></span>
+                    <span class="mascot-toast__badge bg-orange-100 text-orange-700"><i class="fas fa-trophy"></i></span>
                 </div>
                 <div class="flex-1">
                     <div class="text-sm font-bold text-gray-900" data-i18n="milestones.unlocked">Title Unlocked!</div>
@@ -2329,8 +2257,9 @@
     <div id="streakMilestoneToast" class="hidden fixed top-24 right-4 z-[1100] max-w-sm" role="status" aria-live="polite" aria-atomic="true">
         <div class="bg-white border border-orange-200 shadow-lg rounded-xl p-4">
             <div class="flex items-start gap-3">
-                <div class="w-9 h-9 rounded-full bg-orange-100 text-orange-700 flex items-center justify-center flex-shrink-0">
-                    <i class="fas fa-fire"></i>
+                <div class="mascot-toast" aria-hidden="true">
+                    <span class="mascot-slot" data-mascot="cheer" data-mascot-size="52" data-mascot-animate="true"></span>
+                    <span class="mascot-toast__badge bg-orange-100 text-orange-700"><i class="fas fa-fire"></i></span>
                 </div>
                 <div class="flex-1">
                     <div class="text-sm font-bold text-gray-900" data-i18n="dashboard.streak.milestoneToastTitle">Streak Milestone!</div>
@@ -2347,8 +2276,9 @@
     <div id="missionToast" class="hidden fixed top-44 right-4 z-[1100] max-w-sm" role="status" aria-live="polite" aria-atomic="true">
         <div class="bg-white border border-indigo-200 shadow-lg rounded-xl p-4">
             <div class="flex items-start gap-3">
-                <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center flex-shrink-0">
-                    <i class="fas fa-flag-checkered"></i>
+                <div class="mascot-toast" aria-hidden="true">
+                    <span class="mascot-slot" data-mascot="happy" data-mascot-size="52" data-mascot-animate="true"></span>
+                    <span class="mascot-toast__badge bg-indigo-100 text-indigo-700"><i class="fas fa-flag-checkered"></i></span>
                 </div>
                 <div class="flex-1">
                     <div class="text-sm font-bold text-gray-900" data-i18n="dashboard.missions.toastTitle">Mission Complete!</div>
