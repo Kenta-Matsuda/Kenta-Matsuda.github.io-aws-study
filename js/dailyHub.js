@@ -1213,6 +1213,8 @@ function shareWeek() {
     correct: summary.correct,
     accuracy: summary.accuracy,
     activeDays: summary.activeDays,
+    // シェアカード（js/shareCard.js の weekly）は日別の配列から描く。同じ週の数字になるように渡す。
+    days: Array.isArray(summary.days) ? summary.days.map((d) => ({ ...d })) : undefined,
   });
 }
 

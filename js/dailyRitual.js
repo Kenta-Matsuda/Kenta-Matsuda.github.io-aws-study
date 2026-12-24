@@ -890,11 +890,12 @@ export function claimComebackBonus(state, today) {
  *
  * @param {{ weekStart: string, log?: object, answers?: Array<{ day: string, isCorrect: boolean }> }} input
  *   answers = クイズ履歴（回答日のローカル暦日と正誤）。
- * @returns {{ weekStart: string, weekEnd: string, weekKey: string, xp: number, activeDays: number, questions: number, correct: number, accuracy: ?number, hasData: boolean }}
+ * @returns {{ weekStart: string, weekEnd: string, weekKey: string, xp: number, activeDays: number, questions: number, correct: number, accuracy: ?number, hasData: boolean, days: Array<{ date: string, xp: number, answered: number, correct: number }> }}
+ *   days = 月曜 → 日曜の 7 日分。合計は xp / questions / correct と一致する（シェアカードがそのまま使う）。
  */
 export function summarizeWeek({ weekStart, log, answers } = {}) {
   const start = isoWeekStart(weekStart);
-  const empty = { weekStart: start, weekEnd: start ? addDays(start, 6) : '', weekKey: isoWeekKey(start), xp: 0, activeDays: 0, questions: 0, correct: 0, accuracy: null, hasData: false };
+  const empty = { weekStart: start, weekEnd: start ? addDays(start, 6) : '', weekKey: isoWeekKey(start), xp: 0, activeDays: 0, questions: 0, correct: 0, accuracy: null, hasData: false, days: [] };
   if (!start) return empty;
 
   const safeLog = isPlainObject(log) ? log : {};
@@ -903,11 +904,13 @@ export function summarizeWeek({ weekStart, log, answers } = {}) {
 
   let xp = 0;
   const studied = new Set();
+  const perDay = new Map([...days].map((day) => [day, { date: day, xp: 0, answered: 0, correct: 0 }]));
   for (const day of days) {
     const entry = safeLog[day];
     if (!isPlainObject(entry)) continue;
     const dayXp = Math.max(0, toInt(entry.xp));
     xp += dayXp;
+    perDay.get(day).xp = dayXp;
     if (dayXp - Math.max(0, toInt(entry.bonus)) > 0) studied.add(day);
   }
 
@@ -918,6 +921,9 @@ export function summarizeWeek({ weekStart, log, answers } = {}) {
     questions += 1;
     if (a.isCorrect) correct += 1;
     studied.add(a.day);
+    const row = perDay.get(a.day);
+    row.answered += 1;
+    if (a.isCorrect) row.correct += 1;
   }
 
   return {
@@ -928,6 +934,7 @@ export function summarizeWeek({ weekStart, log, answers } = {}) {
     correct,
     accuracy: questions > 0 ? correct / questions : null,
     hasData: xp > 0 || questions > 0,
+    days: [...perDay.values()],
   };
 }
 
