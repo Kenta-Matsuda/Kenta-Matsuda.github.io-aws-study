@@ -119,8 +119,9 @@ test.describe('architecture dojo: scenario data and engine', () => {
           expect(link.url.ja).toMatch(/^https:\/\/docs\.aws\.amazon\.com\/ja_jp\//);
         }
         // Cost is a relative index: no currency anywhere in the scenario text.
+        // 「ドル」 inside another katakana word (アイドル = idle) is not a currency.
         for (const { path, text } of texts) {
-          expect(`${text.ja} ${text.en}`, path).not.toMatch(/[$¥]|USD|ドル|円\b/);
+          expect(`${text.ja} ${text.en}`, path).not.toMatch(/[$¥]|USD|(?<![ァ-ヶー])ドル|円\b/);
         }
       });
     });
