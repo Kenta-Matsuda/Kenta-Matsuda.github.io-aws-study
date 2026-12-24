@@ -6,6 +6,7 @@
 
 実装済み / 対応方針が確定した issue の解説を置きます。ユーザー向けの挙動を変える実装は、既存スタイルに合わせた解説をここに追加します。
 
+- [アーキテクチャ道場（APIキー不要の設計シミュレーション）](issues/architecture-dojo.md)
 - [UI構造の全面リファクタリング](issues/ui-restructure.md)
 - [試験作成/更新用エージェントの作成と最適化 (#69)](issues/exam-content-maintainer-agent.md)
 - [フィードバックのハードルを下げる (#100 / #101)](issues/feedback-nudge-and-account-free.md)
@@ -41,6 +42,11 @@
 - [SAP-C03 への移行（Solutions Architect - Professional の試験データ・カード・移行マップ）](issues/sap-c03-migration.md)
 - [DVA-C02 から DVA-C03 への移行: 試験データ・カード・タスク対応表（2026-12）](issues/dva-c03-migration.md)
 - [MLA-C02 の教材を追加（MLA-C01 と併載）](issues/mla-c02-migration.md)
+- [ブランドの刷新: マスコット「ナビ丸」・アプリアイコン・OG 画像](issues/brand-mascot.md)
+- [ケースで学ぶ: カードをそのまま読んで解ける学習コンテンツにする（APIキー不要）](issues/case-lessons.md)
+- [画像つきで X にシェアできる「シェアカード」](issues/share-cards.md)
+- [デイリーハブ: 毎日 2〜3 分で終わる「今日」のエリアと、初回の名前入力の廃止](issues/daily-hub.md)
+- [フィードバックを増やす仕組み（ワンタップ評価・問題の報告・機能投票・改善のお知らせ）](issues/feedback-pulse.md)
 
 ## 成長・配布（docs/growth/）
 
@@ -88,3 +94,4 @@ AWS 操作など、人間しか実施できない**未対応（要対応）**の
 - [AWS 公式ドキュメントが対応する全言語へのサイト対応（多言語化）](action-required/issue-197-multilanguage-support.md) — 🔴 未対応（要対応） / 関連: #197 ※ AWS 操作は不要。対象言語の確定・翻訳ソース / 品質基準・コンテンツ翻訳の保守体制はプロダクト判断（要人間）
 - [推奨リソースに基づく模擬試験の生成（エージェント型パイプラインの検討）](action-required/issue-225-resource-grounded-exam-generation.md) — 🔴 未対応（要対応） / 関連: #225 ※ 現状監査と段階導入案。Step A/B はコスト・外部依存なしでエージェント対応可
 - [試験バージョンと学習コンテンツの鮮度管理](action-required/exam-content-freshness.md) — 🔴 未対応（要対応） / 関連: #273 ※ SAP-C03 / DVA-C03 / MLA-C02 / ANS-C01 の公式情報確認と移行 SLA
+- [フィードバック・パルス専用の受け口（バックエンド）](action-required/feedback-pulse-backend.md) — 🔴 未対応（要対応） / 関連: #167 #162 ※ 機能はデプロイ済みの `/votes` `/feedback` だけで動作。報告の 300 文字制限などを解消する任意の拡張案

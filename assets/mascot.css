@@ -1,0 +1,208 @@
+/*
+ * assets/mascot.css — ブランドマスコット「ナビ丸」の表示とアニメーション。
+ *
+ * js/mascot.js の renderMascot() / hydrateMascots() がインライン展開した SVG
+ * （<svg class="mascot mascot--<mood> [mascot--animate]">）に適用する。
+ * アートの色は SVG 側の属性で決まるので、ライト / ダークどちらの背景でもそのまま読める
+ * （紺の体には明るい縁取りを入れてある）。ここでは配置と動きだけを扱う。
+ *
+ * 動きは `.mascot--animate` が付いたときだけ。prefers-reduced-motion では止める。
+ * 座標は SVG のユーザー単位（viewBox 0 0 240 240）。だるまの底は (120, 214)。
+ */
+
+.mascot {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+/* [data-mascot] のプレースホルダー。サイズ指定なしで描画した SVG は枠いっぱいに広がる。 */
+.mascot-slot {
+  display: inline-block;
+  flex: none;
+  line-height: 0;
+}
+.mascot-slot > .mascot:not([width]) {
+  width: 100%;
+  height: 100%;
+}
+
+/* ── ヘッダーのブランドマーク ──
+   display は指定しない（HTML 側の `hidden sm:block` が 640px 未満で隠すため）。 */
+.brand-mark {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+/* ── 「今日のハイライト」のナビ丸 ── */
+.mascot-slot--highlight {
+  width: 60px;
+  height: 60px;
+  margin: -6px 0 -8px -4px;
+}
+@media (min-width: 640px) {
+  .mascot-slot--highlight {
+    width: 72px;
+    height: 72px;
+    margin: -8px 0 -10px -4px;
+  }
+}
+
+/* ── トースト（称号解放 / 連続学習 / ミッション達成）のナビ丸 ── */
+.mascot-toast {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  margin: -6px -2px -6px -6px;
+}
+.mascot-toast__badge {
+  position: absolute;
+  right: -3px;
+  bottom: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+  font-size: 10px;
+  line-height: 1;
+}
+html.dark .mascot-toast__badge {
+  border-color: #252526;
+}
+
+/* ── アニメーション ── */
+
+/* だるまらしく、底を支点にゆっくり揺れる（起き上がり小法師） */
+.mascot--animate .mascot-figure {
+  transform-box: view-box;
+  transform-origin: 120px 214px;
+  animation: mascot-sway 4.8s ease-in-out infinite;
+}
+.mascot--animate .mascot-shadow {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: mascot-shadow 4.8s ease-in-out infinite;
+}
+/* まばたき（目を開けているムードだけ） */
+.mascot--animate.mascot--idle .mascot-eyes,
+.mascot--animate.mascot--wave .mascot-eyes,
+.mascot--animate.mascot--think .mascot-eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: mascot-blink 5.6s ease-in-out infinite;
+}
+
+/* cheer: 小さく跳ねて、きらめきが瞬く */
+.mascot--animate.mascot--cheer .mascot-figure {
+  animation: mascot-hop 1.3s cubic-bezier(0.3, 0, 0.3, 1) infinite;
+}
+.mascot--animate.mascot--cheer .mascot-shadow {
+  animation: mascot-shadow-hop 1.3s cubic-bezier(0.3, 0, 0.3, 1) infinite;
+}
+.mascot--animate.mascot--cheer .mascot-fx > * {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: mascot-twinkle 1.6s ease-in-out infinite;
+}
+.mascot--animate.mascot--cheer .mascot-fx > :nth-child(2) { animation-delay: -0.4s; }
+.mascot--animate.mascot--cheer .mascot-fx > :nth-child(3) { animation-delay: -0.8s; }
+.mascot--animate.mascot--cheer .mascot-fx > :nth-child(4) { animation-delay: -1.2s; }
+
+/* happy: 少し速めにご機嫌で揺れる */
+.mascot--animate.mascot--happy .mascot-figure {
+  animation-duration: 2.4s;
+}
+.mascot--animate.mascot--happy .mascot-shadow {
+  animation-duration: 2.4s;
+}
+
+/* wave: 肩（体の右上の縁）を支点に手を振る */
+.mascot--animate.mascot--wave .mascot-arm--r {
+  transform-box: view-box;
+  transform-origin: 186px 112px;
+  animation: mascot-wave 0.9s ease-in-out infinite;
+}
+.mascot--animate.mascot--wave .mascot-fx {
+  animation: mascot-pulse 0.9s ease-in-out infinite;
+}
+
+/* think: 考え中の点が順に灯る */
+.mascot--animate.mascot--think .mascot-fx > * {
+  animation: mascot-pulse 1.8s ease-in-out infinite;
+}
+.mascot--animate.mascot--think .mascot-fx > :nth-child(2) { animation-delay: 0.25s; }
+.mascot--animate.mascot--think .mascot-fx > :nth-child(3) { animation-delay: 0.5s; }
+
+/* sleepy: こっくりこっくり。Z が順に浮かぶ */
+.mascot--animate.mascot--sleepy .mascot-figure {
+  animation: mascot-nod 5.2s ease-in-out infinite;
+}
+.mascot--animate.mascot--sleepy .mascot-shadow {
+  animation: none;
+}
+.mascot--animate.mascot--sleepy .mascot-fx > * {
+  animation: mascot-zzz 3.6s ease-in-out infinite;
+}
+.mascot--animate.mascot--sleepy .mascot-fx > :nth-child(2) { animation-delay: 0.5s; }
+.mascot--animate.mascot--sleepy .mascot-fx > :nth-child(3) { animation-delay: 1s; }
+
+@keyframes mascot-sway {
+  0%, 100% { transform: rotate(-2.2deg); }
+  50% { transform: rotate(2.2deg); }
+}
+@keyframes mascot-shadow {
+  0%, 100% { transform: translateX(-1.5px); }
+  50% { transform: translateX(1.5px); }
+}
+@keyframes mascot-blink {
+  0%, 91%, 100% { transform: scaleY(1); }
+  94%, 96% { transform: scaleY(0.12); }
+}
+@keyframes mascot-hop {
+  0%, 100% { transform: translateY(0) scale(1.03, 0.97); }
+  40% { transform: translateY(-13px) scale(0.98, 1.02); }
+  70% { transform: translateY(0) scale(1.02, 0.98); }
+}
+@keyframes mascot-shadow-hop {
+  0%, 70%, 100% { transform: scaleX(1); opacity: 0.13; }
+  40% { transform: scaleX(0.8); opacity: 0.08; }
+}
+@keyframes mascot-twinkle {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.45); opacity: 0.35; }
+}
+@keyframes mascot-wave {
+  0%, 100% { transform: rotate(-9deg); }
+  50% { transform: rotate(11deg); }
+}
+@keyframes mascot-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+@keyframes mascot-nod {
+  0%, 100% { transform: rotate(0deg); }
+  45%, 60% { transform: rotate(-4deg); }
+}
+@keyframes mascot-zzz {
+  0% { opacity: 0; transform: translate(-3px, 5px); }
+  30%, 70% { opacity: 1; transform: translate(0, 0); }
+  100% { opacity: 0; transform: translate(3px, -5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot--animate .mascot-figure,
+  .mascot--animate .mascot-shadow,
+  .mascot--animate .mascot-eyes,
+  .mascot--animate .mascot-arm,
+  .mascot--animate .mascot-fx,
+  .mascot--animate .mascot-fx > * {
+    animation: none !important;
+  }
+}

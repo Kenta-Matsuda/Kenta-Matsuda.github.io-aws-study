@@ -246,7 +246,7 @@
   },
   "userModal": {
     "title": "ユーザー名登録",
-    "description": "学習進捗を保存するため、まずユーザー名を登録してください。ダッシュボードや投稿に表示されます。",
+    "description": "ダッシュボードやシェア投稿、ランキングに表示する名前です。設定しなくても学習は続けられます。",
     "placeholder": "例: matsu",
     "note": "後からいつでも変更できます。",
     "label": "ユーザー名",
@@ -255,8 +255,8 @@
   },
   "feedbackModal": {
     "title": "フィードバック",
-    "description": "このアプリの改善に向けたご意見・ご要望をお聞かせください。送信内容（画像を含む）は公開されるため、個人情報や API キーなどは含めないでください。",
-    "categoryLabel": "カテゴリ",
+    "description": "ひとことでも大歓迎です。いただいた声は改善に使い、対応できたものは「みなさんの声で改善しました」に載せます。",
+    "categoryLabel": "カテゴリ（任意）",
     "categories": {
       "general": "全般",
       "resources": "学習リソースの追加（BlackBelt・公式ドキュメント等）",
@@ -291,6 +291,111 @@
     "body": "あなたのご意見が、利用者4,000人超のサービスの改善につながります。ひとことでも大歓迎です。",
     "open": "フィードバックする",
     "dismiss": "あとで"
+  },
+  "pulse": {
+    "session": {
+      "title": "今回の問題はどうでしたか？",
+      "hint": "1タップで送信・匿名",
+      "faces": {
+        "poor": "いまいち",
+        "meh": "ふつう",
+        "good": "良い",
+        "great": "とても良い"
+      },
+      "thanks": "評価を受け取りました。ありがとうございます！",
+      "chipsLow": "どこが気になりましたか？（任意・いくつでも）",
+      "chipsHigh": "どこが良かったですか？（任意・いくつでも）",
+      "chips": {
+        "tooEasy": "簡単すぎ",
+        "tooHard": "難しすぎ",
+        "thinExplanation": "解説が物足りない",
+        "unlikeExam": "本番と違う",
+        "hasError": "誤りがあった",
+        "goodExplanation": "解説が良い",
+        "likeExam": "本番に近い",
+        "rightLevel": "難易度がちょうどいい"
+      },
+      "errorHint": "誤りのあった問題は、解説一覧の「この問題を報告」から教えていただけると直せます。",
+      "commentLabel": "ひとこと（任意）",
+      "commentPlaceholder": "例：選択肢が長くて読みづらかった"
+    },
+    "written": {
+      "publicNote": "書いて送信した内容は公開されます。個人情報や API キーは書かないでください。",
+      "send": "送信",
+      "sending": "送信中…",
+      "sent": "送信しました。ありがとうございます！",
+      "queued": "いまは送信できないため、この端末に保存しました。次にサイトを開いたときに自動で送信します。",
+      "failed": "送信できませんでした。内容を確認して、もう一度お試しください。",
+      "unavailable": "現在は文章を送信できません。",
+      "tooManyLinks": "リンクは 3 件までにしてください。"
+    },
+    "xp": {
+      "tap": "+{{xp}} XP（評価のお礼・1日1回）",
+      "written": "+{{xp}} XP（文章でのフィードバックのお礼・週1回）",
+      "action": "フィードバックのお礼"
+    },
+    "report": {
+      "open": "この問題を報告",
+      "reported": "報告済み",
+      "title": "この問題を報告",
+      "questionLabel": "対象の問題",
+      "lead": "気になった点を選んでください（1タップで送信されます）",
+      "reasons": {
+        "wrongAnswer": "正解が違うと思う",
+        "ambiguous": "選択肢があいまい",
+        "outdated": "情報が古い",
+        "typo": "誤字・表現",
+        "other": "その他"
+      },
+      "includes": "報告には、この問題の文面・選択肢・正解と、資格やモードの情報が含まれます。お名前は送信されません。",
+      "thanks": "報告を受け取りました。ありがとうございます！",
+      "withdrawn": "報告を取り消しました。",
+      "noteLabel": "よければ詳しく教えてください（任意）",
+      "notePlaceholder": "例：B も条件を満たすので、正解を 1 つに絞れません",
+      "noteSent": "詳細を送信しました。直せたものは「みなさんの声で改善しました」に載せます。",
+      "withImage": "画像も付けて詳しく書く"
+    },
+    "nps": {
+      "title": "このサイトを友人や同僚にすすめたいですか？",
+      "hint": "0〜10 のどれかを 1 タップ・匿名",
+      "low": "0：すすめない",
+      "high": "10：ぜひすすめたい",
+      "scoreLabel": "{{score}} 点（10 点満点）",
+      "thanks": "{{score}} 点で受け取りました。ありがとうございます！",
+      "reasonLabel": "その点数の理由をひとことで（任意）",
+      "reasonPlaceholder": "例：無料で模擬試験までできるから"
+    },
+    "poll": {
+      "title": "次に欲しい機能は？",
+      "hint": "1タップで投票・あとから変更できます",
+      "voted": "投票しました。ありがとうございます！",
+      "withdrawn": "投票を取り消しました。",
+      "other": "その他（自分で書く）",
+      "otherLabel": "欲しい機能をひとことで",
+      "otherPlaceholder": "例：サービス名の単語帳",
+      "otherSent": "アイデアを送信しました。ありがとうございます！"
+    },
+    "prompt": {
+      "later": "あとで"
+    },
+    "hub": {
+      "button": "みなさんの声で改善しました",
+      "newBadge": "新着",
+      "title": "みなさんの声で改善しました",
+      "lead": "いただいたフィードバックは、実際にこのサイトを変えています。最近の改善をまとめました。",
+      "fromFeedback": "みなさんの声から",
+      "showMore": "以前の改善も見る（{{count}}件）",
+      "ctaLead": "気づいたことがあれば、ひとことでも教えてください。"
+    },
+    "form": {
+      "publicNote": "送信内容（画像を含む）は公開されます。個人情報や API キーは書かないでください。",
+      "moodLabel": "いまのサイトの満足度（任意・1タップ）",
+      "contextLabel": "一緒に送信される内容",
+      "contextReport": "報告「{{reason}}」と、問題の文面・選択肢・正解：",
+      "thanksPublic": "内容は公開の課題リストに登録されました。個別にお返事はできませんが、対応できたものは「みなさんの声で改善しました」に載せていきます。",
+      "thanksStored": "内容を受け付けました。個別にお返事はできませんが、対応できたものは「みなさんの声で改善しました」に載せていきます。",
+      "seeChanges": "これまでの改善を見る"
+    }
   },
   "chat": {
     "title": "AI チューター",
@@ -352,6 +457,140 @@
       "monthly_xp_500": "今月500 XPを獲得する"
     }
   },
+  "daily": {
+    "guestName": "ゲスト",
+    "eyebrow": "今日",
+    "xpGain": "+{{xp}} XP",
+    "nameInvite": "名前を設定する（任意）",
+    "greeting": {
+      "morning": "おはようございます、{{name}}さん",
+      "afternoon": "こんにちは、{{name}}さん",
+      "evening": "こんばんは、{{name}}さん",
+      "night": "遅くまでおつかれさまです、{{name}}さん",
+      "comeback": "おかえりなさい、{{name}}さん"
+    },
+    "subline": {
+      "firstEver": "まずは今日の1問からどうぞ。登録もAPIキーもいりません。",
+      "start": "今日のルーティンは3つ。2〜3分で終わります。",
+      "progress": "今日のルーティンは、あと{{count}}つです。",
+      "complete": "今日のルーティンを達成しました。また明日お待ちしています。",
+      "atRisk": "今日の1問に答えると、{{count}}日連続の記録がつながります。",
+      "comeback": "また来てくれてうれしいです。今日の1問から再開しましょう。",
+      "comebackDays": "{{days}}日ぶりですね。今日の1問から、ゆっくり再開しましょう。"
+    },
+    "streak": {
+      "unit": "日連続",
+      "aria": "連続学習 {{count}}日",
+      "statusStart": "今日の1問に答えると、連続学習が始まります。",
+      "statusStarted": "今日から連続学習がスタートしました。",
+      "statusDone": "今日の分は達成済みです。",
+      "statusAtRisk": "今日学習すると{{next}}日連続になります。",
+      "statusProtected": "昨日はおやすみチケットが連続記録を守りました。",
+      "statusEarned": "おやすみチケットを1枚獲得しました。"
+    },
+    "freeze": {
+      "name": "おやすみチケット",
+      "count": "おやすみチケット {{count}}枚（最大{{max}}枚）。押すと説明を表示します",
+      "hint": "おやすみチケットは、7日続けるごとに1枚もらえます（最大{{max}}枚）。学習できなかった日があっても、1枚につき1日ぶん、自動で連続記録を守ります。",
+      "next": "次の1枚まで、あと{{days}}日です。"
+    },
+    "week": {
+      "label": "直近7日間の学習",
+      "done": "{{day}}: 学習済み",
+      "frozen": "{{day}}: おやすみチケットで保護",
+      "missed": "{{day}}: 学習なし",
+      "today": "{{day}}: 今日（これから）"
+    },
+    "stamp": {
+      "title": "ログインスタンプ",
+      "claim": "今日のスタンプを押す",
+      "hint": "1日1回押せます。7日目は +{{xp}} XP です。",
+      "restarted": "間が空いたので、新しいカードの1日目からです。",
+      "tomorrow": "明日は{{day}}日目（+{{xp}} XP）です。",
+      "cycleDone": "7日分そろいました。明日から新しいカードです。",
+      "slotDone": "{{day}}日目: 押印済み",
+      "slotNext": "{{day}}日目: 今日押せます（+{{xp}} XP）",
+      "slotOpen": "{{day}}日目: +{{xp}} XP"
+    },
+    "question": {
+      "title": "今日の1問",
+      "levelLabel": "{{level}} レベルの問題",
+      "countdownLabel": "次の問題まで",
+      "correct": "正解です！",
+      "wrong": "惜しい！ 正解は {{letter}} です。",
+      "correctAnswer": "正解",
+      "yourAnswer": "あなたの回答",
+      "explanation": "解説",
+      "source": "出典: AWS公式ドキュメント",
+      "next": "続けてデイリーチャレンジ（5問）",
+      "answeredNote": "今日の1問は回答済みです。明日また新しい問題が届きます。",
+      "comebackBonus": "おかえりなさいボーナス +{{xp}} XP",
+      "unavailable": "今日の問題を読み込めませんでした。時間をおいて再読み込みしてください。"
+    },
+    "ritual": {
+      "title": "今日のルーティン",
+      "bonusHint": "3つで +{{xp}} XP",
+      "progressAria": "今日のルーティン: {{total}}つのうち{{done}}つ完了",
+      "done": "完了",
+      "steps": {
+        "question": "今日の1問に答える",
+        "practice": "演習を1セット終える",
+        "explore": "復習する、または教材を1つ開く"
+      },
+      "actions": {
+        "question": "答える",
+        "practice": "5問に挑戦",
+        "explore": "見る"
+      },
+      "completeTitle": "デイリーコンプリート！",
+      "completeBody": "今日の3つをすべて達成しました。また明日。"
+    },
+    "share": {
+      "today": "今日の学習ログをシェア"
+    },
+    "waiting": {
+      "label": "待っているもの",
+      "reviews": "復習待ち {{count}}問",
+      "missions": "今日のミッション あと{{count}}つ",
+      "exam": "{{exam}} の受験日まであと{{days}}日",
+      "examToday": "今日は {{exam}} の受験日です"
+    },
+    "calendar": {
+      "open": "毎日のリマインダーをカレンダーに追加",
+      "timeLabel": "リマインドする時刻",
+      "ics": ".ics をダウンロード",
+      "google": "Google カレンダーで開く",
+      "hint": "毎日くり返す予定として追加します。通知はお使いのカレンダーアプリから届くので、このサイトを閉じていても大丈夫です。",
+      "done": "ファイルを保存しました。開くとカレンダーに追加できます。",
+      "googleOpened": "Google カレンダーを別のタブで開きました。「保存」を押すと追加されます。",
+      "eventTitle": "AWS学習の時間です（今日の1問）",
+      "eventDescription": "今日の1問に答えて、連続学習をつなげましょう。"
+    },
+    "recap": {
+      "title": "先週のふりかえり",
+      "range": "{{from}}〜{{to}}",
+      "xp": "獲得XP",
+      "questions": "回答した問題",
+      "accuracy": "正答率",
+      "activeDays": "学習した日",
+      "daysValue": "{{count}}日",
+      "message": "今週もこの調子で続けましょう。",
+      "share": "先週の記録をシェア",
+      "dismiss": "先週のふりかえりを閉じる"
+    },
+    "live": {
+      "stamp": "{{day}}日目のスタンプを押しました。+{{xp}} XP"
+    },
+    "xpReasons": {
+      "stamp": "ログインスタンプ",
+      "question": "今日の1問",
+      "ritual": "デイリーコンプリート",
+      "comeback": "おかえりなさいボーナス"
+    },
+    "nameRequired": {
+      "leaderboard": "ランキングに参加するには、表示する名前を設定してください。"
+    }
+  },
   "greeting": {
     "morning": "おはようございます。",
     "afternoon": "こんにちは。",
@@ -370,6 +609,19 @@
       "この調子で頑張りましょう。"
     ]
   },
+  "mascot": {
+    "name": "ナビ丸",
+    "alt": "合格ナビゲーターのマスコット「ナビ丸」",
+    "intro": "ナビ丸：合格祈願のだるま。お腹のコンパスで、合格までナビゲートします。",
+    "mood": {
+      "idle": "ナビ丸",
+      "happy": "よろこぶナビ丸",
+      "cheer": "お祝いするナビ丸",
+      "think": "考えるナビ丸",
+      "sleepy": "眠そうなナビ丸",
+      "wave": "手を振るナビ丸"
+    }
+  },
   "days": {
     "mon": "月",
     "tue": "火",
@@ -384,7 +636,171 @@
     "scoreTemplate": "{{name}} が {{code}} の本番模擬試験で {{accuracy}}%（{{correct}}/{{total}}問正解）を達成！🎉",
     "hashtag": "#AWS #AWS合格ナビゲーター",
     "cta": "完全無料の「AWS合格ナビゲーター」で、効率的に学習しよう！",
-    "shareScore": "このスコアをXでシェア"
+    "shareScore": "この結果をカードでシェア"
+  },
+  "share": {
+    "dialog": {
+      "title": "学習記録をシェア",
+      "tabsLabel": "カードの種類",
+      "previewLoading": "カードを作成中…",
+      "textLabel": "投稿テキスト（自由に編集できます）",
+      "resetText": "元の文に戻す",
+      "counter": "{{count}} / {{limit}}",
+      "overLimit": "X の文字数上限を {{over}} 超えています。投稿前に短くしてください。",
+      "hintWebShare": "共有シートが開きます。X を選ぶと、画像つきで投稿できます。",
+      "hintClipboard": "画像をコピーして X の投稿画面を開きます。投稿画面で {{keys}} を押すと、画像を貼り付けられます。",
+      "hintClipboardMobile": "画像をコピーして X の投稿画面を開きます。投稿画面の入力欄を長押しして「貼り付け」を選ぶと、画像を追加できます。",
+      "hintDownload": "画像を保存して X の投稿画面を開きます。保存した画像を投稿画面で追加してください。",
+      "privacy": "カード画像はお使いのブラウザの中で作成され、このサイトのサーバーには送信されません。載るのは表示名とご自身の学習記録だけです。"
+    },
+    "tabs": {
+      "today": "今日",
+      "weekly": "7日間",
+      "result": "結果",
+      "title": "称号",
+      "streak": "連続学習",
+      "passed": "合格"
+    },
+    "actions": {
+      "post": "Xで投稿する",
+      "save": "画像を保存",
+      "copyImage": "画像をコピー",
+      "copyText": "テキストをコピー",
+      "native": "ほかのアプリで共有",
+      "textOnly": "画像なしで X の投稿画面を開く",
+      "openX": "X の投稿画面を開く"
+    },
+    "status": {
+      "renderFailed": "カード画像を作成できませんでした。テキストだけでも投稿できます。",
+      "shared": "共有しました。",
+      "shareCancelled": "共有をキャンセルしました。",
+      "shareFailed": "共有シートを開けなかったため、別の方法に切り替えました。",
+      "nativeFailed": "共有シートを開けませんでした。「画像を保存」か「画像をコピー」をお使いください。",
+      "copiedDesktop": "画像をコピーしました。投稿画面で貼り付けてください（{{keys}}）。",
+      "copiedMobile": "画像をコピーしました。投稿画面の入力欄を長押しして「貼り付け」を選んでください。",
+      "savedThenAttach": "画像をコピーできなかったため、代わりに保存しました（{{file}}）。投稿画面の画像ボタンから追加してください。",
+      "popupHint": "投稿画面が開かないときは、こちらから開けます。",
+      "imageSaved": "画像を保存しました（{{file}}）。",
+      "saveFailed": "画像を保存できませんでした。プレビューを右クリック（スマホは長押し）して保存してください。",
+      "imageCopied": "画像をコピーしました。X の投稿画面などに貼り付けられます。",
+      "imageCopyFailed": "このブラウザでは画像をコピーできませんでした。「画像を保存」をお使いください。",
+      "textCopied": "テキストをコピーしました。",
+      "textCopyFailed": "自動でコピーできませんでした。テキストを選択したので、{{keys}} でコピーしてください。",
+      "textOnlyOpened": "X の投稿画面を開きました（画像なし）。",
+      "unexpected": "うまくいきませんでした。「画像を保存」と下のボタンから投稿できます。"
+    },
+    "bonus": {
+      "available": "シェアで +{{xp}} XP（1日1回）",
+      "claimedNow": "シェアボーナス +{{xp}} XP を獲得しました！",
+      "claimedToday": "今日のシェアボーナスは受け取り済みです",
+      "monthCount": "今月 {{count}} 回シェア",
+      "streak": "{{days}}日連続でシェア中",
+      "pill": "+{{xp}} XP"
+    },
+    "prompt": {
+      "label": "シェアの提案",
+      "title": "称号「{{title}}」を解放しました🏅",
+      "streak": "{{days}}日連続で学習しています🔥",
+      "passed": "{{code}} 合格、おめでとうございます🎉",
+      "result": "模擬試験で自己ベスト {{pct}}% を記録しました🎯",
+      "today": "今日のデイリーミッションを達成しました✅",
+      "subBonus": "カードにしてシェアすると +{{xp}} XP（1日1回）",
+      "sub": "学習記録をカードにしてシェアできます",
+      "go": "シェアする",
+      "dismiss": "提案を閉じる"
+    },
+    "toast": {
+      "share": "カードでシェア"
+    },
+    "personalBest": {
+      "first": "🎉 はじめての本番模擬試験で {{pct}}% を記録しました",
+      "improved": "🎉 自己ベスト更新です（{{prev}}% → {{pct}}%）"
+    },
+    "xpAction": "シェア",
+    "mode": {
+      "mock": "本番模擬試験",
+      "daily": "デイリーチャレンジ",
+      "quick5": "5問連続",
+      "speed": "スピードラン",
+      "quiz": "模擬問題"
+    },
+    "card": {
+      "site": "AWS合格ナビゲーター",
+      "tagline": "AWS認定の学習を、毎日ひとつずつ。",
+      "hashtag": "#AWS合格ナビゲーター",
+      "anonymous": "AWS学習者",
+      "totalXp": "累計 {{total}} XP",
+      "statAnswered": "解いた問題",
+      "statAccuracy": "正答率",
+      "statStreak": "連続学習",
+      "statActiveDays": "学習した日",
+      "statMaxCombo": "最大コンボ",
+      "statXpEarned": "獲得XP",
+      "statTime": "所要時間",
+      "statTotalXp": "累計XP",
+      "valueQuestions": "{{n}}問",
+      "valuePercent": "{{n}}%",
+      "valueNone": "—",
+      "valueDay": "{{n}}日",
+      "valueDays": "{{n}}日",
+      "valueActiveDays": "{{n}}/7日",
+      "valueXp": "+{{n}} XP",
+      "todayKicker": "今日の積み上げ",
+      "todayNotYet": "今日はこれから",
+      "todaySub": "称号「{{title}}」・累計 {{total}} XP",
+      "todayAlt": "{{name}} さんの {{date}} の学習記録カード。獲得 {{xp}} XP、解いた問題 {{answered}}問、正答率 {{accuracy}}、連続学習 {{streak}}日。",
+      "weeklyKicker": "直近7日間のふりかえり",
+      "weeklyBest": "いちばん進んだ日：{{date}}（+{{xp}} XP）",
+      "weeklyEmpty": "この7日間の記録はまだありません",
+      "weeklyAlt": "{{name}} さんの直近7日間（{{range}}）の学習記録カード。獲得 {{xp}} XP、解いた問題 {{answered}}問、正答率 {{accuracy}}、学習した日 {{days}}/7日。",
+      "resultKicker": "{{mode}}の結果",
+      "resultHeadline": "{{total}}問中 {{correct}}問正解",
+      "resultScore": "正答率",
+      "resultPassLine": "合格ラインの目安 {{pct}}%",
+      "resultDomains": "分野別の正答率",
+      "resultAlt": "{{name}} さんの {{exam}} {{mode}}の結果カード。正答率 {{score}}%（{{total}}問中 {{correct}}問正解）。",
+      "titleFallback": "称号",
+      "titleKickerFresh": "新しい称号を解放",
+      "titleKickerCurrent": "現在の称号",
+      "titleReached": "累計 {{xp}} XP に到達",
+      "titleNext": "次の称号「{{next}}」まで あと {{remaining}} XP",
+      "titleMax": "最高ランクの称号に到達しました",
+      "titleAlt": "{{name}} さんの称号カード。称号は「{{title}}」、累計 {{total}} XP。",
+      "streakKickerFresh": "連続学習を達成",
+      "streakKicker": "連続学習",
+      "streakUnitOne": "日目",
+      "streakUnit": "日連続",
+      "streakSub": "毎日コツコツ、AWS学習を継続中",
+      "streakDots": "直近7日間",
+      "streakAlt": "{{name}} さんの連続学習カード。{{days}}日連続で学習中。",
+      "passedKicker": "合格報告",
+      "passedHeadline": "合格しました！",
+      "passedAlt": "{{name}} さんの合格報告カード。{{code}}（{{exam}}）に合格しました。",
+      "dojoKicker": "アーキテクチャ道場",
+      "dojoFallback": "設計シナリオ",
+      "dojoStars": "星 {{stars}} つ（3 つ中）",
+      "dojoSubClear": "すべての要件を満たす構成を組みました",
+      "dojoSubRetry": "障害と負荷のシミュレーションに挑戦しました",
+      "dojoAlt": "{{name}} さんのアーキテクチャ道場の結果カード。シナリオ「{{scenario}}」、星 {{stars}} つ（3 つ中）。"
+    },
+    "post": {
+      "todayHead": "今日の積み上げ📚 {{code}}",
+      "todayStart": "今日もAWS学習をはじめます📚 {{code}}",
+      "lineXp": "・獲得XP：+{{xp}}",
+      "lineAnswered": "・解いた問題：{{answered}}問（正答率{{accuracy}}%）",
+      "lineStreak": "・連続学習：{{streak}}日目🔥",
+      "weeklyHead": "直近7日間のAWS学習ふりかえり📊 {{code}}",
+      "lineActiveDays": "・学習した日：{{days}}/7日",
+      "result": "{{code}} の{{mode}}で {{accuracy}}%（{{correct}}/{{total}}問正解）でした🎯",
+      "resultNoCode": "{{mode}}で {{accuracy}}%（{{correct}}/{{total}}問正解）でした🎯",
+      "titleFresh": "AWS学習の称号「{{title}}」を解放しました🏅（累計 {{xp}} XP）",
+      "titleCurrent": "AWS学習の称号は「{{title}}」です🏅（累計 {{xp}} XP）",
+      "streakFresh": "AWS学習、{{days}}日連続を達成しました🔥",
+      "streakOngoing": "AWS学習、{{days}}日連続で継続中です🔥",
+      "passed": "{{code}}（{{exam}}）に合格しました！🎉",
+      "passedCodeOnly": "{{code}} に合格しました！🎉",
+      "dojo": "アーキテクチャ道場「{{scenario}}」を {{stars}} でクリアしました🏯"
+    }
   },
   "batch": {
     "alreadyInProgress": "既にバッチ生成が進行中です。完了するまでお待ちください。",
@@ -443,6 +859,127 @@
     "recommend": "おススメ",
     "level": "技術レベル"
   },
+  "lessons": {
+    "title": "ケースで学ぶ",
+    "pitch": "実際の構築事例の“判断ポイント”で実戦力をつける",
+    "pitchCards": "紛らわしい用語と考え方を、1問ずつ確かめながら押さえる",
+    "noKeyBadge": "APIキー不要",
+    "loading": "読み込み中…",
+    "empty": "この試験の学習カードは準備中です。",
+    "notice": "AWS 公式ブログ・ドキュメントの内容をもとに AI 支援で整理した学習カード（出典リンク付き）です。正確な内容は、各カードの出典にある AWS の公式情報で確認してください。",
+    "jaOnlyNotice": "ケースの本文は現在、日本語のみで提供しています。",
+    "xpAction": "ケース学習",
+    "taskButton": "このタスクのケースで学ぶ（{{count}}）",
+    "taskLabel": "タスク {{id}}",
+    "domainLabel": "第{{id}}分野",
+    "entry": {
+      "progress": "習得 {{mastered}} / {{total}}",
+      "progressAria": "習得したカード {{mastered}} 枚、全 {{total}} 枚",
+      "openHome": "一覧から選ぶ",
+      "startToday": "今日のケースを解く",
+      "reviewToday": "今日のケースをもう一度",
+      "startTodayCard": "今日の1問を解く",
+      "reviewTodayCard": "今日の1問をもう一度"
+    },
+    "today": {
+      "label": "今日のケース",
+      "labelCard": "今日の1問",
+      "decisions": "判断ポイント {{count}} 個",
+      "done": "学習済み",
+      "start": "このケースを解く",
+      "startCard": "この1問を解く"
+    },
+    "home": {
+      "masteryLabel": "習得率",
+      "masteryAria": "習得率 {{pct}}%（{{total}} 枚中 {{mastered}} 枚）",
+      "statTotal": "全カード",
+      "statSeen": "学習済み",
+      "statMastered": "習得",
+      "statReview": "要復習",
+      "quickStart": "5問だけやる",
+      "quickHint": "まだ解いていないカード、間違えたカード、しばらく解いていないカードの順に出題します。",
+      "review": "間違えたカードを復習する（{{count}}）",
+      "tasksHeading": "分野・タスクから選ぶ",
+      "taskCount": "習得 {{mastered}} / {{total}}",
+      "taskStartAria": "タスク {{id}} のカードで学ぶ（{{total}} 枚）",
+      "otherTasks": "その他"
+    },
+    "kind": {
+      "case": "構築事例",
+      "concept": "用語",
+      "framework": "考え方"
+    },
+    "player": {
+      "back": "一覧へ",
+      "progress": "{{current}} / {{total}}",
+      "progressAria": "{{total}} 問中 {{current}} 問目",
+      "situation": "状況",
+      "constraints": "前提・制約",
+      "decision": "判断ポイント",
+      "askIdentify": "次の説明に当てはまるものはどれですか？",
+      "askStatement": "次の用語について、当てはまるものはどれですか？",
+      "askPrinciple": "次の考え方について、当てはまるものはどれですか？",
+      "askRecall": "次の内容を自分の言葉で説明できますか？ 考えてから答えを見ましょう。",
+      "askRevealDecision": "自分ならどう判断するかを考えてから、答えを見ましょう。",
+      "maskHint": "{{mask}} には答えの用語が入ります。",
+      "keyHint": "数字キーで回答、Enter キーで次へ進めます。",
+      "showAnswer": "答えを見る",
+      "selfRate": "答えを見る前の理解度を選んでください。",
+      "knew": "わかっていた",
+      "unsure": "あいまいだった",
+      "next": "次へ",
+      "finish": "結果を見る"
+    },
+    "feedback": {
+      "correct": "正解です",
+      "wrong": "不正解です",
+      "knew": "習得として記録しました",
+      "unsure": "復習リストに入れました",
+      "xp": "+{{xp}} XP",
+      "tagChosen": "この事例での判断",
+      "tagCorrect": "当てはまる説明",
+      "tagAnswer": "正解",
+      "tagYours": "あなたの回答",
+      "rejectedWhy": "見送られた理由",
+      "confusableWhy": "ここが違います",
+      "misconception": "よくある誤解",
+      "whyCase": "なぜこの判断か",
+      "whyConcept": "解説",
+      "whyFramework": "要点",
+      "answerLabel": "答え",
+      "notesMisconception": "あわせて押さえたい誤解",
+      "notesConfusable": "混同しやすいもの",
+      "pitfalls": "落とし穴",
+      "pitfallsMore": "このケースのほかの落とし穴（{{count}}）",
+      "pitfallsAll": "このケースの落とし穴をもう一度見る（{{count}}）",
+      "services": "関連サービス"
+    },
+    "source": {
+      "label": "出典",
+      "accessed": "参照日 {{date}}",
+      "published": "公開 {{date}}",
+      "archived": "アーカイブ済みの記事",
+      "note": "出典についてのメモ",
+      "ja": "日本語版",
+      "en": "英語版",
+      "newTab": "新しいタブで開きます"
+    },
+    "summary": {
+      "title": "おつかれさまでした",
+      "score": "{{total}} 問中 {{correct}} 問正解",
+      "correctLabel": "正解",
+      "allCorrect": "全問正解です。この調子で続けましょう。",
+      "someWrong": "間違えたカードは復習リストに入りました。下の「間違えたカードをもう一度」ですぐに解き直せます。",
+      "xp": "獲得 XP",
+      "mastery": "習得率",
+      "reviewHeading": "復習しておきたいカード",
+      "answerPrefix": "答え",
+      "retryWrong": "間違えたカードをもう一度",
+      "more": "もう5問",
+      "home": "一覧へ戻る",
+      "roadmap": "ロードマップで復習する（タスク {{id}}）"
+    }
+  },
   "learningStatus": {
     "selected": "選択中",
     "progress": "学習進捗:",
@@ -492,6 +1029,132 @@
       "ready": "準備完了",
       "partial": "一部のみ",
       "failed": "失敗"
+    }
+  },
+  "dojo": {
+    "title": "アーキテクチャ道場",
+    "subtitle": "構成を選んで、障害や急増を体験して学ぶ",
+    "back": "シナリオ一覧へ戻る",
+    "close": "道場を閉じる",
+    "xpReason": "アーキテクチャ道場",
+    "entry": {
+      "title": "アーキテクチャ道場",
+      "badge": "APIキー不要",
+      "pitch": "構成図を組み立てて「シミュレーション開始」。AZ 障害やアクセス急増に、あなたの設計は耐えられますか？",
+      "cta": "道場に入る",
+      "today": "今日の道場：{{title}}",
+      "progress": "獲得した星 {{stars}} / {{max}}"
+    },
+    "level": {
+      "foundational": "基礎",
+      "associate": "アソシエイト",
+      "professional": "プロフェッショナル",
+      "specialty": "スペシャリティ"
+    },
+    "pillar": {
+      "reliability": "信頼性",
+      "performance": "パフォーマンス効率",
+      "cost": "コスト最適化",
+      "security": "セキュリティ",
+      "operations": "運用上の優秀性"
+    },
+    "picker": {
+      "lead": "シナリオを選び、構成図の「？」を埋めて、シミュレーションを開始しましょう。AZ 障害・アクセス急増・攻撃などのイベントに設計がどう反応するかを目で見て、理由つきの解説で学べます。",
+      "progress": "獲得した星 {{stars}} / {{max}}（星 3 つ達成：{{mastered}} / {{total}} シナリオ）",
+      "today": "今日の道場",
+      "todayBonus": "今日クリアするとボーナス +{{xp}} XP",
+      "todayDone": "今日のボーナスは獲得済みです",
+      "new": "未挑戦",
+      "play": "挑戦する",
+      "replay": "もう一度挑戦",
+      "slots": "選ぶ場所 {{count}} か所",
+      "events": "イベント {{count}} 件",
+      "related": "選択中の試験に関連",
+      "note": "これは学習用に単純化したモデルです。実際の AWS の挙動・性能・料金を再現するものではありません。"
+    },
+    "play": {
+      "brief": "ミッション",
+      "requirements": "満たすべき要件",
+      "yourDesign": "あなたの構成",
+      "unset": "未選択（タップして選ぶ）",
+      "remaining": "「？」の箱をタップして構成を選びましょう（残り {{count}} か所）",
+      "ready": "準備完了です。シミュレーションを開始しましょう。",
+      "start": "シミュレーション開始",
+      "reset": "選び直す",
+      "cost": "コスト指数",
+      "ops": "運用負荷指数",
+      "idleCost": "固定費指数",
+      "diagramAria": "構成図。「？」の箱を選ぶと、その場所の構成を選択できます。",
+      "slotAria": "{{slot}}：{{option}}（Enter キーで選び直す）",
+      "slotAriaUnset": "{{slot}}：未選択（Enter キーで選ぶ）"
+    },
+    "sheet": {
+      "close": "選択肢を閉じる",
+      "selected": "選択中",
+      "cost": "コスト",
+      "ops": "運用負荷",
+      "pipsAria": "{{value}} / {{max}}"
+    },
+    "sim": {
+      "served": "成功",
+      "failed": "失敗",
+      "blocked": "遮断",
+      "breached": "侵入",
+      "latency": "応答時間",
+      "latency0": "速い",
+      "latency1": "やや遅い",
+      "latency2": "遅い",
+      "latency3": "とても遅い",
+      "pause": "一時停止",
+      "resume": "再開",
+      "skip": "結果を見る",
+      "speed": "再生速度",
+      "speedValue": "{{value}} 倍速",
+      "timeline": "シミュレーションの進行",
+      "baseline": "シミュレーションを開始しました。通常運転中です。",
+      "calmTitle": "通常運転中",
+      "calmDesc": "リクエストが構成図の中を流れています。まもなくイベントが発生します。",
+      "eventAnnounce": "イベント発生：{{title}}",
+      "stepImpact": "発生直後",
+      "stepSettled": "その後",
+      "pass": "達成",
+      "fail": "未達",
+      "reqPass": "要件を達成：{{text}}",
+      "reqFail": "要件を満たせず：{{text}}"
+    },
+    "debrief": {
+      "stars": "星 {{stars}} つ（3 つ中）",
+      "head3": "お見事！ すべての要件を満たしました",
+      "head2": "あと一歩！ 満たせなかった要件が 1 つあります",
+      "head1": "満たせなかった要件が {{count}} つあります。解説を読んで再挑戦しましょう",
+      "newBest": "自己ベスト更新",
+      "xp": "+{{xp}} XP 獲得",
+      "xpFirst": "初クリア",
+      "xpStars": "新しい星 {{count}} つ",
+      "xpDaily": "今日の道場ボーナス",
+      "xpReplay": "復習",
+      "xpNone": "今回の XP はありません（復習の XP は 1 日 {{count}} 回まで）",
+      "transient": "切り替えやスケールアウトの最中に失敗したリクエスト（{{failed}} 件）は、今回の要件の範囲内です。",
+      "pillars": "Well-Architected の柱ごとの評価",
+      "requirements": "要件の結果",
+      "events": "イベントごとの結果",
+      "components": "コンポーネントごとの「なぜ」",
+      "verdictGood": "良い",
+      "verdictWarn": "注意",
+      "verdictBad": "問題",
+      "metric": "（{{label}} {{value}} / 目安 {{max}}）",
+      "model": "模範解答",
+      "showModel": "模範解答を見る",
+      "hideModel": "模範解答を隠す",
+      "applyModel": "模範解答で試す",
+      "modelNote": "星 3 つになる構成の一例です。なぜそうなるのかは、もう一度シミュレーションして確かめましょう。",
+      "modelSame": "あなたの構成は模範解答と同じです。",
+      "modelOther": "あなたの構成も星 3 つです。模範解答は別の一例です。",
+      "retry": "もう一度",
+      "next": "次のシナリオ",
+      "list": "シナリオ一覧",
+      "share": "結果をシェア",
+      "learnMore": "AWS 公式ドキュメントで確かめる"
     }
   },
   "leaderboard": {

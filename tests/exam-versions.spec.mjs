@@ -18,6 +18,7 @@ import { EXAM_SUCCESSIONS } from '../js/data/exam-successions.js';
 import { EXAM_LIFECYCLE } from '../js/data/exam-lifecycle.js';
 import { EXAM_MOCK_CONFIG } from '../js/quiz.js';
 import { MIGRATED_STORAGE_KEYS, migrateQuizHistory } from '../js/examMigration.js';
+import { DOJO_SCENARIOS } from '../js/data/dojo-scenarios.js';
 
 // The switch to the exam versions that can be taken now (2026-12):
 //   SAP-C02 → SAP-C03 (since 2026-11-17) and DVA-C02 → DVA-C03 (since 2026-12-01):
@@ -142,6 +143,14 @@ test.describe('exam successions (js/data/exam-successions.js)', () => {
 });
 
 test.describe('files of the replaced versions', () => {
+  test('Architecture Dojo scenarios only name exam versions that are listed', () => {
+    // The dojo highlights scenarios related to the exam being studied by comparing IDs.
+    expect(DOJO_SCENARIOS.length).toBeGreaterThan(0);
+    for (const scenario of DOJO_SCENARIOS) {
+      for (const id of scenario.exams) expect(PUBLIC_EXAM_IDS, `${scenario.id}: ${id}`).toContain(id);
+    }
+  });
+
   test('the old study data is gone and nothing imports it', () => {
     for (const id of ['sap-c02', 'dva-c02']) {
       expect(fs.existsSync(path.join(ROOT, 'js', 'data', `${id}.js`)), `js/data/${id}.js`).toBe(false);

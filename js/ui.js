@@ -2,6 +2,7 @@ import { callAi, callAiOnce, callAiStream, submitAiBatch, resumeAiBatch, getActi
 import { createAiScheduler } from './aiScheduler.js';
 import { EXAM_ID_TO_HASH, EXAM_CATEGORIES } from './exams.js';
 import { trackEvent } from './analytics.js';
+import { hydrateMascots, renderMascot, mascotMoodForEmoji } from './mascot.js';
 import { COMMON_STEPS, COMMON_STEP_TITLES } from './data/common-steps.js';
 import { applyResourceGroupDefaults } from './data/common-defaults.js';
 import {
@@ -42,7 +43,20 @@ import {
 } from './storage.js';
 import { clearVote, getExistingVote, submitVote } from './votes.js';
 import { initLeaderboardUi } from './leaderboardUi.js';
+import { initShareUi, notifyShareMoment, openShareDialog } from './shareUi.js';
+import { initDailyHub, refreshDailyHub, dailyXpReasonLabel } from './dailyHub.js';
+import { initDojo } from './dojoUi.js';
 import { encodeFeedbackImage, isFeedbackApiEnabled, MAX_FEEDBACK_IMAGES, sendFeedback } from './feedbackApi.js';
+import {
+  initPulseUi,
+  pulseDecorateHistoryList,
+  pulseFeedbackPage,
+  pulseMaybeAsk,
+  pulseOnFeedbackOpen,
+  pulseOnFeedbackSent,
+  pulseOnQuizExplanation,
+  pulseOnQuizSummary,
+} from './pulseUi.js';
 import { quizHistoryToCsv } from './quizCsv.js';
 import { taskStatementLines, taskStatementCopyText } from './roadmapTaskStatement.js';
 import {
@@ -90,6 +104,7 @@ import {
   correctChoiceText,
 } from './examPipeline.js';
 import { listUnits, indexUnitsByTask } from './cards.js';
+import { initCaseLessons } from './caseLessonsUi.js';
 import { runBatchChain, isResumableChain } from './examBatchChain.js';
 import { getExamLifecycleNotice } from './examLifecycle.js';
 import { generateExamQuestions, planBlueprint, allowedUrlsFor, citableFor, withCuratedLinks, materialFor, designFor, DEFAULT_SLOT_CONCURRENCY } from './examGenerator.js';
@@ -230,20 +245,17 @@ const XP_RULES = {
   link: 2,
   explain: 5,
   quiz: 10,
-  feedback: 5, // XP for submitting text feedback (once per day, see FEEDBACK_XP_DAY_KEY guard)
+  // Feedback XP (one-tap signals and written feedback) is decided and capped
+  // by planPulseXp() in js/pulse.js.
 };
-
-// localStorage key used to record the last day feedback XP was awarded, so
-// repeated feedback submissions cannot farm unbounded XP. This guard only
-// gates the XP award; it never blocks the feedback submission itself.
-const FEEDBACK_XP_DAY_KEY = 'asn_feedback_xp_day';
 
 // localStorage key used to record the last day Daily Challenge XP was awarded.
 // The Daily Challenge (issue #34) is deterministic, free, and replayable, so
 // without a guard a user could re-enter the same five questions and farm the
 // base `quiz` XP without limit (reason 'quiz' only caps the once-daily 2x
-// bonus, never the base award). This guard mirrors FEEDBACK_XP_DAY_KEY: it
-// gates only the XP award to once per local day; play stays unlimited.
+// bonus, never the base award). Like the feedback XP cap (planPulseXp in
+// js/pulse.js), it gates only the XP award to once per local day; play stays
+// unlimited.
 const DAILY_CHALLENGE_XP_DAY_KEY = 'asn_daily_challenge_xp_day';
 
 // localStorage key recording the last state of the lightweight feedback nudge
@@ -252,10 +264,6 @@ const DAILY_CHALLENGE_XP_DAY_KEY = 'asn_daily_challenge_xp_day';
 // again, so it stays gentle and non-repetitive. This only affects the optional
 // nudge; the feedback button/modal are always available regardless.
 const FEEDBACK_NUDGE_KEY = 'asn_feedback_nudge_v1';
-
-// How many questions a visitor must answer before the feedback nudge appears,
-// so it only surfaces after some genuine engagement (never on first load).
-const FEEDBACK_NUDGE_MIN_QUESTIONS = 5;
 
 /** Local YYYY-MM-DD day string, matching storage.js's getLocalDayString(). */
 function feedbackLocalDayString(d = new Date()) {
@@ -267,6 +275,9 @@ function feedbackLocalDayString(d = new Date()) {
 
 export function initApp({ exams, getExamById, defaultExamId }) {
   const els = getElements();
+
+  // Brand mascot (ナビ丸): fill the static [data-mascot] placeholders (toasts, XP walker).
+  hydrateMascots(document);
 
   /**
    * True only when `examId` maps to a real exam in the exams catalog. Guards
@@ -1173,6 +1184,8 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   // (no auto-popup). Reuses the same intent-URL builder + window.open pattern as tweetBtn.
   els.shareScoreBtn?.addEventListener('click', () => {
     if (!quizSession) return;
+    // 画像カードつきのシェアダイアログを開く。Canvas が使えない環境だけ、下のテキスト投稿に切り替える。
+    if (openShareDialog({ type: 'result', source: 'quiz_summary' })) return;
     const summary = getSessionSummary(quizSession);
     const exam = getExamById(quizSession.examId);
     trackEvent('share_click', {
@@ -1180,7 +1193,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       exam_id: quizSession.examId,
       score_pct: Math.round(summary.accuracy * 100),
     });
-    const name = getUserName() || (getLocale() === 'ja' ? '名無し' : 'Anonymous');
+    const name = getUserName() || t('daily.guestName');
     const text = buildTweetScoreText({
       userName: name,
       examCode: exam ? exam.code : quizSession.examId,
@@ -2111,7 +2124,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
 
     // Award XP. The Daily Challenge (issue #34) is deterministic, free, and
     // replayable, so its base `quiz` XP is gated to at most once per local day
-    // (mirroring the FEEDBACK_XP_DAY_KEY guard). Normal AI quizzes are never
+    // (the same idea as the feedback XP cap). Normal AI quizzes are never
     // affected — each session is unique and API-gated. Play stays unlimited;
     // only the XP award is capped.
     let awardDailyXp = true;
@@ -2196,9 +2209,11 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     renderXpDashboard({ els, exam, state: appState });
     renderLearningStatus({ els, exam, state: appState });
 
-    // Once the user has answered enough questions, surface the gentle feedback
-    // nudge (issue #100). Shown at most once (storage-guarded).
-    maybeShowFeedbackNudge({ els });
+    // Feedback pulse: "report this question" next to the explanation.
+    pulseOnQuizExplanation({
+      session: quizSession, question: quiz, userAnswer: answerIndex,
+      examId: resultExamId, taskId: lastAiRequest?.taskId || quiz.taskId,
+    });
 
     // Advance session index for next question
     quizSession.currentIndex += 1;
@@ -2224,6 +2239,10 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       // Session complete — show summary after brief delay
       quizSession.finishedAt = Date.now();
       stopQuizTimer();
+      // Tell other features (e.g. the daily hub's routine, js/dailyHub.js) that a practice set ended.
+      window.dispatchEvent(new CustomEvent('asn:quiz-session-complete', {
+        detail: { mode: quizSession.mode, examId: quizSession.examId, total: quizSession.questionCount, daily: Boolean(quizSession._isDailyChallenge) },
+      }));
       if (els.quizNextBtn) {
         els.quizNextBtn.innerHTML = '<i class="fas fa-chart-bar"></i> 結果を見る';
         els.quizNextBtn.classList.remove('hidden');
@@ -2333,10 +2352,75 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   wireStudyReminder(els);
 
   // ── Global XP leaderboard (issue #32, opt-in) ──
+  // Registered before initLeaderboardUi() so the name check runs first (see the function).
+  wireLeaderboardNameGate(els);
   initLeaderboardUi();
+
+  // ── Architecture Dojo (docs/issues/architecture-dojo.md) ──
+  initDojo({
+    getExam: () => { try { return getExamById(state.examId); } catch { return null; } },
+    openModal,
+    closeModal,
+    onXp: (result) => {
+      if (result?.unlocked?.length) showMilestoneToast({ els, unlocked: result.unlocked });
+      renderXpDashboard({ els, exam: getExamById(state.examId), state });
+    },
+    celebrate: () => launchConfetti(els.confettiCanvas),
+  });
+
+  // ── Feedback pulse: one-tap reactions, question reports, feature vote and
+  //    the "improved thanks to your feedback" panel (docs/issues/feedback-pulse.md) ──
+  initPulseUi({
+    openModal,
+    closeModal,
+    openFeedbackModal: (opts) => openFeedbackModal(els, opts),
+    isQuizInProgress: () => els.aiModal?.style.display === 'block'
+      && !els.quizArea?.classList.contains('hidden')
+      && Boolean(els.quizSummary?.classList.contains('hidden')),
+    onXpAwarded: () => {
+      try {
+        renderXpDashboard({ els, exam: getExamById(state.examId), state });
+      } catch {
+        // the dashboard is refreshed on the next render anyway
+      }
+    },
+    showMilestone: (unlocked) => showMilestoneToast({ els, unlocked }),
+  });
+
+  // ── シェアカード（X 投稿用の画像つきダイアログ。docs/issues/share-cards.md） ──
+  initShareUi({
+    getContext: () => ({
+      exam: isRealExamId(state.examId) ? getExamById(state.examId) : null,
+      session: quizSession,
+      getExamById,
+    }),
+    openModal,
+    onXpAwarded: (result) => {
+      if (result?.unlocked?.length) showMilestoneToast({ els, unlocked: result.unlocked });
+      if (isRealExamId(state.examId)) renderXpDashboard({ els, exam: getExamById(state.examId), state });
+    },
+  });
 
   // ── Dashboard: planned exam date countdown (issue #200) ──
   wireExamDateControls(els);
+
+  // ── Daily hub: greeting, streak, login stamp, question of the day, routine (js/dailyHub.js) ──
+  initDailyHub({
+    getExamId: () => state.examId,
+    getExamCode: (examId) => {
+      try { return getExamById(examId).code; } catch { return ''; }
+    },
+    onProgress: () => {
+      if (state.examId === '__beginner__') return;
+      const exam = getExamById(state.examId);
+      renderXpDashboard({ els, exam, state });
+      renderLearningStatus({ els, exam, state });
+    },
+    onMilestones: (unlocked) => showMilestoneToast({ els, unlocked }),
+    onMissionResult: (missionRes) => handleMissionCompletions({ els, missionRes }),
+    launchConfetti: () => launchConfetti(els.confettiCanvas),
+    openUserModal: () => openUserModal({ els, locked: false, returnToDashboard: false }),
+  });
 
   // 初期表示
   setExam(defaultExamId);
@@ -2399,6 +2483,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
 
       // Update sidebar active state
       updateSidebarActiveState({ els, examId });
+      refreshDailyHub();
       return;
     }
 
@@ -2447,14 +2532,15 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     renderContent({ els, exam, state });
   }
 
-  // First visit: require username
-  enforceUserNameIfNeeded({ els });
+  // A username is not required on the first visit any more: new visitors start as a guest
+  // and are invited to set a name from the daily hub (docs/issues/daily-hub.md).
 
   // AI vote buttons are enabled only when an AI result exists
   reflectAiVoteUi();
 
   // Gentle feedback nudge (issue #100): only appears for returning users who
-  // have already answered enough questions, and only once (see storage guard).
+  // have already answered enough questions, and only once. When it may appear
+  // is decided by the feedback-pulse coordinator (never right at boot).
   maybeShowFeedbackNudge({ els });
 
   // Content actions (event delegation)
@@ -2584,6 +2670,21 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   );
 
   wireXpLinkHandlers({ els, state, getExamById });
+
+  // ケースで学ぶ (docs/issues/case-lessons.md): entry card, per-task buttons, lesson modal.
+  initCaseLessons({
+    getExam: (examId) => {
+      const id = examId || state.examId;
+      return isRealExamId(id) ? getExamById(id) : null;
+    },
+    openModal,
+    closeModal,
+    onXp: (result) => {
+      if (result?.unlocked?.length) showMilestoneToast({ els, unlocked: result.unlocked });
+      renderXpDashboard({ els, exam: getExamById(state.examId), state });
+    },
+    onMission: (missionRes) => handleMissionCompletions({ els, missionRes }),
+  });
 
   // Return public API for external callers (e.g. hashchange routing)
   return { setExam };
@@ -2734,6 +2835,11 @@ function wireXpLinkHandlers({ els, state, getExamById }) {
     if (result?.applied) {
       const missionRes = recordMissionEvent('link');
       handleMissionCompletions({ els, missionRes });
+    }
+    // The beginner guide is not an exam (getExamById would throw); only the daily hub shows XP there.
+    if (state.examId === '__beginner__') {
+      refreshDailyHub();
+      return;
     }
     renderXpDashboard({ els, exam: getExamById(state.examId), state });
   };
@@ -3012,7 +3118,7 @@ function getElements() {
 
     // Daily Highlight (narrative)
     dailyHighlight: document.getElementById('dailyHighlight'),
-    highlightEmoji: document.getElementById('highlightEmoji'),
+    highlightMascot: document.getElementById('highlightMascot'),
     highlightText: document.getElementById('highlightText'),
     confettiCanvas: document.getElementById('confettiCanvas'),
 
@@ -3218,10 +3324,17 @@ function wireProfileHandlers({ els, state, getExamById }) {
   if (!els.userModal || !els.userNameInput || !els.userNameSaveBtn) return;
 
   const afterProfileSaved = () => {
+    const { onSaved, returnToDashboard } = userModalRequest;
+    userModalRequest = { onSaved: null, returnToDashboard: true };
     els.userModal.setAttribute('data-locked', 'false');
     closeModal(els.userModal);
-    renderXpDashboard({ els, exam: getExamById(state.examId), state });
-    smoothReturnToDashboard({ els });
+    if (state.examId === '__beginner__') {
+      refreshDailyHub();
+    } else {
+      renderXpDashboard({ els, exam: getExamById(state.examId), state });
+    }
+    if (returnToDashboard) smoothReturnToDashboard({ els });
+    if (typeof onSaved === 'function') onSaved();
   };
 
   const saveFromModal = () => {
@@ -3254,9 +3367,11 @@ function wireProfileHandlers({ els, state, getExamById }) {
   });
 
   els.tweetBtn?.addEventListener('click', () => {
+    // 画像カードつきのシェアダイアログを開く。Canvas が使えない環境だけ、下のテキスト投稿に切り替える。
+    if (openShareDialog({ type: 'today', source: 'dashboard' })) return;
     const exam = getExamById(state.examId);
     const summary = getXpSummary();
-    const name = getUserName() || '名無し';
+    const name = getUserName() || t('daily.guestName');
     trackEvent('share_click', { method: 'x', exam_id: state.examId });
     const text = buildTweetText({
       userName: name,
@@ -3295,15 +3410,6 @@ function wireToastHandlers({ els }) {
   });
 }
 
-// Read the persisted feedback-nudge state ('opened' | 'dismissed' | '').
-function getFeedbackNudgeState() {
-  try {
-    return localStorage.getItem(FEEDBACK_NUDGE_KEY) || '';
-  } catch {
-    return '';
-  }
-}
-
 // Persist the feedback-nudge outcome so it is not shown again. Best-effort:
 // a storage write failure must never break the UI.
 function markFeedbackNudge(state) {
@@ -3317,40 +3423,68 @@ function markFeedbackNudge(state) {
 // Show the gentle feedback nudge once, only after real engagement and only if
 // the user has neither dismissed nor acted on it before. Never auto-opens the
 // modal; the feedback button/modal remain available independently.
+//
+// The decision itself belongs to the feedback-pulse coordinator
+// (shouldAskNow() in js/pulse.js), which applies the same rules to every
+// unsolicited prompt: enough answered questions, once ever for this nudge,
+// never during a quiz or in the first minutes of a visit, and at most one
+// prompt of any kind per day. It reveals #feedbackNudge when the time is right.
 function maybeShowFeedbackNudge({ els }) {
   if (!els.feedbackNudge) return;
-  if (getFeedbackNudgeState()) return; // already opened or dismissed
-
-  let answered = 0;
-  try {
-    answered = getQuizHistory().length;
-  } catch {
-    answered = 0;
-  }
-  if (answered < FEEDBACK_NUDGE_MIN_QUESTIONS) return;
-
-  els.feedbackNudge.classList.remove('hidden');
+  pulseMaybeAsk();
 }
 
 function hideFeedbackNudge({ els }) {
   els.feedbackNudge?.classList?.add('hidden');
 }
 
-function enforceUserNameIfNeeded({ els }) {
-  const current = getUserName();
-  if (current) return;
-  openUserModal({ els, locked: true });
+// What to do once the name in the user modal is saved. Reset on every open, so an action
+// requested by one open (e.g. "join the leaderboard") never runs after an unrelated later save.
+let userModalRequest = { onSaved: null, returnToDashboard: true };
+
+/**
+ * A display name is optional (guests are shown as t('daily.guestName')). Joining the public
+ * leaderboard is the one moment that needs one: when a guest turns the opt-in on, hold the
+ * change, ask for a name, and continue the opt-in only after the name is saved. Closing the
+ * modal without saving leaves the toggle off. Must be wired before initLeaderboardUi() so
+ * this listener runs first.
+ */
+function wireLeaderboardNameGate(els) {
+  for (const id of ['leaderboardOptInToggle', 'leaderboardModalOptInToggle']) {
+    const toggle = document.getElementById(id);
+    if (!toggle) continue;
+    toggle.addEventListener('change', (event) => {
+      if (!toggle.checked || getUserName()) return;
+      event.stopImmediatePropagation();
+      toggle.checked = false;
+      openUserModal({
+        els,
+        locked: false,
+        returnToDashboard: false,
+        message: t('daily.nameRequired.leaderboard'),
+        onSaved: () => {
+          toggle.checked = true;
+          toggle.dispatchEvent(new Event('change', { bubbles: true }));
+        },
+      });
+    });
+  }
 }
 
-function openUserModal({ els, locked }) {
+function openUserModal({ els, locked, message = '', onSaved = null, returnToDashboard = true }) {
   if (!els.userModal) return;
+  userModalRequest = { onSaved, returnToDashboard };
 
   const current = getUserName();
   if (els.userNameInput) {
     els.userNameInput.value = current || '';
     setTimeout(() => els.userNameInput.focus(), 0);
   }
-  els.userMessage?.classList?.add('hidden');
+  if (message) {
+    showInlineMessage(els.userMessage, message, 'text-gray-700');
+  } else {
+    els.userMessage?.classList?.add('hidden');
+  }
   els.userModal.setAttribute('data-locked', locked ? 'true' : 'false');
   if (els.userModalCloseBtn) {
     els.userModalCloseBtn.classList.toggle('hidden', Boolean(locked));
@@ -3366,7 +3500,7 @@ function showInlineMessage(messageEl, text, colorClass) {
 }
 
 function buildTweetText({ userName, examCode, totalXp, weekXp, title }) {
-  const name = String(userName || (getLocale() === 'ja' ? '名無し' : 'Anonymous'));
+  const name = String(userName || t('daily.guestName'));
   const code = String(examCode || '');
   const total = Number(totalXp || 0);
   const week = Number(weekXp || 0);
@@ -3379,7 +3513,7 @@ function buildTweetText({ userName, examCode, totalXp, weekXp, title }) {
 // user-uploadable avatars/character icons are intentionally NOT handled here —
 // they require a backend/DB and are 要人間対応 (out of scope for this static client).
 function buildTweetScoreText({ userName, examCode, accuracy, correct, total }) {
-  const name = String(userName || (getLocale() === 'ja' ? '名無し' : 'Anonymous'));
+  const name = String(userName || t('daily.guestName'));
   const code = String(examCode || '');
   const pct = Math.round(Number(accuracy || 0) * 100);
   const tpl = t('tweet.scoreTemplate', {
@@ -3408,6 +3542,7 @@ function showMilestoneToast({ els, unlocked }) {
   const localTitle = t(`milestones.${latest.id}`) !== `milestones.${latest.id}` ? t(`milestones.${latest.id}`) : latest.title;
   els.milestoneToastText.textContent = t('milestones.toastText', { title: localTitle, xp: latest.xp });
   els.milestoneToast.classList.remove('hidden');
+  notifyShareMoment('title', { unlocked });
 
   // Launch confetti celebration!
   launchConfetti(els.confettiCanvas);
@@ -3601,6 +3736,8 @@ function handleMissionCompletions({ els, missionRes }) {
   if (Array.isArray(missionRes.completed) && missionRes.completed.length) {
     const first = missionRes.completed[0];
     showMissionToast({ els, mission: first, xpAwarded: missionRes.xpAwarded });
+    // 今日のクイズ目標（デイリーミッション）を達成したら、「今日の積み上げ」のシェアを提案する候補にする。
+    if (missionRes.completed.some((m) => m?.period === 'daily' && m?.metric === 'quiz')) notifyShareMoment('today');
   }
   renderMissionsPanel(els);
 }
@@ -3679,6 +3816,9 @@ function renderXpDashboard({ els, exam, state }) {
 
   // Render daily highlight (narrative)
   renderDailyHighlight({ els, exam, state });
+
+  // Keep the daily hub (js/dailyHub.js) in step with XP / streak / name changes.
+  refreshDailyHub();
 }
 
 let carouselInitialized = false;
@@ -3812,9 +3952,13 @@ function renderStreakDisplay(els) {
     els.streakWeekDots.innerHTML = dayLabels.map((label, i) => {
       // For now, show today as active if hadActivityToday, and fill based on streak
       const daysAgo = 6 - i;
-      const isActive = streak.hadActivityToday
-        ? daysAgo < streak.current || (daysAgo === 0)
-        : daysAgo > 0 && daysAgo <= streak.current;
+      // streak.week (oldest → today) is the real per-day record; rest-ticket days are not "studied".
+      const dayInfo = Array.isArray(streak.week) ? streak.week[i] : null;
+      const isActive = dayInfo
+        ? dayInfo.status === 'done'
+        : streak.hadActivityToday
+          ? daysAgo < streak.current || (daysAgo === 0)
+          : daysAgo > 0 && daysAgo <= streak.current;
       return `
         <div class="flex flex-col items-center gap-0.5">
           <div class="w-5 h-5 rounded-full ${isActive ? 'bg-orange-400' : 'bg-gray-200'} flex items-center justify-center">
@@ -3849,6 +3993,7 @@ function showStreakMilestoneToast({ els, days }) {
   if (!els.streakMilestoneToast || !els.streakMilestoneToastText) return;
   els.streakMilestoneToastText.textContent = t('dashboard.streak.milestoneToast', { days });
   els.streakMilestoneToast.classList.remove('hidden');
+  notifyShareMoment('streak', { days });
   launchConfetti(els.confettiCanvas);
   window.clearTimeout?.(els.__streakMilestoneToastTimer);
   els.__streakMilestoneToastTimer = window.setTimeout(() => {
@@ -3926,6 +4071,7 @@ function showExamPassToast({ els, exam }) {
   if (!els.examPassToast || !els.examPassToastText) return;
   els.examPassToastText.textContent = t('examDate.passToast', { exam: exam?.code || '' });
   els.examPassToast.classList.remove('hidden');
+  notifyShareMoment('passed', { exam });
   launchConfetti(els.confettiCanvas);
   window.clearTimeout?.(els.__examPassToastTimer);
   els.__examPassToastTimer = window.setTimeout(() => {
@@ -4165,7 +4311,8 @@ function renderDailyHighlight({ els, exam, state }) {
 
   if (highlight) {
     els.dailyHighlight.classList.remove('hidden');
-    if (els.highlightEmoji) els.highlightEmoji.textContent = highlight.emoji;
+    // The mascot's expression follows the kind of highlight (the emoji is kept as the mood key).
+    renderMascot(els.highlightMascot, mascotMoodForEmoji(highlight.emoji), { animate: true });
     if (els.highlightText) els.highlightText.textContent = highlight.text;
   }
 }
@@ -4376,7 +4523,15 @@ function renderRecentXpActionsHtml(actions) {
               ? t('xpActions.quiz')
               : reason === 'mission'
                 ? t('xpActions.mission')
-                : reason || t('xpActions.xp');
+                : reason === 'dojo'
+                  ? t('dojo.xpReason')
+                : reason === 'feedback'
+                  ? t('pulse.xp.action')
+                : reason === 'lesson'
+                  ? t('lessons.xpAction')
+                : reason === 'share'
+                  ? t('share.xpAction')
+                  : dailyXpReasonLabel(reason) || reason || t('xpActions.xp');
 
       let timeText = '';
       try {
@@ -4426,6 +4581,9 @@ function stablePick(list, seedText) {
 
 function buildDashboardHeadline({ userName }) {
   const name = String(userName || '').trim();
+  // The daily hub (js/dailyHub.js) greets by name at the top of the page; keep only the
+  // one-liner here so the same greeting is not shown twice.
+  if (document.getElementById('dailyHub')) return buildDashboardOneLiner({ userName: name });
 
   const now = new Date();
   const hour = now.getHours();
@@ -4866,7 +5024,8 @@ function renderContent({ els, exam, state }) {
             ${getLocale() === 'ja' ? `<p class="text-sm text-gray-500 mt-1">${escapeHtml(task.title)}</p>` : ''}
             ${descriptionHtml}
           </div>
-          <div class="flex justify-end">
+          <div class="flex flex-wrap items-center justify-end gap-2">
+            <button type="button" class="lsn-task-btn" data-lessons-task="${escapeHtml(task.id)}" hidden></button>
             <button
               type="button"
               data-action="quiz"
@@ -5517,6 +5676,16 @@ let feedbackOpenedAt = 0;
 // Guards against double submission while a direct-send request is in flight.
 let feedbackSending = false;
 
+// Optional context the form was opened with (e.g. from "report this question"):
+// { via, preview, buildText(note), pageExtra, maxLength, onSent }. The context
+// is shown above the text box and sent together with what the visitor writes.
+let feedbackContext = null;
+
+function feedbackMaxLength() {
+  const max = Number(feedbackContext?.maxLength);
+  return Number.isFinite(max) && max > 0 ? Math.min(max, FEEDBACK_MAX_LENGTH) : FEEDBACK_MAX_LENGTH;
+}
+
 function wireFeedbackHandlers({ els }) {
   if (!els.feedbackBtn || !els.feedbackModal) return;
 
@@ -5646,10 +5815,21 @@ function renderFeedbackImagePreviews(els) {
   });
 }
 
-function openFeedbackModal(els) {
+// `opts` (all optional): { category, draft, context } — a caller such as the
+// question report pre-selects the category and attaches its context.
+function openFeedbackModal(els, opts = {}) {
   if (!els.feedbackModal) return;
-  if (els.feedbackTextarea) els.feedbackTextarea.value = '';
-  if (els.feedbackCategorySelect) els.feedbackCategorySelect.value = 'general';
+  feedbackContext = opts?.context || null;
+  if (els.feedbackTextarea) {
+    els.feedbackTextarea.maxLength = feedbackMaxLength();
+    els.feedbackTextarea.value = String(opts?.draft || '').slice(0, feedbackMaxLength());
+  }
+  if (els.feedbackCategorySelect) {
+    els.feedbackCategorySelect.value = 'general';
+    if (opts?.category) els.feedbackCategorySelect.value = opts.category;
+    if (!els.feedbackCategorySelect.value) els.feedbackCategorySelect.value = 'general';
+  }
+  pulseOnFeedbackOpen({ context: feedbackContext });
   els.feedbackMessage?.classList?.add('hidden');
   els.feedbackCopyBtn?.classList.add('hidden');
   if (els.feedbackWebsite) els.feedbackWebsite.value = '';
@@ -5664,9 +5844,10 @@ function openFeedbackModal(els) {
 function updateFeedbackCharCount(els) {
   if (!els.feedbackCharCount || !els.feedbackTextarea) return;
   const len = (els.feedbackTextarea.value || '').length;
-  els.feedbackCharCount.textContent = `${len} / ${FEEDBACK_MAX_LENGTH}`;
-  els.feedbackCharCount.classList.toggle('text-orange-500', len > FEEDBACK_MAX_LENGTH * 0.95);
-  els.feedbackCharCount.classList.toggle('text-gray-400', len <= FEEDBACK_MAX_LENGTH * 0.95);
+  const max = feedbackMaxLength();
+  els.feedbackCharCount.textContent = `${len} / ${max}`;
+  els.feedbackCharCount.classList.toggle('text-orange-500', len > max * 0.95);
+  els.feedbackCharCount.classList.toggle('text-gray-400', len <= max * 0.95);
 }
 
 // Compose the plain-text copy of the draft (category + text) for the copy
@@ -5705,7 +5886,7 @@ function readFeedbackDraft(els) {
     showInlineMessage(els.feedbackMessage, t('feedbackModal.validationEmpty'), 'text-red-600');
     return null;
   }
-  if (text.length > FEEDBACK_MAX_LENGTH) {
+  if (text.length > feedbackMaxLength()) {
     showInlineMessage(els.feedbackMessage, t('feedbackModal.validationLength'), 'text-red-600');
     return null;
   }
@@ -5740,11 +5921,14 @@ async function submitFeedback(els) {
   const images = encoded.filter(Boolean);
   const skippedImages = feedbackImages.length - images.length;
 
+  // With a context (question report) the visitor's words come first and the
+  // context follows as a quoted block; a plain submission is sent unchanged.
+  const context = feedbackContext;
   const result = await sendFeedback({
     category,
-    text,
+    text: typeof context?.buildText === 'function' ? context.buildText(text) : text,
     lang: getLocale(),
-    page: String(location.hash || '').slice(0, 200),
+    page: pulseFeedbackPage({ context }),
     elapsedMs: feedbackOpenedAt ? Date.now() - feedbackOpenedAt : 0,
     website: String(els.feedbackWebsite?.value || ''),
     images,
@@ -5763,7 +5947,7 @@ async function submitFeedback(els) {
     t(skippedImages > 0 ? 'feedbackModal.sentImagesSkipped' : 'feedbackModal.sent', { count: skippedImages }),
     'text-teal-600',
   );
-  finishFeedbackSubmission(els, 2000);
+  finishFeedbackSubmission(els, { result, category, context });
 }
 
 // Show why sending failed and reveal the copy fallback. The draft is kept so
@@ -5776,45 +5960,24 @@ function showFeedbackSendError(els, error) {
   els.feedbackCopyBtn?.classList.remove('hidden');
 }
 
-// Shared tail of a successful submission: reset the draft, award the daily XP
-// bonus and auto-close the modal.
-function finishFeedbackSubmission(els, closeDelayMs) {
+// Shared tail of a successful submission: reset the draft and replace the form
+// with a specific thank-you (what happens next, the capped XP, and the way to
+// the "improved thanks to your feedback" panel). The dialog is no longer closed
+// automatically, so the confirmation can be read at the visitor's own pace.
+function finishFeedbackSubmission(els, { result, category, context } = {}) {
   if (els.feedbackTextarea) els.feedbackTextarea.value = '';
   clearFeedbackImages(els);
   updateFeedbackCharCount(els);
+  els.feedbackCopyBtn?.classList.add('hidden');
+  feedbackContext = null;
 
-  // Award a modest XP bonus for submitting feedback, capped to once per day so
-  // it cannot be farmed by repeated submissions. The XP award is best-effort;
-  // any failure here must never block the feedback UX above.
+  // The thank-you XP (capped per week, see planPulseXp in js/pulse.js) is
+  // best-effort; a failure here must never hide the confirmation above.
   try {
-    const today = feedbackLocalDayString();
-    let lastAwardedDay = '';
-    try {
-      lastAwardedDay = localStorage.getItem(FEEDBACK_XP_DAY_KEY) || '';
-    } catch {
-      lastAwardedDay = '';
-    }
-    if (lastAwardedDay !== today) {
-      const result = addXp({ amount: XP_RULES.feedback, reason: 'feedback' });
-      try {
-        localStorage.setItem(FEEDBACK_XP_DAY_KEY, today);
-      } catch {
-        // ignore storage write failures
-      }
-      if (result?.unlocked?.length) {
-        showMilestoneToast({ els, unlocked: result.unlocked });
-      }
-    }
+    pulseOnFeedbackSent({ result, category, context });
   } catch {
-    // ignore XP award failures — feedback submission already succeeded
+    // ignore — the feedback itself was already sent
   }
-
-  // Auto-close after a short delay
-  setTimeout(() => {
-    closeModal(els.feedbackModal);
-    els.feedbackMessage?.classList?.add('hidden');
-    els.feedbackCopyBtn?.classList.add('hidden');
-  }, closeDelayMs);
 }
 
 // Map a feedback category <option> value to its i18n category label key under
@@ -6888,14 +7051,18 @@ function showQuizSummary({ els, session }) {
     if (els.scheduleReviewMsg) els.scheduleReviewMsg.classList.add('hidden');
   }
 
-  // Offer a share affordance after a strong practice (mock) exam result (issue #33).
-  // Threshold: mock mode + accuracy >= 80% (a good, shareable score). The button
-  // itself opens the X intent URL on click, never as an auto popup.
-  const SCORE_SHARE_THRESHOLD = 0.8;
+  // Offer a share affordance after a finished session (issue #33; result cards:
+  // docs/issues/share-cards.md). Any session of 5+ answers can be shared as a
+  // result card. The button opens the share dialog on click, never as an auto popup.
+  const SCORE_SHARE_MIN_ANSWERS = 5;
   if (els.quizSumShareScore) {
-    const shareable = session.mode === 'mock' && acc >= SCORE_SHARE_THRESHOLD;
+    const shareable = summary.total >= SCORE_SHARE_MIN_ANSWERS;
     els.quizSumShareScore.classList.toggle('hidden', !shareable);
   }
+
+  // Feedback pulse: one-tap reaction to this set + "report this question" flags.
+  pulseOnQuizSummary({ session });
+  notifyShareMoment('result', { session });
 }
 
 function resetQuizUi(els) {
@@ -7147,6 +7314,8 @@ function renderQuizHistoryContent({ els, exams, getExamById }) {
         </details>
       `.trim();
     }).join('');
+    // Feedback pulse: "report this question" inside each opened entry.
+    pulseDecorateHistoryList(els.quizHistoryList, session.entries);
 
   } else {
     // Session list view
