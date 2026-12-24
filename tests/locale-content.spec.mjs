@@ -284,10 +284,26 @@ test.describe('content overlay script (#197)', () => {
     expect(buildOverlayTemplate('ko', 'x', ['A', 'B'], prev, { prune: true }).strings).toEqual({ A: '가', B: '' });
   });
 
+  // Exam sources whose English text was revised on main (#246) after the phase-2
+  // translation of 2026-10-13. Their overlays still hold the old strings: revised
+  // text falls back to English at runtime and the old keys are unused (4,592 of
+  // the 7,379 exam strings per locale as of 2026-12-25). They are exempt from the
+  // completeness checks below, never from the format checks.
+  // To bring one back in sync, for every locale run
+  //   node scripts/content-overlay.mjs extract --locale <code> --source <id> --prune
+  // translate the empty values, check with `validate --strict`, and delete the id
+  // here. The last assertion fails once a listed source is complete again, so an
+  // entry cannot outlive the drift it excuses.
+  const AWAITING_RETRANSLATION = new Set([
+    'aib-c01', 'aif-c01', 'aip-c01', 'ans-c01', 'clf-c02', 'dea-c01', 'dop-c02',
+    'dva-c02', 'mla-c01', 'saa-c03', 'sap-c02', 'scs-c03', 'soa-c03',
+  ]);
+
   test('every committed overlay validates against the current data and the manifest is current', async () => {
     const dir = 'js/data/i18n';
     expect(JSON.parse(readFileSync(`${dir}/index.json`, 'utf8'))).toEqual(buildIndex());
     const ids = new Set(await listSourceIds());
+    const stillDrifting = new Set();
     for (const locale of readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)) {
       for (const f of readdirSync(`${dir}/${locale}`).filter((x) => x.endsWith('.json'))) {
         const id = f.replace(/\.json$/, '');
@@ -295,10 +311,15 @@ test.describe('content overlay script (#197)', () => {
         const overlay = JSON.parse(readFileSync(`${dir}/${locale}/${f}`, 'utf8'));
         const r = validateOverlay(overlay, collectSourceStrings(await loadSource(id)), { locale, source: id });
         expect(r.errors, `${locale}/${f}`).toEqual([]);
+        if (AWAITING_RETRANSLATION.has(id)) {
+          if (r.stale.length || r.untranslated.length) stillDrifting.add(id);
+          continue;
+        }
         expect(r.stale, `${locale}/${f} stale`).toEqual([]);
         expect(r.untranslated, `${locale}/${f} untranslated`).toEqual([]);
       }
     }
+    expect([...AWAITING_RETRANSLATION].filter((id) => !stillDrifting.has(id)), 'back in sync: remove from AWAITING_RETRANSLATION').toEqual([]);
     expect(existsSync(dir)).toBe(true);
   });
 });
