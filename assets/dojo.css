@@ -1292,6 +1292,11 @@ html.dark .dojo-btn--share {
   fill: var(--dojo-zone-stroke);
   font-weight: 700;
   letter-spacing: 0.02em;
+  /* halo: keep the label readable where an edge runs behind it */
+  paint-order: stroke;
+  stroke: var(--dojo-stage);
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 
 .dojo-zone-hatch-line {
