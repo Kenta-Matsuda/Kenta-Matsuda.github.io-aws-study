@@ -58,14 +58,18 @@ test.describe('the notice shown when the app cannot start', () => {
 
   const notice = (page) => page.locator('#appBootError');
 
+  // Module scripts hold back DOMContentLoaded until the whole import graph has loaded, so
+  // these tests navigate with `commit` and watch the page while it is still loading.
+
   test('a slow start is not reported as a failure', async ({ page }) => {
     await page.route('**/js/ui.js', async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 3000));
+      await new Promise((resolve) => setTimeout(resolve, 5000));
       await route.continue();
     });
-    await page.goto('/#clf', { waitUntil: 'domcontentloaded' });
+    await page.goto('/#clf', { waitUntil: 'commit' });
+    await page.waitForSelector('#appBootError', { state: 'attached', timeout: 30000 });
     // Well past the point where the page used to give up (1.5 s), the app is still loading.
-    await page.waitForTimeout(2400);
+    await page.waitForTimeout(3000);
     expect(await page.evaluate(() => window.__APP_READY__ === true)).toBe(false);
     await expect(notice(page)).toBeHidden();
 
@@ -89,12 +93,15 @@ test.describe('the notice shown when the app cannot start', () => {
       window.__APP_BOOT_ERROR__ = new Error('simulated early error');
     });
     await page.route('**/js/ui.js', async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 2500));
+      await new Promise((resolve) => setTimeout(resolve, 6000));
       await route.continue();
     });
-    await page.goto('/#clf', { waitUntil: 'domcontentloaded' });
-    await expect(notice(page)).toBeVisible({ timeout: 10000 });
+    await page.goto('/#clf', { waitUntil: 'commit' });
+    // Shown while the app is still loading (js/ui.js is held back for 6 s)…
+    await expect(notice(page)).toBeVisible({ timeout: 5000 });
     await expect(notice(page)).toContainText('simulated early error');
+    expect(await page.evaluate(() => window.__APP_READY__ === true)).toBe(false);
+    // …and taken down once it has started.
 
     await page.waitForFunction(() => window.__APP_READY__ === true, null, { timeout: 60000 });
     await expect(notice(page)).toBeHidden();
