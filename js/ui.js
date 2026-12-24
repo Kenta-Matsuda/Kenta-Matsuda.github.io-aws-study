@@ -1,6 +1,8 @@
-import { callAi, callAiStream, submitAiBatch, resumeAiBatch, getActiveProvider, getActiveProviderLabel, isAiBatchEligible, markAiBatchUnavailable } from './ai.js';
+import { callAi, callAiOnce, callAiStream, submitAiBatch, resumeAiBatch, getActiveProvider, getActiveProviderLabel, isAiBatchEligible, markAiBatchUnavailable } from './ai.js';
+import { createAiScheduler } from './aiScheduler.js';
 import { EXAM_ID_TO_HASH, EXAM_CATEGORIES } from './exams.js';
 import { trackEvent } from './analytics.js';
+import { hydrateMascots, renderMascot, mascotMoodForEmoji } from './mascot.js';
 import { COMMON_STEPS, COMMON_STEP_TITLES } from './data/common-steps.js';
 import { applyResourceGroupDefaults } from './data/common-defaults.js';
 import {
@@ -67,8 +69,8 @@ import {
   buildGeneralQuizUserPrompt,
   buildAnswerPositionHint,
   selectTaskResources,
+  selectResourcesForUnit,
   buildResourceGroundingHint,
-  appendMissingResourceRefs,
   getExamLevel,
   QUIZ_MODE_CONFIG,
   EXAM_MOCK_CONFIG,
@@ -85,16 +87,15 @@ import {
   PLANNER_MIN_QUESTIONS,
   buildExamBlueprint,
   compactBlueprint,
-  buildPlannerPrompt,
-  parsePlan,
-  validatePlan,
   buildSlotPromptSuffix,
   correctChoiceText,
 } from './examPipeline.js';
-import { listUnits, indexUnitsByTask, renderUnitForPrompt } from './cards.js';
+import { listUnits, indexUnitsByTask } from './cards.js';
+import { initCaseLessons } from './caseLessonsUi.js';
 import { runBatchChain, isResumableChain } from './examBatchChain.js';
 import { getExamLifecycleNotice } from './examLifecycle.js';
-import { generateExamQuestions } from './examGenerator.js';
+import { generateExamQuestions, planBlueprint, allowedUrlsFor, citableFor, withCuratedLinks, materialFor, designFor, DEFAULT_SLOT_CONCURRENCY } from './examGenerator.js';
+import { sanitizeExplanationUrls } from './examJudge.js';
 import {
   SET_STATUS,
   createExamSet,
@@ -269,6 +270,9 @@ function feedbackLocalDayString(d = new Date()) {
 export function initApp({ exams, getExamById, defaultExamId }) {
   const els = getElements();
 
+  // Brand mascot (ナビ丸): fill the static [data-mascot] placeholders (toasts, XP walker).
+  hydrateMascots(document);
+
   /**
    * True only when `examId` maps to a real exam in the exams catalog. Guards
    * against pseudo-exam sentinels like '__beginner__' (which are truthy but
@@ -427,7 +431,9 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   async function persistSessionQuestion(session, index, question) {
     if (!session?.setId || !question) return;
     try {
-      const stored = await appendExamSetQuestion(session.setId, { ...question, slotIndex: index });
+      // Generated sets carry the blueprint slot the question was written for
+      // (questions arrive in completion order); otherwise the position is the slot.
+      const stored = await appendExamSetQuestion(session.setId, { ...question, slotIndex: Number.isInteger(question.slotIndex) ? question.slotIndex : index });
       if (stored) question.id = stored.id;
     } catch (err) {
       console.warn('[examSets] append failed:', err);
@@ -624,15 +630,22 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       return;
     }
 
-    // For pre-generated modes, show next cached question
-    if (quizSession.preGenerate && quizSession.questions[quizSession.currentIndex]) {
-      // Resume timer if paused (and not expired)
-      if (quizSession.timeLimitSec > 0 && !quizTimerExpired) {
-        resumeQuizTimer();
+    // Sessions with a question list (generated sets, saved sets, daily / offline / review)
+    if (quizSession.preGenerate) {
+      if (quizSession.questions[quizSession.currentIndex]) {
+        showSessionQuestion(quizSession);
+        return;
       }
-      renderInteractiveQuiz({ els, quiz: quizSession.questions[quizSession.currentIndex] });
-      updateQuizProgress();
-      return;
+      if (quizSession.generation?.running) {
+        // Ahead of the generator: wait for the next question to arrive.
+        showWaitingForNext(quizSession);
+        return;
+      }
+      if (quizSession.generation) {
+        // Generation ended short of the requested count and nothing more will come.
+        endSessionHere(quizSession);
+        return;
+      }
     }
 
     // Otherwise generate next question
@@ -641,6 +654,28 @@ export function initApp({ exams, getExamById, defaultExamId }) {
 
   // --- Quiz Mode Selection ---
   let selectedQuizMode = 'quick5';
+
+  // A practice exam can start right away (questions are generated while the
+  // learner answers) or be generated as a whole by the Gemini Batch API in the
+  // background. The choice is only offered when the Batch API is usable; the
+  // last choice is remembered.
+  const MOCK_START_MODE_KEY = 'asn_mock_start_mode';
+  const mockStartRadios = () => Array.from(els.quizMockStartOptions?.querySelectorAll('input[name="quizMockStart"]') || []);
+  function getMockStartMode() {
+    return mockStartRadios().find((r) => r.checked)?.value === 'batch' ? 'batch' : 'now';
+  }
+  function reflectMockStartOptions() {
+    if (!els.quizMockStartOptions) return;
+    els.quizMockStartOptions.classList.toggle('hidden', !(selectedQuizMode === 'mock' && isAiBatchEligible()));
+  }
+  {
+    let saved = 'now';
+    try { saved = localStorage.getItem(MOCK_START_MODE_KEY) === 'batch' ? 'batch' : 'now'; } catch { /* ignore */ }
+    mockStartRadios().forEach((r) => { r.checked = r.value === saved; });
+  }
+  els.quizMockStartOptions?.addEventListener('change', () => {
+    try { localStorage.setItem(MOCK_START_MODE_KEY, getMockStartMode()); } catch { /* ignore */ }
+  });
 
   // Mode card selection
   const modeCards = Array.from(els.quizModeCards?.querySelectorAll('.quiz-mode-card') || []);
@@ -656,6 +691,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     if (!card) return;
     selectedQuizMode = card.dataset.quizMode || 'quick5';
     syncModeCards();
+    reflectMockStartOptions();
   };
   syncModeCards();
 
@@ -733,9 +769,11 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     }
 
     // ── Background Batch path ──
-    // 「本番形式の模擬問題（mock）」かつ Gemini 3 系モデル利用時は、
-    // Batch API で非同期生成し、完了をトーストで通知する。
-    if (mode === 'mock' && isAiBatchEligible()) {
+    // 「本番模擬試験（mock）」で「バックグラウンドで生成する」を選んだとき
+    // （Gemini 3 系モデルで Batch API が使える場合のみ選択肢を出す）は、
+    // Batch API で全問を非同期生成し、完了をトーストで通知する。
+    // 既定は下の「すぐに始める」（解きながら生成）。
+    if (mode === 'mock' && isAiBatchEligible() && getMockStartMode() === 'batch') {
       // 進行中のバッチがあれば二重起動を防ぐ
       if (batchInProgress) {
         alert(getLocale() === 'ja'
@@ -743,17 +781,6 @@ export function initApp({ exams, getExamById, defaultExamId }) {
           : t('batch.alreadyInProgress'));
         return;
       }
-      const ok = window.confirm(
-        getLocale() === 'ja'
-          ? '本番模擬試験を「Gemini Batch API」で生成します。\n\n' +
-            'ℹ️ ご案内\n' +
-            '・完了まで数分〜最大数十分かかる場合があります\n' +
-            '・タブやブラウザを閉じても生成は続きます。次に開いたときに結果を受け取ります\n' +
-            '・完了したら画面右下に通知が表示されます\n\n' +
-            '続行しますか？'
-          : t('batch.confirmStart')
-      );
-      if (!ok) return;
       closeModal(els.quizModeModal);
 
       // Create session (questions will be filled later)
@@ -766,13 +793,20 @@ export function initApp({ exams, getExamById, defaultExamId }) {
 
     closeModal(els.quizModeModal);
 
+    // Generated sessions need a key before anything is shown.
+    if (!getApiKey() && !getOpenAiApiKey()) {
+      openSettingsModal(els);
+      return;
+    }
+
     // Create session
+    quizSession?.generation?.controller?.abort();
     quizSession = createTrackedQuizSession({ examId: lastAiRequest.examId, mode });
     quizSession.sessionId = 'qs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
     quizSession.startedAt = Date.now();
 
     if (config.preGenerate) {
-      // Pre-generate all questions, then start
+      // Start on the first question; the rest is generated while answering
       await preGenerateQuestions({ els, session: quizSession, request: lastAiRequest, config });
     } else {
       // Generate first question immediately
@@ -804,6 +838,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
         ? (getLocale() === 'ja' ? `📊 ${reviewQ.length}問の復習対象あり` : `📊 ${reviewQ.length} questions to review`)
         : (getLocale() === 'ja' ? '📊 復習対象なし（まずクイズに挑戦！）' : '📊 No questions to review (try a quiz first!)');
     }
+    reflectMockStartOptions();
     openModal(els.quizModeModal);
   }
 
@@ -1170,6 +1205,9 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   let quizTimerExpired = false;
 
   function startQuizTimer(totalSec) {
+    // A session can take over from another one that is still timed (a ready
+    // set started from the toast): never leave two intervals counting down.
+    stopQuizTimer();
     quizTimerRemaining = totalSec;
     quizTimerPaused = false;
     quizTimerExpired = false;
@@ -1242,32 +1280,208 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     }
   }
 
-  // --- Pre-generation ---
+  // --- Generation while answering (5 questions / speed run / mock exam) ---
+  // js/examGenerator.js writes several questions at a time and hands them over
+  // one by one. The session STARTS ON THE FIRST QUESTION and the rest is written
+  // while the learner answers; nobody waits for the whole set any more (a mock
+  // exam used to be ~200 model calls in a row behind a spinner).
+  // `session.generation` tracks it:
+  //   running     the generator has not finished yet
+  //   started     the first question has been shown
+  //   waiting     the learner asked for a question that does not exist yet
+  //   stage       what the generator reported last (for the status line)
+  //   controller  aborts the generation (closing the modal, starting another session)
+
+  function showGenerationOverlay(session, which) {
+    if (els.quizPregenTitle) els.quizPregenTitle.textContent = t(which === 'next' ? 'quiz.waitingNext' : 'quiz.preparingFirst');
+    if (els.quizPregenSubtext) els.quizPregenSubtext.textContent = t(which === 'next' ? 'quiz.waitingNextSubtext' : 'quiz.preparingFirstSubtext');
+    if (els.quizPregenOverlay) els.quizPregenOverlay.classList.remove('hidden');
+    renderGenerationStatus(session);
+  }
+
+  // Overlay status line + progress bar, and the "still generating" chip that
+  // sits in the quiz header once the session is under way.
+  function renderGenerationStatus(session) {
+    const gen = session?.generation;
+    if (!gen || quizSession !== session) return;
+    const done = session.questions.length;
+    const total = gen.requested;
+    // The provider rate-limited the key and every request is waiting: say so,
+    // otherwise the generator just looks stuck.
+    const pausedSec = gen.running ? Math.ceil((gen.pausedUntil - Date.now()) / 1000) : 0;
+    if (els.quizPregenStatus) {
+      const count = t('quiz.genCount', { done, total });
+      // Before the first question there is no count to watch; say what is happening.
+      const stageKey = done === 0 ? { planning: 'quiz.genPlanning', judging: 'quiz.genReviewing', fixing: 'quiz.genFixing' }[gen.stage] : null;
+      els.quizPregenStatus.textContent = pausedSec > 0
+        ? `${t('quiz.genRateLimited', { sec: pausedSec })} ${count}`
+        : (stageKey ? `${t(stageKey)} ${count}` : count);
+    }
+    if (els.quizPregenFill) els.quizPregenFill.style.width = `${total ? Math.min(100, (done / total) * 100) : 0}%`;
+    // While waiting, the overlay already shows the count.
+    const showChip = gen.running && gen.started && !gen.waiting;
+    els.quizGenStatus?.classList.toggle('hidden', !showChip);
+    if (showChip && els.quizGenStatusText) els.quizGenStatusText.textContent = t(pausedSec > 0 ? 'quiz.genStatusPaused' : 'quiz.genStatus', { done, total });
+  }
+
+  // While every request waits out a rate limit, the notice names the seconds
+  // left: count them down, and take the notice down when the pause is over.
+  function tickGenerationPause(session) {
+    const gen = session.generation;
+    if (!gen || gen.pauseTimer) return;
+    gen.pauseTimer = setInterval(() => {
+      if (!gen.running || quizSession !== session || Date.now() >= gen.pausedUntil) {
+        clearInterval(gen.pauseTimer);
+        gen.pauseTimer = null;
+      }
+      renderGenerationStatus(session);
+    }, 1000);
+  }
+
+  // The question at session.currentIndex exists: show it (the timer was paused
+  // while the previous explanation — or the wait — was on screen).
+  function showSessionQuestion(session) {
+    if (els.quizPregenOverlay) els.quizPregenOverlay.classList.add('hidden');
+    if (session.timeLimitSec > 0 && !quizTimerExpired) resumeQuizTimer();
+    renderInteractiveQuiz({ els, quiz: session.questions[session.currentIndex] });
+    updateQuizProgress();
+  }
+
+  // The learner is ahead of the generator: hold on the overlay until the next
+  // question arrives (onGeneratedQuestion) or generation ends (finishGeneration).
+  function showWaitingForNext(session) {
+    session.generation.waiting = true;
+    if (els.quizResult) els.quizResult.classList.add('hidden');
+    if (els.quizNextBtn) els.quizNextBtn.classList.add('hidden');
+    if (els.quizQuestion) els.quizQuestion.classList.add('hidden');
+    if (els.quizChoices) els.quizChoices.classList.add('hidden');
+    showGenerationOverlay(session, 'next');
+  }
+
+  function onGeneratedQuestion(session, index) {
+    const gen = session.generation;
+    // The modal was closed or another session took over: keep saving, show nothing.
+    if (!gen || quizSession !== session) return;
+    if (!gen.started) {
+      gen.started = true;
+      if (els.quizPregenOverlay) els.quizPregenOverlay.classList.add('hidden');
+      if (session.timeLimitSec > 0) startQuizTimer(session.timeLimitSec);
+      session.startedAt = Date.now();
+      renderInteractiveQuiz({ els, quiz: session.questions[0] });
+      updateQuizProgress();
+      if (els.quizComboBar) els.quizComboBar.classList.remove('hidden');
+      // The wait is seconds, not minutes: only worth a notification when the tab
+      // is in the background, and never worth asking for the permission.
+      if (document.hidden && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        notifyBrowser(getLocale() === 'ja' ? '最初の問題の準備ができました' : 'The first question is ready', '');
+      }
+    } else if (gen.waiting && index === session.currentIndex) {
+      gen.waiting = false;
+      showSessionQuestion(session);
+    }
+    renderGenerationStatus(session);
+  }
+
+  // Close the session when no further question will come.
+  function endSessionHere(session) {
+    session.questionCount = Math.min(session.questionCount, session.questions.length);
+    if (!session.finishedAt) session.finishedAt = Date.now();
+    stopQuizTimer();
+    if (els.quizPregenOverlay) els.quizPregenOverlay.classList.add('hidden');
+    showQuizSummary({ els, session });
+  }
+
+  function generationStopMessage(stopped) {
+    if (stopped?.reason === 'auth') return t('quiz.genStoppedAuth');
+    if (stopped?.reason === 'quota') return t('quiz.genStoppedQuota');
+    if (stopped?.reason === 'errors') return t('quiz.genStoppedErrors');
+    return '';
+  }
+
+  async function finishGeneration({ session, total, result }) {
+    const gen = session.generation;
+    gen.running = false;
+    const metrics = result?.metrics || {};
+    const stopped = metrics.stopped || null;
+    const count = session.questions.length;
+    // eslint-disable-next-line no-console
+    console.info('[pipeline] metrics', metrics);
+
+    if (count === 0 && stopped?.reason === 'aborted' && session.setId) {
+      // Closed before anything existed: an empty "failed" set would only clutter the library.
+      await deleteExamSet(session.setId).catch(() => {});
+    } else {
+      await finalizeSessionSet(session, metrics);
+    }
+    if (quizSession !== session) return;
+    renderGenerationStatus(session);
+
+    if (count === 0) {
+      // eslint-disable-next-line no-console
+      console.warn(`[pregen] generated 0/${total} questions`, stopped);
+      if (els.quizPregenOverlay) els.quizPregenOverlay.classList.add('hidden');
+      if (stopped?.reason === 'auth') openSettingsModal(els);
+      const detail = stopped?.reason === 'errors' && stopped.message ? `\n\n${stopped.message}` : '';
+      updateAiModalContent(els, `${generationStopMessage(stopped) || t('errors.cannotGenerate')}${detail}`);
+      return;
+    }
+
+    // Fewer questions than requested: the session is as long as what exists, and
+    // a banner in the quiz area says so (and why, when generation was cut short).
+    session.questionCount = count;
+    if (count < total && els.quizPartialNotice && els.quizPartialNoticeText) {
+      // eslint-disable-next-line no-console
+      console.warn(`[pregen] partial generation ${count}/${total}`, stopped);
+      els.quizPartialNoticeText.textContent = [t('errors.partialGenerate', { count, total }), generationStopMessage(stopped), t('quiz.startingWithGenerated')].filter(Boolean).join(getLocale() === 'ja' ? '' : ' ');
+      els.quizPartialNotice.classList.remove('hidden');
+    }
+
+    if (gen.waiting) {
+      // The learner was waiting for a question that will not come.
+      gen.waiting = false;
+      endSessionHere(session);
+      return;
+    }
+    if (getCurrentParsedQuiz()) {
+      updateQuizProgress(); // a question is on screen: refresh "n / total"
+    } else if (session.currentIndex >= session.questionCount) {
+      // The last existing question was just answered; its explanation is on screen.
+      if (!session.finishedAt) session.finishedAt = Date.now();
+      stopQuizTimer();
+      if (els.quizSessionProgress) els.quizSessionProgress.textContent = `${count} / ${count}`;
+      if (els.quizProgressFill) els.quizProgressFill.style.width = '100%';
+      if (els.quizNextBtn) els.quizNextBtn.innerHTML = `<i class="fas fa-chart-bar"></i> ${escapeHtml(t('quiz.viewResults'))}`;
+    } else {
+      if (els.quizSessionProgress) els.quizSessionProgress.textContent = `${session.currentIndex} / ${count}`;
+      if (els.quizProgressFill) els.quizProgressFill.style.width = `${(session.currentIndex / count) * 100}%`;
+    }
+  }
+
   async function preGenerateQuestions({ els, session, request, config }) {
     const exam = getExamById(request.examId);
     const total = session.questionCount;
 
-    // Open AI modal and show pre-generation overlay
+    // Open the AI modal on the overlay; the quiz appears with the first question.
     showAiModal(els, `${localizedModeLabel(config)}: ${request.taskTitle}`, true);
-    // Clear any previous content (e.g. old explanation)
     if (els.modalContent) els.modalContent.innerHTML = '';
     if (els.modalLoading) els.modalLoading.classList.add('hidden');
     resetQuizUi(els);
+    // "Retry" regenerates the single question on screen; it has no meaning in a generated set.
+    updateAiRetryButton({ visible: false });
     if (els.quizArea) els.quizArea.classList.remove('hidden');
-    if (els.quizPregenOverlay) els.quizPregenOverlay.classList.remove('hidden');
-    if (els.quizPregenStatus) els.quizPregenStatus.textContent = getLocale() === 'ja' ? `0 / ${total} 問` : `0 / ${total}`;
-    if (els.quizPregenFill) els.quizPregenFill.style.width = '0%';
-
-    // Hide other quiz elements during pre-gen
     if (els.quizComboBar) els.quizComboBar.classList.add('hidden');
     if (els.quizQuestion) els.quizQuestion.classList.add('hidden');
     if (els.quizChoices) els.quizChoices.classList.add('hidden');
+
+    const controller = new AbortController();
+    session.generation = { running: true, started: false, waiting: false, stage: 'writing', requested: total, pausedUntil: 0, controller };
+    showGenerationOverlay(session, 'first');
 
     const systemPrompt = session.mode === 'speed'
       ? buildSpeedQuizSystemPrompt(exam.code, exam.shortLabel)
       : session.mode === 'mock'
         ? buildMockQuizSystemPrompt(exam.code, exam.shortLabel, getExamLevel(request.examId))
-        : buildQuizSystemPrompt(exam.code, exam.shortLabel);
+        : buildQuizSystemPrompt(exam.code, exam.shortLabel, getExamLevel(request.examId));
 
     const requestTask = request.isDashboardQuiz ? null : findExamTask(exam, request.taskId);
 
@@ -1278,115 +1492,67 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     // Stages 0–4 (#225, design §5) run in js/examGenerator.js: blueprint →
     // planner → writer → deterministic checks → solver/judge → editor. The UI
     // only supplies prompts, resources, the model call and persistence hooks.
-    const statusText = ({ stage, done }) => {
-      const ja = getLocale() === 'ja';
-      switch (stage) {
-        case 'planning': return ja ? '出題計画を作成中…' : 'Designing the exam plan…';
-        case 'judging': return ja ? `査読中… ${done} / ${total} 問` : `Reviewing… ${done} / ${total}`;
-        case 'fixing': return ja ? `修正中… ${done} / ${total} 問` : `Fixing… ${done} / ${total}`;
-        default: return ja ? `${done} / ${total} 問` : `${done} / ${total}`;
-      }
-    };
-    const result = await generateExamQuestions({
-      exam,
-      count: total,
-      task: requestTask,
-      level: getExamLevel(request.examId),
-      unitsByTask: await loadUnitsByTask(request.examId),
-      systemPrompt,
-      baseUserPrompt: (slot) => (request.isDashboardQuiz
-        ? buildGeneralQuizUserPrompt(exam.code, slot.domain, slot.task)
-        : buildQuizUserPrompt(request.taskTitle, request.taskContext)),
-      resourcesFor: (slot, occurrence) => pickQuizResources(slot.task, occurrence),
-      callModel: ({ systemPrompt: sp, userPrompt, kind }) => callModelForPipeline({ els, systemPrompt: sp, userPrompt, kind }),
-      judge: { enabled: isJudgeEnabled(session.mode), dropRejected: true },
-      hooks: {
-        onPlan: async (planRows, blueprint) => {
-          if (!session.setId) return;
-          // Awaited inside the generator before any question is appended, so
-          // the blueprint/plan cannot be lost to a concurrent read-modify-write.
-          await updateExamSet(session.setId, { blueprint: compactBlueprint(blueprint), plan: planRows, pipeline: { stage: 'writing' } }).catch(() => {});
-        },
-        onQuestion: async (question, index) => {
-          session.questions[index] = question;
-          await persistSessionQuestion(session, index, question);
-        },
-        onProgress: (p) => {
-          if (p.stage === 'planning' && session.setId) updateExamSet(session.setId, { pipeline: { stage: 'planning' } }).catch(() => {});
-          if (els.quizPregenStatus) els.quizPregenStatus.textContent = statusText(p);
-          if (els.quizPregenFill) els.quizPregenFill.style.width = `${(p.done / total) * 100}%`;
-        },
+    // Every model call goes through ONE scheduler, which bounds how many are in
+    // flight and paces all of them when the provider rate-limits.
+    const concurrency = pipelineConcurrency();
+    const scheduler = createAiScheduler({
+      concurrency,
+      onEvent: (e) => {
+        if (e.type !== 'rate-limit') return;
+        // eslint-disable-next-line no-console
+        console.info(`[pipeline] rate limited: pausing ${Math.round(e.delayMs / 1000)}s, concurrency ${e.limit}`);
+        session.generation.pausedUntil = Math.max(session.generation.pausedUntil, Date.now() + e.delayMs);
+        renderGenerationStatus(session);
+        tickGenerationPause(session);
       },
     });
-    const generated = result.questions;
-    const { errors: errorCount, parseFailures: parseFailCount } = result.metrics;
-    // eslint-disable-next-line no-console
-    console.info('[pipeline] metrics', result.metrics);
-    await finalizeSessionSet(session, result.metrics);
-
-    // If we couldn't generate anything, surface the total-failure message.
-    if (generated.length === 0) {
-      // eslint-disable-next-line no-console
-      console.warn(`[pregen] generated 0/${total} questions (errors: ${errorCount}, parse failures: ${parseFailCount})`);
-      updateAiModalContent(els, t('errors.cannotGenerate'));
-      return;
-    }
-
-    // Partial success: fewer questions were produced than requested. Let the user
-    // know how many were generated while still starting the quiz.
-    const isPartial = generated.length < total;
-    if (isPartial) {
-      // eslint-disable-next-line no-console
-      console.warn(`[pregen] partial generation ${generated.length}/${total} (errors: ${errorCount}, parse failures: ${parseFailCount})`);
-    }
-    session.questionCount = generated.length;
-
-    // Hide pre-gen overlay, show quiz
-    if (els.quizPregenOverlay) els.quizPregenOverlay.classList.add('hidden');
-
-    // Surface the partial-generation notice on a durable banner that lives in the
-    // quiz area (not inside the pregen overlay, which is hidden above), so the user
-    // actually sees how many of the requested questions were produced.
-    if (isPartial && els.quizPartialNotice && els.quizPartialNoticeText) {
-      const startingNote = getLocale() === 'ja'
-        ? '生成できた問題でクイズを開始します。'
-        : 'Starting the quiz with the questions that were created.';
-      els.quizPartialNoticeText.textContent = `${t('errors.partialGenerate', { count: generated.length, total })}${getLocale() === 'ja' ? '' : ' '}${startingNote}`;
-      els.quizPartialNotice.classList.remove('hidden');
-    } else if (els.quizPartialNotice) {
-      els.quizPartialNotice.classList.add('hidden');
-    }
-
-    // Browser notification
-    if (Notification.permission === 'granted') {
-      new Notification(
-        getLocale() === 'ja' ? '問題の準備ができました！' : 'Questions are ready!',
-        { body: getLocale() === 'ja' ? `${generated.length}問のクイズを開始できます` : `${generated.length} quiz questions ready to start`, icon: 'assets/og/favicon.ico' }
-      );
-    } else if (Notification.permission !== 'denied') {
-      Notification.requestPermission().then(p => {
-        if (p === 'granted') new Notification(
-          getLocale() === 'ja' ? '問題の準備ができました！' : 'Questions are ready!',
-          { body: getLocale() === 'ja' ? `${generated.length}問のクイズを開始できます` : `${generated.length} quiz questions ready to start`, icon: 'assets/og/favicon.ico' }
-        );
+    let result = null;
+    try {
+      result = await generateExamQuestions({
+        exam,
+        count: total,
+        task: requestTask,
+        level: getExamLevel(request.examId),
+        unitsByTask: await loadUnitsByTask(request.examId),
+        systemPrompt,
+        baseUserPrompt: (slot) => (request.isDashboardQuiz
+          ? buildGeneralQuizUserPrompt(exam.code, slot.domain, slot.task)
+          : buildQuizUserPrompt(request.taskTitle, request.taskContext)),
+        resourcesFor: (slot, occurrence) => pickQuizResources(slot.task, occurrence, slot.unit),
+        callModel: ({ systemPrompt: sp, userPrompt, json, signal }) => scheduler.run(
+          ({ signal: s }) => callAiOnce({ systemPrompt: sp, userPrompt, json, signal: s }).then((r) => r.text),
+          { signal },
+        ),
+        judge: { enabled: isJudgeEnabled(session.mode), dropRejected: true },
+        concurrency,
+        // A speed-run question is one or two sentences without a scenario.
+        scenario: session.mode !== 'speed',
+        formChecks: isFormCheckEnabled(session.mode),
+        signal: controller.signal,
+        hooks: {
+          onPlan: async (planRows, blueprint) => {
+            if (!session.setId) return;
+            await updateExamSet(session.setId, { blueprint: compactBlueprint(blueprint), plan: planRows, pipeline: { stage: 'writing' } }).catch(() => {});
+          },
+          onQuestion: async (question, index) => {
+            session.questions[index] = question;
+            await persistSessionQuestion(session, index, question);
+            onGeneratedQuestion(session, index);
+          },
+          onProgress: (p) => {
+            session.generation.stage = p.stage;
+            if (p.stage === 'planning' && session.setId) updateExamSet(session.setId, { pipeline: { stage: 'planning' } }).catch(() => {});
+            renderGenerationStatus(session);
+          },
+        },
       });
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.warn('[pregen] generation failed:', err);
     }
-
-    // Start timer
-    if (session.timeLimitSec > 0) {
-      startQuizTimer(session.timeLimitSec);
-    }
-
-    // Show first question
-    session.startedAt = Date.now();
-    renderInteractiveQuiz({ els, quiz: session.questions[0] });
-    updateQuizProgress();
-
-    // Show combo bar and question/choices areas
-    const comboBar = els.quizArea?.querySelector('#quizComboBar');
-    if (comboBar) comboBar.classList.remove('hidden');
-    if (els.quizQuestion) els.quizQuestion.classList.remove('hidden');
-    if (els.quizChoices) els.quizChoices.classList.remove('hidden');
+    // eslint-disable-next-line no-console
+    console.info('[pipeline] scheduler', scheduler.snapshot());
+    await finishGeneration({ session, total, result });
   }
 
   // --- Background Batch (Gemini 3 mock) ---
@@ -1644,11 +1810,20 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     const slotResources = [];
 
     await attachExamSet(session, { source: 'batch', title: request.taskTitle });
+    // Stage 1 only plans slots without a card unit (js/examGenerator.js planBlueprint);
+    // with cards for every task it is skipped and the job is submitted at once.
     let planRows = Array(total).fill(null);
-    if (total >= PLANNER_MIN_QUESTIONS) {
-      setBatchToastState('running', getLocale() === 'ja' ? '出題計画を作成中…' : 'Designing the exam plan…');
+    if (blueprint.filter((s) => !s.unit).length >= PLANNER_MIN_QUESTIONS) {
+      setBatchToastState('running', t('quiz.genPlanning'));
       if (session.setId) await updateExamSet(session.setId, { pipeline: { stage: 'planning' } }).catch(() => {});
-      planRows = (await planExam({ els, exam, blueprint })).rows;
+      const plan = await planBlueprint({
+        exam,
+        blueprint,
+        callModel: ({ systemPrompt: sp, userPrompt }) => callAi({ userPrompt, systemPrompt: sp, onRequireApiKey: () => openSettingsModal(els) }),
+      });
+      if (plan.failed) console.warn('[pipeline] planner failed; using blueprint only');
+      else if (plan.duplicates) console.info(`[pipeline] planner: dropped ${plan.duplicates} duplicate concept(s)`);
+      planRows = plan.rows;
     }
     // Per-slot metadata needed to interpret the results, saved with the set so a
     // resumed job (after a reload) can be parsed the same way.
@@ -1659,27 +1834,31 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       const slot = blueprint[i];
       const occurrence = taskOccurrences.get(slot.task) || 0;
       taskOccurrences.set(slot.task, occurrence + 1);
-      slotResources[i] = pickQuizResources(slot.task, occurrence);
+      slotResources[i] = pickQuizResources(slot.task, occurrence, slot.unit);
       const userPrompt = (request.isDashboardQuiz
         ? buildGeneralQuizUserPrompt(exam.code, slot.domain, slot.task)
         : buildQuizUserPrompt(request.taskTitle, request.taskContext))
-        + buildResourceGroundingHint(slotResources[i])
+        + buildResourceGroundingHint(slotResources[i], { supplementary: Boolean(slot.unit) })
         + buildSlotPromptSuffix({ slot, plan: planRows[i], banned: bannedConceptsFor({ planRows, generated: [], index: i, pinned: Boolean(planRows[i]) }) })
         + buildAnswerPositionHint(slot.answerLetter);
       batchRequests.push({ userPrompt, systemPrompt });
-      const resources = slotResources[i].map((r) => ({ title: r.title, url: r.url }));
+      // The links offered when an explanation cites none: the card's source, then the task's resources.
+      const resources = citableFor(slot, slotResources[i]);
       slots.push({
         domainId: slot.domain?.id ?? null,
         taskId: slot.task?.id ?? null,
         unitId: slot.unit?.id || slot.item || null,
         resources,
         // For the judging / fixing jobs of the chain (PR 6b), which may run on a
-        // later visit: everything the judge and editor need, as plain data.
+        // later visit: everything the judge and editor need, as plain data
+        // (built by the same helpers as the foreground generator).
         answerLetter: slot.answerLetter || null,
         level: getExamLevel(request.examId),
-        design: `${slot.item || ''}${slot.type ? ` / ${slot.type[getLocale() === 'en' ? 'en' : 'ja']}` : ''}`,
-        material: [slot.unit ? renderUnitForPrompt(slot.unit, { locale: getLocale() }) : '', buildResourceGroundingHint(slotResources[i]).trim()].filter(Boolean).join('\n\n'),
-        allowedUrls: resources.map((r) => r.url).concat(slot.unit?.card?.source?.url ? [slot.unit.card.source.url] : []),
+        typeId: slot.type?.id || null,
+        formChecks: isFormCheckEnabled('mock'),
+        design: designFor(slot),
+        material: materialFor(slot, slotResources[i]),
+        allowedUrls: allowedUrlsFor(slot, slotResources[i]),
       });
     }
     const judgeInBatch = isJudgeEnabled('mock');
@@ -1723,6 +1902,9 @@ export function initApp({ exams, getExamById, defaultExamId }) {
         // which already shows its own progress modal.
         hideBatchToast();
         try {
+          // The fallback takes over the quiz modal: a session started in the
+          // meantime must not keep generating unseen.
+          if (quizSession !== session) quizSession?.generation?.controller?.abort();
           quizSession = session;
           quizSession.startedAt = Date.now();
           await preGenerateQuestions({ els, session: quizSession, request, config });
@@ -1765,6 +1947,8 @@ export function initApp({ exams, getExamById, defaultExamId }) {
 
   // Start a session whose questions already exist (batch result or saved set).
   function beginPreparedSession(session, request) {
+    // A session that is still generating must not keep spending API calls unseen.
+    if (quizSession !== session) quizSession?.generation?.controller?.abort();
     quizSession = session;
     lastAiRequest = request;
 
@@ -1808,12 +1992,14 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     hideBatchToast();
   });
 
-  // Clean up timer when AI modal is closed
+  // Clean up when the AI modal is closed: stop the timer, and stop generating
+  // questions nobody will see (the ones that exist stay in the saved set).
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-close-modal="aiModal"]');
     if (!btn) return;
     stopQuizTimer();
     quizTimerExpired = false;
+    quizSession?.generation?.controller?.abort();
     quizSession = null;
   });
 
@@ -2404,6 +2590,21 @@ export function initApp({ exams, getExamById, defaultExamId }) {
 
   wireXpLinkHandlers({ els, state, getExamById });
 
+  // ケースで学ぶ (docs/issues/case-lessons.md): entry card, per-task buttons, lesson modal.
+  initCaseLessons({
+    getExam: (examId) => {
+      const id = examId || state.examId;
+      return isRealExamId(id) ? getExamById(id) : null;
+    },
+    openModal,
+    closeModal,
+    onXp: (result) => {
+      if (result?.unlocked?.length) showMilestoneToast({ els, unlocked: result.unlocked });
+      renderXpDashboard({ els, exam: getExamById(state.examId), state });
+    },
+    onMission: (missionRes) => handleMissionCompletions({ els, missionRes }),
+  });
+
   // Return public API for external callers (e.g. hashchange routing)
   return { setExam };
 }
@@ -2736,6 +2937,7 @@ function getElements() {
     quizModeCards: document.getElementById('quizModeCards'),
     quizModeStartBtn: document.getElementById('quizModeStartBtn'),
     quizModeSetsBtn: document.getElementById('quizModeSetsBtn'),
+    quizMockStartOptions: document.getElementById('quizMockStartOptions'),
     dashboardExamSetsBtn: document.getElementById('dashboardExamSetsBtn'),
     examSetsModal: document.getElementById('examSetsModal'),
     examSetsList: document.getElementById('examSetsList'),
@@ -2749,8 +2951,12 @@ function getElements() {
     quizProgressBar: document.getElementById('quizProgressBar'),
     quizProgressFill: document.getElementById('quizProgressFill'),
     quizPregenOverlay: document.getElementById('quizPregenOverlay'),
+    quizPregenTitle: document.getElementById('quizPregenTitle'),
+    quizPregenSubtext: document.getElementById('quizPregenSubtext'),
     quizPregenStatus: document.getElementById('quizPregenStatus'),
     quizPregenFill: document.getElementById('quizPregenFill'),
+    quizGenStatus: document.getElementById('quizGenStatus'),
+    quizGenStatusText: document.getElementById('quizGenStatusText'),
     quizPartialNotice: document.getElementById('quizPartialNotice'),
     quizPartialNoticeText: document.getElementById('quizPartialNoticeText'),
     quizSummary: document.getElementById('quizSummary'),
@@ -2826,7 +3032,7 @@ function getElements() {
 
     // Daily Highlight (narrative)
     dailyHighlight: document.getElementById('dailyHighlight'),
-    highlightEmoji: document.getElementById('highlightEmoji'),
+    highlightMascot: document.getElementById('highlightMascot'),
     highlightText: document.getElementById('highlightText'),
     confettiCanvas: document.getElementById('confettiCanvas'),
 
@@ -3979,7 +4185,8 @@ function renderDailyHighlight({ els, exam, state }) {
 
   if (highlight) {
     els.dailyHighlight.classList.remove('hidden');
-    if (els.highlightEmoji) els.highlightEmoji.textContent = highlight.emoji;
+    // The mascot's expression follows the kind of highlight (the emoji is kept as the mood key).
+    renderMascot(els.highlightMascot, mascotMoodForEmoji(highlight.emoji), { animate: true });
     if (els.highlightText) els.highlightText.textContent = highlight.text;
   }
 }
@@ -4190,7 +4397,9 @@ function renderRecentXpActionsHtml(actions) {
               ? t('xpActions.quiz')
               : reason === 'mission'
                 ? t('xpActions.mission')
-                : reason || t('xpActions.xp');
+                : reason === 'lesson'
+                  ? t('lessons.xpAction')
+                  : reason || t('xpActions.xp');
 
       let timeText = '';
       try {
@@ -4667,7 +4876,8 @@ function renderContent({ els, exam, state }) {
             ${getLocale() === 'ja' ? `<p class="text-sm text-gray-500 mt-1">${escapeHtml(task.title)}</p>` : ''}
             ${descriptionHtml}
           </div>
-          <div class="flex justify-end">
+          <div class="flex flex-wrap items-center justify-end gap-2">
+            <button type="button" class="lsn-task-btn" data-lessons-task="${escapeHtml(task.id)}" hidden></button>
             <button
               type="button"
               data-action="quiz"
@@ -5029,10 +5239,14 @@ function findExamTask(exam, taskId) {
 
 // Recommended resources for the `occurrence`-th question on `task`, localized
 // to { title, url, note } for the prompt and explanation (#225 Step B).
-function pickQuizResources(task, occurrence) {
+// A question written from a card unit gets the resources that are about the
+// same thing as the unit; without a unit (or when none matches) the window
+// rotates over the task's list.
+function pickQuizResources(task, occurrence, unit = null) {
   if (!task) return [];
   const en = getLocale() === 'en';
-  return selectTaskResources(task, occurrence).map((item) => ({
+  const matched = unit ? selectResourcesForUnit(task, unit) : [];
+  return (matched.length ? matched : selectTaskResources(task, occurrence)).map((item) => ({
     title: en ? (item.titleEn || item.title) : (item.title || item.titleEn),
     url: getLocalizedUrl(item.url, item.urlEn),
     note: en ? (item.noteEn || item.note || '') : (item.note || item.noteEn || ''),
@@ -5057,21 +5271,14 @@ async function loadUnitsByTask(examId) {
   return unitsByExam.get(id);
 }
 
-// Model call used by the sequential pipeline: stream silently with the
-// non-streaming fallback the quiz paths always had.
-async function callModelForPipeline({ els, systemPrompt, userPrompt, kind }) {
-  const onRequireApiKey = () => openSettingsModal(els);
-  // Planner / solver / judge / editor return one JSON object: no streaming.
-  if (kind && kind !== 'writer') return callAi({ userPrompt, systemPrompt, onRequireApiKey });
-  try {
-    const response = await callAiStream({ userPrompt, systemPrompt, onRequireApiKey, onTextDelta: () => {} });
-    if (String(response || '').includes('ストリーミングに対応していない環境')) {
-      return callAi({ userPrompt, systemPrompt, onRequireApiKey });
-    }
-    return response;
-  } catch {
-    return callAi({ userPrompt, systemPrompt, onRequireApiKey });
-  }
+// How many questions the foreground generator works on at the same time (and
+// how many requests its scheduler lets out at once). The scheduler lowers this
+// by itself when the provider rate-limits, so the default suits free and paid
+// keys alike. localStorage `asn_pipeline_concurrency` = 1–8 overrides it.
+export function pipelineConcurrency() {
+  let pref = NaN;
+  try { pref = Number(localStorage.getItem('asn_pipeline_concurrency')); } catch { /* ignore */ }
+  return Number.isInteger(pref) && pref >= 1 && pref <= 8 ? pref : DEFAULT_SLOT_CONCURRENCY;
 }
 
 // Judging (solver + judge [+ editor]) doubles the model calls per question, so
@@ -5085,26 +5292,16 @@ export function isJudgeEnabled(mode) {
   return mode === 'mock' && getActiveProvider() === 'gemini';
 }
 
-// Stage 1 of the exam pipeline (#225, design §5): one planner call designs the
-// whole exam before any question is written. Never blocks generation — on any
-// failure the writer runs on the blueprint alone.
-async function planExam({ els, exam, blueprint }) {
-  const empty = { rows: Array(blueprint.length).fill(null), duplicates: 0, failed: true };
-  const { systemPrompt, userPrompt } = buildPlannerPrompt({ exam, blueprint });
-  try {
-    const text = await callAi({ userPrompt, systemPrompt, onRequireApiKey: () => openSettingsModal(els) });
-    const parsed = parsePlan(text, blueprint.length);
-    if (!parsed) {
-      console.warn('[pipeline] planner response not parseable; using blueprint only');
-      return empty;
-    }
-    const validated = validatePlan(parsed);
-    if (validated.duplicates) console.info(`[pipeline] planner: dropped ${validated.duplicates} duplicate concept(s)`);
-    return { ...validated, failed: false };
-  } catch (err) {
-    console.warn('[pipeline] planner failed; using blueprint only:', err);
-    return empty;
-  }
+// Comparing each question with the form of the real exam (js/examStyle.js) and
+// having the editor repair what is off costs up to two more calls for such a
+// question. It applies to every scenario mode; a speed run is short by design.
+// localStorage `asn_pipeline_form` = 'off' switches it off (the writer is still
+// given the form in its prompt).
+export function isFormCheckEnabled(mode) {
+  let pref = null;
+  try { pref = localStorage.getItem('asn_pipeline_form'); } catch { /* ignore */ }
+  if (pref === 'off') return false;
+  return mode !== 'speed';
 }
 
 // Concepts the writer must not use as the correct answer of slot `index`:
@@ -6526,18 +6723,18 @@ async function generateQuiz({ els, exam, taskTitle, taskId, taskContext, session
 
   const systemPrompt = (session && session.mode === 'mock')
     ? buildMockQuizSystemPrompt(exam.code, exam.shortLabel, getExamLevel(session.examId))
-    : buildQuizSystemPrompt(exam.code, exam.shortLabel);
+    : buildQuizSystemPrompt(exam.code, exam.shortLabel, getExamLevel(session?.examId || exam.id));
   // One blueprint slot (#225): question type / perspective / industry vary per
   // call, and answers already given in this session must not recur.
   const task = isDashboardQuiz ? null : findExamTask(exam, taskId);
   const slot = buildExamBlueprint({ exam, count: 1, task, level: getExamLevel(session?.examId || exam.id), unitsByTask: await loadUnitsByTask(exam.id) })[0];
   // Rotate resources across the questions of a multi-question session.
-  const resources = pickQuizResources(slot.task, session?.currentIndex || 0);
+  const resources = pickQuizResources(slot.task, session?.currentIndex || 0, slot.unit);
   const banned = (session?.questions || []).filter(Boolean).map(correctChoiceText);
   const userPrompt = (isDashboardQuiz
     ? buildGeneralQuizUserPrompt(exam.code, slot.domain, slot.task)
     : buildQuizUserPrompt(taskTitle, taskContext))
-    + buildResourceGroundingHint(resources)
+    + buildResourceGroundingHint(resources, { supplementary: Boolean(slot.unit) })
     + buildSlotPromptSuffix({ slot, banned })
     + buildAnswerPositionHint(slot.answerLetter);
 
@@ -6585,7 +6782,10 @@ async function generateQuiz({ els, exam, taskTitle, taskId, taskContext, session
     parsed.domainId = domainId ?? slot.domain?.id ?? null;
     parsed.taskId = slot.task?.id ?? null;
     parsed.unitId = slot.unit?.id || slot.item || null;
-    parsed.explanation = appendMissingResourceRefs(parsed.explanation, resources);
+    // A link from outside the resources the writer was given cannot be checked
+    // here (models invent plausible documentation paths): it is removed, and the
+    // curated links are appended when none of them was cited.
+    parsed.explanation = withCuratedLinks(sanitizeExplanationUrls(parsed.explanation, allowedUrlsFor(slot, resources)).text, slot, resources);
     if (onQuestionGenerated) await onQuestionGenerated(parsed);
     // Render interactive quiz UI
     renderInteractiveQuiz({ els, quiz: parsed });
@@ -6720,6 +6920,7 @@ function resetQuizUi(els) {
 
   // Reset mode-specific elements
   if (els.quizPregenOverlay) els.quizPregenOverlay.classList.add('hidden');
+  if (els.quizGenStatus) els.quizGenStatus.classList.add('hidden');
   if (els.quizPartialNotice) els.quizPartialNotice.classList.add('hidden');
   if (els.quizPartialNoticeText) els.quizPartialNoticeText.textContent = '';
   if (els.quizTimerDisplay) els.quizTimerDisplay.classList.add('hidden');

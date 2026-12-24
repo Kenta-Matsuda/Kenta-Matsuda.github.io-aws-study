@@ -55,12 +55,6 @@
       "resume": "今日の学習を再開する"
     },
     "searchCta": "全試験の学習リソースを横断検索する",
-    "bookPromo": {
-      "onSale": "発売中",
-      "title": "AWS認定",
-      "subtitle": "全冠攻略本",
-      "description": "AWS認定全冠のノウハウを一冊に凝縮！"
-    },
     "quizCarousel": {
       "title": "クイズチャレンジ",
       "subtitle": "全ドメイン横断で実力を試そう",
@@ -113,29 +107,29 @@
       "subtitle": "ミッションをクリアしてXPを獲得しよう",
       "toastTitle": "ミッション達成！"
     },
-    "examDate": {
-      "titleShort": "受験予定日",
-      "title": "{{exam}} の受験予定日",
-      "empty": "受験予定日を登録すると、当日までのカウントダウンと応援メッセージが表示されます。",
-      "inputLabel": "受験予定日",
-      "save": "登録",
-      "clear": "削除",
-      "markPassed": "合格した！ 🎉",
-      "daysShort": "あと{{days}}日",
-      "todayShort": "本日",
-      "pastShort": "終了",
-      "passedStatus": "合格おめでとうございます！ 🎉",
-      "passToastTitle": "合格おめでとうございます！",
-      "passToast": "🏆 {{exam}} 合格、おめでとうございます！ここまでの努力は本物です。",
-      "stage": {
-        "far": "受験予定日まであと{{days}}日。今のうちに基礎をじっくり固めよう。",
-        "soon": "受験予定日まであと{{days}}日。仕上げの復習に入りましょう！",
-        "imminent": "受験まであと{{days}}日！苦手分野を最終チェックしよう 🔥",
-        "today": "いよいよ本番です。落ち着いて、実力を出し切ろう！ 💪",
-        "past": "受験予定日を過ぎました。結果を登録するか、新しい日程を設定しましょう。"
-      }
-    },
     "bootError": "画面データの読み込みに失敗しました。ページを再読み込みしてください。ローカルで直接開いている場合は、簡易サーバー経由で開く必要があります。"
+  },
+  "examDate": {
+    "titleShort": "受験予定日",
+    "title": "{{exam}} の受験予定日",
+    "empty": "受験予定日を登録すると、当日までのカウントダウンと応援メッセージが表示されます。",
+    "inputLabel": "受験予定日",
+    "save": "登録",
+    "clear": "削除",
+    "markPassed": "合格した！ 🎉",
+    "daysShort": "あと{{days}}日",
+    "todayShort": "本日",
+    "pastShort": "終了",
+    "passedStatus": "合格おめでとうございます！ 🎉",
+    "passToastTitle": "合格おめでとうございます！",
+    "passToast": "🏆 {{exam}} 合格、おめでとうございます！ここまでの努力は本物です。",
+    "stage": {
+      "far": "受験予定日まであと{{days}}日。今のうちに基礎をじっくり固めよう。",
+      "soon": "受験予定日まであと{{days}}日。仕上げの復習に入りましょう！",
+      "imminent": "受験まであと{{days}}日！苦手分野を最終チェックしよう 🔥",
+      "today": "いよいよ本番です。落ち着いて、実力を出し切ろう！ 💪",
+      "past": "受験予定日を過ぎました。結果を登録するか、新しい日程を設定しましょう。"
+    }
   },
   "quiz": {
     "modeSelect": "クイズモード選択",
@@ -159,7 +153,29 @@
     "generating": "問題を生成中...",
     "generatingProgress": "問題を生成中...（{{chars}} 文字受信）",
     "generateFailed": "問題を組み立てられませんでした。AIの応答が想定した形式ではありませんでした。もう一度お試しください。",
-    "generatingSubtext": "全問題の生成が完了するとクイズが始まります",
+    "preparingFirst": "最初の問題を準備中...",
+    "preparingFirstSubtext": "1 問目ができたらすぐに始められます。残りは解いている間に生成します。",
+    "waitingNext": "次の問題を生成中...",
+    "waitingNextSubtext": "できしだい自動で表示します。待っている間、制限時間は進みません。",
+    "genPlanning": "出題計画を作成中…",
+    "genReviewing": "作成した問題を査読中…",
+    "genFixing": "指摘のあった問題を修正中…",
+    "genCount": "{{done}} / {{total}} 問",
+    "genStatus": "生成中 {{done}} / {{total}} 問",
+    "genStatusPaused": "一時停止中（API の利用制限）{{done}} / {{total}} 問",
+    "genRateLimited": "API の利用制限に達したため、約 {{sec}} 秒待ってから自動で再開します。",
+    "genStoppedAuth": "API キーが無効か、権限がありません。設定を確認してください。",
+    "genStoppedQuota": "API の利用上限に達したため、生成を停止しました。時間をおいて再度お試しください。",
+    "genStoppedErrors": "通信エラーが続いたため、生成を停止しました。",
+    "startingWithGenerated": "生成できた問題で続けられます。",
+    "viewResults": "結果を見る",
+    "mockStart": {
+      "title": "本番模擬試験の生成方法",
+      "now": "すぐに始める",
+      "nowDesc": "最初の問題ができしだい開始し、残りは解いている間に生成します。このタブは開いたままにしてください。",
+      "batch": "バックグラウンドで生成する",
+      "batchDesc": "Gemini Batch API で全問をまとめて生成します（API 料金が割安）。完了まで数分〜数十分かかりますが、タブを閉じても続き、準備ができたら通知します。"
+    },
     "thinking": "Gemini is thinking...",
     "combo": "コンボ",
     "complete": "クイズ完了！",
@@ -354,6 +370,19 @@
       "この調子で頑張りましょう。"
     ]
   },
+  "mascot": {
+    "name": "ナビ丸",
+    "alt": "合格ナビゲーターのマスコット「ナビ丸」",
+    "intro": "ナビ丸：合格祈願のだるま。お腹のコンパスで、合格までナビゲートします。",
+    "mood": {
+      "idle": "ナビ丸",
+      "happy": "よろこぶナビ丸",
+      "cheer": "お祝いするナビ丸",
+      "think": "考えるナビ丸",
+      "sleepy": "眠そうなナビ丸",
+      "wave": "手を振るナビ丸"
+    }
+  },
   "days": {
     "mon": "月",
     "tue": "火",
@@ -372,7 +401,6 @@
   },
   "batch": {
     "alreadyInProgress": "既にバッチ生成が進行中です。完了するまでお待ちください。",
-    "confirmStart": "本番模擬試験を「Gemini Batch API」で生成します。\n\n完了まで数分〜数十分かかる場合があります。タブやブラウザを閉じても生成は続き、次に開いたときに結果を受け取ります。\n\n続行しますか？",
     "ready": "本番模擬試験の準備ができました",
     "failed": "生成に失敗しました",
     "generating": "本番模擬試験を生成中",
@@ -427,6 +455,127 @@
     "keyPoints": "ポイント",
     "recommend": "おススメ",
     "level": "技術レベル"
+  },
+  "lessons": {
+    "title": "ケースで学ぶ",
+    "pitch": "実際の構築事例の“判断ポイント”で実戦力をつける",
+    "pitchCards": "紛らわしい用語と考え方を、1問ずつ確かめながら押さえる",
+    "noKeyBadge": "APIキー不要",
+    "loading": "読み込み中…",
+    "empty": "この試験の学習カードは準備中です。",
+    "notice": "AWS 公式ブログ・ドキュメントの内容をもとに AI 支援で整理した学習カード（出典リンク付き）です。正確な内容は、各カードの出典にある AWS の公式情報で確認してください。",
+    "jaOnlyNotice": "ケースの本文は現在、日本語のみで提供しています。",
+    "xpAction": "ケース学習",
+    "taskButton": "このタスクのケースで学ぶ（{{count}}）",
+    "taskLabel": "タスク {{id}}",
+    "domainLabel": "第{{id}}分野",
+    "entry": {
+      "progress": "習得 {{mastered}} / {{total}}",
+      "progressAria": "習得したカード {{mastered}} 枚、全 {{total}} 枚",
+      "openHome": "一覧から選ぶ",
+      "startToday": "今日のケースを解く",
+      "reviewToday": "今日のケースをもう一度",
+      "startTodayCard": "今日の1問を解く",
+      "reviewTodayCard": "今日の1問をもう一度"
+    },
+    "today": {
+      "label": "今日のケース",
+      "labelCard": "今日の1問",
+      "decisions": "判断ポイント {{count}} 個",
+      "done": "学習済み",
+      "start": "このケースを解く",
+      "startCard": "この1問を解く"
+    },
+    "home": {
+      "masteryLabel": "習得率",
+      "masteryAria": "習得率 {{pct}}%（{{total}} 枚中 {{mastered}} 枚）",
+      "statTotal": "全カード",
+      "statSeen": "学習済み",
+      "statMastered": "習得",
+      "statReview": "要復習",
+      "quickStart": "5問だけやる",
+      "quickHint": "まだ解いていないカード、間違えたカード、しばらく解いていないカードの順に出題します。",
+      "review": "間違えたカードを復習する（{{count}}）",
+      "tasksHeading": "分野・タスクから選ぶ",
+      "taskCount": "習得 {{mastered}} / {{total}}",
+      "taskStartAria": "タスク {{id}} のカードで学ぶ（{{total}} 枚）",
+      "otherTasks": "その他"
+    },
+    "kind": {
+      "case": "構築事例",
+      "concept": "用語",
+      "framework": "考え方"
+    },
+    "player": {
+      "back": "一覧へ",
+      "progress": "{{current}} / {{total}}",
+      "progressAria": "{{total}} 問中 {{current}} 問目",
+      "situation": "状況",
+      "constraints": "前提・制約",
+      "decision": "判断ポイント",
+      "askIdentify": "次の説明に当てはまるものはどれですか？",
+      "askStatement": "次の用語について、当てはまるものはどれですか？",
+      "askPrinciple": "次の考え方について、当てはまるものはどれですか？",
+      "askRecall": "次の内容を自分の言葉で説明できますか？ 考えてから答えを見ましょう。",
+      "askRevealDecision": "自分ならどう判断するかを考えてから、答えを見ましょう。",
+      "maskHint": "{{mask}} には答えの用語が入ります。",
+      "keyHint": "数字キーで回答、Enter キーで次へ進めます。",
+      "showAnswer": "答えを見る",
+      "selfRate": "答えを見る前の理解度を選んでください。",
+      "knew": "わかっていた",
+      "unsure": "あいまいだった",
+      "next": "次へ",
+      "finish": "結果を見る"
+    },
+    "feedback": {
+      "correct": "正解です",
+      "wrong": "不正解です",
+      "knew": "習得として記録しました",
+      "unsure": "復習リストに入れました",
+      "xp": "+{{xp}} XP",
+      "tagChosen": "この事例での判断",
+      "tagCorrect": "当てはまる説明",
+      "tagAnswer": "正解",
+      "tagYours": "あなたの回答",
+      "rejectedWhy": "見送られた理由",
+      "confusableWhy": "ここが違います",
+      "misconception": "よくある誤解",
+      "whyCase": "なぜこの判断か",
+      "whyConcept": "解説",
+      "whyFramework": "要点",
+      "answerLabel": "答え",
+      "notesMisconception": "あわせて押さえたい誤解",
+      "notesConfusable": "混同しやすいもの",
+      "pitfalls": "落とし穴",
+      "pitfallsMore": "このケースのほかの落とし穴（{{count}}）",
+      "pitfallsAll": "このケースの落とし穴をもう一度見る（{{count}}）",
+      "services": "関連サービス"
+    },
+    "source": {
+      "label": "出典",
+      "accessed": "参照日 {{date}}",
+      "published": "公開 {{date}}",
+      "archived": "アーカイブ済みの記事",
+      "note": "出典についてのメモ",
+      "ja": "日本語版",
+      "en": "英語版",
+      "newTab": "新しいタブで開きます"
+    },
+    "summary": {
+      "title": "おつかれさまでした",
+      "score": "{{total}} 問中 {{correct}} 問正解",
+      "correctLabel": "正解",
+      "allCorrect": "全問正解です。この調子で続けましょう。",
+      "someWrong": "間違えたカードは復習リストに入りました。下の「間違えたカードをもう一度」ですぐに解き直せます。",
+      "xp": "獲得 XP",
+      "mastery": "習得率",
+      "reviewHeading": "復習しておきたいカード",
+      "answerPrefix": "答え",
+      "retryWrong": "間違えたカードをもう一度",
+      "more": "もう5問",
+      "home": "一覧へ戻る",
+      "roadmap": "ロードマップで復習する（タスク {{id}}）"
+    }
   },
   "learningStatus": {
     "selected": "選択中",
