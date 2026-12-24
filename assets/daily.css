@@ -45,7 +45,7 @@
 
   position: relative;
   display: block;
-  min-height: 1180px; /* 描画前に場所を確保して、下の内容が動かないようにする（幅ごとに下で調整） */
+  min-height: 1300px; /* 描画前に場所を確保して、下の内容が動かないようにする（幅ごとに下で調整） */
   border-radius: 16px;
   border: 1px solid var(--dh-border);
   background: var(--dh-surface);
@@ -708,12 +708,6 @@ html.dark .dh[data-daypart='night'] {
   font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
-}
-
-.dh-chip-quiet {
-  background: var(--dh-soft);
-  border: 1px solid var(--dh-border);
-  color: var(--dh-ink-2);
 }
 
 .dh-countdown {
@@ -1443,6 +1437,10 @@ button.dh-pill:hover {
 }
 
 @media (min-width: 640px) {
+  .dh {
+    min-height: 920px;
+  }
+
   .dh-hero {
     grid-template-columns: auto minmax(0, 1fr) minmax(250px, 300px);
     gap: 16px;
@@ -1493,6 +1491,10 @@ button.dh-pill:hover {
 }
 
 @media (min-width: 1280px) {
+  .dh {
+    min-height: 765px;
+  }
+
   .dh-body {
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   }
