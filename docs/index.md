@@ -35,7 +35,9 @@
 - [カード: 問題生成が参照する「何を問うか」をデータ化する (#225 / PR 5)](issues/cards-225.md)
 - [生成した問題の品質評価: 決定的チェック・Solver・Judge・Editor と回帰評価 (#225 / PR 6)](issues/judge-225.md)
 - [問題単位の学習イベントの蓄積と送信（`/events`） (#225 / PR 7)](issues/learning-events-225.md)
+- [模擬問題生成: 解きながら生成・並列化・作問品質の底上げ・本番試験の形式](issues/exam-generation-progressive.md)
 - [試験バージョンの改定・廃止のお知らせ（対応資格の最新化 2026-10）](issues/exam-version-lifecycle.md)
+- [ブランドの刷新: マスコット「ナビ丸」・アプリアイコン・OG 画像](issues/brand-mascot.md)
 - [ケースで学ぶ: カードをそのまま読んで解ける学習コンテンツにする（APIキー不要）](issues/case-lessons.md)
 
 ## 成長・配布（docs/growth/）
