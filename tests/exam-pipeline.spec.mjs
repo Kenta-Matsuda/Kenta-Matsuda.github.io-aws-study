@@ -137,6 +137,12 @@ test.describe('stage 2 – writer guidance', () => {
     expect(text.match(/^- concept \d+$/gm)).toHaveLength(40);
     expect(buildSlotPromptSuffix({ slot: bp[0] })).not.toContain('使用済み');
     expect(buildDuplicateRetryHint('AI CoE')).toContain('AI CoE');
+    // The type comes with the rule that gives a question of that type one defensible answer.
+    for (const type of QUESTION_TYPES) expect(type.hint.ja && type.hint.en).toBeTruthy();
+    expect([bp[0].type.hint.ja, bp[0].type.hint.en].some((h) => text.includes(h))).toBe(true);
+    // A short-answer style (speed run) has no scenario to place in a perspective / industry.
+    expect(text).toMatch(/Perspective: |視点: /);
+    expect(buildSlotPromptSuffix({ slot: bp[0], scenario: false })).not.toMatch(/Perspective: |視点: /);
   });
 });
 
@@ -171,38 +177,28 @@ test.describe('pipeline – browser (#225)', () => {
     }, STATE);
   });
 
-  test('speed run: 1 planner call, then writers pinned to plan concepts; a duplicate answer is regenerated once', async ({ page }) => {
+  test('speed run: no planner call when every slot has a card unit; a duplicate answer is regenerated once', async ({ page }) => {
     const planner = [];
     const writers = [];
     const answers = [];
-    const CONCEPTS = [
-      'エグゼクティブスポンサーを確保して推進力を維持する', 'クロスファンクショナルなチームに説明責任を割り当てる',
-      '従業員の懸念に透明なコミュニケーションで対処する', 'リスク回避の文化にリーダーシップで介入する',
-      'ハッカソンで全社の AI リテラシーを加速させる', '人の役割を監督・協働へ移行させる機会を特定する',
-      'ビジネス成果に紐づく KPI で AI の価値を測る', 'データ基盤の成熟度を評価して投資順序を決める',
-      '責任ある AI の原則をベンダー選定に適用する', 'パイロットの成功基準を事前に定義してスケール判断する',
-    ];
-    const sse = (text) => `data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] })}\n\n`;
     await page.route('**generativelanguage.googleapis.com/**', async (route) => {
       const body = route.request().postDataJSON() || {};
       const prompt = (body.contents || []).flatMap((c) => c.parts || []).map((p) => p.text || '').join('\n');
       if (prompt.includes(PLAN_MARKER)) {
         planner.push(prompt);
-        const n = (prompt.match(/^\d+\. /gm) || []).length;
-        const rows = Array.from({ length: n }, (_, i) => ({ slot: i + 1, concept: `計画概念 ${i + 1}: ${CONCEPTS[i % CONCEPTS.length]}`, scenario: `状況 ${i + 1}`, distractors: ['誤答A', '誤答B'] }));
-        await route.fulfill({ status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(rows) }] } }] }) });
+        await route.fulfill({ json: { candidates: [{ content: { parts: [{ text: '[]' }] } }] } });
         return;
       }
       writers.push(prompt);
-      // Echo the pinned concept as the correct answer — except the 3rd writer
-      // call, which repeats the 2nd call's answer to trigger the duplicate check.
-      const pinned = (prompt.match(/正解が問う概念（これに限定する）: (.+)/) || [])[1] || `概念 ${writers.length}`;
-      const answer = writers.length === 3 ? answers[1] : pinned;
+      // Each call answers with its own concept — except the 3rd writer call,
+      // which repeats the 2nd call's answer to trigger the duplicate check.
+      const own = `概念 ${writers.length}`;
+      const answer = writers.length === 3 ? answers[1] : own;
       answers.push(answer);
       const letter = (prompt.match(/正解は選択肢 ([A-D]) に配置/) || [, 'A'])[1];
       const choices = ['A', 'B', 'C', 'D'].map((l) => `${l}. ${l === letter ? answer : `選択肢 ${l} ${writers.length}`}`);
-      const quiz = JSON.stringify({ question: `問題 ${writers.length}: ${pinned}?`, choices, correct: letter, explanation: '解説' });
-      await route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream; charset=utf-8' }, body: sse(quiz) });
+      const quiz = JSON.stringify({ question: `問題 ${writers.length}: ${own}?`, choices, correct: letter, explanation: '解説' });
+      await route.fulfill({ json: { candidates: [{ content: { parts: [{ text: quiz }] } }] } });
     });
 
     await page.goto('/#aib');
@@ -210,32 +206,39 @@ test.describe('pipeline – browser (#225)', () => {
     await page.click('#mainStudyCtaBtn');
     await page.click('.quiz-mode-card[data-quiz-mode="speed"]');
     await page.click('#quizModeStartBtn');
+    // The quiz starts on the first question; generation goes on behind it.
     await expect(page.locator('#quizQuestion')).toBeVisible({ timeout: 20000 });
+    const readSets = () => page.evaluate(async () => {
+      const m = await import('/js/examSets.js');
+      return (await m.listExamSets()).map((s) => ({ status: s.status, n: s.questions.length, stage: s.pipeline.stage, plan: s.plan?.length, planned: (s.plan || []).filter(Boolean).length, blueprint: s.blueprint?.length, unitIds: s.blueprint?.map((b) => b.unitId), units: s.questions.map((x) => x.unitId).filter(Boolean).length, slots: s.questions.map((x) => x.slotIndex), metrics: s.metrics }));
+    });
+    await expect.poll(async () => (await readSets())[0]?.status, { timeout: 20000 }).toBe('ready');
 
-    // Exactly one planner call; 10 slots + 1 regeneration = 11 writer calls.
-    expect(planner).toHaveLength(1);
+    // AIB-C01 has a card unit for every task: stage 1 has nothing to plan.
+    expect(planner).toHaveLength(0);
+    // 10 slots + 1 regeneration = 11 writer calls.
     expect(writers).toHaveLength(11);
-    // Every writer prompt carries the design block with its pinned concept.
+    // Every writer prompt carries the design block, the card unit and the resources.
     for (const p of writers) {
       expect(p).toContain('【出題設計】');
-      expect(p).toMatch(/正解が問う概念（これに限定する）: 計画概念 \d+/);
+      expect(p).toContain('【フレームワークのセル】');
       expect(p).toContain('【参照リソース】');
+      expect(p).not.toContain('正解が問う概念（これに限定する）');
     }
     // The regeneration prompt names the duplicated answer.
     const retry = writers.filter((p) => p.includes('【再生成】'));
     expect(retry).toHaveLength(1);
     expect(retry[0]).toContain(answers[1]);
-    // All concepts distinct across the plan.
-    const concepts = planner[0].match(/^\d+\. /gm).length;
-    expect(concepts).toBe(10);
 
-    const sets = await page.evaluate(async () => {
-      const m = await import('/js/examSets.js');
-      return (await m.listExamSets()).map((s) => ({ status: s.status, n: s.questions.length, stage: s.pipeline.stage, plan: s.plan?.length, blueprint: s.blueprint?.length, units: s.questions.map((x) => x.unitId).filter(Boolean).length, metrics: s.metrics }));
-    });
+    const sets = await readSets();
     expect(sets).toHaveLength(1);
-    expect(sets[0]).toMatchObject({ status: 'ready', n: 10, stage: 'ready', plan: 10, blueprint: 10, units: 10 });
+    expect(sets[0]).toMatchObject({ status: 'ready', n: 10, stage: 'ready', plan: 10, planned: 0, blueprint: 10, units: 10 });
+    // Ten different units, and every blueprint slot got its question (stored in completion order).
+    expect(new Set(sets[0].unitIds).size).toBe(10);
+    expect([...sets[0].slots].sort((a, b) => a - b)).toEqual([...Array(10).keys()]);
     expect(sets[0].metrics.duplicatesRegenerated).toBe(1);
+    expect(sets[0].metrics.planSkipped).toBe(true);
+    expect(sets[0].metrics.calls).toEqual({ planner: 0, writer: 11, solver: 0, judge: 0, editor: 0 });
     expect(sets[0].metrics.largestCluster).toBeLessThanOrEqual(2);
   });
 });

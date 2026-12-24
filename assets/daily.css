@@ -1,0 +1,1874 @@
+/*
+ * daily.css — デイリーハブ（#dailyHub / js/dailyHub.js）のスタイル。
+ *
+ * - Tailwind / Font Awesome（CDN）に依存しない。クラスはすべて `dh-` 接頭辞。
+ * - 色は CSS 変数で持ち、`html.dark` で上書きする（ダークは既存の「無彩色ベース」に合わせる）。
+ * - 動きは「意味のあるもの」だけ（炎のゆらぎ・スタンプ押印・リングの進捗・正誤の反応など）。
+ *   すべて `prefers-reduced-motion: no-preference` のときだけ有効にし、transform / opacity
+ *   だけを動かす（レイアウトを動かさない）。
+ */
+
+.dh {
+  --dh-surface: #ffffff;
+  --dh-card: #ffffff;
+  --dh-soft: #f8fafc;
+  --dh-border: #e5e7eb;
+  --dh-border-strong: #d1d5db;
+  --dh-ink: #111827;
+  --dh-ink-2: #4b5563;
+  --dh-ink-3: #6b7280;
+  --dh-primary: #4f46e5;
+  --dh-primary-hover: #4338ca;
+  --dh-primary-ink: #ffffff;
+  --dh-primary-soft: #eef2ff;
+  --dh-primary-text: #4338ca;
+  --dh-flame: #f97316;
+  --dh-flame-core: #fde047;
+  --dh-flame-soft: #fff7ed;
+  --dh-flame-ink: #c2410c;
+  --dh-good: #047857;
+  --dh-good-soft: #ecfdf5;
+  --dh-good-border: #34d399;
+  --dh-bad: #be123c;
+  --dh-bad-soft: #fff1f2;
+  --dh-bad-border: #fb7185;
+  --dh-gold: #b45309;
+  --dh-gold-soft: #fffbeb;
+  --dh-gold-border: #fcd34d;
+  --dh-sleep: #4f6bd9;
+  --dh-sleep-soft: #eef2ff;
+  --dh-hero-bg: linear-gradient(120deg, #e0f2fe 0%, #e0e7ff 55%, #f3e8ff 100%);
+  --dh-hero-ink: #111827;
+  --dh-hero-sub: #374151;
+  --dh-plate: rgba(255, 255, 255, 0.7);
+  --dh-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 12px 28px -18px rgba(79, 70, 229, 0.35);
+
+  position: relative;
+  display: block;
+  min-height: 1300px; /* 描画前に場所を確保して、下の内容が動かないようにする（幅ごとに下で調整） */
+  border-radius: 16px;
+  border: 1px solid var(--dh-border);
+  background: var(--dh-surface);
+  box-shadow: var(--dh-shadow);
+  color: var(--dh-ink);
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.dh[data-daypart='morning'] {
+  --dh-hero-bg: linear-gradient(120deg, #fff1e6 0%, #ffe4ec 48%, #e0f2fe 100%);
+}
+
+.dh[data-daypart='evening'] {
+  --dh-hero-bg: linear-gradient(120deg, #ffedd5 0%, #fecdd3 46%, #ddd6fe 100%);
+}
+
+.dh[data-daypart='night'] {
+  --dh-hero-bg: linear-gradient(120deg, #1e1b4b 0%, #312e81 58%, #4c1d95 100%);
+  --dh-hero-ink: #f8fafc;
+  --dh-hero-sub: #dbe2ff;
+  --dh-plate: rgba(255, 255, 255, 0.16);
+}
+
+html.dark .dh {
+  --dh-surface: #252526;
+  --dh-card: #2d2d2d;
+  --dh-soft: #2a2a2b;
+  --dh-border: #3e3e3e;
+  --dh-border-strong: #4e4e4e;
+  --dh-ink: #e0e0e0;
+  --dh-ink-2: #b4b4b4;
+  --dh-ink-3: #9a9a9a;
+  --dh-primary: #5b54e8;
+  --dh-primary-hover: #6d66f0;
+  --dh-primary-ink: #ffffff;
+  --dh-primary-soft: #33334a;
+  --dh-primary-text: #b4b8ff;
+  --dh-flame: #f08a3c;
+  --dh-flame-core: #f7d774;
+  --dh-flame-soft: #3a2c20;
+  --dh-flame-ink: #f2a66b;
+  --dh-good: #a0d8b0;
+  --dh-good-soft: #1e3a2a;
+  --dh-good-border: #4a9a6e;
+  --dh-bad: #e8b0b0;
+  --dh-bad-soft: #3a1e1e;
+  --dh-bad-border: #c06666;
+  --dh-gold: #e4bf6a;
+  --dh-gold-soft: #37301f;
+  --dh-gold-border: #8a7032;
+  --dh-sleep: #a9b8f5;
+  --dh-sleep-soft: #2c3150;
+  --dh-hero-bg: linear-gradient(120deg, #2b2f38 0%, #2d2d2d 55%, #322d38 100%);
+  --dh-hero-ink: #e6e6e6;
+  --dh-hero-sub: #b4b4b4;
+  --dh-plate: rgba(255, 255, 255, 0.06);
+  --dh-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* ダークは無彩色が基調。時間帯の色みは、ごく薄く残すだけにする。 */
+html.dark .dh[data-daypart='morning'] {
+  --dh-hero-bg: linear-gradient(120deg, #38302a 0%, #2f2d2d 50%, #2a2f38 100%);
+}
+
+html.dark .dh[data-daypart='evening'] {
+  --dh-hero-bg: linear-gradient(120deg, #3a2f28 0%, #332b30 50%, #2f2b3a 100%);
+}
+
+html.dark .dh[data-daypart='night'] {
+  --dh-hero-bg: linear-gradient(120deg, #23233a 0%, #27263f 58%, #2e2740 100%);
+  --dh-plate: rgba(255, 255, 255, 0.08);
+}
+
+.dh[data-ready='true'] {
+  min-height: 0;
+}
+
+/* JS が描くまでのあいだは、ヒーローの帯だけを見せる */
+.dh:empty::before {
+  content: '';
+  display: block;
+  height: 200px;
+  background: var(--dh-hero-bg);
+}
+
+/* ブラウザ既定 / リセットの差を吸収（Tailwind が読めなくても崩れないように） */
+.dh *,
+.dh *::before,
+.dh *::after {
+  box-sizing: border-box;
+}
+
+.dh h2,
+.dh h3,
+.dh p,
+.dh ol,
+.dh ul {
+  margin: 0;
+}
+
+.dh ol,
+.dh ul {
+  list-style: none;
+  padding: 0;
+}
+
+.dh button {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+
+.dh [hidden] {
+  display: none !important;
+}
+
+.dh svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.dh-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.dh-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Hero（あいさつ + 連続学習） ───────────────────────────── */
+
+.dh-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px 14px;
+  align-items: center;
+  padding: 16px;
+  background: var(--dh-hero-bg);
+  color: var(--dh-hero-ink);
+}
+
+.dh-mascot {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--dh-plate);
+  flex-shrink: 0;
+}
+
+.dh-emblem,
+.dh-mascot-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.dh-emblem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--dh-flame);
+}
+
+.dh-emblem svg {
+  width: 56%;
+  height: 56%;
+}
+
+.dh[data-daypart='night'] .dh-emblem,
+.dh[data-daypart='evening'] .dh-emblem {
+  color: #fbbf24;
+}
+
+.dh-mascot-img {
+  display: block;
+  object-fit: contain;
+  opacity: 0;
+  transform-origin: 50% 80%;
+}
+
+.dh-mascot[data-loaded='true'] .dh-mascot-img {
+  opacity: 1;
+}
+
+.dh-mascot[data-loaded='true'] .dh-emblem {
+  opacity: 0;
+}
+
+.dh-hello {
+  min-width: 0;
+}
+
+.dh-eyebrow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dh-hero-sub);
+}
+
+.dh-eyebrow-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--dh-plate);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.dh-greeting {
+  margin-top: 2px;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+.dh-greeting:focus {
+  outline: none;
+}
+
+/* 「〇〇さん」をひとかたまりで折り返す（名前の途中で改行しない。長い名前は中で折り返す） */
+.dh-greeting-name {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.dh-subline {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--dh-hero-sub);
+  overflow-wrap: anywhere;
+}
+
+.dh-name-invite {
+  margin: 0 0 -8px;
+  color: inherit;
+}
+
+.dh-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--dh-primary-text);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.dh-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.dh-hero .dh-link {
+  color: var(--dh-hero-ink);
+  text-decoration-color: currentColor;
+  font-weight: 600;
+}
+
+.dh-link svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* 連続学習 */
+
+.dh-streak {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 14px;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--dh-card);
+  border: 1px solid var(--dh-border);
+  color: var(--dh-ink);
+}
+
+.dh-streak-main {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  line-height: 1;
+}
+
+.dh-flame {
+  width: 34px;
+  height: 40px;
+  color: var(--dh-flame);
+  transform-origin: 50% 90%;
+}
+
+.dh-flame svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.dh-flame-core {
+  fill: var(--dh-flame-core);
+  transform-origin: 50% 90%;
+  transform-box: fill-box;
+}
+
+.dh-flame-body {
+  fill: currentColor;
+  transform-origin: 50% 90%;
+  transform-box: fill-box;
+}
+
+.dh-streak[data-state='off'] .dh-flame {
+  color: var(--dh-border-strong);
+}
+
+.dh-streak[data-state='off'] .dh-flame-core {
+  fill: var(--dh-surface);
+}
+
+.dh-streak[data-state='risk'] .dh-flame {
+  opacity: 0.72;
+}
+
+.dh-streak-num {
+  font-size: 34px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  min-width: 1ch;
+}
+
+.dh-streak-unit {
+  padding-bottom: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--dh-ink-2);
+  white-space: nowrap;
+}
+
+.dh-week {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+}
+
+.dh-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.dh-day-dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--dh-border);
+  background: var(--dh-soft);
+  color: transparent;
+}
+
+.dh-day-dot svg {
+  width: 12px;
+  height: 12px;
+}
+
+.dh-day-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--dh-ink-3);
+}
+
+.dh-day[data-status='done'] .dh-day-dot {
+  border-color: var(--dh-flame);
+  background: var(--dh-flame);
+  color: #ffffff;
+}
+
+.dh-day[data-status='frozen'] .dh-day-dot {
+  border-color: var(--dh-sleep);
+  background: var(--dh-sleep-soft);
+  color: var(--dh-sleep);
+}
+
+.dh-day[data-status='today'] .dh-day-dot {
+  border-style: dashed;
+  border-color: var(--dh-flame);
+  background: var(--dh-flame-soft);
+}
+
+.dh-day[data-today='true'] .dh-day-label {
+  color: var(--dh-ink);
+  font-weight: 800;
+}
+
+.dh-streak-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-height: 24px;
+  font-size: 12px;
+  color: var(--dh-ink-2);
+}
+
+.dh-tickets {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 40px;
+  margin: -8px 0 -8px -4px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+}
+
+.dh-freeze-hint {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--dh-ink-2);
+  overflow-wrap: anywhere;
+}
+
+.dh-ticket {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1.5px dashed var(--dh-border-strong);
+  color: var(--dh-border-strong);
+}
+
+.dh-ticket svg {
+  width: 12px;
+  height: 12px;
+}
+
+.dh-ticket[data-on='true'] {
+  border-style: solid;
+  border-color: var(--dh-sleep);
+  background: var(--dh-sleep-soft);
+  color: var(--dh-sleep);
+}
+
+.dh-streak-status {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ── 週次ふりかえり ─────────────────────────────────────────── */
+
+/* 近道（ケースで学ぶ / アーキテクチャ道場）。どちらもページの下のほうにあるので、ここから開ける。 */
+
+.dh-quick {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin: 14px 16px 0;
+}
+
+.dh-quick-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 12px;
+  border: 1px solid var(--dh-border);
+  border-radius: 14px;
+  background: var(--dh-card);
+  color: var(--dh-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dh-quick-btn:hover {
+  border-color: var(--dh-primary);
+  box-shadow: var(--dh-shadow);
+}
+
+.dh-quick-btn:focus-visible {
+  outline: 3px solid var(--dh-primary);
+  outline-offset: 2px;
+}
+
+.dh-quick-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--dh-primary-soft);
+  color: var(--dh-primary-text);
+}
+
+.dh-quick-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.dh-quick-text {
+  flex: 1;
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.dh-quick-title {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.dh-quick-note {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--dh-ink-2);
+}
+
+.dh-quick-go {
+  flex: none;
+  display: grid;
+  color: var(--dh-ink-3);
+}
+
+.dh-quick-go svg {
+  width: 16px;
+  height: 16px;
+}
+
+.dh-recap {
+  position: relative;
+  margin: 14px 16px 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--dh-gold-border);
+  background: var(--dh-gold-soft);
+}
+
+.dh-recap-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  padding-right: 40px;
+}
+
+.dh-recap-title {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.dh-recap-range {
+  font-size: 12px;
+  color: var(--dh-ink-2);
+}
+
+.dh-recap-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 0;
+}
+
+.dh-stat-value,
+.dh-stat-label {
+  margin: 0;
+}
+
+.dh-stat {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--dh-card);
+  border: 1px solid var(--dh-border);
+}
+
+.dh-stat-value {
+  display: block;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.dh-stat-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--dh-ink-2);
+}
+
+.dh-recap-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--dh-ink-2);
+}
+
+.dh-icon-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--dh-ink-2);
+  cursor: pointer;
+}
+
+.dh-icon-btn:hover {
+  background: rgba(127, 127, 127, 0.14);
+}
+
+.dh-icon-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ── 本体（今日の 1 問 / スタンプ / ルーティン） ─────────────── */
+
+.dh-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 16px 6px;
+}
+
+/* スマホでは「スタンプ（ワンタップ）→ 今日の 1 問 → ルーティン」の順に見せるため、
+   右カラムの箱を外して中身を .dh-body の直下に並べる。 */
+.dh-side {
+  display: contents;
+}
+
+.dh-stamp {
+  order: -1;
+}
+
+.dh-ritual {
+  order: 1;
+}
+
+.dh-card {
+  position: relative;
+  min-width: 0;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--dh-border);
+  background: var(--dh-card);
+}
+
+.dh-card-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-bottom: 10px;
+}
+
+.dh-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.dh-card-title svg {
+  width: 18px;
+  height: 18px;
+  color: var(--dh-primary-text);
+}
+
+.dh-card-note {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--dh-ink-2);
+  white-space: nowrap;
+}
+
+.dh-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--dh-primary-soft);
+  color: var(--dh-primary-text);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dh-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--dh-ink-2);
+  white-space: nowrap;
+}
+
+.dh-countdown svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* 今日の 1 問 */
+
+.dh-q-text {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.dh-choices {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.dh-choice {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--dh-border);
+  background: var(--dh-card);
+  color: var(--dh-ink);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.dh-choice:hover:not([disabled]) {
+  border-color: var(--dh-primary);
+  background: var(--dh-primary-soft);
+}
+
+.dh-choice:active:not([disabled]) {
+  transform: scale(0.99);
+}
+
+.dh-choice[disabled] {
+  cursor: default;
+}
+
+.dh-choice-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--dh-soft);
+  border: 1px solid var(--dh-border);
+  color: var(--dh-ink-2);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.dh-choice-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dh-choice-mark {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.dh-choice-mark svg {
+  width: 16px;
+  height: 16px;
+}
+
+.dh-choice[data-result='correct'] {
+  border-color: var(--dh-good-border);
+  background: var(--dh-good-soft);
+  color: var(--dh-good);
+}
+
+.dh-choice[data-result='correct'] .dh-choice-letter {
+  background: var(--dh-good);
+  border-color: var(--dh-good);
+  color: var(--dh-good-soft);
+}
+
+.dh-choice[data-result='wrong'] {
+  border-color: var(--dh-bad-border);
+  background: var(--dh-bad-soft);
+  color: var(--dh-bad);
+}
+
+.dh-choice[data-result='wrong'] .dh-choice-letter {
+  background: var(--dh-bad);
+  border-color: var(--dh-bad);
+  color: var(--dh-bad-soft);
+}
+
+.dh-choice[data-result='correct'] .dh-choice-mark,
+.dh-choice[data-result='wrong'] .dh-choice-mark {
+  display: inline-flex;
+}
+
+.dh-choice[data-result='dim'] {
+  opacity: 0.62;
+}
+
+.dh-feedback {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--dh-border-strong);
+}
+
+.dh-result {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.dh-result[data-result='correct'] {
+  color: var(--dh-good);
+}
+
+.dh-result[data-result='wrong'] {
+  color: var(--dh-bad);
+}
+
+.dh-xp-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--dh-gold-soft);
+  border: 1px solid var(--dh-gold-border);
+  color: var(--dh-gold);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.dh-explain {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--dh-ink);
+  overflow-wrap: anywhere;
+}
+
+.dh-explain-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--dh-ink-3);
+}
+
+.dh-feedback-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 10px;
+}
+
+.dh-note {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--dh-ink-2);
+}
+
+/* ボタン */
+
+.dh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: 1.5px solid var(--dh-border-strong);
+  background: var(--dh-card);
+  color: var(--dh-ink);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.dh-btn:hover:not([disabled]) {
+  border-color: var(--dh-primary);
+}
+
+.dh-btn:active:not([disabled]) {
+  transform: translateY(1px);
+}
+
+.dh-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.dh-btn-primary {
+  position: relative;
+  border-color: var(--dh-primary);
+  background: var(--dh-primary);
+  color: var(--dh-primary-ink);
+  box-shadow: 0 6px 14px -8px var(--dh-primary);
+}
+
+.dh-btn-primary:hover:not([disabled]) {
+  border-color: var(--dh-primary-hover);
+  background: var(--dh-primary-hover);
+}
+
+.dh-btn-block {
+  width: 100%;
+}
+
+.dh-btn-xp {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* ログインスタンプ */
+
+.dh-stamps {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.dh-stamp-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.dh-stamp-face {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 40px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px dashed var(--dh-border-strong);
+  background: var(--dh-soft);
+  color: var(--dh-ink-3);
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.dh-stamp-ink {
+  position: absolute;
+  inset: -2px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid var(--dh-primary);
+  background: var(--dh-primary-soft);
+  color: var(--dh-primary-text);
+  transform: rotate(-10deg);
+}
+
+.dh-stamp-ink svg {
+  width: 58%;
+  height: 58%;
+}
+
+.dh-stamp-slot[data-state='done'] .dh-stamp-ink {
+  display: flex;
+}
+
+.dh-stamp-slot[data-state='next'] .dh-stamp-face {
+  border-style: solid;
+  border-color: var(--dh-primary);
+  background: var(--dh-card);
+  color: var(--dh-primary-text);
+}
+
+.dh-stamp-slot[data-bonus='true'] .dh-stamp-face {
+  border-color: var(--dh-gold-border);
+  background: var(--dh-gold-soft);
+  color: var(--dh-gold);
+}
+
+.dh-stamp-slot[data-bonus='true'] .dh-stamp-face > svg {
+  width: 50%;
+  height: 50%;
+}
+
+.dh-stamp-slot[data-bonus='true'][data-state='done'] .dh-stamp-ink {
+  border-color: var(--dh-gold);
+  background: var(--dh-gold-soft);
+  color: var(--dh-gold);
+}
+
+.dh-stamp-xp {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--dh-ink-3);
+  white-space: nowrap;
+}
+
+.dh-stamp-slot[data-state='done'] .dh-stamp-xp {
+  color: var(--dh-ink-2);
+}
+
+.dh-stamp-action {
+  margin-top: 12px;
+}
+
+.dh-stamp-msg {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--dh-ink-2);
+  overflow-wrap: anywhere;
+}
+
+.dh-stamp-msg strong {
+  color: var(--dh-ink);
+  font-weight: 800;
+}
+
+/* 今日のルーティン */
+
+.dh-ritual:focus {
+  outline: none;
+}
+
+.dh-ritual-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.dh-ritual-heading .dh-card-note {
+  white-space: normal;
+}
+
+.dh-ring {
+  position: relative;
+  width: 56px;
+  height: 56px;
+}
+
+.dh-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.dh-ring-track {
+  fill: none;
+  stroke: var(--dh-border);
+  stroke-width: 7;
+}
+
+.dh-ring-bar {
+  fill: none;
+  stroke: var(--dh-primary);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.dh-ritual[data-complete='true'] .dh-ring-bar {
+  stroke: var(--dh-good-border);
+}
+
+.dh-ring-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  padding-top: 15px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--dh-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.dh-ring-text b {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--dh-ink);
+}
+
+.dh-steps {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dh-step {
+  min-width: 0;
+}
+
+/* 行全体が押せるボタン（タッチしやすいよう 44px 以上） */
+.dh-step-btn {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--dh-border);
+  background: var(--dh-soft);
+  color: var(--dh-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dh-step-btn:hover:not([disabled]) {
+  border-color: var(--dh-primary);
+  background: var(--dh-primary-soft);
+}
+
+.dh-step-btn[disabled] {
+  border-color: transparent;
+  background: none;
+  cursor: default;
+}
+
+.dh-step-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--dh-border-strong);
+  background: var(--dh-card);
+  color: transparent;
+}
+
+.dh-step-check svg {
+  width: 12px;
+  height: 12px;
+}
+
+.dh-step[data-done='true'] .dh-step-check {
+  border-color: var(--dh-good-border);
+  background: var(--dh-good-soft);
+  color: var(--dh-good);
+}
+
+.dh-step-label {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.dh-step[data-done='true'] .dh-step-label {
+  color: var(--dh-ink-2);
+  font-weight: 600;
+}
+
+.dh-step-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--dh-primary-text);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.dh-step-action svg {
+  width: 14px;
+  height: 14px;
+}
+
+.dh-step[data-done='true'] .dh-step-action {
+  display: none;
+}
+
+.dh-complete {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--dh-good-border);
+  background: var(--dh-good-soft);
+  color: var(--dh-good);
+}
+
+.dh-complete-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.dh-complete-body {
+  font-size: 13px;
+}
+
+.dh-complete .dh-link {
+  color: var(--dh-good);
+  text-decoration-color: currentColor;
+}
+
+/* ── フッター（待っているもの / カレンダー） ──────────────────── */
+
+.dh-foot {
+  display: grid;
+  gap: 4px;
+  padding: 6px 16px 12px;
+}
+
+.dh-waiting {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  padding: 6px 0;
+}
+
+.dh-waiting-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--dh-ink-2);
+}
+
+.dh-waiting-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dh-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--dh-border);
+  background: var(--dh-soft);
+  color: var(--dh-ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.dh-pill svg {
+  width: 14px;
+  height: 14px;
+  color: var(--dh-primary-text);
+}
+
+button.dh-pill {
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+button.dh-pill:hover {
+  border-color: var(--dh-primary);
+  background: var(--dh-primary-soft);
+}
+
+.dh-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+
+.dh-calendar {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--dh-border);
+  background: var(--dh-soft);
+}
+
+/* カレンダーリマインダーの操作部品（ハブ内と設定モーダルで共用） */
+
+.dh-cal {
+  --dh-cal-ink: var(--dh-ink, var(--color-text, #1f2937));
+  --dh-cal-ink-2: var(--dh-ink-2, var(--color-text-secondary, #4b5563));
+  --dh-cal-border: var(--dh-border-strong, var(--color-input-border, #d1d5db));
+  --dh-cal-bg: var(--dh-card, var(--color-input-bg, #ffffff));
+  display: grid;
+  gap: 8px;
+  color: var(--dh-cal-ink);
+  font-size: 13px;
+}
+
+.dh-cal-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dh-cal-label {
+  font-weight: 700;
+}
+
+.dh-cal-time {
+  min-height: 40px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--dh-cal-border);
+  background: var(--dh-cal-bg);
+  color: var(--dh-cal-ink);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.dh-cal-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--dh-cal-border);
+  background: var(--dh-cal-bg);
+  color: var(--dh-cal-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dh-cal-btn:hover {
+  border-color: #6366f1;
+}
+
+.dh-cal-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.dh-cal-hint,
+.dh-cal-status {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--dh-cal-ink-2);
+}
+
+.dh-cal-status:empty {
+  display: none;
+}
+
+/* XP が浮かぶ演出（位置は絶対配置。レイアウトは動かさない） */
+
+.dh-float {
+  position: absolute;
+  z-index: 2;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--dh-gold-soft);
+  border: 1px solid var(--dh-gold-border);
+  color: var(--dh-gold);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* ── レスポンシブ ───────────────────────────────────────────── */
+
+@media (min-width: 420px) {
+  .dh-stamps {
+    gap: 6px;
+  }
+
+  .dh-recap-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 640px) {
+  .dh {
+    min-height: 920px;
+  }
+
+  .dh-hero {
+    grid-template-columns: auto minmax(0, 1fr) minmax(250px, 300px);
+    gap: 16px;
+    padding: 18px 20px;
+  }
+
+  .dh-mascot {
+    width: 84px;
+    height: 84px;
+  }
+
+  .dh-greeting {
+    font-size: 22px;
+  }
+
+  .dh-streak {
+    grid-column: auto;
+  }
+
+  .dh-body {
+    padding: 16px 20px 6px;
+    gap: 16px;
+  }
+
+  .dh-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-content: start;
+  }
+
+  .dh-stamp,
+  .dh-ritual {
+    order: 0;
+  }
+
+  .dh-card {
+    padding: 16px;
+  }
+
+  .dh-recap {
+    margin: 16px 20px 0;
+  }
+
+  .dh-foot {
+    padding: 6px 20px 14px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .dh {
+    min-height: 765px;
+  }
+
+  .dh-body {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+
+  .dh-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── 動き（reduced-motion では一切動かさない） ───────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  .dh[data-enter='true'] .dh-hero,
+  .dh[data-enter='true'] .dh-recap,
+  .dh[data-enter='true'] .dh-card,
+  .dh[data-enter='true'] .dh-foot {
+    animation: dh-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .dh[data-enter='true'] .dh-question {
+    animation-delay: 0.06s;
+  }
+
+  .dh[data-enter='true'] .dh-stamp {
+    animation-delay: 0.12s;
+  }
+
+  .dh[data-enter='true'] .dh-ritual {
+    animation-delay: 0.18s;
+  }
+
+  .dh[data-enter='true'] .dh-foot {
+    animation-delay: 0.24s;
+  }
+
+  .dh-streak[data-state='on'] .dh-flame-body {
+    animation: dh-flicker 1.7s ease-in-out infinite;
+  }
+
+  .dh-streak[data-state='on'] .dh-flame-core {
+    animation: dh-flicker-core 1.1s ease-in-out infinite;
+  }
+
+  .dh-streak[data-state='risk'] .dh-flame-body {
+    animation: dh-flicker 3.4s ease-in-out infinite;
+  }
+
+  .dh-streak[data-bump='true'] .dh-streak-num {
+    animation: dh-bump 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .dh-day[data-status='today'] .dh-day-dot {
+    animation: dh-pulse 2.2s ease-in-out infinite;
+  }
+
+  .dh-mascot[data-mood='wave'] .dh-mascot-img,
+  .dh-mascot[data-mood='happy'] .dh-mascot-img,
+  .dh-mascot[data-mood='idle'] .dh-mascot-img,
+  .dh-mascot[data-mood='think'] .dh-mascot-img {
+    animation: dh-bob 3.6s ease-in-out infinite;
+  }
+
+  .dh-mascot[data-mood='cheer'] .dh-mascot-img {
+    animation: dh-cheer 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 2, dh-bob 3.6s ease-in-out 1.8s infinite;
+  }
+
+  .dh-mascot[data-mood='sleepy'] .dh-mascot-img {
+    animation: dh-bob 6s ease-in-out infinite;
+  }
+
+  .dh-emblem svg {
+    animation: dh-bob 4.2s ease-in-out infinite;
+  }
+
+  .dh-stamp-slot[data-pop='true'] .dh-stamp-ink {
+    animation: dh-stamp 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+
+  .dh-stamp-slot[data-pop='true'] .dh-stamp-face::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    border: 2px solid var(--dh-primary);
+    animation: dh-ripple 0.7s ease-out 0.18s both;
+  }
+
+  .dh-stamp-slot[data-state='next'] .dh-stamp-face {
+    animation: dh-pulse 2s ease-in-out infinite;
+  }
+
+  .dh-ring-bar {
+    transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+  }
+
+  .dh-step[data-pop='true'] .dh-step-check {
+    animation: dh-bump 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .dh-choice[data-pop='correct'] {
+    animation: dh-correct 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .dh-choice[data-pop='wrong'] {
+    animation: dh-shake 0.36s ease-in-out;
+  }
+
+  .dh-feedback[data-pop='true'] {
+    animation: dh-rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .dh-complete[data-pop='true'] {
+    animation: dh-correct 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .dh-float[data-run='true'] {
+    animation: dh-float 1.1s ease-out both;
+  }
+
+  .dh-btn-primary[data-attention='true']::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    border: 2px solid var(--dh-primary);
+    pointer-events: none;
+    animation: dh-attention 2.4s ease-out infinite;
+  }
+}
+
+@keyframes dh-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dh-flicker {
+  0%,
+  100% {
+    transform: scale(1, 1) rotate(0deg);
+  }
+  30% {
+    transform: scale(0.96, 1.05) rotate(-1.5deg);
+  }
+  60% {
+    transform: scale(1.03, 0.97) rotate(1.5deg);
+  }
+}
+
+@keyframes dh-flicker-core {
+  0%,
+  100% {
+    transform: scale(1, 1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.9, 1.1);
+    opacity: 0.86;
+  }
+}
+
+@keyframes dh-bump {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes dh-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes dh-bob {
+  0%,
+  100% {
+    transform: translateY(0) scale(var(--dh-bob-scale, 1));
+  }
+  50% {
+    transform: translateY(-3px) scale(var(--dh-bob-scale, 1));
+  }
+}
+
+@keyframes dh-cheer {
+  0%,
+  100% {
+    transform: translateY(0) scale(var(--dh-bob-scale, 1));
+  }
+  40% {
+    transform: translateY(-9px) scale(var(--dh-bob-scale, 1));
+  }
+}
+
+@keyframes dh-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(2.4) rotate(-24deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.9) rotate(-10deg);
+  }
+  78% {
+    transform: scale(1.06) rotate(-10deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-10deg);
+  }
+}
+
+@keyframes dh-ripple {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@keyframes dh-correct {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.025);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes dh-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes dh-float {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.9);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-30px) scale(1);
+  }
+}
+
+@keyframes dh-attention {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  60%,
+  100% {
+    opacity: 0;
+    transform: scale(1.045, 1.32);
+  }
+}

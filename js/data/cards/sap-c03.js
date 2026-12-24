@@ -1,27 +1,42 @@
 /**
- * SAP-C02 case cards (issue #225, design §4.1).
+ * SAP-C03 case cards (issue #225, design §4.1).
  *
  * Each card is a build case mined from an AWS official source (blog post,
- * Prescriptive Guidance, Well-Architected, whitepaper) that the exam's
- * resources in js/data/sap-c02.js recommend, or an equivalent AWS official
- * page: the situation and constraints, the decision points the architect
- * faced, what was chosen and why, and the alternatives that were rejected
- * (those become realistic distractors). Facts come from the source; where the
- * source is silent the field says so ("記事は言及していない") rather than
- * guessing.
+ * Prescriptive Guidance, Well-Architected, whitepaper, service documentation):
+ * the situation and constraints, the decision points the architect faced,
+ * what was chosen and why, and the alternatives that were rejected (those
+ * become realistic distractors). Facts come from the source; where the source
+ * is silent the field says so ("記事は言及していない") rather than guessing.
+ *
+ * Two groups of cards live in this file:
+ *
+ * 1. Cards carried over from the SAP-C02 card file (js/data/cards/sap-c02.js;
+ *    see the git history once that file is removed), verifiedAt '2026-10-19'.
+ *    Card ids and card text are unchanged; `tasks` (card level and decision
+ *    level) were re-mapped by topic to the SAP-C03 task statements on
+ *    2026-12-25. The sources were NOT re-read for the migration, so verifiedAt
+ *    keeps the original mining date. The only other edits are reviewer notes
+ *    in `source.note` and an end-of-life annotation on the `services` entry
+ *    of two decisions; they are listed in docs/issues/sap-c03-migration.md.
+ * 2. Cards mined on 2026-12-25 (verifiedAt '2026-12-25'): six cards for topics
+ *    SAP-C02 did not have — task 1.2 (AI/ML integration) and task 2.5 (security
+ *    and responsible AI controls) — and two top-up cards for task statements
+ *    the carried-over cards covered thinly (5.3 observability, 1.5 database
+ *    selection).
  *
  * Professional level: each card carries 4–6 decision points, and many points
  * span several services / task statements so the pipeline can chain 2–3 of
  * them into one cross-cutting question (design §3).
  *
- * Mined 2026-10-19 (verifiedAt). Human review required before relying on these
- * for published questions — figures (quotas, prices) reflect each source's date.
+ * Machine-prepared. Human review required before relying on these for
+ * published questions — figures (quotas, prices, limits) reflect each source's
+ * date.
  */
 
-export const CARDS_SAP_C02 = {
-  examId: 'sap-c02',
+export const CARDS_SAP_C03 = {
+  examId: 'sap-c03',
   cards: [
-    // ── 1.1 network connectivity ──
+    // ── 1.3 / 1.4 hybrid & network connectivity ──
     {
       id: 'sap-case-overlapping-ip',
       kind: 'case',
@@ -35,7 +50,7 @@ export const CARDS_SAP_C02 = {
       },
       context: '企業買収で同じ RFC1918 範囲を使っていたネットワーク同士や、同じ範囲を使う複数顧客にサービスを提供する事業者など、IPv4 アドレス範囲が重複するネットワーク間で通信させる必要がある。',
       constraints: ['アプリケーションに双方向の完全な到達性が要るか、片側から開始する通信だけでよいかで解が変わる', 'サービスプロバイダーは接続先のネットワークを管理できない', 'SageMaker・Cloud9・Docker などが予約する IP 範囲とも重複しうる'],
-      tasks: ['1.1'],
+      tasks: ['1.4'],
       pitfalls: [
         'NAT を挟む案はアプリケーションによっては互換性問題を起こし、元アドレスと変換後アドレスの両方を追うためファイアウォールルールの管理も難しくなる',
         'Option 2〜5 はいずれも追加コストがかかり、完全な双方向到達性は得られない',
@@ -51,7 +66,7 @@ export const CARDS_SAP_C02 = {
             { option: '重複を残したまま NAT アプライアンスで恒久的に吸収する', why: 'アプライアンス費用・複雑さ・トラブルシュートの難しさが増え続け、NAT 非互換のアプリケーションもある' },
           ],
           services: ['Amazon VPC'],
-          tasks: ['1.1', '4.3'],
+          tasks: ['1.4'],
           level: 'professional',
         },
         {
@@ -64,7 +79,7 @@ export const CARDS_SAP_C02 = {
             { option: 'UDP やマルチポートでバックエンドのサーバーアフィニティが必要なアプリにも PrivateLink を使う', why: '単一 TCP ポートで提供できるアプリでないと適さない' },
           ],
           services: ['AWS PrivateLink', 'Network Load Balancer'],
-          tasks: ['1.1', '1.2'],
+          tasks: ['1.4'],
           level: 'professional',
         },
         {
@@ -77,7 +92,7 @@ export const CARDS_SAP_C02 = {
             { option: '複雑な NAT で全アドレスを変換する', why: 'リスクが高い' },
           ],
           services: ['Amazon VPC（セカンダリ CIDR）', 'AWS Transit Gateway', 'AWS Systems Manager', 'VPC エンドポイント'],
-          tasks: ['1.1'],
+          tasks: ['1.4', '1.3'],
           level: 'professional',
         },
         {
@@ -90,7 +105,7 @@ export const CARDS_SAP_C02 = {
             { option: 'EC2 の NAT／プロキシインスタンスを自前運用する', why: 'ホスト管理と費用が増える' },
           ],
           services: ['プライベート NAT ゲートウェイ', 'AWS Transit Gateway'],
-          tasks: ['1.1'],
+          tasks: ['1.4'],
           level: 'professional',
         },
         {
@@ -103,7 +118,7 @@ export const CARDS_SAP_C02 = {
             { option: 'PrivateLink を個別に多数作る', why: '1 対 1 のサービス公開が前提で、比較表上の想定はサービスプロバイダー' },
           ],
           services: ['Amazon VPC Lattice', 'AWS PrivateLink'],
-          tasks: ['1.1', '4.4'],
+          tasks: ['1.4', '1.1'],
           level: 'professional',
         },
       ],
@@ -121,7 +136,7 @@ export const CARDS_SAP_C02 = {
       },
       context: '複数リージョン・複数アカウントに広がる VPC と、オンプレミスのデータセンターを AWS Direct Connect でつなぐハイブリッド構成。2023 年 4 月のクォータ引き上げ（Transit VIF 数、プレフィックス数、DXGW あたりの TGW 数）を踏まえて設計を見直す。',
       constraints: ['専用接続あたり Transit VIF は最大 4', 'TGW と DXGW の関連付けあたり最大 200 プレフィックス', 'DXGW あたり TGW 最大 6 または VGW 最大 20', 'DXGW は関連付ける TGW／VGW／カスタマーゲートウェイと異なる BGP ASN が必要'],
-      tasks: ['1.1'],
+      tasks: ['1.3', '1.4'],
       pitfalls: [
         'DXGW はグローバルな論理的コントロールプレーン構成でデータパス上にはなく、プレフィックスのフィルタもせず、関連付けた TGW／VGW 間でプレフィックスを伝播しない',
         'DXGW 自体は論理的分離であり暗号化ではない',
@@ -138,7 +153,7 @@ export const CARDS_SAP_C02 = {
             { option: '耐障害性目的で DXGW を複数に分ける', why: '分離（セグメンテーション）目的なら有効だが、耐障害性のためには不要。逆に単一 DXGW ではローカルプリファレンスの BGP コミュニティで 1 つのルーティングドメインになり、特定リージョンを特定ロケーションへ寄せる制御に制約が出る点は理解しておく' },
           ],
           services: ['AWS Direct Connect gateway'],
-          tasks: ['1.1', '1.3'],
+          tasks: ['1.3'],
           level: 'professional',
         },
         {
@@ -150,7 +165,7 @@ export const CARDS_SAP_C02 = {
             { option: 'DXGW を使っているので暗号化されているとみなす', why: 'DXGW は論理的な分離構成にすぎない' },
           ],
           services: ['AWS Direct Connect（MACsec）', 'Private IP VPN', 'AWS Site-to-Site VPN'],
-          tasks: ['1.1', '1.2'],
+          tasks: ['1.3', '2.2'],
           level: 'professional',
         },
         {
@@ -162,7 +177,7 @@ export const CARDS_SAP_C02 = {
             { option: 'DXGW に複数リージョンの VGW／TGW を関連付けて VPC 間通信の中継に使う', why: 'DXGW はオンプレミスと AWS リソース間でのみプレフィックスを共有する' },
           ],
           services: ['AWS Direct Connect gateway', 'AWS Transit Gateway', 'AWS Cloud WAN', 'VPC ピアリング'],
-          tasks: ['1.1'],
+          tasks: ['1.4', '1.3'],
           level: 'professional',
         },
         {
@@ -175,7 +190,7 @@ export const CARDS_SAP_C02 = {
             { option: 'TGW Connect アタッチメントのオーバーレイでセグメンテーションを伸ばす', why: '以前の回避策。独自クォータでより多くのプレフィックスを広告できる場合はあるが構成が複雑になる' },
           ],
           services: ['AWS Direct Connect（Transit VIF）', 'AWS Transit Gateway'],
-          tasks: ['1.1', '2.5'],
+          tasks: ['1.3'],
           level: 'professional',
         },
         {
@@ -187,7 +202,7 @@ export const CARDS_SAP_C02 = {
             { option: '単一 DXGW でプレフィックスのフィルタによって分離する', why: 'DXGW はプレフィックスをフィルタしない' },
           ],
           services: ['AWS Direct Connect gateway', 'AWS Transit Gateway'],
-          tasks: ['1.1', '1.4'],
+          tasks: ['1.3', '1.4'],
           level: 'professional',
         },
         {
@@ -199,7 +214,7 @@ export const CARDS_SAP_C02 = {
             { option: '同等プレフィックスを Site-to-Site VPN 側で BGP 属性を有利にしてバックアップ経路を優先させる', why: 'TGW は属性にかかわらず DXGW 由来のプレフィックスを優先するので意図どおりにならない' },
           ],
           services: ['AWS Direct Connect', 'BGP'],
-          tasks: ['1.1', '1.3'],
+          tasks: ['1.3'],
           level: 'professional',
         },
       ],
@@ -217,7 +232,7 @@ export const CARDS_SAP_C02 = {
       },
       context: 'マルチアカウント環境で、AWS のワークロードからオンプレミスのドメイン、オンプレミスから AWS のプライベートドメイン、アカウント間のプライベートドメインをそれぞれ名前解決したい。AWS 上にドメインコントローラーやカスタム DNS フォワーダーを運用したくない。',
       constraints: ['データセンターと DNS 用 VPC の間に Site-to-Site VPN または Direct Connect が必要', '参加 VPC と DNS 用 VPC 間のピアリングは不要', 'Resolver エンドポイントは IP アドレスあたり毎秒 10,000 クエリの上限'],
-      tasks: ['1.1', '1.4'],
+      tasks: ['1.3', '2.3'],
       pitfalls: [
         'プライベート DNS を有効にしたインターフェイス VPC エンドポイントのゾーン（例: ec2.us-east-1.amazonaws.com）はローカルの Amazon 提供 DNS で解決する。amazonaws.com を中央 DNS に転送しない',
         'EFS の DNS 名は中央で解決すると AZ に最適化された応答にならず、レイテンシ増加や耐久性低下の恐れがある',
@@ -234,7 +249,7 @@ export const CARDS_SAP_C02 = {
             { option: 'EC2 上にカスタム DNS サーバー／フォワーダーを運用する', why: '以前の設計で必要だったもので、Resolver によって不要になる' },
           ],
           services: ['Amazon Route 53 Resolver', 'AWS Direct Connect', 'AWS Site-to-Site VPN'],
-          tasks: ['1.1'],
+          tasks: ['1.3'],
           level: 'professional',
         },
         {
@@ -246,7 +261,7 @@ export const CARDS_SAP_C02 = {
             { option: '各アカウントで同じ転送ルールを個別に作成する', why: '記事は RAM による共有で一元化している' },
           ],
           services: ['AWS Resource Access Manager', 'AWS Organizations', 'Amazon Route 53 Resolver'],
-          tasks: ['1.4', '1.1'],
+          tasks: ['2.3', '1.3'],
           level: 'professional',
         },
         {
@@ -258,7 +273,7 @@ export const CARDS_SAP_C02 = {
             { option: '各アカウントが同じ名前のゾーンを作る', why: '名前が衝突する' },
           ],
           services: ['Amazon Route 53 プライベートホストゾーン'],
-          tasks: ['1.4', '1.1'],
+          tasks: ['1.3', '2.3'],
           level: 'professional',
         },
         {
@@ -270,7 +285,7 @@ export const CARDS_SAP_C02 = {
             { option: 'すべてのクエリを中央の DNS 用 VPC に集約する', why: 'PrivateLink や EFS の名前ではローカル解決が必要' },
           ],
           services: ['Amazon Route 53 Resolver', 'インターフェイス VPC エンドポイント', 'Amazon EFS'],
-          tasks: ['1.1', '2.5'],
+          tasks: ['1.3', '1.4'],
           level: 'professional',
         },
         {
@@ -282,7 +297,7 @@ export const CARDS_SAP_C02 = {
             { option: 'アカウント間の解決もすべてインバウンドエンドポイント経由で行い続ける', why: 'エンドポイントのクエリ上限やコストに依存し続ける。記事は Profiles を推奨に追加した' },
           ],
           services: ['Amazon Route 53 Profiles'],
-          tasks: ['1.4', '3.1'],
+          tasks: ['1.3', '2.3'],
           level: 'professional',
         },
       ],
@@ -300,7 +315,7 @@ export const CARDS_SAP_C02 = {
       },
       context: 'Transit Gateway によるハブアンドスポーク型のマルチアカウントネットワークで、VPC から AWS サービスへインターネットゲートウェイや NAT を経由せずプライベートに接続し、NAT のコストとファイアウォール保守を減らしつつアクセス制御を細かくしたい。',
       constraints: ['既存のネットワーク設計がエンドポイントの配置に影響する', 'アカウントはネットワーク分離や委任管理のため分かれている', 'セキュリティ／コンプライアンス要件を満たしつつ運用効率を保つ'],
-      tasks: ['1.1', '2.6'],
+      tasks: ['1.4', '3.2'],
       pitfalls: [
         'エンドポイントポリシー（エンドポイントに付ける IAM リソースポリシー）とサービス側のリソースポリシーは別物で、両方を考慮する',
         'ゲートウェイエンドポイントは S3 と DynamoDB のみ',
@@ -316,7 +331,7 @@ export const CARDS_SAP_C02 = {
             { option: 'NAT ゲートウェイ経由でパブリックエンドポイントにアクセスし続ける', why: 'NAT のコストがかかり、インターネット経由のアクセス経路が残る' },
           ],
           services: ['ゲートウェイ VPC エンドポイント', 'Amazon S3', 'Amazon DynamoDB'],
-          tasks: ['2.6', '1.2'],
+          tasks: ['3.2', '1.4'],
           level: 'professional',
         },
         {
@@ -328,7 +343,7 @@ export const CARDS_SAP_C02 = {
             { option: 'ゲートウェイエンドポイントで対応する', why: 'ゲートウェイエンドポイントは S3 と DynamoDB のみ' },
           ],
           services: ['インターフェイス VPC エンドポイント', 'AWS PrivateLink'],
-          tasks: ['1.1', '1.2'],
+          tasks: ['1.4'],
           level: 'professional',
         },
         {
@@ -340,7 +355,7 @@ export const CARDS_SAP_C02 = {
             { option: '全スポーク VPC に同じエンドポイントを個別に作る', why: '管理負担とコストが増える。ただし特定ワークロード固有のセキュリティ・性能要件がある場合は分散配置を選ぶ' },
           ],
           services: ['AWS Transit Gateway', 'Amazon Route 53', 'インターフェイス VPC エンドポイント'],
-          tasks: ['1.1', '2.6', '1.5'],
+          tasks: ['1.4', '3.2'],
           level: 'professional',
         },
         {
@@ -352,7 +367,7 @@ export const CARDS_SAP_C02 = {
             { option: 'すべて共有サービス VPC に集中させる', why: 'ワークロード固有の要件に応えにくい' },
           ],
           services: ['インターフェイス VPC エンドポイント'],
-          tasks: ['1.1', '2.5'],
+          tasks: ['1.4'],
           level: 'professional',
         },
         {
@@ -364,7 +379,7 @@ export const CARDS_SAP_C02 = {
             { option: 'インターフェイスエンドポイントでアプライアンスに通す', why: 'インターフェイスエンドポイントは PrivateLink 対応サービスへの接続用で、インライン検査用ではない' },
           ],
           services: ['Gateway Load Balancer', 'Gateway Load Balancer エンドポイント'],
-          tasks: ['1.2', '2.3'],
+          tasks: ['1.4'],
           level: 'professional',
         },
         {
@@ -376,12 +391,12 @@ export const CARDS_SAP_C02 = {
             { option: 'アカウントごとに VPC とエンドポイント一式を持たせる', why: 'ネットワークの管理がアカウントに分散する' },
           ],
           services: ['VPC 共有', 'AWS Resource Access Manager'],
-          tasks: ['1.4'],
+          tasks: ['2.3', '1.4'],
           level: 'professional',
         },
       ],
     },
-    // ── 1.2 / 2.3 / 3.2 security ──
+    // ── 2.x security, encryption & governance (+ 5.1 secrets, 5.4 automated remediation) ──
     {
       id: 'sap-case-encryption-in-transit',
       kind: 'case',
@@ -395,7 +410,7 @@ export const CARDS_SAP_C02 = {
       },
       context: 'NYDFS のサイバーセキュリティ規則（23 NYCRR 500）第 2 次改正 500.15(a) により、外部ネットワーク（組織が直接管理しない CSP のネットワーク・データセンターを含む）を通る非公開情報の転送時暗号化が必須になる金融機関。オンプレミスから AWS、AWS 内、API エンドポイントまでの暗号化を設計する。',
       constraints: ['転送中データについては CISO が暗号化の代わりに補完的統制を承認できなくなった', '保存時は暗号化が不可能な場合に限り補完的統制を承認でき、少なくとも年 1 回見直す', '責任範囲はサービスと構成で変わる（責任共有モデル）'],
-      tasks: ['1.2', '2.3'],
+      tasks: ['2.2', '2.4'],
       pitfalls: [
         'Direct Connect 接続は既定では暗号化されない',
         'MACsec はオンプレミスから Direct Connect ロケーションの AWS デバイスまでしか保護しない',
@@ -413,7 +428,7 @@ export const CARDS_SAP_C02 = {
             { option: 'ネットワークセグメンテーションと IDS/IPS を補完的統制として CISO が承認する', why: '転送中データについてはもはや暗号化の代替にならない' },
           ],
           services: ['AWS Direct Connect', 'AWS Site-to-Site VPN'],
-          tasks: ['1.2', '2.3'],
+          tasks: ['2.2', '2.4'],
           level: 'professional',
         },
         {
@@ -427,7 +442,7 @@ export const CARDS_SAP_C02 = {
             { option: 'MACsec だけでエンドツーエンドを満たす', why: 'MACsec は Layer 2 のポイントツーポイントで、Direct Connect ロケーションの AWS デバイスまでしか保護しない。L3/4/7 の暗号化も必要' },
           ],
           services: ['AWS Direct Connect', 'AWS Site-to-Site VPN', 'MACsec'],
-          tasks: ['1.1', '1.2'],
+          tasks: ['2.2', '1.3'],
           level: 'professional',
         },
         {
@@ -439,7 +454,7 @@ export const CARDS_SAP_C02 = {
             { option: 'AWS SDK を使っていれば十分とみなし何も設定しない', why: 'パブリックエンドポイントは既定で HTTPS（TLS 1.2 以上）だが、S3 / DynamoDB は HTTP も受け付ける' },
           ],
           services: ['Amazon S3', 'Amazon DynamoDB', 'IAM 条件キー'],
-          tasks: ['1.2', '3.2'],
+          tasks: ['2.2', '2.1'],
           level: 'professional',
         },
         {
@@ -451,7 +466,7 @@ export const CARDS_SAP_C02 = {
             { option: 'AWS Private CA の証明書をインターネット向けエンドポイントに使う', why: 'Private CA の証明書はインターネット上では使えない' },
           ],
           services: ['AWS Certificate Manager', 'AWS Private CA', 'Amazon API Gateway', 'Elastic Load Balancing', 'Amazon CloudFront'],
-          tasks: ['2.3'],
+          tasks: ['2.2'],
           level: 'professional',
         },
         {
@@ -463,7 +478,7 @@ export const CARDS_SAP_C02 = {
             { option: 'サーバー側暗号化だけに頼る', why: 'リスクプロファイルとデータの機密度によってはクライアント側暗号化が求められる' },
           ],
           services: ['AWS Encryption SDK', 'AWS Database Encryption SDK', 'Amazon S3 Encryption Client', 'AWS KMS', 'AWS CloudHSM'],
-          tasks: ['2.3', '1.2'],
+          tasks: ['2.2', '2.4'],
           level: 'professional',
         },
         {
@@ -475,7 +490,7 @@ export const CARDS_SAP_C02 = {
             { option: '透過暗号化があるのでアプリケーション層の TLS は不要とする', why: '記事は複数の OSI 層での多層防御としての暗号化を推奨している' },
           ],
           services: ['AWS Nitro System', 'VPC ピアリング', 'AWS Transit Gateway'],
-          tasks: ['1.2', '3.2'],
+          tasks: ['2.2'],
           level: 'professional',
         },
       ],
@@ -489,10 +504,11 @@ export const CARDS_SAP_C02 = {
         kind: 'blog',
         publishedAt: '2026-01-23',
         verifiedAt: '2026-10-19',
+        note: 'SAP-C03 移行時の注記: d1 に登場する AWS Service Catalog は SAP-C03 の対象サービス一覧から外れている。',
       },
       context: '中央のセキュリティチームを持ち、数百のアカウントで分離されたアプリケーションを運用する金融サービス企業が「シークレットを中央集約すべきか」を検討する。記事は問いを作成・保存・ローテーション・監視の 4 側面に分け、それぞれで集中か分散かを選ぶ。',
       constraints: ['クロスアカウントアクセスにはリソースポリシーと IAM ポリシーの両方の許可が必要', 'プラットフォームエンジニアリング／DevOps のチーム体制', 'Lambda やアカウントのクォータ', 'KMS カスタマー管理キーのコスト'],
-      tasks: ['3.2', '2.3'],
+      tasks: ['5.1', '2.3'],
       pitfalls: [
         'RDS や Redshift などのサービス管理シークレットはリソースと同じ場所に残るため、集約するならリソースも集約が必要',
         'シークレットの一極集中は誤設定時の影響を大きくする',
@@ -508,7 +524,7 @@ export const CARDS_SAP_C02 = {
             { option: '分散: 各チームが IaC とパイプラインを自由に持つ', why: '速く自律的だが標準の強制が難しく、アクセス制御が不統一になりやすい' },
           ],
           services: ['AWS Secrets Manager', 'AWS Service Catalog', 'AWS CDK', 'IAM Access Analyzer'],
-          tasks: ['3.2', '2.1'],
+          tasks: ['5.1'],
           level: 'professional',
         },
         {
@@ -520,7 +536,7 @@ export const CARDS_SAP_C02 = {
             { option: '集中: 中央アカウントに全シークレットを保存する', why: '共有するシークレットごとにリソースポリシーが要り、カスタマー管理キーのコストとポリシー負担が増え、誤設定の影響が集中し、サービス管理シークレットはリソースごと集約しないと移せない' },
           ],
           services: ['AWS Secrets Manager', 'AWS Organizations（RCP）', 'AWS KMS'],
-          tasks: ['3.2', '1.4'],
+          tasks: ['2.3', '5.1'],
           level: 'professional',
         },
         {
@@ -532,7 +548,7 @@ export const CARDS_SAP_C02 = {
             { option: '集中: 中央チームがローテーション関数を所有する', why: '関数にクロスアカウントでシークレットの作成・更新・削除・読み取り権限が必要になり、大規模では Lambda のクォータが問題になりうる' },
           ],
           services: ['AWS Secrets Manager', 'AWS Lambda', 'Amazon CloudWatch Logs'],
-          tasks: ['3.2', '2.3'],
+          tasks: ['5.1', '2.3'],
           level: 'professional',
         },
         {
@@ -544,7 +560,7 @@ export const CARDS_SAP_C02 = {
             { option: '分散: 各チームが独自にログ・アラート・チェックを選ぶ', why: '柔軟だが重複作業とアカウント横断調査の困難さを招く' },
           ],
           services: ['AWS Security Hub', 'IAM Access Analyzer', 'AWS Config', 'Amazon GuardDuty', 'AWS CloudTrail（組織証跡）'],
-          tasks: ['3.2', '1.4', '1.2'],
+          tasks: ['2.3', '2.1'],
           level: 'professional',
         },
       ],
@@ -562,7 +578,7 @@ export const CARDS_SAP_C02 = {
       },
       context: 'AWS ワークロードの増加に合わせてセキュリティ運用をスケールさせるため、NIST CSF の検知・対応に「自動化」「調査」を加えた対応自動化を始めたい。例: 権限のない CloudTrail ログ記録の無効化を検知し、ログ記録を再有効化してセキュリティ担当に通知する。',
       constraints: ['インスタンス終了・認証情報の失効・セキュリティグループ変更などの是正はアプリケーションの可用性に影響しうる', '許容リスクは組織ごとに異なる', '目標は定性的でなく定量的に定める', '是正の仕組みは非本番環境で構築・テストする'],
-      tasks: ['3.2', '3.1'],
+      tasks: ['2.3', '5.4'],
       pitfalls: [
         'Security Hub の検出結果は GuardDuty が先に検知する必要があり、表示まで数分かかることがある',
         'サンプルの Lambda は再起動呼び出しのエラーをログに残すだけで、再試行やエスカレーションをしない',
@@ -579,7 +595,7 @@ export const CARDS_SAP_C02 = {
             { option: '通知のみで、手動調査の後に是正する', why: 'リスク許容度が低い組織には向くが、対応が遅い。自動是正は可用性を乱しうる点との兼ね合い' },
           ],
           services: ['Amazon EventBridge', 'AWS Lambda', 'Amazon SNS'],
-          tasks: ['3.2', '3.1'],
+          tasks: ['2.3', '5.4'],
           level: 'professional',
         },
         {
@@ -591,7 +607,7 @@ export const CARDS_SAP_C02 = {
             { option: 'すべての検出結果を自動是正に流す', why: 'アナリストが判断すべきケースまで自動で可用性に影響する操作をしてしまう' },
           ],
           services: ['AWS Security Hub', 'Amazon EventBridge', 'AWS Lambda'],
-          tasks: ['3.2'],
+          tasks: ['2.3', '5.4'],
           level: 'professional',
         },
         {
@@ -603,7 +619,7 @@ export const CARDS_SAP_C02 = {
             { option: '複雑な多段の対応も 1 つの Lambda に詰め込む', why: '高度なロジックを持つワークフローには Step Functions が想定されている' },
           ],
           services: ['AWS Lambda', 'AWS Step Functions'],
-          tasks: ['3.2', '3.1'],
+          tasks: ['5.4', '2.3'],
           level: 'professional',
         },
         {
@@ -615,7 +631,7 @@ export const CARDS_SAP_C02 = {
             { option: 'アカウントごとのスタンドアロン証跡', why: 'サンプルでは許容されるが、子アカウントから操作されうる' },
           ],
           services: ['AWS CloudTrail（組織証跡）', 'AWS Organizations'],
-          tasks: ['3.2', '1.4'],
+          tasks: ['2.3', '2.4'],
           level: 'professional',
         },
         {
@@ -627,7 +643,7 @@ export const CARDS_SAP_C02 = {
             { option: '全コントロールの是正を一から自作する', why: '記事は独自要件向けの選択肢と位置付けている' },
           ],
           services: ['Automated Security Response on AWS', 'AWS Systems Manager Automation', 'AWS Security Hub'],
-          tasks: ['3.2', '3.1'],
+          tasks: ['2.3', '5.4'],
           level: 'professional',
         },
         {
@@ -639,12 +655,12 @@ export const CARDS_SAP_C02 = {
             { option: 'どちらか一方だけに絞る', why: '記事は両者を多層防御として併用している' },
           ],
           services: ['Amazon GuardDuty', 'AWS Security Hub', 'AWS CloudTrail'],
-          tasks: ['3.2'],
+          tasks: ['2.3'],
           level: 'professional',
         },
       ],
     },
-    // ── 1.3 / 2.2 / 3.4 resilience & DR ──
+    // ── 4.2 / 4.3 resilience & DR ──
     {
       id: 'sap-case-dr-backup-restore-rapid',
       kind: 'case',
@@ -654,10 +670,11 @@ export const CARDS_SAP_C02 = {
         kind: 'blog',
         publishedAt: '2021-04-26',
         verifiedAt: '2026-10-19',
+        note: 'SAP-C03 移行時の注記: d3 に登場する AWS Health（AWS Health Dashboard）は SAP-C03 の対象サービス一覧から外れている。',
       },
       context: 'EBS・EC2・RDS・EFS を使うワークロードで、数分での復旧までは不要なためコストと実装の簡単さを優先し、バックアップと復元の DR 戦略を取る。そのうえで検知・インフラ再構築・データの再統合を自動化して復旧を速めたい。',
       constraints: ['バックアップと復元は他の戦略より RTO / RPO が大きい', 'RPO はバックアップ頻度で決まる', 'リージョン全体で運用できなくなる災害にも備える'],
-      tasks: ['1.3', '2.2'],
+      tasks: ['4.2', '4.3'],
       pitfalls: [
         '復旧時間には復元時間だけでなく検知とフェイルオーバー判断の時間も含まれる',
         '高可用性（マルチ AZ）だけではデータ破損や人的ミスから守れない',
@@ -674,7 +691,7 @@ export const CARDS_SAP_C02 = {
             { option: 'マルチ AZ の高可用性構成だけに頼る', why: 'データ破損や人為的エラーも複製されるため対策にならない' },
           ],
           services: ['Amazon DynamoDB PITR', 'Amazon RDS', 'Amazon S3 バージョニング'],
-          tasks: ['1.3', '2.2'],
+          tasks: ['4.3', '4.2'],
           level: 'professional',
         },
         {
@@ -686,7 +703,7 @@ export const CARDS_SAP_C02 = {
             { option: 'バックアップをプライマリリージョンにだけ保持する', why: 'そのリージョンで運用できなくなる災害をカバーできない' },
           ],
           services: ['AWS Backup'],
-          tasks: ['2.2', '1.4', '1.3'],
+          tasks: ['4.3', '4.2'],
           level: 'professional',
         },
         {
@@ -698,7 +715,7 @@ export const CARDS_SAP_C02 = {
             { option: 'オペレーターや顧客が気付くのを待つ', why: '復旧時間が延びる' },
           ],
           services: ['Amazon CloudWatch', 'AWS Health', 'Amazon EventBridge'],
-          tasks: ['3.1', '1.3'],
+          tasks: ['5.4', '4.2'],
           level: 'professional',
         },
         {
@@ -710,7 +727,7 @@ export const CARDS_SAP_C02 = {
             { option: '災害時に手作業でアドホックに構築する', why: '構成が不一致になりやすく遅い' },
           ],
           services: ['AWS CloudFormation', 'AWS CDK', 'EC2 Image Builder'],
-          tasks: ['2.2', '2.1'],
+          tasks: ['4.2', '5.1'],
           level: 'professional',
         },
         {
@@ -722,7 +739,7 @@ export const CARDS_SAP_C02 = {
             { option: '復元後に手作業でボリュームをアタッチ／マウントする', why: '復旧が遅く、誤りやすい' },
           ],
           services: ['AWS Backup', 'Amazon EventBridge', 'AWS Lambda', 'AWS Systems Manager', 'AWS Step Functions'],
-          tasks: ['3.1', '2.2'],
+          tasks: ['4.2', '5.4'],
           level: 'professional',
         },
       ],
@@ -739,7 +756,7 @@ export const CARDS_SAP_C02 = {
       },
       context: 'マネージドサービス（EKS、OpenSearch Service、RDS for PostgreSQL、ElastiCache、Redshift）にモダナイズした決済トランザクションアプリケーション。広域障害に備え、コストを抑えたマルチリージョンのバックアップと復元を実装する。',
       constraints: ['RPO / RTO は緩め（コスト重視）', 'VPC・サブネット・ルートテーブル・ゲートウェイなどのネットワークは事前に用意しておく', 'EKS クラスターは障害時にオンデマンドで作成する'],
-      tasks: ['2.2', '1.3'],
+      tasks: ['4.2'],
       pitfalls: [
         'OpenSearch の自動スナップショットは同一リージョン内でしか復元できない',
         'RDS の AWS Backup の Backup Frequency 設定はクロスリージョンコピーにしか効かない',
@@ -756,7 +773,7 @@ export const CARDS_SAP_C02 = {
             { option: '手動でセカンダリにリソースを作り始める', why: '復旧が遅れる。記事はこれを避けるために自動化した' },
           ],
           services: ['Amazon Route 53', 'Amazon CloudWatch', 'Amazon SNS', 'AWS Lambda'],
-          tasks: ['2.2', '3.1'],
+          tasks: ['4.2', '5.4'],
           level: 'professional',
         },
         {
@@ -768,7 +785,7 @@ export const CARDS_SAP_C02 = {
             { option: 'ワーカーノードを個別の EC2 インスタンスとして起動する', why: '故障時に自動で置き換わらない' },
           ],
           services: ['Amazon EKS', 'Amazon EC2 Auto Scaling', 'Amazon S3（クロスリージョンレプリケーション）'],
-          tasks: ['2.2', '1.3'],
+          tasks: ['4.2'],
           level: 'professional',
         },
         {
@@ -780,7 +797,7 @@ export const CARDS_SAP_C02 = {
             { option: '組み込みの自動スナップショットに頼る', why: 'クロスリージョンでは使えない' },
           ],
           services: ['Amazon OpenSearch Service', 'Amazon S3', 'AWS Lambda', 'AWS CloudFormation'],
-          tasks: ['2.2'],
+          tasks: ['4.2'],
           level: 'professional',
         },
         {
@@ -792,7 +809,7 @@ export const CARDS_SAP_C02 = {
             { option: 'Backup Frequency を変えればソースリージョン内のバックアップ挙動も変わると考える', why: 'その設定はクロスリージョンコピーにのみ適用される' },
           ],
           services: ['AWS Backup', 'Amazon RDS for PostgreSQL'],
-          tasks: ['2.2', '1.3'],
+          tasks: ['4.2', '4.3'],
           level: 'professional',
         },
         {
@@ -804,7 +821,7 @@ export const CARDS_SAP_C02 = {
             { option: 'ElastiCache を他の DB と同じ AWS Backup のクロスリージョンコピーで扱う', why: '記事は ElastiCache には手動バックアップと S3 経由のコピーを使っている' },
           ],
           services: ['Amazon ElastiCache', 'Amazon Redshift', 'Amazon S3', 'AWS CloudFormation'],
-          tasks: ['2.2'],
+          tasks: ['4.2'],
           level: 'professional',
         },
       ],
@@ -821,7 +838,7 @@ export const CARDS_SAP_C02 = {
       },
       context: '複数のミッションクリティカルなアプリケーションを、プライマリとセカンダリの 2 リージョンでフル容量稼働させるアクティブ／パッシブ（ホットスタンバイ）構成。誤設定・技術的障害・自然災害でリージョンが使えなくなったとき、複数アプリを短時間でフェイルオーバーしたい。',
       constraints: ['RTO / RPO を低く保つ', '本番への影響を最小限にした事業継続', '複数アプリを短時間でフェイルオーバー', 'RTO / RPO が低いほどコストが高い'],
-      tasks: ['2.2', '3.4'],
+      tasks: ['4.2'],
       pitfalls: [
         'Route 53 の重み更新はコントロールプレーンの操作。記事は可用性のためデータプレーンの操作を推奨するが、具体的な設計は述べていない',
         'RDS には DynamoDB グローバルテーブルのような組み込みのフェイルオーバー機能がなく、別手順が必要',
@@ -837,7 +854,7 @@ export const CARDS_SAP_C02 = {
             { option: '重みの更新（コントロールプレーン操作）に完全に依存する', why: '記事は可用性向上のためデータプレーン操作を推奨している（具体案は記事は言及していない）' },
           ],
           services: ['Amazon Route 53'],
-          tasks: ['2.2', '3.4'],
+          tasks: ['4.2'],
           level: 'professional',
         },
         {
@@ -849,7 +866,7 @@ export const CARDS_SAP_C02 = {
             { option: 'アプリごとに手作業で DNS を切り替える', why: '複数アプリを短時間で切り替えるという要件を満たしにくい' },
           ],
           services: ['Amazon API Gateway', 'AWS Lambda', 'Amazon DynamoDB グローバルテーブル', 'Amazon Route 53'],
-          tasks: ['2.2', '3.1'],
+          tasks: ['4.2', '5.4'],
           level: 'professional',
         },
         {
@@ -861,7 +878,7 @@ export const CARDS_SAP_C02 = {
             { option: 'セカンダリへのデプロイを障害時まで後回しにする', why: 'リージョン間でバージョンがずれ、フェイルオーバー時の一貫性が失われる' },
           ],
           services: ['AWS CodePipeline', 'AWS CloudFormation'],
-          tasks: ['2.1', '2.2'],
+          tasks: ['5.2', '4.2'],
           level: 'professional',
         },
         {
@@ -873,7 +890,7 @@ export const CARDS_SAP_C02 = {
             { option: 'RDS にも DynamoDB グローバルテーブルと同じ自動フェイルオーバーを期待する', why: 'RDS は同じフェイルオーバー機能を持たず、別の手順が必要' },
           ],
           services: ['Amazon DynamoDB グローバルテーブル', 'Amazon Aurora Global Database'],
-          tasks: ['2.2', '3.4', '2.4'],
+          tasks: ['4.2', '1.5'],
           level: 'professional',
         },
         {
@@ -886,7 +903,7 @@ export const CARDS_SAP_C02 = {
             { option: '切り替え直後にすぐプライマリへ戻す', why: '新リージョンへのルーティングが成功したことを確認してからにすべき' },
           ],
           services: ['Amazon API Gateway', 'Amazon CloudWatch'],
-          tasks: ['3.1', '3.4'],
+          tasks: ['4.2', '4.3'],
           level: 'professional',
         },
       ],
@@ -902,7 +919,7 @@ export const CARDS_SAP_C02 = {
       },
       context: '組織内のアプリケーションとデータベースの DR 戦略を決める。全アプリに一律の戦略を取るか、アプリの重要度に応じて階層ごとに戦略を割り当てるかを、RPO / RTO とコストから判断する（表の RPO / RTO はアプリとデータベースを含むフルスタックの値）。',
       constraints: ['アプリの重要度は一様ではない', '数時間の停止を許容できる組織もある', 'コスト'],
-      tasks: ['1.3', '2.2'],
+      tasks: ['4.2'],
       pitfalls: [
         'パイロットライトでは DR リージョンにもインフラ変更とアプリ変更を同時にデプロイする必要がある（自動化パイプラインで両リージョンを同期すると簡単になる）',
         'マルチサイト（アクティブ／アクティブ）はトラフィックが途切れないためフェイルオーバー作業が不要',
@@ -917,7 +934,7 @@ export const CARDS_SAP_C02 = {
             { option: '全アプリをウォームスタンバイにする', why: 'RTO は分単位になるがコストが高く、要件に対して過剰' },
           ],
           services: ['Amazon RDS（スナップショットコピー）'],
-          tasks: ['1.3', '2.6'],
+          tasks: ['4.2'],
           level: 'professional',
         },
         {
@@ -930,7 +947,7 @@ export const CARDS_SAP_C02 = {
             { option: '最も安い戦略で全アプリを統一する', why: '重要サービスの RPO / RTO を満たせない' },
           ],
           services: [],
-          tasks: ['1.3', '2.2', '2.6'],
+          tasks: ['4.2'],
           level: 'professional',
         },
         {
@@ -943,7 +960,7 @@ export const CARDS_SAP_C02 = {
             { option: 'マルチサイト（アクティブ／アクティブ）', why: 'RPO・RTO はほぼゼロだがコストが最も高い' },
           ],
           services: [],
-          tasks: ['1.3', '2.2'],
+          tasks: ['4.2'],
           level: 'professional',
         },
         {
@@ -955,12 +972,12 @@ export const CARDS_SAP_C02 = {
             { option: 'パイロットライト', why: 'リソースを起動するまでトラフィックを処理できず、RTO は数十分' },
           ],
           services: [],
-          tasks: ['1.3', '3.4'],
+          tasks: ['4.2'],
           level: 'professional',
         },
       ],
     },
-    // ── 1.4 multi-account ──
+    // ── 2.3 multi-account governance ──
     {
       id: 'sap-case-vpc-sharing-best-practices',
       kind: 'case',
@@ -973,7 +990,7 @@ export const CARDS_SAP_C02 = {
       },
       context: 'FactSet や Slack のように、Transit Gateway と組み合わせて共有 VPC を使う顧客の知見。Slack は 1 アカウントに全リソースを置いて API レート制限に当たっていたため共有 VPC に移行した。ネットワークチーム（VPC 所有者）が VPC を管理し、参加者アカウントがその中にリソースを作る。',
       constraints: ['Hyperplane ENI や NACL ルール数などのクォータ', '影響範囲（ブラスト半径）の抑制と環境の分離'],
-      tasks: ['1.4', '1.1'],
+      tasks: ['2.3', '1.4'],
       pitfalls: [
         'RAM による共有を有効にすると Organization 全体に適用される（SCP で除外しない限り）',
         'GuardDuty の検出結果は既定でリソース所有アカウントでのみ見える。参加者が GuardDuty を有効にしていないとそのリソースの検出結果は生成されない',
@@ -990,7 +1007,7 @@ export const CARDS_SAP_C02 = {
             { option: '1 つのサブネットを多くの参加者で共有する', why: 'IP 割り当てが小さい場合や非本番サンドボックス向け。ブラスト半径を共有するため、所有者アカウントから空き IP の枯渇を集中監視する必要がある' },
           ],
           services: ['VPC 共有', 'AWS Resource Access Manager'],
-          tasks: ['1.4', '1.1'],
+          tasks: ['2.3', '1.4'],
           level: 'professional',
         },
         {
@@ -1002,7 +1019,7 @@ export const CARDS_SAP_C02 = {
             { option: '1 つの共有 VPC 内で NACL により多数のゾーンを分ける', why: '所有者がルーティングと NACL を管理するので厳密な分離は可能だが、NACL のルール数に上限があり粗い粒度に留める必要がある' },
           ],
           services: ['VPC 共有', 'AWS Transit Gateway', 'AWS Network Firewall'],
-          tasks: ['1.4', '1.2'],
+          tasks: ['1.4', '2.3'],
           level: 'professional',
         },
         {
@@ -1014,7 +1031,7 @@ export const CARDS_SAP_C02 = {
             { option: 'VPC ピアリング', why: '小規模環境向け' },
           ],
           services: ['AWS Transit Gateway', 'AWS PrivateLink', 'VPC ピアリング'],
-          tasks: ['1.1', '1.4'],
+          tasks: ['1.4'],
           level: 'professional',
         },
         {
@@ -1026,7 +1043,7 @@ export const CARDS_SAP_C02 = {
             { option: 'VPC ピアリングで VPC を追加して逃がす', why: 'ピアリングした VPC は Hyperplane ENI のクォータを共有するため解決にならない' },
           ],
           services: ['AWS Transit Gateway', 'Service Quotas'],
-          tasks: ['1.4', '3.4'],
+          tasks: ['1.4', '5.4'],
           level: 'professional',
         },
         {
@@ -1038,7 +1055,7 @@ export const CARDS_SAP_C02 = {
             { option: '参加者アカウントの IAM ユーザーごとに個別に制限する', why: 'アカウントが多いと管理しきれない（SCP の方が効率的）' },
           ],
           services: ['AWS Organizations（SCP）', 'AWS Resource Access Manager', 'AWS Client VPN', 'AWS PrivateLink'],
-          tasks: ['1.4', '1.2'],
+          tasks: ['2.3'],
           level: 'professional',
         },
         {
@@ -1050,7 +1067,7 @@ export const CARDS_SAP_C02 = {
             { option: 'VPC 所有者の GuardDuty だけで参加者のリソースも監視できると考える', why: '検出結果はリソース所有アカウントにしか出ない' },
           ],
           services: ['VPC フローログ', 'Route 53 Resolver クエリログ', 'Amazon GuardDuty'],
-          tasks: ['1.4', '3.2'],
+          tasks: ['2.3', '1.4'],
           level: 'professional',
         },
       ],
@@ -1067,7 +1084,7 @@ export const CARDS_SAP_C02 = {
       },
       context: 'Infrastructure OU の中央ネットワークアカウントが VPC のサブネットを Applications OU に共有している。規制業界や機密データを扱う組織として、RAM を使える管理者なら誰でも任意のアカウントへサブネットを共有できてしまう状態（例: Applications OU のアカウントが Data Science OU へ共有し中央ネットワークアカウントを迂回）を防ぎたい。',
       constraints: ['サブネットの共有はネットワークアカウントからのものだけを許可', '共有先は特定の OU／アカウントだけに限定', 'VPC サブネットは同じ組織内のアカウント／OU にしか共有できない'],
-      tasks: ['1.4', '1.2'],
+      tasks: ['2.3'],
       pitfalls: [
         'SCP はその階層と上位から継承したすべての SCP と合わせて評価される',
         'ルートに添付する前に必ずテストし、本番で主要サービスから締め出されないようにする',
@@ -1082,7 +1099,7 @@ export const CARDS_SAP_C02 = {
             { option: '各アカウントの IAM ユーザーの RAM 権限を個別に制限する', why: 'OU・アカウントが多いと煩雑' },
           ],
           services: ['AWS Organizations（SCP）', 'AWS Resource Access Manager'],
-          tasks: ['1.4'],
+          tasks: ['2.3'],
           level: 'professional',
         },
         {
@@ -1094,7 +1111,7 @@ export const CARDS_SAP_C02 = {
             { option: 'RAM の全アクションを全アカウントで拒否する', why: 'ネットワークアカウントからの正規の共有まで止まり、他のリソース共有にも影響する' },
           ],
           services: ['SCP', 'aws:PrincipalAccount', 'ram:RequestedResourceType'],
-          tasks: ['1.4', '1.2'],
+          tasks: ['2.3'],
           level: 'professional',
         },
         {
@@ -1106,7 +1123,7 @@ export const CARDS_SAP_C02 = {
             { option: '共有元の制限だけで十分とする', why: 'ネットワークアカウントから誤って許可外の OU へ共有するのを防げない' },
           ],
           services: ['SCP', 'ram:Principal'],
-          tasks: ['1.4', '1.2'],
+          tasks: ['2.3'],
           level: 'professional',
         },
         {
@@ -1118,7 +1135,7 @@ export const CARDS_SAP_C02 = {
             { option: 'テストせずにルートへ添付する', why: '本番で主要サービスから締め出されるリスクがある' },
           ],
           services: ['AWS Organizations'],
-          tasks: ['1.4'],
+          tasks: ['2.3'],
           level: 'professional',
         },
         {
@@ -1130,7 +1147,7 @@ export const CARDS_SAP_C02 = {
             { option: 'リソース種別ごとに別の仕組みを作る', why: '同じ SCP パターンで対応できる' },
           ],
           services: ['AWS Resource Access Manager', 'AWS Transit Gateway', 'Route 53 Resolver ルール'],
-          tasks: ['1.4', '3.2'],
+          tasks: ['2.3'],
           level: 'professional',
         },
       ],
@@ -1148,7 +1165,7 @@ export const CARDS_SAP_C02 = {
       },
       context: 'AWS の導入を始める、または利用を拡大する組織が、セキュリティ・統制・運用の要件を満たすマルチアカウント環境を設計する。チームごとにセキュリティとコンプライアンスの統制が異なり、事業部門ごとのコストを明確にしたい。',
       constraints: ['アカウントは IAM の分離境界で、既定ではアカウント間のアクセスはない', 'Organizations の OU は 5 階層まで', 'SCP は管理アカウントには適用されない', '料金はアカウント数ではなく使用量に基づく'],
-      tasks: ['1.4'],
+      tasks: ['2.3', '2.1'],
       pitfalls: [
         'Security OU は Control Tower の要件に沿ってクリーンに保ち、追加のセキュリティ関連アカウントは別の OU に置く',
         '推奨 OU をすべて最初から作る必要はない',
@@ -1165,7 +1182,7 @@ export const CARDS_SAP_C02 = {
             { option: 'Organizations の上限の 5 階層まで深く OU を切る', why: '過度に複雑になり保守しづらい' },
           ],
           services: ['AWS Organizations', 'SCP'],
-          tasks: ['1.4'],
+          tasks: ['2.3'],
           level: 'professional',
         },
         {
@@ -1177,7 +1194,7 @@ export const CARDS_SAP_C02 = {
             { option: '管理アカウントでワークロードを動かす', why: 'SCP が効かず、特権が組織全体に及ぶ' },
           ],
           services: ['AWS Organizations（委任管理者）'],
-          tasks: ['1.4', '1.2'],
+          tasks: ['2.3'],
           level: 'professional',
         },
         {
@@ -1189,7 +1206,7 @@ export const CARDS_SAP_C02 = {
             { option: '1 つのアカウントに多数のワークロードを同居させる', why: 'セキュリティ境界・クォータ／スロットリングの可視性・請求の分離が得られない' },
           ],
           services: ['AWS Organizations'],
-          tasks: ['1.4', '1.5'],
+          tasks: ['2.3'],
           level: 'professional',
         },
         {
@@ -1201,7 +1218,7 @@ export const CARDS_SAP_C02 = {
             { option: '各アカウントに人用の IAM ユーザーを作る', why: '強く非推奨。IAM ユーザーはロールに対応しないサードパーティアプリやブレークグラスなど例外に限る' },
           ],
           services: ['AWS IAM Identity Center'],
-          tasks: ['1.4', '1.2'],
+          tasks: ['2.1', '2.3'],
           level: 'professional',
         },
         {
@@ -1214,7 +1231,7 @@ export const CARDS_SAP_C02 = {
             { option: '専用のブレークグラスアカウントを作れば管理アカウントのブレークグラスユーザーは不要とする', why: '専用アカウントを追加しても組織のブレークグラスユーザーの必要性はなくならない' },
           ],
           services: ['AWS IAM', 'AWS Organizations', 'AWS IAM Identity Center'],
-          tasks: ['1.4', '3.2'],
+          tasks: ['2.1', '2.3'],
           level: 'professional',
         },
         {
@@ -1226,12 +1243,12 @@ export const CARDS_SAP_C02 = {
             { option: '新しい SCP を検証なしに本番の Workloads OU に適用する', why: '本番への影響を事前に確認できない' },
           ],
           services: ['AWS Organizations（OU）'],
-          tasks: ['1.4', '4.2'],
+          tasks: ['2.3'],
           level: 'professional',
         },
       ],
     },
-    // ── 1.5 / 2.6 / 3.5 cost ──
+    // ── 3.x cost ──
     {
       id: 'sap-case-data-transfer-costs',
       kind: 'case',
@@ -1245,7 +1262,7 @@ export const CARDS_SAP_C02 = {
       },
       context: '設計時に見落とされがちなデータ転送料を、インターネット、同一リージョンの AWS サービス、AZ 間、VPC ピアリング、Transit Gateway、Site-to-Site VPN、Direct Connect などの典型構成ごとに把握し、構成を見直す（サービス本体の料金は対象外）。',
       constraints: ['高可用性のためのマルチ AZ 構成', 'オンプレミスとの接続', 'ビジネス上の必要がない限りリージョン間転送は避けたい'],
-      tasks: ['2.6', '3.5'],
+      tasks: ['3.2'],
       pitfalls: [
         '高可用性のためアプリサーバーを AZ に分けると、AZ 間の通信に料金がかかる',
         'RDS のフェイルオーバー後は、新しいプライマリの AZ 外にいる利用側に AZ 間料金がかかる',
@@ -1263,7 +1280,7 @@ export const CARDS_SAP_C02 = {
             { option: 'インターフェイスエンドポイントを使う', why: '時間料金とデータ処理料金がかかる（S3 / DynamoDB ならゲートウェイ型が安い）' },
           ],
           services: ['ゲートウェイ VPC エンドポイント', 'NAT ゲートウェイ', 'Amazon S3', 'Amazon DynamoDB'],
-          tasks: ['2.6', '3.5', '1.1'],
+          tasks: ['3.2'],
           level: 'professional',
         },
         {
@@ -1275,7 +1292,7 @@ export const CARDS_SAP_C02 = {
             { option: 'AZ を意識せずにアプリ層と DB 層を配置する', why: 'AZ 間の通信が常に発生し課金される' },
           ],
           services: ['Amazon EC2', 'Amazon RDS マルチ AZ'],
-          tasks: ['2.6', '3.5'],
+          tasks: ['3.2'],
           level: 'professional',
         },
         {
@@ -1288,7 +1305,7 @@ export const CARDS_SAP_C02 = {
             { option: 'リージョン間の TGW ピアリングでは両側でデータ転送料が二重にかかると考える', why: 'TGW ピアリングのリージョン間料金は片側のみで、ピアリングアタッチメントから TGW へ送るデータの処理料金はかからない' },
           ],
           services: ['AWS Transit Gateway', 'VPC ピアリング'],
-          tasks: ['2.6', '1.1'],
+          tasks: ['3.2', '1.4'],
           level: 'professional',
         },
         {
@@ -1300,7 +1317,7 @@ export const CARDS_SAP_C02 = {
             { option: 'インターネット経由のまま転送する', why: '記事の推奨に反する' },
           ],
           services: ['AWS Direct Connect', 'AWS Site-to-Site VPN', 'AWS Transit Gateway'],
-          tasks: ['2.6', '1.1'],
+          tasks: ['3.2', '1.3'],
           level: 'professional',
         },
         {
@@ -1312,7 +1329,7 @@ export const CARDS_SAP_C02 = {
             { option: 'サービス料金だけを見積もり、データ転送は後で請求書を見て把握する', why: 'データ転送料は見落とされやすい' },
           ],
           services: ['AWS Pricing Calculator', 'AWS Cost and Usage Report'],
-          tasks: ['1.5', '3.5'],
+          tasks: ['3.3', '3.2'],
           level: 'professional',
         },
       ],
@@ -1329,7 +1346,7 @@ export const CARDS_SAP_C02 = {
       },
       context: 'S3 バージョニングで誤上書き・誤削除から保護しているが、すべてのバージョンが残るため非現行バージョンのストレージコストがかさむ。S3 File Gateway のようにファイル変更ごとに新バージョンを作る使い方では非現行バージョンが急増する（例: 1 キーに現行 1・非現行 6）。',
       constraints: ['復旧手段（バージョニング）は維持したい', 'Storage Lens でバケットごとの非現行バイト数を確認できる', 'ルールはプレフィックス単位でも適用できる'],
-      tasks: ['3.5', '2.6'],
+      tasks: ['3.4'],
       pitfalls: [
         '削除は恒久的で、消したバージョンは戻せない',
         '保持数の条件は非現行になってからの日数と相互に作用する',
@@ -1346,7 +1363,7 @@ export const CARDS_SAP_C02 = {
             { option: 'バージョニングを無効化する', why: 'コストは下がるが、同じキーへのアップロードは上書きになり、削除も恒久的になる' },
           ],
           services: ['Amazon S3 バージョニング', 'S3 ライフサイクル'],
-          tasks: ['3.5', '1.3'],
+          tasks: ['3.4', '4.3'],
           level: 'professional',
         },
         {
@@ -1358,7 +1375,7 @@ export const CARDS_SAP_C02 = {
             { option: 'バケット全体に適用する', why: '全プレフィックスに影響し、必要なバージョンまで消える恐れがある' },
           ],
           services: ['S3 ライフサイクル'],
-          tasks: ['3.5'],
+          tasks: ['3.4'],
           level: 'professional',
         },
         {
@@ -1371,7 +1388,7 @@ export const CARDS_SAP_C02 = {
             { option: '保持日数・保持数を大きく取る', why: '復旧の余地は増えるがコストが増える' },
           ],
           services: ['S3 ライフサイクル（NewerNoncurrentVersions）'],
-          tasks: ['3.5', '2.6'],
+          tasks: ['3.4'],
           level: 'professional',
         },
         {
@@ -1383,7 +1400,7 @@ export const CARDS_SAP_C02 = {
             { option: '現行オブジェクトのサイズだけでストレージ量を見積もる', why: '非現行バージョンの量が見えない' },
           ],
           services: ['Amazon S3 Storage Lens', 'Amazon S3 File Gateway'],
-          tasks: ['3.5', '1.5'],
+          tasks: ['3.4', '3.3'],
           level: 'professional',
         },
       ],
@@ -1400,7 +1417,7 @@ export const CARDS_SAP_C02 = {
       },
       context: '複数の OU・チームが別々の収益源を持ち多数のワークロードを運用する組織で、コストをワークロード・組織・プロダクトオーナーに帰属させ、方針外の支出を早期に検知し、方針に沿った使い方を強制したい。',
       constraints: ['ワークロードや環境の上限が分かるまではワークロードを止めたくない', 'タグ付けが不完全なリソースがある', 'SCP は全機能を有効にした組織でのみ使える'],
-      tasks: ['1.5'],
+      tasks: ['3.3'],
       pitfalls: [
         '予算の通知先は個人のメールではなく配布リストにする',
         'タグは付けた後に有効化（コスト配分タグ）して初めて CUR に反映される',
@@ -1415,7 +1432,7 @@ export const CARDS_SAP_C02 = {
             { option: '最初から SCP で広くサービスを禁止する', why: '上限を把握する前に強制するとワークロードに悪影響が出る' },
           ],
           services: ['AWS Budgets'],
-          tasks: ['1.5'],
+          tasks: ['3.3'],
           level: 'professional',
         },
         {
@@ -1427,7 +1444,7 @@ export const CARDS_SAP_C02 = {
             { option: '月末に請求書を見て手作業で対処する', why: '予測による早期通知や自動のアクションが使えない' },
           ],
           services: ['AWS Budgets', 'AWS Budgets Actions', 'SCP'],
-          tasks: ['1.5', '3.5'],
+          tasks: ['3.3'],
           level: 'professional',
         },
         {
@@ -1439,7 +1456,7 @@ export const CARDS_SAP_C02 = {
             { option: '固定額の予算アラートだけに頼る', why: '予算内でも発生する異常なパターンや根本原因の特定には Cost Anomaly Detection が向く' },
           ],
           services: ['AWS Cost Anomaly Detection', 'AWS Cost Categories', 'AWS Cost Explorer'],
-          tasks: ['1.5', '3.5'],
+          tasks: ['3.3'],
           level: 'professional',
         },
         {
@@ -1451,7 +1468,7 @@ export const CARDS_SAP_C02 = {
             { option: '各チームが自由にタグ名を決める', why: 'タグ名・値が組織内で一貫せず、集計できない' },
           ],
           services: ['コスト配分タグ', 'AWS Organizations（タグポリシー）', 'Tag Editor', 'AWS CloudFormation', 'AWS Cost Explorer', 'AWS Cost and Usage Report'],
-          tasks: ['1.5'],
+          tasks: ['3.3'],
           level: 'professional',
         },
         {
@@ -1463,7 +1480,7 @@ export const CARDS_SAP_C02 = {
             { option: 'すべてのリソースにタグが付くまでコスト配分を始めない', why: 'Cost Categories はタグがなくても使える' },
           ],
           services: ['AWS Cost Categories'],
-          tasks: ['1.5'],
+          tasks: ['3.3'],
           level: 'professional',
         },
         {
@@ -1475,12 +1492,12 @@ export const CARDS_SAP_C02 = {
             { option: '通知だけで統制し、強制は一切しない', why: '上限が把握できた後は IAM / SCP / クォータで統制を強制する段階に進む' },
           ],
           services: ['AWS IAM', 'SCP', 'Service Quotas'],
-          tasks: ['1.5', '1.4'],
+          tasks: ['3.3', '2.3'],
           level: 'professional',
         },
       ],
     },
-    // ── 2.1 / 3.1 deployment ──
+    // ── 5.2 deployment ──
     {
       id: 'sap-case-lambda-canary-alias',
       kind: 'case',
@@ -1494,7 +1511,7 @@ export const CARDS_SAP_C02 = {
       },
       context: 'サーバーのフリートがない Lambda に、ブルー/グリーンやカナリアのデプロイ手法を適用したい。エイリアスのトラフィックシフト以前は、デプロイは 100% の呼び出しを新バージョンへ一度に切り替える「フリップ」で、カナリアには追加のルーティング層が必要だった。',
       constraints: ['トラフィック分割は全ユーザーに対する割合で、ID 単位の分割には追加のルーティング層が必要', 'Lambda でホストするデプロイ関数は記事時点で最大 5 分のタイムアウト', '加重ロールアウトは継続的な呼び出しと監視がないと効果がない'],
-      tasks: ['2.1', '3.1'],
+      tasks: ['5.2'],
       pitfalls: [
         'Errors メトリクスの有無によるヘルスチェックは、トラフィックがないと誤った安心感を与える',
         '昇格時はエイリアスを新バージョンに向け直し、追加の重み（routing-config）を空にする必要がある',
@@ -1511,7 +1528,7 @@ export const CARDS_SAP_C02 = {
             { option: '特定ユーザーだけを新バージョンへ送る目的でエイリアスの重みを使う', why: '重みは全ユーザーに対する割合で、ID 単位の分割には別のルーティング層が必要' },
           ],
           services: ['AWS Lambda（エイリアス、バージョン）'],
-          tasks: ['2.1'],
+          tasks: ['5.2'],
           level: 'professional',
         },
         {
@@ -1524,7 +1541,7 @@ export const CARDS_SAP_C02 = {
             { option: 'Lambda 関数でデプロイ処理を実行する', why: '記事時点で最大 5 分のタイムアウトがあり、遅いロールアウトには使えない' },
           ],
           services: ['AWS SAM', 'AWS CodeDeploy', 'AWS CloudFormation', 'AWS Step Functions'],
-          tasks: ['2.1', '3.1'],
+          tasks: ['5.2'],
           level: 'professional',
         },
         {
@@ -1536,7 +1553,7 @@ export const CARDS_SAP_C02 = {
             { option: 'Errors メトリクスが出ていないことだけで健全と判断する', why: 'トラフィックがないと誤解を招く' },
           ],
           services: ['Amazon CloudWatch'],
-          tasks: ['2.1', '3.1'],
+          tasks: ['5.2', '5.3'],
           level: 'professional',
         },
         {
@@ -1548,7 +1565,7 @@ export const CARDS_SAP_C02 = {
             { option: '失敗を検知しても手動でロールバックする', why: '記事は自動ロールバックを組み込んでいる' },
           ],
           services: ['AWS Lambda', 'AWS Step Functions', 'Amazon SNS', 'Amazon CloudWatch'],
-          tasks: ['2.1', '3.1'],
+          tasks: ['5.2', '5.4'],
           level: 'professional',
         },
       ],
@@ -1562,11 +1579,11 @@ export const CARDS_SAP_C02 = {
         kind: 'whitepaper',
         archived: true,
         verifiedAt: '2026-10-19',
-        note: 'ページは「historical reference only」の表示あり。比較表の内容は現在も一般的な整理だが、より新しい資料として Well-Architected の OPS06-BP03（https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/ops_mit_deploy_risks_deploy_mgmt_sys.html）を参照。',
+        note: 'ページは「historical reference only」の表示あり。比較表の内容は現在も一般的な整理だが、より新しい資料として Well-Architected の OPS06-BP03（https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/ops_mit_deploy_risks_deploy_mgmt_sys.html）を参照。2026-12-25 時点でこの URL は Well-Architected の DevOps Guidance（https://docs.aws.amazon.com/wellarchitected/latest/devops-guidance/devops-guidance.html）へリダイレクトされ、元のページは閲覧できない。カードの内容は 2026-10-19 の採掘時点のもので、OPS06-BP03 などからの再採掘が必要。',
       },
       context: '継続的デリバリーのプロセスで、新しいソフトウェアバージョンをどの方式でロールアウトするかを、失敗時の影響・デプロイ時間・ダウンタイム・DNS 変更の要否・ロールバック方法から選ぶ。',
       constraints: ['ダウンタイムの許容度', 'デプロイ時間（in-place を 1x とした相対値）', 'DNS を変更できるか'],
-      tasks: ['2.1', '3.1'],
+      tasks: ['5.2'],
       pitfalls: [
         'in-place は失敗すると全サーバーへの再デプロイ以外に復旧手段がない',
         'ローリングではデプロイ中に新旧バージョンが同じフリートで混在する',
@@ -1582,7 +1599,7 @@ export const CARDS_SAP_C02 = {
             { option: 'ゼロダウンタイムが必須の本番に in-place を使う', why: '全サーバーを一度に更新するためダウンタイムが発生し、失敗時は全台への再デプロイしかない' },
           ],
           services: ['AWS CodeDeploy'],
-          tasks: ['2.1'],
+          tasks: ['5.2'],
           level: 'professional',
         },
         {
@@ -1594,7 +1611,7 @@ export const CARDS_SAP_C02 = {
             { option: 'in-place', why: 'ダウンタイムが発生する' },
           ],
           services: ['AWS CodeDeploy', 'Elastic Load Balancing'],
-          tasks: ['2.1', '3.1'],
+          tasks: ['5.2'],
           level: 'professional',
         },
         {
@@ -1606,7 +1623,7 @@ export const CARDS_SAP_C02 = {
             { option: '全台を一度にローリング更新する', why: '問題が広く波及してから気付くことになる' },
           ],
           services: ['AWS CodeDeploy'],
-          tasks: ['2.1', '3.1'],
+          tasks: ['5.2'],
           level: 'professional',
         },
         {
@@ -1619,12 +1636,12 @@ export const CARDS_SAP_C02 = {
             { option: 'ブルー/グリーンで旧環境をすぐ削除する', why: 'ロールバック先がなくなる' },
           ],
           services: ['AWS CodeDeploy', 'Amazon Route 53', 'Elastic Load Balancing'],
-          tasks: ['2.1', '2.2'],
+          tasks: ['5.2'],
           level: 'professional',
         },
       ],
     },
-    // ── 2.4 / 2.5 / 3.3 / 3.4 performance & scaling ──
+    // ── 1.1 / 1.4 performance, scaling & loose coupling ──
     {
       id: 'sap-case-global-accelerator-performance',
       kind: 'case',
@@ -1637,7 +1654,7 @@ export const CARDS_SAP_C02 = {
       },
       context: '世界中のユーザーが使う Web アプリケーションや API が、グローバルなインターネットの不均一な性能によりレイテンシと信頼性の問題を抱えている。現状は Route 53 の地理的ルーティングなど DNS ベースでリージョンのエンドポイントへ振り分けている。',
       constraints: ['複数リージョンの ALB をエンドポイントにする', 'エンドポイントを AZ やリージョン間で移してもクライアント側の変更を避けたい', 'NLB を使うワークロードは DDoS 対策も必要'],
-      tasks: ['3.3', '2.5'],
+      tasks: ['1.4'],
       pitfalls: [
         'サンプルテンプレートのセキュリティグループは 0.0.0.0/0 の全プロトコルを許可しているので絞り込む',
         'テンプレートはロードバランサーをアクセラレーターに関連付けないため、ALB をエンドポイントとして別途追加する',
@@ -1655,7 +1672,7 @@ export const CARDS_SAP_C02 = {
             { option: 'パブリックインターネット経由で直接リージョンへ', why: '性能がグローバルなインターネットの複雑さに左右される' },
           ],
           services: ['AWS Global Accelerator', 'Amazon Route 53'],
-          tasks: ['3.3', '2.5'],
+          tasks: ['1.4'],
           level: 'professional',
         },
         {
@@ -1667,7 +1684,7 @@ export const CARDS_SAP_C02 = {
             { option: 'ALB の DNS 名をクライアントに直接配布する', why: 'エンドポイント移動時に DNS やクライアントの設定変更が必要になる' },
           ],
           services: ['AWS Global Accelerator', 'BYOIP'],
-          tasks: ['3.3', '3.4'],
+          tasks: ['1.4', '4.2'],
           level: 'professional',
         },
         {
@@ -1679,7 +1696,7 @@ export const CARDS_SAP_C02 = {
             { option: 'コンソールや CLI で手作業でエンドポイントを追加する', why: '可能だが記事はテンプレートによる自動化を推奨' },
           ],
           services: ['AWS Global Accelerator', 'Application Load Balancer', 'AWS CloudFormation StackSets'],
-          tasks: ['3.3', '2.1'],
+          tasks: ['1.4', '5.1'],
           level: 'professional',
         },
         {
@@ -1691,7 +1708,7 @@ export const CARDS_SAP_C02 = {
             { option: 'Shield Advanced なしで運用する', why: '記事は詳しく述べていないが、NLB を使うワークロードには特に統合を勧めている' },
           ],
           services: ['AWS Shield Advanced', 'AWS Global Accelerator', 'Network Load Balancer'],
-          tasks: ['2.3', '3.3'],
+          tasks: ['1.4'],
           level: 'professional',
         },
         {
@@ -1703,7 +1720,7 @@ export const CARDS_SAP_C02 = {
             { option: '1 地点からの curl の応答時間だけで判断する', why: '地理的な分布や負荷を反映しない' },
           ],
           services: ['AWS Global Accelerator'],
-          tasks: ['3.3', '2.5'],
+          tasks: ['1.4'],
           level: 'professional',
         },
       ],
@@ -1721,7 +1738,7 @@ export const CARDS_SAP_C02 = {
       },
       context: '非常に大きなトラフィックを受けるワークロードで、ELB 単体のスケーリング上限に近づく。ELB は積極的にスケールアウトし AZ 障害に耐える容量を保つが、スケールインは保守的。顧客側で複数のロードバランサーにワークロードを分割（シャーディング）するかを判断する。',
       constraints: ['ALB / CLB は全 AZ 合計で最大 100 アクティブノード、ノードごとにサブネットの IP を 1 つ使う（/27 以上、サブネットあたり空き IP 8 以上推奨）', 'ELB の DNS は最大 8 個の IP を返し TTL は 1 分', 'NLB は ENI（AZ）ごとに独立してスケールする'],
-      tasks: ['2.4', '3.4'],
+      tasks: ['1.1', '1.4'],
       pitfalls: [
         'スティッキーセッションはシャードをまたげない',
         'メトリクスとログはロードバランサーごとなので、ダッシュボードで集約が必要',
@@ -1739,7 +1756,7 @@ export const CARDS_SAP_C02 = {
             { option: 'AWS が自動でロードバランサーを分割してくれると期待する', why: 'シャーディングは顧客主導の水平スケーリングで、AWS は自動では行わない' },
           ],
           services: ['Application Load Balancer', 'Classic Load Balancer'],
-          tasks: ['2.4', '3.4'],
+          tasks: ['1.1'],
           level: 'professional',
         },
         {
@@ -1751,7 +1768,7 @@ export const CARDS_SAP_C02 = {
             { option: 'ALB と同じくノード数で判断する', why: 'NLB は ENI ごとに独立してスケールし、判断基準はスループット（ALB は RequestCount を監視）' },
           ],
           services: ['Network Load Balancer', 'Amazon CloudWatch'],
-          tasks: ['2.4', '2.5'],
+          tasks: ['1.1'],
           level: 'professional',
         },
         {
@@ -1763,7 +1780,7 @@ export const CARDS_SAP_C02 = {
             { option: 'レコードを 1 件ずつコンソールで作って関係を管理する', why: '関係が追いにくい。複雑な構成は Route 53 Traffic Flow で可視化できる' },
           ],
           services: ['Amazon Route 53（加重・レイテンシベースルーティング、Traffic Flow）', 'Elastic Load Balancing'],
-          tasks: ['2.4', '3.3'],
+          tasks: ['1.4', '1.1'],
           level: 'professional',
         },
         {
@@ -1775,7 +1792,7 @@ export const CARDS_SAP_C02 = {
             { option: '一度に大きく切り替える', why: '記事は分析していないが、新しいロードバランサーの容量が追いつかない' },
           ],
           services: ['Amazon Route 53', 'Elastic Load Balancing'],
-          tasks: ['3.4', '2.4'],
+          tasks: ['1.1', '1.4'],
           level: 'professional',
         },
         {
@@ -1788,7 +1805,7 @@ export const CARDS_SAP_C02 = {
             { option: 'スティッキーセッションに依存したまま分割する', why: 'スティッキーセッションはシャードをまたげない' },
           ],
           services: ['Elastic Load Balancing', 'Amazon Route 53'],
-          tasks: ['2.4', '3.4', '3.3'],
+          tasks: ['1.1'],
           level: 'professional',
         },
       ],
@@ -1804,7 +1821,7 @@ export const CARDS_SAP_C02 = {
       },
       context: '層間を API で直接呼び出す密結合なワークロードで、1 つのコンポーネントの変更や障害が依存する他のコンポーネントの性能低下に波及している。キュー・ストリーム・ワークフロー・ロードバランサーで依存を疎結合にし、コンポーネント単位でスケール・変更できるようにしたい。',
       constraints: ['即時の応答を必要としない処理と、必要な処理が混在する', '多くのハードリアルタイム系ではしきい値（多くは数秒）より古い要求は処理しない方がよい', '処理が追いつかないときに流入を抑える必要がある'],
-      tasks: ['2.4', '4.4'],
+      tasks: ['1.1'],
       pitfalls: [
         'アンチパターン: モノリシックなワークロードの展開',
         'アンチパターン: フェイルオーバーや非同期処理の手段なしに層間で API を直接呼ぶ',
@@ -1821,7 +1838,7 @@ export const CARDS_SAP_C02 = {
             { option: '層間で API を直接同期呼び出しする', why: 'フェイルオーバーや非同期処理の手段がなく、障害と性能低下が連鎖する（アンチパターン）' },
           ],
           services: ['Amazon SQS', 'Amazon Kinesis', 'AWS Step Functions'],
-          tasks: ['2.4', '3.4'],
+          tasks: ['1.1'],
           level: 'professional',
         },
         {
@@ -1833,7 +1850,7 @@ export const CARDS_SAP_C02 = {
             { option: '生成側が各消費側のエンドポイントを直接呼ぶ', why: '消費側の追加・変更のたびに生成側の変更が必要になる' },
           ],
           services: ['Amazon EventBridge'],
-          tasks: ['2.4', '4.4'],
+          tasks: ['1.1'],
           level: 'professional',
         },
         {
@@ -1845,7 +1862,7 @@ export const CARDS_SAP_C02 = {
             { option: '単一の SQS キューを複数の異なる処理で共有する', why: 'プッシュ型の多対多ファンアウトには SNS が向く' },
           ],
           services: ['Amazon SNS', 'Amazon SQS'],
-          tasks: ['2.4', '2.5'],
+          tasks: ['1.1'],
           level: 'professional',
         },
         {
@@ -1857,7 +1874,7 @@ export const CARDS_SAP_C02 = {
             { option: 'サービス間で 1 つのデータベースを共有する', why: '密結合を再導入するアンチパターン' },
           ],
           services: ['Amazon ECS', 'Amazon EKS'],
-          tasks: ['4.4', '4.3'],
+          tasks: ['1.1', '4.1'],
           level: 'professional',
         },
         {
@@ -1869,12 +1886,12 @@ export const CARDS_SAP_C02 = {
             { option: 'キューの要求をすべて古い順に処理し切る', why: 'クライアントが諦めた要求に容量を使い、有効な要求が遅れる' },
           ],
           services: ['Amazon SQS'],
-          tasks: ['2.4', '3.4', '2.5'],
+          tasks: ['1.1', '5.4'],
           level: 'professional',
         },
       ],
     },
-    // ── 4.x migration & modernization ──
+    // ── 4.1 migration & modernization ──
     {
       id: 'sap-case-large-migration-7rs',
       kind: 'case',
@@ -1883,10 +1900,11 @@ export const CARDS_SAP_C02 = {
         url: 'https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html',
         kind: 'prescriptive',
         verifiedAt: '2026-10-19',
+        note: 'SAP-C03 移行時の注記: d5 の AWS Application Discovery Service は 2027-03-31 に終了予定（AWS は AWS Transform への移行を案内）。SAP-C03 の対象サービス一覧にも載っていない。',
       },
       context: '多数のアプリケーションを AWS へ移行する大規模移行で、アプリケーションごとに 7R（Retire / Retain / Rehost / Relocate / Repurchase / Replatform / Refactor）のどれを適用するかを決める。',
       constraints: ['アプリケーション数が多い', '移行中もユーザーへのサービスを続ける', 'データ所在地などのコンプライアンス要件がある場合もある'],
-      tasks: ['4.2', '4.1'],
+      tasks: ['4.1'],
       pitfalls: [
         'Refactor は最も複雑でコストが高く、大規模移行では他の戦略が受け入れられない場合に限る',
         'メインフレーム・ミッドレンジ（IBM AS/400、Oracle Solaris 等）・非 x86 Unix は慎重な評価が必要',
@@ -1902,7 +1920,7 @@ export const CARDS_SAP_C02 = {
             { option: '全アプリケーションを移行時に Refactor する', why: '最も複雑でコストが高く、大規模移行では推奨されない' },
           ],
           services: ['AWS Transform MGN', 'AWS Cloud Migration Factory Solution'],
-          tasks: ['4.2', '4.4'],
+          tasks: ['4.1'],
           level: 'professional',
         },
         {
@@ -1914,7 +1932,7 @@ export const CARDS_SAP_C02 = {
             { option: 'Replatform', why: 'マネージドサービス化などの最適化を伴い、変更が増える' },
           ],
           services: ['AWS Transform MGN', 'VM Import/Export'],
-          tasks: ['4.2'],
+          tasks: ['4.1'],
           level: 'professional',
         },
         {
@@ -1926,7 +1944,7 @@ export const CARDS_SAP_C02 = {
             { option: 'Rehost で 1 台ずつ EC2 に移す', why: 'プラットフォームごと移す Relocate の方が速い場面がある' },
           ],
           services: ['Amazon RDS', 'Amazon VPC'],
-          tasks: ['4.2', '4.1'],
+          tasks: ['4.1'],
           level: 'professional',
         },
         {
@@ -1938,7 +1956,7 @@ export const CARDS_SAP_C02 = {
             { option: 'Rehost のままにする', why: 'クラウドの最適化によるコスト・時間の削減が得られない' },
           ],
           services: ['Amazon RDS for SQL Server', 'Porting Assistant for .NET', 'AWS App2Container', 'AWS Graviton'],
-          tasks: ['4.2', '4.3'],
+          tasks: ['4.1', '3.1'],
           level: 'professional',
         },
         {
@@ -1949,8 +1967,8 @@ export const CARDS_SAP_C02 = {
           rejected: [
             { option: 'すべてのアプリケーションを一律に Rehost する', why: '価値のないアプリまで移行コストと運用コストを払い続ける' },
           ],
-          services: ['AWS Application Discovery Service'],
-          tasks: ['4.1', '3.5'],
+          services: ['AWS Application Discovery Service（2027-03-31 に終了予定。AWS は AWS Transform への移行を案内）'],
+          tasks: ['4.1'],
           level: 'professional',
         },
         {
@@ -1962,7 +1980,7 @@ export const CARDS_SAP_C02 = {
             { option: '依存や規制を無視して先に移行する', why: 'コンプライアンス違反や依存関係の破綻を招く' },
           ],
           services: [],
-          tasks: ['4.1', '4.2'],
+          tasks: ['4.1'],
           level: 'professional',
         },
       ],
@@ -1975,6 +1993,7 @@ export const CARDS_SAP_C02 = {
         url: 'https://docs.aws.amazon.com/prescriptive-guidance/latest/strategy-application-portfolio-assessment-migration/portfolio-analysis-migration-planning.html',
         kind: 'prescriptive',
         verifiedAt: '2026-10-19',
+        note: 'SAP-C03 移行時の注記: d1 の AWS Application Discovery Service は 2027-03-31 に終了予定（AWS は AWS Transform への移行を案内）。d4 の Migration Evaluator とともに SAP-C03 の対象サービス一覧には載っていない。',
       },
       context: '移行プログラムの「ポートフォリオ分析と移行計画」段階。CxO・移行／プラットフォームチーム・アーキテクトが関わり、前段階のポートフォリオデータを反復で精緻化して、ポートフォリオ全体の確度の高い移行ウェーブ計画を作る。',
       constraints: ['データセンター退去日、契約・ライセンス更新などの重要な日付', '並行して許容できる変更量', '運用・セキュリティ・スキルの準備度'],
@@ -1992,7 +2011,7 @@ export const CARDS_SAP_C02 = {
           rejected: [
             { option: 'CMDB の記載や担当者の記憶だけで依存を判断する', why: '仮定を事実に置き換えられず、ウェーブ計画の確度が上がらない' },
           ],
-          services: ['AWS Application Discovery Service'],
+          services: ['AWS Application Discovery Service（2027-03-31 に終了予定。AWS は AWS Transform への移行を案内）'],
           tasks: ['4.1'],
           level: 'professional',
         },
@@ -2017,7 +2036,7 @@ export const CARDS_SAP_C02 = {
             { option: '複雑なアプリケーションを 1 つのウェーブにまとめて片付ける', why: '複雑さが集中してブロッカーや遅延の原因になる' },
           ],
           services: [],
-          tasks: ['4.1', '4.2'],
+          tasks: ['4.1'],
           level: 'professional',
         },
         {
@@ -2029,7 +2048,7 @@ export const CARDS_SAP_C02 = {
             { option: 'ウェーブごとに場当たり的に手順を決める', why: 'ファクトリーモデルとして反復・拡大できない' },
           ],
           services: ['AWS Cloud Migration Factory Solution'],
-          tasks: ['4.1', '3.1'],
+          tasks: ['4.1'],
           level: 'professional',
         },
         {
@@ -2041,7 +2060,7 @@ export const CARDS_SAP_C02 = {
             { option: '初期のベンチマークに基づく方向性のビジネスケースのまま進める', why: '実データに基づかず、確度が低い' },
           ],
           services: ['Migration Evaluator'],
-          tasks: ['4.1', '1.5'],
+          tasks: ['4.1'],
           level: 'professional',
         },
       ],
@@ -2059,7 +2078,7 @@ export const CARDS_SAP_C02 = {
       },
       context: 'Web 層・.NET Framework のアプリ層・Microsoft SQL Server のデータ層からなる MVC の 3 層モノリス。コードの保守が難しく、新しい開発者の習熟に時間がかかり、複数チームが 1 つの大きなリリースを調整する必要があり、利用者増にも耐えにくい。',
       constraints: ['Windows と SQL Server のライセンス費用が主なコスト懸念', 'スケーラビリティ、保守性、速いデプロイサイクル、コスト最適化が目標', 'まずモダナイゼーションの準備度を評価する'],
-      tasks: ['4.3', '4.4'],
+      tasks: ['4.1'],
       pitfalls: [
         'Windows コンテナにしても Windows のライセンス費用は残る',
         'エンジンの違いによりデータベース移行にはコード変更が必要で、大規模な変更は誤りのリスクがある',
@@ -2076,7 +2095,7 @@ export const CARDS_SAP_C02 = {
             { option: '手作業で分解する', why: '手作業でリスクが高く時間がかかり、コードベースと業務ドメインの深い理解が必要' },
           ],
           services: ['AWS Microservice Extractor for .NET'],
-          tasks: ['4.4', '4.3'],
+          tasks: ['4.1'],
           level: 'professional',
         },
         {
@@ -2089,7 +2108,7 @@ export const CARDS_SAP_C02 = {
             { option: 'Windows コンテナ化でライセンス費用まで解決できると考える', why: 'Windows コンテナは Windows のライセンス費用を残す' },
           ],
           services: ['AWS App2Container', 'Amazon ECS', 'Amazon EKS'],
-          tasks: ['4.3'],
+          tasks: ['4.1', '1.1'],
           level: 'professional',
         },
         {
@@ -2101,7 +2120,7 @@ export const CARDS_SAP_C02 = {
             { option: 'Windows コンテナのまま運用する', why: 'ライセンス費用が残る' },
           ],
           services: ['Porting Assistant for .NET', 'AWS Lambda', 'AWS Fargate', 'AWS Graviton', 'Amazon EC2'],
-          tasks: ['4.3', '3.5'],
+          tasks: ['4.1', '3.1'],
           level: 'professional',
         },
         {
@@ -2113,7 +2132,7 @@ export const CARDS_SAP_C02 = {
             { option: '全マイクロサービスで 1 つの SQL Server を共有し続ける', why: 'ライセンス費用が残り、サービスごとのデータストア選択ができない' },
           ],
           services: ['Amazon RDS for PostgreSQL', 'Amazon Aurora PostgreSQL'],
-          tasks: ['4.3', '4.4'],
+          tasks: ['4.1', '1.5'],
           level: 'professional',
         },
         {
@@ -2126,7 +2145,7 @@ export const CARDS_SAP_C02 = {
             { option: 'アプリのコードを全面的に書き換えて新エンジンに合わせる', why: '負担が大きく誤りのリスクが高い' },
           ],
           services: ['AWS Schema Conversion Tool', 'AWS Database Migration Service', 'Babelfish for Aurora PostgreSQL'],
-          tasks: ['4.2', '4.3'],
+          tasks: ['4.1'],
           level: 'professional',
         },
       ],
@@ -2143,7 +2162,7 @@ export const CARDS_SAP_C02 = {
       },
       context: '複雑なオンプレミスのモノリスを一度に置き換えるのは大きな作業なので、機能を少しずつマイクロサービスとして AWS へ切り出し、未移行の機能はオンプレミスに残す（ストラングラーパターン）。移行中も単一のアクセスポイントと統一したセキュリティを提供したい。',
       constraints: ['移行中も利用者は同じインターフェイスを使い続ける', 'オンプレミスのモノリスは新サービスの構築中も稼働し続ける', 'ハイブリッド期間中は AWS とオンプレミス間の安全な接続が必要'],
-      tasks: ['4.4', '4.2'],
+      tasks: ['4.1', '1.3'],
       pitfalls: [
         'Rehost したマイクロサービスも分解が終わるまではモノリスに依存し続ける',
         'モノリスを完全に廃止するまでオンプレミスとの接続は残す必要がある',
@@ -2158,7 +2177,7 @@ export const CARDS_SAP_C02 = {
             { option: '新しいマイクロサービスごとに別のエンドポイントを利用者に公開する', why: '利用者が同じインターフェイスを使い続けるという制約を満たさない' },
           ],
           services: ['Amazon API Gateway'],
-          tasks: ['4.4'],
+          tasks: ['4.1', '1.3'],
           level: 'professional',
         },
         {
@@ -2170,7 +2189,7 @@ export const CARDS_SAP_C02 = {
             { option: 'Site-to-Site VPN', why: '記事はレイテンシ低減と専用帯域の点で Direct Connect を優先している' },
           ],
           services: ['AWS Direct Connect', 'API Gateway VPC リンク', 'Network Load Balancer', 'Application Load Balancer'],
-          tasks: ['4.2', '1.1'],
+          tasks: ['1.3', '4.1'],
           level: 'professional',
         },
         {
@@ -2182,7 +2201,7 @@ export const CARDS_SAP_C02 = {
             { option: 'モノリス全体を一度に作り直して切り替える', why: '大きな作業でリスクが高く、ストラングラーパターンの段階的移行の利点を失う' },
           ],
           services: [],
-          tasks: ['4.4', '4.3'],
+          tasks: ['4.1'],
           level: 'professional',
         },
         {
@@ -2194,7 +2213,7 @@ export const CARDS_SAP_C02 = {
             { option: '全サービスを同じ方式に統一しなければならないと考える', why: 'サービスごとに適した方式を選べる' },
           ],
           services: ['Amazon EC2 Auto Scaling', 'Amazon ECS'],
-          tasks: ['4.3', '4.2'],
+          tasks: ['4.1', '1.1'],
           level: 'professional',
         },
         {
@@ -2206,7 +2225,7 @@ export const CARDS_SAP_C02 = {
             { option: 'モノリス側と新サービス側で別々のセキュリティ対策を運用する', why: '統一したセキュリティという目的に反する' },
           ],
           services: ['AWS WAF', 'Amazon GuardDuty', 'AWS Shield Advanced', 'Amazon CloudFront'],
-          tasks: ['2.3', '4.4'],
+          tasks: ['1.4', '2.3'],
           level: 'professional',
         },
         {
@@ -2218,10 +2237,743 @@ export const CARDS_SAP_C02 = {
             { option: '最初のサービスを切り出した時点で Direct Connect を解約する', why: '残りの機能がオンプレミスに依存しており、ハイブリッド期間中の接続が必要' },
           ],
           services: ['AWS Direct Connect'],
-          tasks: ['4.4', '3.5'],
+          tasks: ['4.1'],
+          level: 'professional',
+        },
+      ],
+    },
+
+    // ── 1.2 AI/ML integration (new in SAP-C03) ──
+    {
+      id: 'sap-case-rag-option-selection',
+      kind: 'case',
+      source: {
+        title: 'Choosing a Retrieval Augmented Generation option on AWS (Retrieval Augmented Generation options and architectures on AWS)',
+        url: 'https://docs.aws.amazon.com/prescriptive-guidance/latest/retrieval-augmented-generation-options/choosing-option.html',
+        kind: 'prescriptive',
+        publishedAt: '2024-10-28',
+        verifiedAt: '2026-12-25',
+        note: '同ガイドの rag-vs-fine-tuning.html・rag-fully-managed-bedrock.html・rag-custom-retrievers.html も読んで採掘。ガイドの改訂履歴は 2024-10-28 の初版のみで、ナレッジベースが対応するデータソースやベクトルデータベースの一覧は現在のサービスドキュメントより古い可能性があるため、一覧の網羅性を問う問題には使わない。ガイドは Amazon Q Business と Amazon Kendra も選択肢に挙げるが、どちらも SAP-C03 の対象サービス一覧には載っていない。',
+      },
+      context: '社内文書（社内サイト、Confluence、SharePoint などにある独自情報）に基づいて質問に答える生成 AI アプリケーションを作る。基盤モデルは学習データに含まれない社内文書を知らないため、フルマネージドの RAG、カスタム RAG、ファインチューニングのどれで実現するかを決める。',
+      constraints: ['複数の選択肢が当てはまる場合は、実装の容易さ・組織にあるスキル・会社のポリシーや標準で決める', '既存のベクトルデータベースや使いたい LLM があるかどうかで選択肢が変わる', '文書の更新頻度（ファインチューニングはモデルの大きさにより数時間〜数日かかる）'],
+      tasks: ['1.2'],
+      pitfalls: [
+        'RAG は文書全体の情報を要約する用途には向かない（ガイドが RAG の欠点として挙げる）',
+        'ファインチューニングしたモデルは回答に情報源への参照を付けず、質問応答ではハルシネーションのリスクが増えることがある',
+        'ファインチューニングはすべてのモデルで使えるとは限らず、LoRA や PEFT などの手法の理解が必要で、データサイエンティストが要る場合がある',
+      ],
+      decisions: [
+        {
+          id: 'd1',
+          question: '社内文書を参照して答える質問応答システムを作る。文書は頻繁に更新され、回答には根拠となった情報源への参照を付けたい。どの方式から始めるか',
+          chosen: 'RAG から始める。基盤モデルが回答を生成する前に、学習データの外にある信頼できるデータソース（社内文書）を参照させる',
+          why: 'ファインチューニングなしで構築でき、最新の文書を数分で取り込める。回答に情報源への参照が付き、ベクトル検索で得たコンテキストを基に生成するのでハルシネーションのリスクが下がる。AWS のフルマネージド RAG ならデータサイエンティストや機械学習の専門知識も不要',
+          rejected: [
+            { option: '社内文書で基盤モデルをファインチューニングする', why: 'モデルの大きさにより数時間〜数日かかり、文書が頻繁に変わる場合には向かない。回答に情報源への参照が付かず、質問応答ではハルシネーションのリスクが増えることがある' },
+            { option: '最初から RAG とファインチューニングを組み合わせる', why: '組み合わせは可能で最適解になる場合もあるとガイドは述べるが、社内文書を参照する質問応答ではまず RAG ベースの方式から始めることを勧めている（ファインチューニングは要約など追加のタスクをさせたい場合）' },
+          ],
+          services: ['Amazon Bedrock', 'Amazon Bedrock ナレッジベース'],
+          tasks: ['1.2'],
+          level: 'professional',
+        },
+        {
+          id: 'd2',
+          question: 'RAG のワークフロー（取り込み、チャンク分割、埋め込み、検索、プロンプト拡張）を自前で構築・運用したくない。使う基盤モデルは自分たちで選びたい',
+          chosen: 'Amazon Bedrock のナレッジベースを使う。データの場所を指定すると、文書の取得、チャンク分割、埋め込みへの変換、ベクトルデータベースへの格納を行い、埋め込みをデータと同期した状態に保つ。基盤モデルは Amazon Bedrock が対応するものから選ぶ',
+          why: '取り込みから検索、プロンプト拡張まで RAG のワークフロー全体を実装でき、データソースへの独自の統合やデータフローの管理が要らない。セッションコンテキストの管理が組み込まれており、複数ターンの会話に対応できる',
+          rejected: [
+            { option: 'Amazon Q Business', why: 'ガイドは最初の候補に挙げるが、LLM を選べず、既存のベクトルデータベースや特定の LLM を使いたい場合と、RAG ワークフローをカスタマイズする理由がある場合は対象外としている' },
+            { option: 'ベクトルデータベースと検索・生成のオーケストレーションを自前で組むカスタム RAG', why: 'ガイドはフルマネージドの選択肢から順に検討し、ユースケースに合う最初のものを選ぶことを勧めている。カスタム構成はリトリーバーを自分で制御したい場合の選択肢' },
+          ],
+          services: ['Amazon Bedrock ナレッジベース', 'Amazon Bedrock'],
+          tasks: ['1.2'],
+          level: 'professional',
+        },
+        {
+          id: 'd3',
+          question: 'ナレッジベースから取り出した結果を、関連度の評価や独自の応答生成ワークフローで加工してから使いたい。どの API を使うか',
+          chosen: 'Retrieve API。クエリを埋め込みに変換してナレッジベースを検索し、関連する結果を返すので、その検索結果の上に追加のワークフローを構築する',
+          why: '返された情報を使って、取得したテキストの加工、関連度の評価、別の応答生成ワークフローの開発ができる',
+          rejected: [
+            { option: 'RetrieveAndGenerate API', why: '検索結果をコンテキストとしてプロンプトを拡張し、LLM が生成した応答まで返す API（会話の短期記憶も Amazon Bedrock が管理する）。検索と生成の間に独自の処理を挟みたい要件には合わない' },
+          ],
+          services: ['Amazon Bedrock ナレッジベース'],
+          tasks: ['1.2'],
+          level: 'professional',
+        },
+        {
+          id: 'd4',
+          question: 'リトリーバーを自分で制御するカスタム RAG にする。既存のベクトルデータベースはなく、低レイテンシーやグラフクエリの要件もない。ベクトルデータベースに何を選ぶか',
+          chosen: 'Amazon OpenSearch Service（k-NN 検索によるベクトル検索）',
+          why: 'ガイドは、既存のベクトルデータベースがなく低レイテンシーやグラフクエリが不要な場合の候補に OpenSearch Service を挙げる。ベクトルデータベースとチャンク戦略を自分で制御でき、OpenSearch Serverless で拡張性のあるベクトル検索を構築できる。OpenSearch Serverless は Amazon Bedrock のナレッジベースのベクトルインデックスとしても統合される',
+          rejected: [
+            { option: 'Amazon Aurora PostgreSQL と pgvector', why: 'ガイドは既存の PostgreSQL のベクトルデータベースがある場合の候補としている（同じ PostgreSQL インスタンスにあるドメイン固有データへのクエリとベクトル検索を組み合わせられる）' },
+            { option: 'Amazon MemoryDB のベクトル検索', why: '低レイテンシーが必要な場合に検討するインメモリの選択肢で、この要件にはない' },
+            { option: 'Amazon Neptune Analytics', why: 'ベクトル検索とグラフクエリを組み合わせたい場合の候補' },
+          ],
+          services: ['Amazon OpenSearch Service', 'Amazon Aurora PostgreSQL', 'Amazon MemoryDB', 'Amazon Neptune Analytics'],
+          tasks: ['1.2', '1.5'],
+          level: 'professional',
+        },
+        {
+          id: 'd5',
+          question: 'カスタム RAG のセマンティック検索に 1 桁ミリ秒のクエリ時間が求められ、過去に回答した質問は検索と生成をやり直さずに返したい。ベクトルデータベースに何を選ぶか',
+          chosen: 'Amazon MemoryDB のベクトル検索。すべてのデータをメモリに保持する耐久性のあるインメモリデータベースで、基盤モデルのバッファメモリとしても使う',
+          why: 'インメモリデータベースのためセマンティック検索のクエリ時間が 1 桁ミリ秒になり、過去に回答した質問は検索・生成のプロセスを通さずバッファから取り出せる。Flat と HNSW の両方のインデックスアルゴリズムに対応する',
+          rejected: [
+            { option: 'Amazon OpenSearch Service', why: 'ガイドは低レイテンシーやグラフクエリが不要な場合の候補としている' },
+            { option: 'Amazon Aurora PostgreSQL と pgvector', why: '既存の PostgreSQL のベクトルデータベースがある場合の候補。低レイテンシーが必要な場合はインメモリの選択肢を検討するようガイドは勧めている' },
+          ],
+          services: ['Amazon MemoryDB'],
+          tasks: ['1.2', '1.5'],
+          level: 'professional',
+        },
+        {
+          id: 'd6',
+          question: 'Amazon S3、Confluence、SharePoint にある文書をナレッジベースに取り込み、更新分だけを反映し続けたい。SaaS 側の認証情報の扱いも決める',
+          chosen: 'データソースコネクタを設定して同期する。増分同期により前回の同期以降に変更されたコンテンツだけがクロールされ、Confluence や SharePoint への OAuth 2.0 などの認証情報は AWS Secrets Manager に保存される。メタデータフィールドをフィルタリングに使い、包含／除外フィルターで取り込み対象を絞る',
+          why: 'コネクタを設定すればデータをナレッジベースと同期して最新に保てる。コンテンツの変更が追跡されるので全件を再クロールする必要がなく、メタデータフィールドによるフィルタリングは応答の関連性の改善に使える',
+          rejected: [
+            { option: '全文書を定期的に再取り込みするバッチ処理を自作する', why: 'ナレッジベースは増分同期に対応しており、ガイドはデータソースへの独自の統合やデータフローの管理は不要としている' },
+          ],
+          services: ['Amazon Bedrock ナレッジベース', 'Amazon S3', 'AWS Secrets Manager'],
+          tasks: ['1.2'],
+          level: 'professional',
+        },
+      ],
+    },
+    {
+      id: 'sap-case-sagemaker-inference-options',
+      kind: 'case',
+      source: {
+        title: 'Inference options in Amazon SageMaker AI',
+        url: 'https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model-options.html',
+        kind: 'docs',
+        verifiedAt: '2026-12-25',
+        note: 'ペイロードサイズと処理時間の上限は取得日時点のページ記載値。不採用案は同ページの他の推論オプションの説明から。',
+      },
+      context: '学習済みモデルを Amazon SageMaker AI にデプロイして推論を提供する。トラフィックのパターン、ペイロードサイズ、処理時間、常設エンドポイントの要否に合わせて、リアルタイム推論、サーバーレス推論、バッチ変換、非同期推論から選ぶ。',
+      constraints: ['レイテンシーとスループットの要件', 'トラフィックが持続的か、断続的・予測不能か', 'ペイロードサイズと 1 リクエストあたりの処理時間', 'リクエストがない時間帯のコストを許容できるか'],
+      tasks: ['1.2', '3.1'],
+      pitfalls: [
+        'サーバーレス推論はペイロード最大 4 MB・処理時間最大 60 秒までで、大きなペイロードや長い処理には使えない',
+        'リアルタイム推論はペイロード最大 25 MB、処理時間は通常の応答で 60 秒・ストリーミング応答で 8 分まで',
+        '非同期推論もペイロード最大 1 GB・処理時間最大 1 時間まで。GB 単位のデータセットや日単位の処理時間はバッチ変換の領域',
+      ],
+      decisions: [
+        {
+          id: 'd1',
+          question: 'オンライン推論で低レイテンシーまたは高スループットが求められ、トラフィックは持続的に発生する。どの推論オプションを選ぶか',
+          chosen: 'リアルタイム推論。選んだインスタンスタイプに支えられた、常設のフルマネージドなエンドポイント（REST API）を使う',
+          why: '低レイテンシーや高スループットが求められるオンライン推論に最適で、持続的なトラフィックを処理できる。ペイロードは最大 25 MB、処理時間は通常の応答で 60 秒・ストリーミング応答で 8 分まで対応する',
+          rejected: [
+            { option: '非同期推論', why: 'リクエストをキューに入れて処理する方式で、大きなペイロードと長い処理時間のワークロード向け' },
+            { option: 'バッチ変換', why: '大量のデータが事前に揃っているオフライン処理向けで、常設のエンドポイントを持たない' },
+          ],
+          services: ['Amazon SageMaker AI'],
+          tasks: ['1.2'],
+          level: 'professional',
+        },
+        {
+          id: 'd2',
+          question: 'トラフィックが断続的・予測不能で、リクエストがない時間帯に課金されたくない。インスタンスやスケーリングポリシーの管理もしたくない',
+          chosen: 'サーバーレス推論',
+          why: '基盤となるインフラをすべて SageMaker AI が管理するのでインスタンスやスケーリングポリシーの管理が要らず、使った分だけ支払いアイドル時間には課金されない。ペイロード最大 4 MB・処理時間最大 60 秒の範囲で使える',
+          rejected: [
+            { option: 'リアルタイム推論', why: 'ページは持続的なトラフィックを処理する常設エンドポイントと説明している。アイドル時間に課金されないとされるのはサーバーレス推論' },
+            { option: '非同期推論', why: 'リクエストがないときエンドポイントを 0 までスケールダウンできるが、リクエストをキューに入れる大きなペイロード・長い処理時間向けの方式' },
+          ],
+          services: ['Amazon SageMaker AI'],
+          tasks: ['1.2', '3.1'],
+          level: 'professional',
+        },
+        {
+          id: 'd3',
+          question: '1 リクエストのペイロードが数百 MB あり、処理に数十分かかる。リクエストがない時間帯はコストをかけたくない',
+          chosen: '非同期推論。リクエストをキューに入れて処理し、処理するリクエストがないときはエンドポイントを 0 までスケールダウンする',
+          why: 'ペイロード最大 1 GB、処理時間最大 1 時間に対応し、リクエストがないときはエンドポイントを 0 までスケールダウンできる',
+          rejected: [
+            { option: 'リアルタイム推論', why: 'ペイロード最大 25 MB、処理時間は通常の応答で 60 秒（ストリーミング応答でも 8 分）までで、要件を満たせない' },
+            { option: 'サーバーレス推論', why: 'ペイロード最大 4 MB・処理時間最大 60 秒までで、要件を満たせない' },
+          ],
+          services: ['Amazon SageMaker AI'],
+          tasks: ['1.2', '3.1'],
+          level: 'professional',
+        },
+        {
+          id: 'd4',
+          question: '事前に揃っている GB 単位のデータセット全体に対して推論したい。常設のエンドポイントは要らない',
+          chosen: 'バッチ変換',
+          why: '大量のデータが事前に用意されていて常設のエンドポイントが不要なオフライン処理に適する。GB 単位の大きなデータセットと日単位の処理時間に対応し、データセットの前処理にも使える',
+          rejected: [
+            { option: '非同期推論', why: 'ペイロード最大 1 GB・処理時間最大 1 時間までの、エンドポイントにリクエストをキューイングする方式' },
+            { option: 'リアルタイム推論のエンドポイントに 1 件ずつ送る', why: '常設のエンドポイントが不要という要件に合わず、ペイロードも最大 25 MB まで' },
+          ],
+          services: ['Amazon SageMaker AI'],
+          tasks: ['1.2', '3.1'],
+          level: 'professional',
+        },
+      ],
+    },
+    {
+      id: 'sap-case-agentcore-agent-platform',
+      kind: 'case',
+      source: {
+        title: 'What is Amazon Bedrock AgentCore?',
+        url: 'https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html',
+        kind: 'docs',
+        verifiedAt: '2026-12-25',
+        note: '同開発者ガイドの gateway.html（AgentCore Gateway）と policy.html（Policy in AgentCore）も読んで採掘。不採用案は同ページが説明する他の AgentCore サービスの役割から。取得日時点のページ記載に基づくため、問題化の前に現行ページで各サービスの説明を確認すること。',
+      },
+      context: 'LangGraph や Strands Agents などのオープンソースフレームワークで作った AI エージェントを、インフラを管理せずに本番運用する。エージェントは既存の API や Lambda 関数をツールとして使い、会話の文脈を保ち、決められた境界の中だけで動作し、本番での挙動を追跡できなければならない。',
+      constraints: ['フレームワークと基盤モデル（Amazon Bedrock の内外）を固定したくない', 'セッション間の分離が必要', '既存の API・Lambda 関数を書き換えずにツール化したい', 'エージェントが呼び出せるツールと条件を、エージェントの実装に依存せず統制したい'],
+      tasks: ['1.2', '2.5'],
+      pitfalls: [
+        'AgentCore の各サービスはモジュール式で、組み合わせても単独でも使える。要件ごとにどのサービスの役割かを取り違えやすい',
+        'Policy in AgentCore が評価するのは AgentCore Gateway を通るエージェントのトラフィック（ツール呼び出し）',
+        'エージェントはビジネスルールを誤って解釈したり、意図された権限の範囲外で動作したりしうる（Policy のページが課題として挙げる）',
+      ],
+      decisions: [
+        {
+          id: 'd1',
+          question: 'オープンソースフレームワークで実装したエージェントを、インフラを管理せずにデプロイしてスケールさせたい。セッション間の分離と、時間のかかる非同期処理への対応が必要',
+          chosen: 'AgentCore Runtime にデプロイする。動的な AI エージェントとツールのデプロイとスケーリングのために作られた、安全なサーバーレスのランタイム環境',
+          why: 'リアルタイムの対話向けの高速なコールドスタート、非同期エージェント向けの長時間実行のサポート、セッション分離、組み込みのアイデンティティを備え、任意のオープンソースフレームワークと Amazon Bedrock 内外の基盤モデルで動く',
+          rejected: [
+            { option: 'AgentCore Gateway', why: 'API・Lambda 関数・既存サービスを MCP 互換のツールに変換し、既存の MCP サーバーにも接続するためのもので、エージェント自体の実行環境ではない' },
+            { option: 'AgentCore Code Interpreter', why: 'エージェントがコードを実行するための分離されたサンドボックス環境で、エージェントのデプロイ先ではない' },
+          ],
+          services: ['Amazon Bedrock AgentCore Runtime'],
+          tasks: ['1.2'],
+          level: 'professional',
+        },
+        {
+          id: 'd2',
+          question: '既存の REST API（OpenAPI 定義あり）と Lambda 関数を、コードを書き換えずに複数のエージェントから使えるツールとして公開したい。既存の MCP サーバーにも接続する',
+          chosen: 'AgentCore Gateway。API・Lambda 関数・既存サービスを Model Context Protocol（MCP）互換のツールに変換し、既存の MCP サーバーにも接続して、単一の安全なエンドポイントで提供する（ツールの入力タイプは OpenAPI・Smithy・Lambda）',
+          why: 'MCP などのプロトコルによるエージェントのリクエストを API リクエストや Lambda の呼び出しに変換し、インバウンド認証（エージェントの身元の検証）とアウトバウンド認証（ツールへの接続）を 1 つのサービスで管理する。ツールが増えてもセマンティック検索で文脈に合うツールを選べるため、プロンプトサイズとレイテンシーを抑えられる。サーバーレスでインフラ管理が要らない',
+          rejected: [
+            { option: 'エージェントごとのコードに API ごとの統合と認証処理を実装する', why: 'Gateway はカスタム統合コードの開発、インフラの準備、セキュリティ実装の手間をなくすとページは述べる' },
+            { option: 'AgentCore Runtime', why: 'エージェントやツールをデプロイしてスケールさせる実行環境で、既存の API を MCP 互換のツールへ変換する役割ではない' },
+          ],
+          services: ['Amazon Bedrock AgentCore Gateway', 'AWS Lambda'],
+          tasks: ['1.2'],
+          level: 'professional',
+        },
+        {
+          id: 'd3',
+          question: 'エージェントが複数ターンの会話の文脈を保ち、セッションをまたいで学んだ内容も保持する必要がある',
+          chosen: 'AgentCore Memory。複数ターンの会話のための短期記憶と、セッションをまたいで保持される長期記憶の両方をサポートする',
+          why: 'エージェントが何を記憶し学習するかを制御でき、メモリストアを複数のエージェントで共有することもできる',
+          rejected: [
+            { option: 'AgentCore Gateway のセマンティック検索', why: 'エージェントが利用可能なツールの中から文脈に合うものを探すための機能で、会話の記憶を保持するものではない' },
+            { option: 'AgentCore Observability', why: 'エージェントの実行経路をトレース・デバッグ・監視するためのもので、エージェントの記憶ではない' },
+          ],
+          services: ['Amazon Bedrock AgentCore Memory'],
+          tasks: ['1.2'],
+          level: 'professional',
+        },
+        {
+          id: 'd4',
+          question: 'エージェントが呼び出せるツールと、その呼び出しを許す条件（誰が、どのツールを、どの入力パラメータで）を、エージェントのコードやプロンプトに依存せず決定的に強制したい',
+          chosen: 'Policy in AgentCore。ポリシーエンジンにポリシー（Cedar で記述、または自然言語から生成）を保存して Gateway に関連付け、Gateway を通るすべてのエージェントのトラフィックを傍受して、ツールへのアクセスを許可する前に各リクエストをポリシーで評価する',
+          why: 'エージェントのコードの外側の境界で評価されるため、エージェントの実装に関係なく一貫した決定的な強制になり、エージェントが操作されてポリシーを迂回されるリスクを減らせる。ユーザーのアイデンティティとツールの入力パラメータに基づくきめ細かい許可ができ、強制の判断は CloudWatch のメトリクスとログに記録される',
+          rejected: [
+            { option: 'システムプロンプトでツールの使い方のルールを指示する', why: 'ページは、エージェントがビジネスルールを誤って解釈したり権限の範囲外で動作したりしうることを課題に挙げ、セキュリティ制御をエージェントのコードの外に出すことを利点としている' },
+            { option: 'Amazon Bedrock ガードレールだけで制御する', why: 'ページはガードレールを、評価時にコンテンツの安全性やプロンプト攻撃のスコアを返す情報プロバイダーとしてポリシーの条件から参照できるものと位置付けている。ツール呼び出しの許可・禁止を決めるのはポリシー' },
+          ],
+          services: ['Policy in Amazon Bedrock AgentCore', 'Amazon Bedrock AgentCore Gateway'],
+          tasks: ['2.5', '1.2'],
+          level: 'professional',
+        },
+        {
+          id: 'd5',
+          question: '本番のエージェントの実行経路を各ステップまで追跡し、中間出力の監査や、性能のボトルネック・失敗のデバッグをしたい。既存の監視スタックにもテレメトリを取り込みたい',
+          chosen: 'AgentCore Observability。エージェントのワークフローの各ステップを可視化し、OpenTelemetry（OTEL）互換の標準形式でテレメトリを出力する',
+          why: 'エージェントの実行経路の調査、中間出力の監査、性能のボトルネックや失敗のデバッグを一元的なビューで行える。OTEL 互換形式のテレメトリを取り込める監視・オブザーバビリティスタックと連携できる',
+          rejected: [
+            { option: 'AgentCore Evaluations', why: 'エージェントやツールがタスクをどれだけうまく実行するかを自動で一貫して評価するサービスで、結果は Observability に統合される。実行経路のトレースとデバッグは Observability の役割' },
+            { option: 'AgentCore Memory', why: 'エージェントが何を記憶するかを制御する機能で、監視やトレースの機能ではない' },
+          ],
+          services: ['Amazon Bedrock AgentCore Observability', 'Amazon CloudWatch'],
+          tasks: ['5.3', '1.2'],
+          level: 'professional',
+        },
+      ],
+    },
+
+    // ── 2.5 security and responsible AI controls (new in SAP-C03) ──
+    {
+      id: 'sap-case-bedrock-guardrails-enforcement',
+      kind: 'case',
+      source: {
+        title: 'Detect and filter harmful content by using Amazon Bedrock Guardrails',
+        url: 'https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html',
+        kind: 'docs',
+        verifiedAt: '2026-12-25',
+        note: '同ユーザーガイドの guardrails-permissions-id.html（IAM 条件キーによる強制）と guardrails-enforcements.html（組織レベル・アカウントレベルの強制）も読んで採掘。不採用案は各ページが説明する他のフィルターや設定の役割から。',
+      },
+      context: '複数の AWS アカウントで Amazon Bedrock の基盤モデルを使う生成 AI アプリケーション（チャットボット、RAG、コールセンターの会話要約など）を運用している。有害なコンテンツ、扱ってはならない話題、個人情報の漏えい、根拠のない回答を防ぐ安全策を、アプリケーションごとの実装任せにせず一貫して適用したい。',
+      constraints: ['安全策はユーザーの入力とモデルの応答の両方に適用する', '組織全体で共通の安全策と、アプリケーション固有の安全策を併用する', 'メンバーアカウントから共通の安全策を変更できないようにする'],
+      tasks: ['2.5', '2.3'],
+      pitfalls: [
+        'ガードレールは推論コンテンツブロック（reasoning content blocks）を評価の対象にしない',
+        'Automated Reasoning ポリシーを含むガードレールは強制（enforcements）に使えない。AWS Organizations が無効な有効ポリシーとして報告し、適用されない',
+        'Amazon Bedrock ポリシーは宣言型ポリシーで SCP のようには動作しない。ルート・OU・アカウントへの複数のアタッチは継承ルールで 1 つの有効ポリシーに解決されるため、上位のガードレールが下位のものに加えて強制されると決めつけず、DescribeEffectivePolicy で確認する',
+        '入力プロンプトの一部だけを評価する機能（タグ付け）は AWS SDK で使え、マネジメントコンソールでは使えない',
+      ],
+      decisions: [
+        {
+          id: 'd1',
+          question: 'コールセンターの会話要約アプリケーションで、ユーザーの入力とモデルの応答に含まれる個人を特定できる情報（PII）を伏せたい。自社固有の会員番号の形式も対象にする',
+          chosen: '機密情報フィルター。PII をブロックまたはマスクし、カスタム正規表現で独自のパターンも検出する',
+          why: 'SSN、生年月日、住所などのエンティティを確率的に検出してブロックまたはマスクでき、正規表現ベースのパターン検出（カスタム正規表現）も設定できる',
+          rejected: [
+            { option: '単語フィルター', why: 'カスタムの単語やフレーズ（冒とく的な表現、競合他社名など）を、大文字小文字を区別しない単語・フレーズ全体の一致でブロックするもの。PII エンティティの検出やマスクは行わない' },
+            { option: 'コンテンツフィルター', why: 'Hate・Insults・Sexual・Violence・Misconduct・Prompt Attack という定義済みカテゴリの有害コンテンツを検出するもの' },
+          ],
+          services: ['Amazon Bedrock ガードレール'],
+          tasks: ['2.5', '2.4'],
+          level: 'professional',
+        },
+        {
+          id: 'd2',
+          question: 'RAG アプリケーションで、取得した情報源に基づかない回答や、ユーザーの質問に関係のない回答を検出して止めたい',
+          chosen: 'コンテキストグラウンディングチェック',
+          why: '応答が情報源に根拠を持たない（事実として不正確、または新しい情報を付け加えている）場合や、ユーザーのクエリに無関係な場合にハルシネーションとして検出し、ブロックまたはフラグ付けできる',
+          rejected: [
+            { option: '拒否トピック', why: 'アプリケーションの文脈で望ましくないトピックを定義し、ユーザーのクエリやモデルの応答で検出されたらブロックするもので、回答が情報源に基づくかは評価しない' },
+            { option: 'Automated Reasoning チェック', why: '一連の論理ルールに照らして応答の正確性を検証するフィルター。取得した情報源への根拠付けとクエリとの関連性の確認は、ページではコンテキストグラウンディングチェックの役割' },
+          ],
+          services: ['Amazon Bedrock ガードレール', 'Amazon Bedrock ナレッジベース'],
+          tasks: ['2.5'],
+          level: 'professional',
+        },
+        {
+          id: 'd3',
+          question: 'ある IAM ロールが、指定したガードレール（特定の数値バージョン）を付けない推論リクエストを送れないようにしたい',
+          chosen: 'IAM ポリシーで条件キー bedrock:GuardrailIdentifier を使う。指定したガードレールの ARN とバージョンに一致する場合だけ InvokeModel などを許可し、一致しない場合を明示的に拒否する',
+          why: 'ポリシーに設定したガードレールを含まない推論 API リクエストを拒否できる。明示的な拒否があるので、そのユーザーがほかにどんな権限を持っていても、別のガードレールやバージョンでは呼び出せない。Converse・ConverseStream・InvokeModel・InvokeModelWithResponseStream に適用できる',
+          rejected: [
+            { option: 'アプリケーションのコードで必ずガードレール ID を指定する規約にする', why: '規約ではガードレールを含まないリクエストを拒否できない。ページは IAM ポリシーの条件キーで拒否する方法を示している' },
+            { option: 'ガードレールの DRAFT バージョンを指定して強制する', why: 'ドラフトは反復的に変更するための作業用。設定を不変に保つには数値バージョンを作成する' },
+          ],
+          services: ['Amazon Bedrock ガードレール', 'AWS IAM'],
+          tasks: ['2.5', '2.1'],
+          level: 'professional',
+        },
+        {
+          id: 'd4',
+          question: '組織内の全アカウント（または特定の OU）の Amazon Bedrock のモデル呼び出しすべてに、共通のガードレールを自動的に適用したい',
+          chosen: 'ガードレールの強制（enforcements）を組織レベルで設定する。管理アカウントでガードレールとその数値バージョンを作成し、リソースベースのポリシーで組織に bedrock:ApplyGuardrail を許可して共有する。AWS Organizations で Amazon Bedrock ポリシータイプを有効にし、ガードレールの ARN とバージョンを指定したポリシーを組織のルート・OU・アカウントにアタッチする',
+          why: '集中管理で全アカウントに一様な保護を適用でき、対象のアカウントや OU のすべての Amazon Bedrock モデル呼び出しに自動的に適用される。数値バージョンにより設定は不変で、メンバーアカウントからは変更できない',
+          rejected: [
+            { option: 'アカウントレベルの強制を各アカウントで個別に設定する', why: 'アカウントレベルの強制は、その AWS アカウントからのすべての Amazon Bedrock モデル呼び出しにガードレールの特定バージョンを指定するもの。OU や組織全体に一括で適用して集中管理するのは組織レベルの強制' },
+            { option: '各アカウントで同じ内容のガードレールを作成し、アプリケーションに指定させる', why: 'アプリケーションが指定しなければ適用されず、集中管理にならない。ページは AWS Organizations のポリシーによる一様な保護と集中管理を利点に挙げる' },
+          ],
+          services: ['Amazon Bedrock ガードレール', 'AWS Organizations'],
+          tasks: ['2.5', '2.3'],
+          level: 'professional',
+        },
+        {
+          id: 'd5',
+          question: '組織レベルで強制されたガードレールがあるアカウントで、アプリケーションがリクエストに独自のガードレールも指定した。実行時にどう適用されるか',
+          chosen: '組織レベル・アカウントレベル・リクエスト指定のガードレールがすべて適用される。正味の効果はすべてのガードレールの和集合で、同じコントロールについては最も制限の厳しいものが優先される',
+          why: '組織共通の保護とアプリケーション固有のコントロールを重ねる、階層的な保護ができる',
+          rejected: [
+            { option: 'リクエストで指定したガードレールが、組織レベルのガードレールを上書きする', why: '上書きではなく和集合になり、最も制限の厳しいコントロールが優先される' },
+            { option: '組織のルートと OU にアタッチした複数の Amazon Bedrock ポリシーも、同じように和集合で適用される', why: '階層の異なる位置にアタッチした複数のポリシーは、AWS Organizations の継承ルールで 1 つの有効ポリシーに解決されるもので、和集合にはならない。和集合になるのは組織・アカウント・リクエストという異なるレベルで強制されるガードレール' },
+          ],
+          services: ['Amazon Bedrock ガードレール', 'AWS Organizations'],
+          tasks: ['2.5', '2.3'],
+          level: 'professional',
+        },
+        {
+          id: 'd6',
+          question: 'Amazon Bedrock の基盤モデルの推論を呼び出さずに、アプリケーションが持つテキストへガードレールの評価だけを適用したい',
+          chosen: 'ApplyGuardrail API を使う',
+          why: 'ガードレールは、推論 API の呼び出し時にガードレール ID とバージョンを指定して使うほか、基盤モデルを呼び出さずに ApplyGuardrail API から直接使える',
+          rejected: [
+            { option: 'InvokeModel にガードレール ID とバージョンを指定する', why: '基盤モデルの推論の呼び出しに伴って入力プロンプトとモデルの応答を評価する使い方で、モデルを呼び出さないという要件に合わない' },
+          ],
+          services: ['Amazon Bedrock ガードレール'],
+          tasks: ['2.5'],
+          level: 'professional',
+        },
+      ],
+    },
+    {
+      id: 'sap-case-agentic-human-in-the-loop',
+      kind: 'case',
+      source: {
+        title: 'AGENTSEC04-BP02 Human-in-the-loop for critical decisions (AWS Well-Architected Agentic AI Lens)',
+        url: 'https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec04-bp02.html',
+        kind: 'docs',
+        verifiedAt: '2026-12-25',
+        note: '不採用案はページの「Common anti-patterns」と実装ガイダンスの記述から。ページは Amazon Bedrock Agents の組み込みパターン（user confirmation、return of control）と AgentCore Runtime の非同期タスクにも触れる。',
+      },
+      context: '業務システムを操作する AI エージェント（金融取引、データ削除、外部への連絡などを実行しうる）を本番運用する。高リスクの操作は実行前に人間がレビューし、承認の記録を監査証跡として残したいが、すべての操作を人間に回すと形式的な承認になってしまう。',
+      constraints: ['レビュー担当者が不在でも、エージェントの実行が無期限に止まらないようにする', '承認の判断はレビュー担当者の ID とタイムスタンプ付きで記録する（コンプライアンス要件）', 'レビュー担当者がエージェントのアプリケーションにサインインしていない場合がある'],
+      tasks: ['2.5'],
+      pitfalls: [
+        'リスクに関係なくすべてのエージェント操作を人間のレビューに回すと、レビュー疲れと形式的な承認を生む。まったく回さなければ自律性に歯止めがなくなる',
+        '提案された操作だけを見せ、推論の過程・データソース・起こりうる結果を示さないレビューは形式に終わる',
+        'タイムアウトとエスカレーション経路のない承認ワークフローは、レビュー担当者が不在だとエージェントの実行が無期限に止まる',
+        '一度承認した操作パターンを以後再承認なしで通す「永続的な信頼」を使うなら、特定のコマンド・パラメータの形・リソースに限定し、監査と取り消しができるようにする。パラメータを絞らないワイルドカードの信頼付与は、その種類の操作全体から人間の監督を事実上なくすため発行すべきでない',
+      ],
+      decisions: [
+        {
+          id: 'd1',
+          question: 'エージェントのどの操作を人間の承認に回すかをどう決めるか',
+          chosen: 'リスクで階層化した承認にする。操作の静的な性質（操作の種類、対象のリソース）と、リクエスト時の動的なシグナル（頻度、時刻、送信元、直近の異常）を組み合わせて分類する。目安として、読み取り専用の操作は自律的に実行させ、低リスクの書き込みは 1 人のレビュー担当者の承認、金融取引・データ削除・外部への連絡などの高リスクの操作はより厳格な承認とする',
+          why: '人間の判断が結果を実際に変える判断でだけエージェントを止めることで、レビュー担当者の注意を最も重要な判断に集中させられる',
+          rejected: [
+            { option: 'すべてのエージェント操作を人間のレビューに回す', why: 'レビュー疲れと形式的な承認を生むアンチパターン' },
+            { option: '人間のレビューを一切挟まない', why: '歯止めのない自律性になる' },
+          ],
+          services: [],
+          tasks: ['2.5'],
+          level: 'professional',
+        },
+        {
+          id: 'd2',
+          question: '操作のリスク分類そのものを何で実装するか',
+          chosen: '決定的なロジック（ポリシーエンジンやルールベースの分類器）を権威あるシグナルにする。LLM による分類は使うとしても、決定的な層が再チェックする補助的な入力にとどめる',
+          why: '評価対象のリクエストと同じ信頼できないコンテンツにさらされる LLM にリスク分類を任せると、敵対的なコンテンツが分類器に影響して、リクエストを低リスクと判定させうる',
+          rejected: [
+            { option: 'エージェントと同じ信頼できないコンテンツを読む LLM にリスクを判定させ、その結果だけで承認の要否を決める', why: '敵対的なコンテンツによって低リスクと誤判定させられる可能性がある' },
+          ],
+          services: [],
+          tasks: ['2.5'],
+          level: 'professional',
+        },
+        {
+          id: 'd3',
+          question: 'Step Functions で駆動されるワークロードに組み込まれたエージェントで、エージェントの利用者とは別のレビュー担当者が非同期に承認する。承認ステップをどう実装するか',
+          chosen: 'AWS Step Functions の .waitForTaskToken コールバックパターンを使う。ワークフローがタスクトークンを発行して一時停止し、トークンを Amazon SNS や Webhook などレビュー担当者に合った経路で承認アプリケーションに届け、承認アプリケーションがレビュー担当者に代わって SendTaskSuccess または SendTaskFailure を呼ぶ',
+          why: '別のレビュー担当者ロールがいる非同期のワークフローに適する。認証情報は承認アプリケーションが保持し、レビュー担当者は Step Functions の API を直接呼ばずにアプリケーションを操作する',
+          rejected: [
+            { option: 'Amazon Bedrock Agents のユーザー確認（user confirmation）や return of control', why: 'アプリケーションが承認の UX を実装する前提のパターンで、アプリケーションのエンドユーザー自身が承認者になる対話型のユースケースに向く' },
+            { option: 'レビュー担当者に Step Functions の API を直接呼ばせる', why: 'レビュー担当者は通常 Step Functions の API を直接呼ばない。認証情報を持つのは承認アプリケーション' },
+          ],
+          services: ['AWS Step Functions', 'Amazon SNS'],
+          tasks: ['2.5'],
+          level: 'professional',
+        },
+        {
+          id: 'd4',
+          question: 'レビュー担当者の判断に必要なコンテキスト（推論の過程、提案された操作、関連するデータソース、起こりうる結果）は通知のペイロードに収まらない。メールで承認する担当者は承認システムの UI にアクセスできない',
+          chosen: '承認通知を送る前に、判断のコンテキスト全体を Amazon S3 などの耐久性のあるストレージに保存し、レビュー担当者が承認・拒否に使うのと同じ認証済みのインターフェイスで参照できるようにする。UI にアクセスできない場合（メールでの承認など）は、有効期限の短い署名付き URL でコンテキスト文書への一時的なアクセスを与える',
+          why: 'エージェントの推論を伴う判断では中間コンテンツ（プロンプト、ツールの出力、取得した文書、モデルの応答）が大量になり通知に載せきれない。十分なコンテキストがなければレビューは形式に終わる',
+          rejected: [
+            { option: '提案された操作だけを通知に載せる', why: '推論の過程・データソース・起こりうる結果がなく、レビューが形式的になるアンチパターン' },
+            { option: '生のログへのアクセスを渡して読んでもらう', why: 'レビュー担当者が生のログを読み込まなくても判断できるよう、主要な判断要素が分かる形にコンテキストを構造化する必要がある' },
+          ],
+          services: ['Amazon S3'],
+          tasks: ['2.5'],
+          level: 'professional',
+        },
+        {
+          id: 'd5',
+          question: 'Step Functions の承認ステップで、レビュー担当者が応答しない場合の扱いをどう設計するか',
+          chosen: '承認トークンを待つタスクステートに TimeoutSeconds または HeartbeatSeconds を設定し、Catch 節でタイムアウトした実行をエスカレーション用のステートに回す（二次レビュー担当者への通知、管理者へのエスカレーション、または安全なフォールバック。フォールバックは通常その操作をブロックする）',
+          why: 'タイムアウトとエスカレーション経路がないと、レビュー担当者が不在のときエージェントの実行が無期限に止まる',
+          rejected: [
+            { option: 'タイムアウトを設けずに承認を待ち続ける', why: 'レビュー担当者が不在だと実行が無期限に停止するアンチパターン' },
+            { option: 'タイムアウトしたら承認されたものとして処理を進める', why: 'ページが示す安全なフォールバックは通常「操作のブロック」で、承認なしの実行ではない' },
+          ],
+          services: ['AWS Step Functions'],
+          tasks: ['2.5'],
+          level: 'professional',
+        },
+        {
+          id: 'd6',
+          question: '人間による監督の証跡をどう残すか',
+          chosen: 'レビュー担当者の ID、通知と応答のタイムスタンプ、対象の操作、判断、エスカレーションの発生を記録する。ワークフローでログ記録を有効にして Step Functions の実行履歴を CloudWatch Logs に出力し、承認アプリケーションのアプリケーションレベルのログで補って、SendTaskSuccess／SendTaskFailure の呼び出しとあわせてレビュー担当者の ID と判断の理由を残す',
+          why: 'レビュー担当者の ID とタイムスタンプ付きの承認記録が、コンプライアンス要件を満たす監査可能な記録になる。ログはコンプライアンス要件に沿った期間保持する',
+          rejected: [
+            { option: 'Step Functions の実行履歴だけに頼る', why: 'SendTaskSuccess／SendTaskFailure を呼ぶのは承認アプリケーションなので、レビュー担当者の ID と判断の理由はアプリケーションレベルのログで補う必要がある' },
+          ],
+          services: ['AWS Step Functions', 'Amazon CloudWatch Logs'],
+          tasks: ['2.5', '2.4'],
+          level: 'professional',
+        },
+      ],
+    },
+    {
+      id: 'sap-case-agentcore-identity-auth-patterns',
+      kind: 'case',
+      source: {
+        title: 'Supported authentication patterns (Amazon Bedrock AgentCore Identity)',
+        url: 'https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/common-use-cases.html',
+        kind: 'docs',
+        verifiedAt: '2026-12-25',
+        note: 'AgentCore Identity の概要（https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity.html）も読んだ。不採用案は同ページが説明する他の認証パターンの特徴から。',
+      },
+      context: 'AI エージェントが、ユーザー個人のデータ（メール、予定表、文書）、組織が所有する社内システム、ユーザー単位のアクセス制御を持つ業務アプリケーションにアクセスする。エージェントのコードにシークレットを持たせずに、リソースごとに適切な認証・認可の方式を選ぶ。',
+      constraints: ['アクセス先のデータがユーザー固有か、システム・組織の所有か', 'ユーザーがその場にいて同意できるか、ユーザーの関与がないバックグラウンド処理か', 'ユーザーがすでにエージェントに認証済みで、改めて同意プロンプトを出したくないか', '下流のサービスが既存のユーザー単位のアクセスポリシーを維持する必要があるか'],
+      tasks: ['2.5', '2.1'],
+      pitfalls: [
+        '多くのエージェント実装は、機能の側面ごとに複数の認証パターンを必要とする（例: 顧客固有のデータにはユーザー委任アクセス、社内のナレッジベースや社内システムにはマシン間認証、ユーザー単位の認可を行う下流サービスにはトークン交換）',
+        'マシン間認証では、権限はユーザー単位ではなくエージェント単位で定義される',
+        'On-behalf-of のトークン交換は、ID プロバイダーによって標準のトークン交換（RFC 8693）または JWT 認可グラント（RFC 7523）を使う',
+      ],
+      decisions: [
+        {
+          id: 'd1',
+          question: '生産性向上エージェントが、ユーザー個人の予定表・メール・ドライブ上の文書にアクセスする。ユーザーはその場にいて、アクセス範囲を明示的に許可できる',
+          chosen: 'ユーザー委任アクセス（OAuth 2.0 認可コードグラント）。リソース所有者であるユーザーが同意画面で特定のスコープ内のアクセスを明示的に認可し、得られた認証情報を AgentCore Identity が安全に保管して以後の利用に備える',
+          why: 'エージェントが個人データにアクセスしたり特定のユーザーに代わって操作したりする場合に必須のパターン。エージェントのアイデンティティとユーザーの認可を明確に分離し、きめ細かいスコープでエージェントがアクセスできるデータを制限できる',
+          rejected: [
+            { option: 'マシン間認証（OAuth 2.0 クライアントクレデンシャルグラント）', why: 'ユーザー固有でないリソース向けで、権限がエージェント単位で定義され、ユーザーの同意ステップがない' },
+            { option: 'On-behalf-of トークン交換', why: 'すでにエージェントに認証済みのユーザーのトークンを下流向けに交換するパターンで、新たな同意プロンプトを出さない。ユーザーがサービスごとにアクセスを明示的に同意するという要件とは異なる' },
+          ],
+          services: ['Amazon Bedrock AgentCore Identity'],
+          tasks: ['2.5', '2.1'],
+          level: 'professional',
+        },
+        {
+          id: 'd2',
+          question: '複数の社内システムからデータを収集・加工してデータウェアハウスに格納するエージェントが、スケジュール実行でユーザーの関与なしに動く',
+          chosen: 'マシン間認証（OAuth 2.0 クライアントクレデンシャルグラント）。エージェントが自身のアイデンティティと事前に設定された権限で各システムに直接認証する',
+          why: 'ユーザーの操作や同意が要らず、バックグラウンド処理、スケジュールされたタスク、システムレベルの操作に適する。アクセス先はシステム・組織が所有するデータで、権限はエージェント単位で一貫して定義される',
+          rejected: [
+            { option: 'ユーザー委任アクセス（OAuth 2.0 認可コードグラント）', why: 'ユーザーがその場にいて同意できる対話的な操作向けで、ユーザーの関与がないバックグラウンド処理には合わない' },
+            { option: 'システムごとの認証情報をエージェントのコードに埋め込む', why: 'AgentCore Identity は、シークレットをエージェントのコードに露出させずに認証情報を安全に保管することを中核の機能に挙げている' },
+          ],
+          services: ['Amazon Bedrock AgentCore Identity'],
+          tasks: ['2.5', '2.1'],
+          level: 'professional',
+        },
+        {
+          id: 'd3',
+          question: '社内の人事アプリケーションは従業員ごとのアクセス制御（自分の報酬と福利厚生のデータだけを閲覧できる）を強制している。既存のアクセスポリシーを緩めずに、エージェントにサインイン済みの従業員が再度サインインせずに問い合わせられるようにしたい',
+          chosen: 'On-behalf-of（OBO）トークン交換。人事アプリケーションを AgentCore Identity の OAuth クレデンシャルプロバイダーとして（OBO トークン交換モードで）設定し、エージェントは受信したユーザーのトークンを、対象（オーディエンス）を限定した下流向けのアクセストークンに交換する',
+          why: '交換後のトークンにユーザーとエージェント（ワークロード）両方のアイデンティティが結び付くので、下流のサービスは既存のポリシーのまま両方に基づいて認可を判断できる。追加の同意フローもユーザー単位のプロビジョニングも要らない。開発者はトークン交換のロジックやクライアントシークレットを扱わず、ワークロードアクセストークンで GetResourceOauth2Token を呼べばよい',
+          rejected: [
+            { option: 'マシン間認証で、エージェントに人事アプリケーションへのアクセス権を与える', why: '権限がユーザー単位ではなくエージェント単位で定義され、エージェント自身の認証情報で直接認証する方式のため、従業員ごとの既存のアクセスポリシーを生かせない' },
+            { option: 'ユーザー委任アクセス（OAuth 2.0 認可コードグラント）', why: 'ユーザーに同意プロンプトを出して明示的な認可を得るパターン。OBO は認証済みのユーザーのトークンを直接交換するので追加の同意が要らない' },
+          ],
+          services: ['Amazon Bedrock AgentCore Identity'],
+          tasks: ['2.5', '2.1'],
+          level: 'professional',
+        },
+        {
+          id: 'd4',
+          question: '1 つのカスタマーサービスエージェントが、顧客固有のデータ、社内のナレッジベース、ユーザー単位の認可を行う下流サービスのすべてにアクセスする。認証パターンをどう選ぶか',
+          chosen: 'リソースごとに選んで複数のパターンを併用する。判断の軸は、データの所有（ユーザー固有か、システム・組織の所有か）、ユーザーの関与（その場で同意できるか、関与がないか、すでに認証済みか）、操作のタイミング（対話的か、バックグラウンド・スケジュール・バッチか）、権限の範囲（ユーザーと同意内容で変わるか、エージェント単位で一貫しているか、受信トークンと下流のポリシーから導かれるか）',
+          why: 'AgentCore Identity はすべてのパターンを同時にサポートしており、エージェントはアクセスするリソースごとに最も適した認証の仕組みを使える',
+          rejected: [
+            { option: 'エージェント全体で 1 つの認証パターンに統一する', why: '多くのエージェント実装は機能の側面ごとに複数のパターンを必要とする、とページは述べる' },
+          ],
+          services: ['Amazon Bedrock AgentCore Identity'],
+          tasks: ['2.5', '2.1'],
+          level: 'professional',
+        },
+      ],
+    },
+
+    // ── top-ups for thinly covered tasks: 5.3 observability, 1.5 databases ──
+    {
+      id: 'sap-case-cloudwatch-multi-account-observability',
+      kind: 'case',
+      source: {
+        title: 'CloudWatch cross-account observability',
+        url: 'https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Unified-Cross-Account.html',
+        kind: 'docs',
+        verifiedAt: '2026-12-25',
+        note: '同じ CloudWatch のドキュメントから、Cross-account cross-Region CloudWatch console（monitoring/Cross-Account-Cross-Region.html）、Cross-account cross-Region log centralization（logs/CloudWatchLogs_Centralization.html）、Cross-account cross-Region subscriptions（logs/CrossAccountSubscriptions.html）も読んで採掘。不採用案は各ページが説明する他の機能の範囲から。リンク数などの上限値は取得日時点のページ記載値。',
+      },
+      context: 'AWS Organizations で多数のアカウントを運用しており、アプリケーションは複数のアカウント・リージョンにまたがって動いている。運用チームはアカウントを切り替えずにメトリクス・ログ・トレースを横断して調査したい。セキュリティ部門は全アカウントのログを 1 か所に集めて保持・分析したい。',
+      constraints: ['今後作成されるアカウントも自動的に監視の対象に入れたい', 'アカウントごとに共有するテレメトリの種類を選びたい', 'ログは複数のリージョンで発生する', 'セキュリティ部門は既存の分析システムでログをリアルタイムに処理している'],
+      tasks: ['5.3', '2.3'],
+      pitfalls: [
+        'CloudWatch クロスアカウントオブザーバビリティは、リージョン内で複数のアカウントにまたがるアプリケーションを監視するための機能',
+        'ソースアカウント側でモニタリングアカウント側より多くのテレメトリタイプを選ぶと、リンクの作成が失敗して何も共有されない',
+        'モニタリングアカウント兼ソースアカウントにしたアカウントは、自分自身のデータだけを送り、自分のソースアカウントのデータは中継しない',
+        'ログの集約ルールが処理するのはルール作成後に届いた新しいログデータだけで、作成前からあるログは集約されない',
+        'クロスアカウント・クロスリージョンの CloudWatch コンソールはログの横断的な可視性を提供せず、モニタリングアカウントから他のアカウント・リージョンのメトリクスにアラームを作成することもできない',
+        'リンクを作成したあと、メトリクスが新しいデータポイントを出すまで、そのメトリクス名はモニタリングアカウントのコンソールに表示されない',
+        '集約済みのロググループにはメトリクスフィルターやサブスクリプションフィルターを作成でき、@aws.account / @aws.region / @source.log で発生元のアカウント・リージョン・ロググループを絞り込める',
+      ],
+      decisions: [
+        {
+          id: 'd1',
+          question: '複数のアカウントにまたがるアプリケーションについて、リージョン内のメトリクス・ログ・トレース・Application Signals の SLO を、アカウントの境界を意識せずに検索・可視化・分析したい',
+          chosen: 'CloudWatch クロスアカウントオブザーバビリティを設定する。中央のアカウントをモニタリングアカウントにし（シンクを作成）、各ソースアカウントからシンクへリンクしてオブザーバビリティデータを共有する',
+          why: 'リンクされたどのアカウントのメトリクス、ログ、トレース、Application Signals のサービスと SLO なども、アカウントの境界なしに検索・可視化・分析できる。ログとメトリクスと Application Signals の共有に追加料金はかからず、トレースも最初のコピーは無料',
+          rejected: [
+            { option: 'クロスアカウント・クロスリージョンの CloudWatch コンソール（アカウント・リージョンのセレクターとクロスアカウントダッシュボード）', why: 'ログの横断的な可視性を提供せず、モニタリングアカウントから他のアカウント・リージョンのメトリクスへのアラーム作成もサポートしない。AWS は、リージョン内のメトリクス・ログ・トレースで最も充実した体験としてクロスアカウントオブザーバビリティを推奨している' },
+          ],
+          services: ['Amazon CloudWatch', 'AWS X-Ray', 'CloudWatch Application Signals'],
+          tasks: ['5.3'],
+          level: 'professional',
+        },
+        {
+          id: 'd2',
+          question: 'ソースアカウントをモニタリングアカウントにリンクする。今後組織に作成されるアカウントも自動的に取り込みたい',
+          chosen: 'AWS Organizations を使い、組織または組織単位（OU）のアカウントをモニタリングアカウントにリンクする',
+          why: 'Organizations を使うと、あとから組織に作成された新しいアカウントが、ソースアカウントとして自動的にクロスアカウントオブザーバビリティに取り込まれる。AWS はこの方法を推奨している',
+          rejected: [
+            { option: '個々の AWS アカウントを 1 つずつモニタリングアカウントに接続する', why: 'この方法も使える（両方の併用も可能）が、新しく作成されたアカウントは自動では取り込まれない' },
+          ],
+          services: ['Amazon CloudWatch', 'AWS Organizations'],
+          tasks: ['5.3'],
+          level: 'professional',
+        },
+        {
+          id: 'd3',
+          question: 'あるソースアカウントは、メトリクスの一部の名前空間と一部のロググループだけを共有したい。モニタリングアカウント側とソースアカウント側のテレメトリの選択をどう設定するか',
+          chosen: 'モニタリングアカウント側では受け入れるテレメトリタイプをソース側が共有したいもの以上に選び、ソースアカウント側で共有したいタイプと範囲（メトリクスは名前空間のサブセット、ログはロググループのサブセット）を選ぶ',
+          why: 'モニタリングアカウントは共有を受けられるテレメトリタイプを、ソースアカウントは共有したいテレメトリタイプを指定する。モニタリング側で選んだタイプのほうが多ければリンクは成立し、両方で選ばれたタイプだけが共有される',
+          rejected: [
+            { option: 'ソースアカウント側で、モニタリングアカウント側が選んでいないテレメトリタイプまで選ぶ', why: 'ソース側で選んだタイプのほうが多いと、リンクの作成が失敗して何も共有されない' },
+          ],
+          services: ['Amazon CloudWatch'],
+          tasks: ['5.3'],
+          level: 'professional',
+        },
+        {
+          id: 'd4',
+          question: '部門ごとのモニタリングアカウントに加えて、全社のモニタリングアカウントからも全ソースアカウントのデータを見たい',
+          chosen: '各ソースアカウントを、部門のモニタリングアカウントと全社のモニタリングアカウントの両方に直接リンクする（1 つのソースアカウントは最大 5 つのモニタリングアカウントとデータを共有できる）',
+          why: '1 つのアカウントをモニタリングアカウント兼ソースアカウントにすることはできるが、そのアカウントがリンク先のモニタリングアカウントへ送るのは自分自身のオブザーバビリティデータだけ',
+          rejected: [
+            { option: '部門のモニタリングアカウントを全社のモニタリングアカウントのソースアカウントにして、配下のデータを中継させる', why: 'モニタリングアカウント兼ソースアカウントは、自分のソースアカウントのデータを中継しない' },
+          ],
+          services: ['Amazon CloudWatch'],
+          tasks: ['5.3'],
+          level: 'professional',
+        },
+        {
+          id: 'd5',
+          question: '組織内の複数のアカウント・リージョンのログデータを、1 つのアカウントのロググループへ自動的に複製して集約し、監視・分析・コンプライアンスに使いたい。集約先のリージョンの障害にも備える',
+          chosen: 'CloudWatch Logs のデータ集約（centralization）ルールを使う。AWS Organizations と連携し、複数のアカウントとリージョンのログデータを組織内の集約先アカウントへ自動的に複製する。ルールの設定時に集約先アカウント内のバックアップリージョンを指定する',
+          why: 'クロスアカウント・クロスリージョンの集約ルールで、複数のメンバーアカウントのログを 1 つのデータリポジトリに集められる。バックアップリージョンで回復力を高められ、カスタマーマネージド KMS キーで暗号化されたロググループの扱いも制御できる。ルールは Organizations の管理アカウントまたは委任管理者が管理し、ソースにはメンバーアカウントの一覧、組織単位（OU）、組織全体を指定できる',
+          rejected: [
+            { option: 'CloudWatch クロスアカウントオブザーバビリティだけで対応する', why: 'リージョン内で複数のアカウントにまたがるアプリケーションを監視・トラブルシューティングするための機能。複数リージョンのログを集約先アカウントへ複製し、バックアップリージョンを持たせるのは集約ルールの機能' },
+            { option: '集約ルールを作れば過去のログも集約されると見込む', why: '集約ルールが処理するのはルール作成後にソースアカウントへ届いた新しいログデータだけで、作成前からあるログは集約されない' },
+          ],
+          services: ['Amazon CloudWatch Logs', 'AWS Organizations', 'AWS KMS'],
+          tasks: ['5.3', '2.3'],
+          level: 'professional',
+        },
+        {
+          id: 'd6',
+          question: '情報セキュリティ部門が、全部門の本番ログをリアルタイムのストリームとして受け取り、既存のセキュリティ分析システムでカスタム処理したい',
+          chosen: 'クロスアカウント・クロスリージョンのサブスクリプションを使う。各アカウントのロググループのログイベントを、受信側アカウントの Amazon Kinesis Data Streams や Amazon Data Firehose のストリームへ配信する',
+          why: '別のアカウントのログイベントを自分の AWS リソースで受け取り、集中管理するストリームからカスタム処理と分析ができる。Kinesis Data Streams を使えば既存のセキュリティ分析システムにデータを渡せる。ロググループと送信先（destination）は同じリージョンに置く必要があるが、送信先が指す AWS リソースは別のリージョンにあってもよい',
+          rejected: [
+            { option: 'CloudWatch Logs のデータ集約（centralization）ルールだけで対応する', why: '集約ルールはログデータを集約先アカウントの CloudWatch Logs のロググループへ複製する機能。ストリームへ配信して既存の分析システムで処理するにはサブスクリプションフィルターが必要になる' },
+            { option: 'OTLP エンドポイントへ送信するサブスクリプションフィルターをクロスアカウントで使う', why: 'OTLP エンドポイントへ送るサブスクリプションフィルターは同一アカウント内でしか使えない' },
+          ],
+          services: ['Amazon CloudWatch Logs', 'Amazon Kinesis Data Streams', 'Amazon Data Firehose'],
+          tasks: ['5.3', '2.3'],
+          level: 'professional',
+        },
+      ],
+    },
+    {
+      id: 'sap-case-database-service-selection',
+      kind: 'case',
+      source: {
+        title: 'Choosing an AWS database service (AWS Decision Guide)',
+        url: 'https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html',
+        kind: 'docs',
+        verifiedAt: '2026-12-25',
+        note: 'ページ記載の最終更新日は 2026-12-17。不採用案は同ページの各データベースエンジンの「いつ使うか / 何に最適化されているか」の表から。ガイドは Amazon Aurora DSQL や Amazon Aurora PostgreSQL Limitless Database も扱うが、SAP-C03 の対象サービス一覧に個別には載っていない（Amazon Aurora は載っている）ため、判断ポイントの正解にはしていない。',
+      },
+      context: '基幹業務、セッション管理、不正検知、大規模な分析など性質の異なるワークロードを持つ組織が、ワークロードごとに AWS のデータベースサービスを選ぶ。データモデル、アクセスパターン、レイテンシー、運用負荷の要件から判断する。',
+      constraints: ['データモデル（リレーショナル、キーバリュー、ドキュメント、グラフ、ワイドカラム、インメモリ、時系列）', 'データへのアクセス方法と、どこまでリアルタイム性が必要か', 'セルフホストかフルマネージドか、サーバーレスかプロビジョンドか', '回復力（バックアップと復元、レプリケーション、フェイルオーバー、ポイントインタイムリカバリ）、性能、セキュリティ'],
+      tasks: ['1.5'],
+      pitfalls: [
+        'このガイドが扱うのは OLTP アプリケーション向けのデータベース。大量のデータを高速に保存・分析する OLAP の要件には Amazon Redshift が案内されている',
+        '「サーバーレス」は 2 つの意味で使われる。インスタンスの用意・サイズ決め・パッチ適用が要らない「サーバーレス運用」（DynamoDB、Amazon Keyspaces など）と、クラスターやキャッシュは作成・運用するがコンピュートとストレージが自動で拡張する「サーバーレスキャパシティ」（Aurora Serverless v2 など）',
+        'Aurora Serverless v1 は 2025-03-31 に終了（end of life）している',
+        '選んだデータベースがすべての要件を完全に満たすとは限らない。通常は最適なデータベースを組み合わせて要件を満たす（ガイドの例: 商品カタログとユーザープロファイルに DocumentDB、カタログ閲覧時の低く予測可能なレイテンシーに DynamoDB、在庫と注文処理に Aurora）',
+      ],
+      decisions: [
+        {
+          id: 'd1',
+          question: 'オンプレミスのリレーショナルワークロードを移行してモダナイズする。クエリのパターンは予測しにくく、アプリケーションは PostgreSQL の拡張機能に依存している',
+          chosen: 'Amazon Aurora（PostgreSQL 互換）',
+          why: 'ガイドは、オンプレミスのリレーショナルワークロードの移行・モダナイズ、クエリパターンが予測しにくい場合、アプリケーションが PostgreSQL や MySQL の拡張機能に依存する場合に Aurora を挙げる。テーブル・行・列の構造化データと結合による複雑なクエリに最適化されており、サーバーレスキャパシティとプロビジョンドインスタンスを選べる',
+          rejected: [
+            { option: 'Amazon DynamoDB', why: 'キーで項目を検索し結合を必要としないアプリケーション（セッションストア、ショッピングカートなど）に合うキーバリュー型' },
+            { option: 'Amazon Aurora DSQL', why: '特定の PostgreSQL の拡張機能や機能を必要としない新しいリレーショナルアプリケーションに合う。pgvector や PostGIS などの拡張機能、手続き型言語、トリガーに依存する場合や、既存の PostgreSQL データベースからの移行には Aurora PostgreSQL が合う' },
+          ],
+          services: ['Amazon Aurora'],
+          tasks: ['1.5', '4.1'],
+          level: 'professional',
+        },
+        {
+          id: 'd2',
+          question: 'ショッピングカートのように、キーで項目を検索し結合を必要としないワークロード。数百万の同時ユーザーと毎秒数百万リクエストまで拡張したい。キャパシティの計画もしたくない',
+          chosen: 'Amazon DynamoDB（オンデマンドキャパシティモード）',
+          why: 'キーバリュー型のデータベースは大量のデータと毎秒数百万リクエストのレートまで拡張でき、分散処理とストレージで数百万の同時ユーザーに対応できる。DynamoDB はサーバーレスのフルマネージドな NoSQL データベースで、あらゆる規模で 1 桁ミリ秒のパフォーマンスを提供するよう最適化されている。オンデマンドキャパシティモードはキャパシティの計画が要らない',
+          rejected: [
+            { option: 'Amazon Aurora', why: '結合による複雑なクエリを伴う構造化データに最適化されたリレーショナルデータベース。キーで検索し結合が不要なアプリケーションに合うとガイドが挙げるのは DynamoDB' },
+            { option: 'Amazon DynamoDB のプロビジョンドキャパシティモード', why: 'スループットを指定する、予測可能なワークロード向けのモード。キャパシティの計画をしたくないという要件に合わない' },
+            { option: 'Amazon DocumentDB', why: 'JSON に似たドキュメントを、フィールドを横断する豊富なクエリで扱いたい場合のドキュメントデータベース' },
+          ],
+          services: ['Amazon DynamoDB'],
+          tasks: ['1.5', '3.4'],
+          level: 'professional',
+        },
+        {
+          id: 'd3',
+          question: '既存のデータベースはそのまま使いながら、読み取りのレスポンスタイムを 1 桁ミリ秒ではなくマイクロ秒の単位にしたい',
+          chosen: 'データベースと併用するインメモリのキャッシュ層として Amazon ElastiCache を使う',
+          why: 'ガイドは、マイクロ秒単位の極めて高い読み取り性能が必要な場合に、データベースと併用する ElastiCache などのインメモリキャッシュを検討するよう勧めている。ElastiCache はキャッシュとしてマイクロ秒の読み取りとサブミリ秒の書き込みを提供する',
+          rejected: [
+            { option: 'Amazon MemoryDB', why: '耐久性のある永続的なインメモリデータベース。ガイドは、複数のリージョンでアクティブ/アクティブの書き込みを受け付けるインメモリのプライマリデータベースが必要な場合の選択肢としている。既存のデータベースと併用するキャッシュ層としてガイドが挙げるのは ElastiCache' },
+          ],
+          services: ['Amazon ElastiCache'],
+          tasks: ['1.5'],
+          level: 'professional',
+        },
+        {
+          id: 'd4',
+          question: 'ソーシャルネットワーク、不正検知、レコメンデーションエンジンのように、オブジェクト間の複雑なネットワークをモデル化して関係をたどる',
+          chosen: 'Amazon Neptune',
+          why: '多数の関係をたどって評価し、最小限のレイテンシーでパターンを特定することに最適化されたグラフデータベース',
+          rejected: [
+            { option: 'Amazon DocumentDB', why: '多層の属性を持つ半構造化データをドキュメントとして保存することに最適化されたドキュメントデータベース' },
+            { option: 'Amazon Keyspaces (for Apache Cassandra)', why: '大量の読み書きと高スループット、低レイテンシー、線形のスケーラビリティに最適化されたワイドカラム型。オンプレミスの Cassandra ワークロードの移行などに使う' },
+          ],
+          services: ['Amazon Neptune'],
+          tasks: ['1.5'],
+          level: 'professional',
+        },
+        {
+          id: 'd5',
+          question: '大量のデータを高速かつ効率的に保存・分析したい（OLAP の要件）',
+          chosen: 'Amazon Redshift',
+          why: '大規模な分析ワークロードを処理するよう設計された、フルマネージドのクラウドデータウェアハウスサービス',
+          rejected: [
+            { option: 'Amazon Aurora や Amazon DynamoDB などの OLTP 向けデータベースで分析も行う', why: 'ガイドが扱うデータベースは OLTP アプリケーション向けで、OLAP の要件には Amazon Redshift を案内している' },
+          ],
+          services: ['Amazon Redshift'],
+          tasks: ['1.5'],
+          level: 'professional',
+        },
+        {
+          id: 'd6',
+          question: '使用量の変動が非常に大きいリレーショナルワークロード（短時間の高負荷のあとに、長い低負荷や無負荷の時間が続く）。MySQL / PostgreSQL 互換のまま、容量を需要に自動で追従させたい',
+          chosen: 'Amazon Aurora Serverless v2',
+          why: 'ガイドは Aurora Serverless v2 を、変動の大きいワークロードに適すると説明している。クラスターは作成・運用するが、コンピュートとストレージがワークロードの需要に合わせて自動で拡張する（サーバーレスキャパシティ）',
+          rejected: [
+            { option: 'Amazon Aurora Serverless v1', why: '2025-03-31 に終了（end of life）している' },
+            { option: 'Amazon DynamoDB（オンデマンドキャパシティモード）', why: 'キャパシティの計画は要らないが、キーバリュー型のデータベースで、MySQL / PostgreSQL 互換のリレーショナルデータベースではない' },
+          ],
+          services: ['Amazon Aurora'],
+          tasks: ['1.5', '3.4'],
           level: 'professional',
         },
       ],
     },
   ],
 };
+
+export default CARDS_SAP_C03;

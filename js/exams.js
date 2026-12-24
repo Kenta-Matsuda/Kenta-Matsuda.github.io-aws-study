@@ -1,12 +1,15 @@
 import { PUBLIC_EXAM_IDS } from './config.js';
+import { EXAM_SUCCESSIONS } from './data/exam-successions.js';
+import { resolveCurrentExamId } from './examMigration.js';
 
 import { CLF_C02 } from './data/clf-c02.js';
 import { AIF_C01 } from './data/aif-c01.js';
 import { SAA_C03 } from './data/saa-c03.js';
-import { SAP_C02 } from './data/sap-c02.js';
+import { SAP_C03 } from './data/sap-c03.js';
 import { ANS_C01 } from './data/ans-c01.js';
-import { DVA_C02 } from './data/dva-c02.js';
+import { DVA_C03 } from './data/dva-c03.js';
 import { MLA_C01 } from './data/mla-c01.js';
+import { MLA_C02 } from './data/mla-c02.js';
 import { DEA_C01 } from './data/dea-c01.js';
 import { SOA_C03 } from './data/soa-c03.js';
 import { DOP_C02 } from './data/dop-c02.js';
@@ -19,10 +22,11 @@ export const ALL_EXAMS = [
   CLF_C02,
   AIF_C01,
   SAA_C03,
-  SAP_C02,
+  SAP_C03,
   ANS_C01,
-  DVA_C02,
+  DVA_C03,
   MLA_C01,
+  MLA_C02,
   DEA_C01,
   SOA_C03,
   DOP_C02,
@@ -48,14 +52,14 @@ export const EXAM_CATEGORIES = [
     labelJa: 'Associate',
     labelEn: 'Associate',
     icon: 'fas fa-user-graduate',
-    examIds: ['saa-c03', 'dva-c02', 'soa-c03', 'mla-c01', 'dea-c01'],
+    examIds: ['saa-c03', 'dva-c03', 'soa-c03', 'mla-c02', 'mla-c01', 'dea-c01'],
   },
   {
     id: 'professional',
     labelJa: 'Professional',
     labelEn: 'Professional',
     icon: 'fas fa-award',
-    examIds: ['sap-c02', 'dop-c02', 'aip-c01'],
+    examIds: ['sap-c03', 'dop-c02', 'aip-c01'],
   },
   {
     id: 'specialty',
@@ -76,15 +80,20 @@ export const EXAM_CATEGORIES = [
 /**
  * Short hash code to exam ID mapping for URL routing.
  * e.g. #clf -> clf-c02, #saa -> saa-c03
+ *
+ * A short code always points at the version that can be taken now or next
+ * (`#mla` -> MLA-C02). An older version that is still listed is reached by its
+ * full ID (`#mla-c01`); a version that left the site (`#sap-c02`) is redirected
+ * to its successor by `resolveExamFromHash`.
  */
 export const EXAM_HASH_MAP = {
   'clf': 'clf-c02',
   'aif': 'aif-c01',
   'saa': 'saa-c03',
-  'sap': 'sap-c02',
+  'sap': 'sap-c03',
   'ans': 'ans-c01',
-  'dva': 'dva-c02',
-  'mla': 'mla-c01',
+  'dva': 'dva-c03',
+  'mla': 'mla-c02',
   'dea': 'dea-c01',
   'soa': 'soa-c03',
   'dop': 'dop-c02',
@@ -100,10 +109,41 @@ export const EXAM_ID_TO_HASH = Object.fromEntries(
 
 const EXAM_BY_ID = new Map(ALL_EXAMS.map((e) => [e.id, e]));
 
+/**
+ * The current exam ID for an ID that may belong to a replaced version
+ * (`sap-c02` -> `sap-c03`). IDs that are not in js/data/exam-successions.js are
+ * returned unchanged.
+ * @param {string} examId
+ * @returns {string}
+ */
+export function toCurrentExamId(examId) {
+  return resolveCurrentExamId(examId, EXAM_SUCCESSIONS);
+}
+
+/**
+ * Look up an exam. The ID of a replaced version resolves to its successor, so
+ * links, saved sets and history written before the switch keep working.
+ */
 export function getExamById(examId) {
-  const exam = EXAM_BY_ID.get(examId);
+  const exam = EXAM_BY_ID.get(examId) || EXAM_BY_ID.get(toCurrentExamId(examId));
   if (!exam) throw new Error(`Unknown examId: ${examId}`);
   return exam;
+}
+
+/**
+ * The domain a task belongs to (`'2.3'` -> 2), or null. Used when learning
+ * records move to a successor exam (js/examMigration.js).
+ * @param {string} examId
+ * @param {string} taskId
+ * @returns {number|string|null}
+ */
+export function getDomainIdOfTask(examId, taskId) {
+  const exam = EXAM_BY_ID.get(toCurrentExamId(examId));
+  if (!exam || taskId == null || taskId === '') return null;
+  for (const domain of Array.isArray(exam.domains) ? exam.domains : []) {
+    if ((domain.tasks || []).some((task) => String(task.id) === String(taskId))) return domain.id;
+  }
+  return null;
 }
 
 export function getPublicExams() {
@@ -425,5 +465,8 @@ export function resolveExamFromHash(hash) {
   if (EXAM_HASH_MAP[normalized]) return EXAM_HASH_MAP[normalized];
   // Try full exam ID
   if (EXAM_BY_ID.has(normalized)) return normalized;
+  // A replaced version (#sap-c02) opens its successor
+  const current = toCurrentExamId(normalized);
+  if (current !== normalized && EXAM_BY_ID.has(current)) return current;
   return null;
 }
