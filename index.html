@@ -1230,6 +1230,7 @@
         }
     </style>
     <link rel="stylesheet" href="./assets/a11y.css">
+    <link rel="stylesheet" href="./assets/lessons.css">
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -1621,6 +1622,9 @@
                     <span data-i18n="dashboard.bootError">Failed to load page data. Please reload the page. If opening locally, you need to open via a local server.</span>
                 </div>
             </div>
+
+            <!-- Case lessons entry (ケースで学ぶ): filled by js/caseLessonsUi.js -->
+            <div id="lessonsEntry" class="lsn-entry" hidden></div>
 
             <!-- Domain Tabs -->
             <div class="flex overflow-x-auto space-x-1 border-b border-gray-200 pb-1" id="domainTabs">

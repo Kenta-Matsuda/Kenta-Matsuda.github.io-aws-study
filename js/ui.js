@@ -92,6 +92,7 @@ import {
   correctChoiceText,
 } from './examPipeline.js';
 import { listUnits, indexUnitsByTask, renderUnitForPrompt } from './cards.js';
+import { initCaseLessons } from './caseLessonsUi.js';
 import { runBatchChain, isResumableChain } from './examBatchChain.js';
 import { getExamLifecycleNotice } from './examLifecycle.js';
 import { generateExamQuestions } from './examGenerator.js';
@@ -2404,6 +2405,21 @@ export function initApp({ exams, getExamById, defaultExamId }) {
 
   wireXpLinkHandlers({ els, state, getExamById });
 
+  // ケースで学ぶ (docs/issues/case-lessons.md): entry card, per-task buttons, lesson modal.
+  initCaseLessons({
+    getExam: (examId) => {
+      const id = examId || state.examId;
+      return isRealExamId(id) ? getExamById(id) : null;
+    },
+    openModal,
+    closeModal,
+    onXp: (result) => {
+      if (result?.unlocked?.length) showMilestoneToast({ els, unlocked: result.unlocked });
+      renderXpDashboard({ els, exam: getExamById(state.examId), state });
+    },
+    onMission: (missionRes) => handleMissionCompletions({ els, missionRes }),
+  });
+
   // Return public API for external callers (e.g. hashchange routing)
   return { setExam };
 }
@@ -4190,7 +4206,9 @@ function renderRecentXpActionsHtml(actions) {
               ? t('xpActions.quiz')
               : reason === 'mission'
                 ? t('xpActions.mission')
-                : reason || t('xpActions.xp');
+                : reason === 'lesson'
+                  ? t('lessons.xpAction')
+                  : reason || t('xpActions.xp');
 
       let timeText = '';
       try {
@@ -4667,7 +4685,8 @@ function renderContent({ els, exam, state }) {
             ${getLocale() === 'ja' ? `<p class="text-sm text-gray-500 mt-1">${escapeHtml(task.title)}</p>` : ''}
             ${descriptionHtml}
           </div>
-          <div class="flex justify-end">
+          <div class="flex flex-wrap items-center justify-end gap-2">
+            <button type="button" class="lsn-task-btn" data-lessons-task="${escapeHtml(task.id)}" hidden></button>
             <button
               type="button"
               data-action="quiz"
