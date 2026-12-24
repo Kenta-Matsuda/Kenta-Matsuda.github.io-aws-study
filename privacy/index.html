@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>プライバシーと学習データの取り扱い | AWS Study Navigator</title>
+  <meta name="description" content="AWS Study Navigator における localStorage、IndexedDB、Google Analytics、AI API キー、フィードバック送信の取り扱いを説明します。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/privacy/">
+  <link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/privacy/">
+  <link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/privacy/">
+  <link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/privacy/">
+  <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+  <link rel="stylesheet" href="../assets/trust.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "プライバシーと学習データの取り扱い",
+    "url": "https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/privacy/",
+    "inLanguage": "ja",
+    "dateModified": "2026-12-13"
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ移動</a>
+  <header>
+    <div class="wrap header-inner">
+      <a class="brand" href="../">AWS Study Navigator</a>
+      <a href="../en/privacy/" lang="en">English</a>
+    </div>
+  </header>
+  <div class="hero">
+    <div class="wrap">
+      <h1>プライバシーと学習データ</h1>
+      <p>アカウント登録なしで学習できる設計です。学習記録の保存場所、外部送信、削除方法を説明します。</p>
+    </div>
+  </div>
+  <main id="main" class="wrap">
+    <section>
+      <h2>端末内に保存する情報</h2>
+      <p>学習を続けるため、次の情報をブラウザ内に保存します。サーバー上のアカウントには紐付きません。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>保存場所</th><th>主な情報</th><th>目的</th></tr></thead>
+          <tbody>
+            <tr><td>localStorage</td><td>表示名、XP、ストリーク、テーマ、言語、クイズ履歴、設定、AI プロバイダの API キー</td><td>学習状態の復元、表示設定、AI 機能</td></tr>
+            <tr><td>IndexedDB</td><td>問題セット、中断した生成処理、送信待ちの学習イベント</td><td>中断からの再開、オフライン学習</td></tr>
+            <tr><td>Service Worker キャッシュ</td><td>アプリの HTML、JavaScript、教材、アイコン</td><td>高速表示とオフライン利用</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>表示名は共有ボタンを使うまで外部へ送信されません。共有する場合も、投稿画面で内容を確認できます。</p>
+    </section>
+
+    <section>
+      <h2>AI プロバイダへの送信</h2>
+      <p>AI チューターや AI クイズを使うと、ブラウザから Google Gemini または OpenAI の API へ、質問、教材の文脈、生成に必要な情報を送信します。API キーも認証のため各プロバイダへ送信されます。</p>
+      <p>送信先は設定したプロバイダです。API キーは、サイト運営者が代理で預かる方式ではありません。各プロバイダの料金、データ利用、保存期間は、各社の規約とプライバシーポリシーを確認してください。</p>
+      <p>AI 機能を使わない場合、デイリーチャレンジや内蔵問題バンクを API キーなしで利用できます。</p>
+    </section>
+
+    <section>
+      <h2>Google Analytics</h2>
+      <p>本番サイトでは、利用状況を集計するため Google Analytics 4（測定 ID: <code>G-HGYPRYH7Q1</code>）を使います。ページ表示、流入元、端末・ブラウザに関する情報、学習開始や問題完了などのイベントが Google に送信される場合があります。</p>
+      <p>独自の計測イベントには、問題文、回答文、表示名、API キー、自由入力を含めません。資格 ID、学習モード、正誤、問題数、流入元の許可済みパラメータだけを送信します。</p>
+      <p>Google Analytics は Cookie などを使用する場合があります。詳細は <a href="https://policies.google.com/privacy" rel="noopener noreferrer">Google のプライバシーポリシー</a>を確認してください。ブラウザの Cookie 設定や <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener noreferrer">Google Analytics オプトアウト アドオン</a>も利用できます。</p>
+    </section>
+
+    <section>
+      <h2>フィードバックと学習イベント</h2>
+      <ul>
+        <li>フィードバック本文は、送信先として GitHub Issue またはサイトのフィードバック基盤を利用する場合があります。</li>
+        <li>GitHub Issue として投稿した内容は公開されます。個人情報、秘密情報、API キーを書かないでください。</li>
+        <li>添付画像は送信前に端末内で縮小し、位置情報などのメタデータを除去します。</li>
+        <li>学習イベント送信には、問題 ID、資格 ID、正誤などの識別子を使い、問題本文や回答本文を含めません。</li>
+        <li>Good / Bad 投票は原則として端末内に保存します。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>データの削除と問い合わせ</h2>
+      <p>ブラウザのサイトデータ削除、アプリの設定にあるローカルデータ削除、クイズ履歴のエクスポート機能を利用できます。ブラウザのデータを消すと、端末内の学習記録も消えます。</p>
+      <p>公開されたフィードバックの削除や、プライバシーに関する問い合わせは、GitHub Issue または <a href="https://github.com/Kenta-Matsuda/Kenta-Matsuda.github.io-aws-study/security/policy">SECURITY.md</a> の窓口を利用してください。</p>
+      <p class="muted">最終更新: 2026-12-13。仕組みが変わった場合は、このページと実装を同じ PR で更新します。</p>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p><a href="../">学習サイトへ戻る</a> · <a href="../trust/">運営方針</a></p>
+      <p>&copy; 2024 AWS Study Navigator</p>
+    </div>
+  </footer>
+</body>
+</html>
