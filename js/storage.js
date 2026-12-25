@@ -10,6 +10,8 @@ const OPENAI_KEY_STORAGE_KEY = 'openai_api_key';
 const AI_PROVIDER_STORAGE_KEY = 'ai_provider'; // 'gemini' | 'openai'
 const THEME_STORAGE_KEY = 'asn_theme'; // 'light' | 'dark' | 'system'
 const STUDY_REMINDER_STORAGE_KEY = 'asn_study_reminder'; // 'on' | 'off'
+const STUDY_REMINDER_DAY_STORAGE_KEY = 'asn_study_reminder_day'; // local day of the last OS notification
+const LAST_EXAM_STORAGE_KEY = 'asn_last_exam';
 const STREAK_CELEBRATION_STORAGE_KEY = 'asn_streak_celebrated_v1'; // last celebrated milestone (number)
 const EXAM_DATE_STORAGE_KEY = 'asn_exam_date_v1'; // map examId -> { date: 'YYYY-MM-DD', passed: bool, celebrated: bool }
 
@@ -266,9 +268,28 @@ export function loadStudyState() {
   }
 }
 
+/**
+ * Write to localStorage without throwing: when storage is full or blocked, a quiz
+ * must go on (the answer handler saves before it shows the next button). The page
+ * is told through an event, so the learner knows that the record is not kept.
+ * @returns {boolean} whether the value was saved
+ */
+function persist(key, value, { report = true } = {}) {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch (err) {
+    if (report) {
+      console.warn('[storage] could not save', key, err);
+      globalThis.dispatchEvent?.(new CustomEvent('asn:storage-error', { detail: { key } }));
+    }
+    return false;
+  }
+}
+
 export function saveStudyState(state) {
   const safe = state && typeof state === 'object' ? state : defaultStudyState();
-  localStorage.setItem(STUDY_STATE_STORAGE_KEY, JSON.stringify(safe));
+  persist(STUDY_STATE_STORAGE_KEY, JSON.stringify(safe));
 }
 
 export function getUserName() {
@@ -479,7 +500,7 @@ function loadMissionsProgress() {
 
 function saveMissionsProgress(progress) {
   const safe = progress && typeof progress === 'object' ? progress : {};
-  localStorage.setItem(MISSIONS_STORAGE_KEY, JSON.stringify(safe));
+  persist(MISSIONS_STORAGE_KEY, JSON.stringify(safe));
 }
 
 /**
@@ -557,8 +578,11 @@ function loadQuizHistory() {
 
 function saveQuizHistory(history) {
   // Keep only the most recent entries
-  const trimmed = Array.isArray(history) ? history.slice(0, MAX_QUIZ_HISTORY) : [];
-  localStorage.setItem(QUIZ_HISTORY_STORAGE_KEY, JSON.stringify(trimmed));
+  let trimmed = Array.isArray(history) ? history.slice(0, MAX_QUIZ_HISTORY) : [];
+  // When the browser's storage is full, give up the oldest answers rather than the new one.
+  while (!persist(QUIZ_HISTORY_STORAGE_KEY, JSON.stringify(trimmed), { report: trimmed.length <= 1 }) && trimmed.length > 1) {
+    trimmed = trimmed.slice(0, Math.ceil(trimmed.length / 2));
+  }
 }
 
 /**
@@ -744,6 +768,32 @@ export function setStudyReminderEnabled(enabled) {
   const on = Boolean(enabled);
   localStorage.setItem(STUDY_REMINDER_STORAGE_KEY, on ? 'on' : 'off');
   return on;
+}
+
+/**
+ * Claim today's OS notification of the study reminder: true for the first call of
+ * the day only. The dashboard is rendered many times a day; the learner should be
+ * notified once.
+ * @returns {boolean}
+ */
+export function claimStudyReminderToday() {
+  const today = getLocalDayString();
+  try {
+    if (localStorage.getItem(STUDY_REMINDER_DAY_STORAGE_KEY) === today) return false;
+    localStorage.setItem(STUDY_REMINDER_DAY_STORAGE_KEY, today);
+    return true;
+  } catch {
+    return false; // cannot tell whether it was already sent: stay quiet
+  }
+}
+
+/** The exam opened last, or '' (js/app.js opens it again when the URL names none). */
+export function getLastExamId() {
+  try { return localStorage.getItem(LAST_EXAM_STORAGE_KEY) || ''; } catch { return ''; }
+}
+
+export function setLastExamId(examId) {
+  try { localStorage.setItem(LAST_EXAM_STORAGE_KEY, String(examId || '')); } catch { /* a convenience only */ }
 }
 
 /**

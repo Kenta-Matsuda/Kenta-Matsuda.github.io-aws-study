@@ -403,6 +403,7 @@
     "stepsNotFound": "Study steps for this exam are not registered yet."
   },
   "storage": {
+    "saveFailed": "Your study record could not be saved: the browser's storage is full or blocked. You can go on with the questions.",
     "apiKeyEmpty": "Please enter an API key.",
     "apiKeySaved": "API key saved.",
     "apiKeyDeleted": "API key deleted.",
