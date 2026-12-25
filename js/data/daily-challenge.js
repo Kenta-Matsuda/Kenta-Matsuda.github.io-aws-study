@@ -14,6 +14,8 @@
  * すべての問題は ja / en 両方を完全収録しています（en の欠落なし）。
  */
 
+import { shuffleChoices } from '../utils.js';
+
 export const DAILY_CHALLENGE_QUESTIONS = [
   {
     question: 'AWSの「リージョン」と「アベイラビリティーゾーン(AZ)」の関係として正しいものはどれですか？',
@@ -522,14 +524,20 @@ function mulberry32(seed) {
  * en フィールドが欠落している場合は ja フィールドにフォールバックする。
  * @param {object} q
  * @param {'ja'|'en'} locale
+ * @param {() => number} rand 選択肢の並べ替えに使う乱数（バンク上の正解位置は A に偏っているため）
  * @returns {{ question: string, choices: string[], correctIndex: number, explanation: string }}
  */
-function localizeQuestion(q, locale) {
+function localizeQuestion(q, locale, rand) {
   const useEn = locale === 'en';
+  const { choices, correctIndex } = shuffleChoices(
+    (useEn && Array.isArray(q.choicesEn)) ? q.choicesEn : q.choices,
+    q.correctIndex,
+    rand,
+  );
   return {
     question: (useEn && q.questionEn) ? q.questionEn : q.question,
-    choices: (useEn && Array.isArray(q.choicesEn)) ? q.choicesEn.slice() : q.choices.slice(),
-    correctIndex: q.correctIndex,
+    choices,
+    correctIndex,
     explanation: (useEn && q.explanationEn) ? q.explanationEn : q.explanation,
   };
 }
@@ -564,5 +572,5 @@ export function getDailyChallengeQuestions(count = 5, date = new Date(), locale 
     indices[j] = tmp;
   }
 
-  return indices.slice(0, n).map((idx) => localizeQuestion(pool[idx], locale));
+  return indices.slice(0, n).map((idx) => localizeQuestion(pool[idx], locale, rand));
 }
