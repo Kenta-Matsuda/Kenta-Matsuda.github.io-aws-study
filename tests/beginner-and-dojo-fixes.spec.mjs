@@ -71,3 +71,21 @@ test.describe('a link that names the language (?lang=) [browser]', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
   });
 });
+
+test.describe('reviews waiting in the daily hub [browser]', () => {
+  test('the list that opens includes the exam the reviews belong to', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('asn_locale', 'en');
+      localStorage.setItem('asn_quiz_history_v1', JSON.stringify([{
+        examId: 'dea-c01', domainId: 1, isCorrect: false, question: 'DEA question', choices: ['A. a', 'B. b'], correctIndex: 0, userAnswer: 1,
+        sessionId: 's1', mode: 'quick5', answeredAt: '2026-12-01T00:00:00.000Z',
+      }]));
+      localStorage.setItem('asn_review_schedule_v1', JSON.stringify([
+        { id: 'r1', examId: 'dea-c01', questionKeys: ['DEA question'], scheduledFor: '2026-12-02T00:00:00.000Z', completed: false },
+      ]));
+    });
+    await page.goto('/#clf');
+    await page.locator('[data-dh-action="waiting-reviews"]').click();
+    await expect(page.locator('#quizHistoryList [data-session-id="s1"]')).toBeVisible();
+  });
+});

@@ -1326,6 +1326,8 @@ function onRootClick(event) {
       break;
     case 'waiting-reviews':
       document.getElementById('dashboardReviewBtn')?.click();
+      // The count covers every exam, so show every exam and not only the open one.
+      document.querySelector('#quizHistoryTabs [data-exam-tab=""]')?.click();
       break;
     case 'waiting-missions':
       goToMissions();
