@@ -68,7 +68,7 @@ permissions:
   ```
   - 保守対象のリンクは `steps[].resources[].items[]` の **`url`（日本語向け）と `urlEn`（英語向け）の両方**。`title`/`titleEn`・`note`/`noteEn`・`recommend`（おすすめフラグ）も併せて見直す。
 - 棚卸し対象の全試験ファイル（`js/data/` 配下）:
-  `aib-c01.js`, `aif-c01.js`, `aip-c01.js`, `ans-c01.js`, `clf-c02.js`, `dea-c01.js`, `dop-c02.js`, `dva-c02.js`, `mla-c01.js`, `saa-c03.js`, `sap-c02.js`, `scs-c03.js`, `soa-c03.js`（計 13 試験）。
+  `aib-c01.js`, `aif-c01.js`, `aip-c01.js`, `ans-c01.js`, `clf-c02.js`, `dea-c01.js`, `dop-c02.js`, `dva-c03.js`, `mla-c01.js`, `mla-c02.js`, `saa-c03.js`, `sap-c03.js`, `scs-c03.js`, `soa-c03.js`（13 認定・計 14 ファイル。MLA は MLA-C01 の最終受験日 2027-01-13 まで新旧 2 つを掲載。`exam-lifecycle.js` / `exam-successions.js` / `offline-exam-bank.js` / `cards/` / `migrations/` は試験データではない）。
   - 補助データ: `common-steps.js`（全試験に共通の `url`/`urlEn` 付きリソース定義）, `common-defaults.js`（共通の既定値定義で URL は持たない）, `daily-challenge.js`, `_placeholder.js`, `exam-lifecycle.js`（試験バージョンの改定・廃止スケジュールと AWS 公式の出典。日付連動のお知らせとして表示される）。共通定義を変更すると全試験に波及するため、影響範囲に注意する。棚卸しでリンクを走査する共通ファイルは `common-steps.js` と `exam-lifecycle.js`。
   - 試験の新バージョン・廃止が発表されたら `exam-lifecycle.js` にエントリを追加し、試験ガイドが公開されて旧版の受験期間が終わったら新バージョンのデータへ切り替える（手順: `docs/issues/exam-version-lifecycle.md`）。
 - i18n: `js/locales/` に `ja.json` / `en.json` / `urls.json`。i18n を触る場合は ja/en のキー集合を相互ミラーに保つ。
@@ -191,7 +191,7 @@ node scripts/list-aws-doc-pages.mjs <guide-url> --anchors
 
 # どのタスクステートメントがリソース不足かを機械的に順位付け（着手前に必ず実行）
 node scripts/analyze-resource-coverage.mjs
-node scripts/analyze-resource-coverage.mjs --only sap-c02 --min 3 --top 40
+node scripts/analyze-resource-coverage.mjs --only sap-c03 --min 3 --top 40
 node scripts/analyze-resource-coverage.mjs --md test-results/coverage.md
 ```
 

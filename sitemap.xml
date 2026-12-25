@@ -1,50 +1,90 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <!-- Main Application Page -->
   <url>
     <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/</loc>
-    <lastmod>2026-09-05</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/" />
   </url>
-
-  <!-- Share Pages (Social Cards) -->
   <url>
     <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/rookie.html</loc>
-    <lastmod>2026-08-08</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/beginner.html</loc>
-    <lastmod>2026-08-08</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/architect.html</loc>
-    <lastmod>2026-08-08</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/solution_architect.html</loc>
-    <lastmod>2026-08-08</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/senior_architect.html</loc>
-    <lastmod>2026-08-08</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/specialist.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/master.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/king.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/sage.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/" />
+  </url>
+  <url>
     <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/trust/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/trust/" />
@@ -53,7 +93,7 @@
   </url>
   <url>
     <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/trust/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/trust/" />
@@ -62,7 +102,7 @@
   </url>
   <url>
     <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/privacy/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
     <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/privacy/" />
@@ -71,11 +111,263 @@
   </url>
   <url>
     <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/privacy/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
     <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/privacy/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/privacy/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/privacy/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/clf-c02/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/clf-c02/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/clf-c02/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/clf-c02/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/clf-c02/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/clf-c02/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/clf-c02/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/clf-c02/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/aif-c01/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/aif-c01/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/aif-c01/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/aif-c01/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/aif-c01/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/aif-c01/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/aif-c01/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/aif-c01/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/saa-c03/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/saa-c03/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/saa-c03/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/saa-c03/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/saa-c03/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/saa-c03/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/saa-c03/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/saa-c03/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/sap-c03/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/sap-c03/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/sap-c03/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/sap-c03/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/sap-c03/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/sap-c03/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/sap-c03/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/sap-c03/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/ans-c01/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/ans-c01/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/ans-c01/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/ans-c01/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/ans-c01/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/ans-c01/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/ans-c01/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/ans-c01/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/dva-c03/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/dva-c03/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/dva-c03/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/dva-c03/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/dva-c03/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/dva-c03/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/dva-c03/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/dva-c03/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/mla-c01/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/mla-c01/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/mla-c01/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/mla-c01/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/mla-c01/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/mla-c01/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/mla-c01/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/mla-c01/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/mla-c02/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/mla-c02/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/mla-c02/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/mla-c02/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/mla-c02/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/mla-c02/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/mla-c02/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/mla-c02/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/dea-c01/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/dea-c01/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/dea-c01/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/dea-c01/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/dea-c01/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/dea-c01/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/dea-c01/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/dea-c01/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/soa-c03/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/soa-c03/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/soa-c03/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/soa-c03/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/soa-c03/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/soa-c03/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/soa-c03/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/soa-c03/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/dop-c02/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/dop-c02/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/dop-c02/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/dop-c02/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/dop-c02/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/dop-c02/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/dop-c02/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/dop-c02/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/aip-c01/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/aip-c01/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/aip-c01/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/aip-c01/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/aip-c01/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/aip-c01/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/aip-c01/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/aip-c01/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/scs-c03/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/scs-c03/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/scs-c03/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/scs-c03/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/scs-c03/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/scs-c03/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/scs-c03/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/scs-c03/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/aib-c01/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/aib-c01/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/aib-c01/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/aib-c01/" />
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/aib-c01/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/aib-c01/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/exams/aib-c01/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/exams/aib-c01/" />
   </url>
 </urlset>

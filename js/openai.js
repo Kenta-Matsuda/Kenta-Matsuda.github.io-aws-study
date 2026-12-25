@@ -1,7 +1,7 @@
 import { getOpenAiApiKey } from './storage.js';
 import { OPENAI_MODEL_CANDIDATES } from './config.js';
 import { t } from './i18n.js';
-import { classifyAiFailure, aiFailureMessageKey, isOnline } from './aiErrors.js';
+import { classifyAiFailure, aiFailureMessageKey, isOnline, AiCallError, classifyHttpFailure, toAiCallError, createPersistenceTracker } from './aiErrors.js';
 
 const DEFAULT_MODEL_CANDIDATES = ['gpt-5-mini', 'gpt-5'];
 
@@ -201,6 +201,154 @@ export async function callOpenAiStream({ userPrompt, systemPrompt, onRequireApiK
   }
 
   return describeFailure(lastError);
+}
+
+// ─── Single-attempt call for the exam pipeline ──────────────
+// Counterpart of callGeminiOnce (js/gemini.js): one attempt per model, typed
+// AiCallError on failure; retries belong to the scheduler (js/aiScheduler.js).
+
+/** As in js/gemini.js: a model that keeps answering 5xx this long is rested and the next candidate is used. */
+const SERVER_ERROR_PATIENCE_MS = 10 * 1000;
+const SERVER_ERROR_COOLDOWN_MS = 2 * 60 * 1000;
+
+const onceState = {
+  /** The API key the entries below were learned with; another key starts from scratch. */
+  apiKey: null,
+  /** model → timestamp until which it is skipped (Infinity: 404 for this key). */
+  unavailableUntil: new Map(),
+  /** Models that rejected a custom `temperature`. */
+  noTemperature: new Set(),
+  /** Models that rejected `response_format`. */
+  noJsonMode: new Set(),
+  serverErrors: createPersistenceTracker({ patienceMs: SERVER_ERROR_PATIENCE_MS }),
+};
+
+/** Forget what earlier calls learned about the models (done automatically when the API key changes). */
+export function resetOpenAiOnceState() {
+  onceState.apiKey = null;
+  onceState.unavailableUntil.clear();
+  onceState.noTemperature.clear();
+  onceState.noJsonMode.clear();
+  onceState.serverErrors.clear();
+}
+
+/**
+ * One Chat Completions request, no retries.
+ *
+ * `json: true` asks for JSON mode (`response_format: json_object`; the prompts
+ * of the pipeline all mention JSON, which that mode requires). Optional
+ * parameters a model rejects with a 400 — JSON mode, or a custom temperature on
+ * reasoning models — are dropped and the request is sent again; the model is
+ * remembered once the plainer request went through.
+ *
+ * @param {{ userPrompt: string, systemPrompt?: string, json?: boolean, signal?: AbortSignal|null, now?: () => number }} opts
+ * @returns {Promise<{ text: string, model: string }>}
+ * @throws {AiCallError}
+ */
+export async function callOpenAiOnce({ userPrompt, systemPrompt, json = false, signal = null, now = Date.now }) {
+  const apiKey = getOpenAiApiKey();
+  if (!apiKey) throw new AiCallError(t('errors.apiKeyMissing'), { kind: 'auth' });
+  if (onceState.apiKey !== apiKey) {
+    resetOpenAiOnceState();
+    onceState.apiKey = apiKey;
+  }
+
+  const all = getModelCandidates();
+  let models = all.filter((m) => (onceState.unavailableUntil.get(m) || 0) <= now());
+  if (!models.length) {
+    onceState.unavailableUntil.clear();
+    models = all;
+  }
+
+  const messages = [
+    ...(systemPrompt ? [{ role: 'system', content: systemPrompt }] : []),
+    { role: 'user', content: String(userPrompt ?? '') },
+  ];
+  let lastError = null;
+
+  for (const model of models) {
+    let useTemperature = !onceState.noTemperature.has(model);
+    let useJson = Boolean(json) && !onceState.noJsonMode.has(model);
+    const dropped = { temperature: false, json: false };
+    // At most three requests per model: as asked, then with each optional parameter dropped.
+    for (let pass = 0; pass < 3; pass += 1) {
+      let response;
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        response = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+          body: JSON.stringify({
+            model,
+            messages,
+            ...(useTemperature ? { temperature: 0.7 } : {}),
+            ...(useJson ? { response_format: { type: 'json_object' } } : {}),
+          }),
+          ...(signal ? { signal } : {}),
+        });
+      } catch (e) {
+        throw toAiCallError(e, { signal });
+      }
+
+      if (response.ok) {
+        onceState.serverErrors.ok(model);
+        if (dropped.temperature) onceState.noTemperature.add(model);
+        if (dropped.json) onceState.noJsonMode.add(model);
+        let data = null;
+        try {
+          // eslint-disable-next-line no-await-in-loop
+          data = await response.json();
+        } catch (e) {
+          if (signal?.aborted) throw toAiCallError(e, { signal });
+          throw new AiCallError('response body is not JSON', { kind: 'server', status: response.status, cause: e });
+        }
+        const text = data?.choices?.[0]?.message?.content;
+        if (typeof text !== 'string' || !text.trim()) {
+          throw new AiCallError(`empty response (finish_reason: ${data?.choices?.[0]?.finish_reason || 'unknown'})`, { kind: 'empty', status: response.status });
+        }
+        return { text, model };
+      }
+
+      let body = null;
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        body = await response.json();
+      } catch { body = null; }
+      const info = classifyHttpFailure({ status: response.status, body, headers: response.headers });
+      const error = new AiCallError(info.message, { kind: info.kind, status: response.status, retryAfterMs: info.retryAfterMs });
+
+      if (info.kind === 'bad-request' && (useTemperature || useJson)) {
+        const said = info.message.toLowerCase();
+        if (useTemperature && said.includes('temperature')) {
+          useTemperature = false;
+          dropped.temperature = true;
+        } else if (useJson && /response_format|json/.test(said)) {
+          useJson = false;
+          dropped.json = true;
+        } else {
+          // The message names neither: send the plainest request once.
+          if (useTemperature) dropped.temperature = true;
+          if (useJson) dropped.json = true;
+          useTemperature = false;
+          useJson = false;
+        }
+        continue;
+      }
+      if (info.kind === 'not-found') {
+        onceState.unavailableUntil.set(model, Infinity);
+        lastError = error;
+        break; // next model
+      }
+      if (info.kind === 'server' && onceState.serverErrors.failing(model, now())) {
+        onceState.unavailableUntil.set(model, now() + SERVER_ERROR_COOLDOWN_MS);
+        lastError = error;
+        break; // the next model may be up
+      }
+      throw error;
+    }
+  }
+
+  throw lastError || new AiCallError('no OpenAI model is available', { kind: 'not-found' });
 }
 
 async function consumeOpenAiSse({ response, onTextDelta }) {

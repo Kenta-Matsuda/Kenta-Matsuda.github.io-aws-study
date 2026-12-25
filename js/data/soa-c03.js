@@ -27,8 +27,8 @@ export const SOA_C03 = {
             {
               title: 'AWS Certified CloudOps Engineer - Associate 公式ページ',
               titleEn: 'AWS Certified CloudOps Engineer - Associate Official Page',
-              url: 'https://aws.amazon.com/jp/certification/certified-sysops-admin-associate/',
-              urlEn: 'https://aws.amazon.com/certification/certified-sysops-admin-associate/',
+              url: 'https://aws.amazon.com/jp/certification/certified-cloudops-engineer-associate/',
+              urlEn: 'https://aws.amazon.com/certification/certified-cloudops-engineer-associate/',
               note: '試験概要・合格条件・出題範囲などの公式情報',
               noteEn: 'Official information on exam overview, passing criteria, and scope',
               recommend: true,

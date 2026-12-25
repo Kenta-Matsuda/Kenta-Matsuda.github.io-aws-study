@@ -1361,7 +1361,7 @@ export const FOUNDATIONAL_QUESTIONS = [
 ];
 
 /**
- * Associate レベル（SAA-C03 / DVA-C02 / SOA-C03 / MLA-C01 / DEA-C01 / AIP-C01 など）の問題プール。
+ * Associate レベル（SAA-C03 / DVA-C03 / SOA-C03 / MLA-C01 / MLA-C02 / DEA-C01 など）の問題プール。
  * シナリオベースの設計・運用・トラブルシューティング問題を含む。
  */
 export const ASSOCIATE_QUESTIONS = [
