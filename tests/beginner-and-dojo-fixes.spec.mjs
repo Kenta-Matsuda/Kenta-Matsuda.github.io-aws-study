@@ -58,3 +58,16 @@ test.describe("quizzes on the beginner's guide [browser]", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe('a link that names the language (?lang=) [browser]', () => {
+  test('a language picked in the app is kept after a reload', async ({ page }) => {
+    await page.goto('/?lang=en#saa');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await page.click('#settingsBtn');
+    await page.click('#langSwitch button[data-lang="ja"]');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+    await expect(page).toHaveURL(/\/#saa$/);
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+  });
+});

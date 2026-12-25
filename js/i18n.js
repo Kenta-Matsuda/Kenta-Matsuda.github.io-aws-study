@@ -77,12 +77,26 @@ export function getLocale() {
 }
 
 /**
+ * Remove ?lang=<code> from the address once the learner picks a language in the
+ * app: initI18n reads it on every load, so it would undo the choice on reload.
+ */
+function dropRequestedLocaleFromUrl() {
+  const { location, history } = globalThis;
+  if (!location?.href || !history?.replaceState) return;
+  const url = new URL(location.href);
+  if (!url.searchParams.has('lang')) return;
+  url.searchParams.delete('lang');
+  history.replaceState(history.state, '', url);
+}
+
+/**
  * Set the locale and persist to localStorage.
  * @param {string} locale - must be one of the supported locales
  */
 export function setLocale(locale) {
   if (!supportedLocales.includes(locale)) return;
   currentLocale = locale;
+  dropRequestedLocaleFromUrl();
   localStorage.setItem(LOCALE_STORAGE_KEY, locale);
   applyLocaleToDocument();
   translateStaticElements();
