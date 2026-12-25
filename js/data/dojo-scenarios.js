@@ -1180,13 +1180,15 @@ const STATIC_GLOBAL = {
       rules: [
         {
           slot: 'update',
-          when: { not: SG_CF },
+          when: { all: [{ not: SG_CF }, { slot: 'origin', option: 'public' }] },
           verdict: 'good',
           why: L(
             'エッジにキャッシュを持たない構成なので、バケットのファイルを更新すれば、次のリクエストから新しい内容が返ります。',
             'Nothing is cached at the edge in this design, so once the file in the bucket changes, the next request gets the new content.',
           ),
         },
+        // Nobody can open the site in these designs (the bucket rules say so): no verdict on the update.
+        { slot: 'update', when: { not: SG_CF } },
         { slot: 'update', when: { slot: 'origin', option: 'private-only' } },
         {
           slot: 'update',
@@ -1401,7 +1403,7 @@ const ASYNC_ORDERS = {
           id: 'retry-forever',
           name: L('処理後に削除し、失敗したら何度でも再試行する', 'Delete after processing; retry failures without limit'),
           short: L('無制限に\n再試行', 'Retry\nforever'),
-          desc: L('処理が成功してからメッセージを削除します。失敗したメッセージは、成功するまで何度でも受信し直します。', 'A message is deleted only after it is processed. A failed message is received again and again until it succeeds.'),
+          desc: L('処理が成功してからメッセージを削除します。失敗したメッセージは、成功するか保持期間（最長 14 日）が過ぎるまで、何度でも受信し直します。', 'A message is deleted only after it is processed. A failed message is received again and again until it succeeds or its retention period (14 days at most) ends.'),
           glyph: 'config',
           attrs: { deleteAfterProcess: true, redrive: false, cost: 0, ops: 0 },
           units: { h: 'active' },
@@ -1554,8 +1556,8 @@ const ASYNC_ORDERS = {
           impact: { pass: { orders: 0.5 }, units: { t: 'overload', b: 'overload' }, badge: L('スケールアウト中', 'Scaling out') },
           settled: { units: { t: 'scaled', b: 'scaled' } },
           why: L(
-            'Auto Scaling がワーカーを追加しましたが、追加が終わるまでの間に届いた注文は、預かっておく場所がないため失われました。',
-            'Auto Scaling added workers, but the orders that arrived before they were ready had nowhere to wait and were lost.',
+            'Auto Scaling がワーカーを追加しましたが、追加が終わるまでの間に届いて処理しきれなかった注文は、預かっておくキューがないため失われました。',
+            'Auto Scaling added workers, but orders beyond what the fleet could take before they were ready had no queue to wait in and were lost.',
           ),
         },
         {
@@ -1596,6 +1598,18 @@ const ASYNC_ORDERS = {
           why: L(
             'Auto Scaling グループが、異常終了したインスタンスを検知して、新しいインスタンスに置き換えました。',
             'The Auto Scaling group detected the failed instance and replaced it with a new one.',
+          ),
+        },
+        {
+          slot: 'workers',
+          when: { all: [{ option: 'asg' }, { slot: 'link', option: 'sns' }] },
+          blame: 'link',
+          verdict: 'bad',
+          impact: { pass: { orders: 0.5 }, units: { t: 'down' } },
+          settled: { units: { t: 'scaled' }, badge: { t: L('自動で置き換え', 'Replaced automatically') } },
+          why: L(
+            'Auto Scaling グループがインスタンスを置き換えましたが、置き換えが終わるまでの間、止まったワーカーへの配信は失敗しました。SNS は配信ポリシーに従って再試行しますが、再試行を使い切ったメッセージは破棄されます（サブスクリプションにデッドレターキューを設定していない場合）。',
+            'The Auto Scaling group replaced the instance, but until that was done, deliveries to the dead worker failed. SNS retries according to the delivery policy and then discards the message once the retries are used up (unless the subscription has a dead-letter queue).',
           ),
         },
         {
@@ -1719,8 +1733,8 @@ const ASYNC_ORDERS = {
           sink: { bad: 'buffer' },
           latency: { orders: 1 },
           why: L(
-            '失敗したメッセージは、可視性タイムアウトのたびにキューへ戻り、何度も受信されては失敗を繰り返しました。ワーカーの処理能力が無駄に使われ続け、問題のメッセージだけを取り出して調べることもできません。',
-            'The failing message returned to the queue after every visibility timeout and was received and failed again and again. Worker capacity keeps being wasted, and the bad message is never set aside for examination.',
+            '失敗したメッセージは、可視性タイムアウトのたびにキューへ戻り、何度も受信されては失敗を繰り返しました。メッセージの保持期間（最長 14 日）が過ぎて削除されるまで、ワーカーの処理能力が無駄に使われ、問題のメッセージだけを取り出して調べることもできません。',
+            'The failing message returned to the queue after every visibility timeout and was received and failed again and again. Until its retention period (14 days at most) ends and it is deleted, it keeps wasting worker capacity, and it is never set aside for examination.',
           ),
         },
         {
@@ -1742,8 +1756,8 @@ const ASYNC_ORDERS = {
           pass: { bad: 0 },
           stop: { bad: 'fail' },
           why: L(
-            'ワーカーがエラーを返すと、SNS は配信を再試行しますが、再試行を使い切るとそのメッセージを破棄します。サブスクリプションにデッドレターキューを設定しない限り、失敗したメッセージは残りません。',
-            'When the worker returns an error, SNS retries the delivery and then discards the message once the retries are used up. Unless the subscription has a dead-letter queue, the failed message is gone.',
+            'ワーカーが 5xx か 429 のエラーを返すと、SNS は配信ポリシーに従って再試行します。それ以外の応答は恒久的な失敗とみなされ、再試行されません。どちらの場合も、サブスクリプションにデッドレターキューを設定しない限り、配信できなかったメッセージは破棄されます。',
+            'When the worker returns a 5xx or 429 error, SNS retries the delivery according to the delivery policy. Any other error counts as a permanent failure and is not retried. Either way, unless the subscription has a dead-letter queue, a message that could not be delivered is discarded.',
           ),
         },
         {

@@ -436,7 +436,7 @@ function describeEmptyResponse(data) {
  */
 export async function callGeminiOnce({ userPrompt, systemPrompt, json = false, signal = null, now = Date.now }) {
   const apiKey = getApiKey();
-  if (!apiKey) throw new AiCallError('API キーが設定されていません。', { kind: 'auth' });
+  if (!apiKey) throw new AiCallError(t('errors.apiKeyMissing'), { kind: 'auth' });
   // What was learned about the models (not available, out of quota) belongs to the key.
   if (onceState.apiKey !== apiKey) {
     resetGeminiOnceState();

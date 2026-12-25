@@ -733,9 +733,9 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'ペイロードが 1 MB 近い非同期呼び出しの失敗記録を残したい。送信先に何を選ぶか',
           chosen: 'SQS または S3 の送信先を使う',
-          why: 'SNS はメッセージ上限 256 KB で、元のペイロードにメタデータを加えた呼び出しレコードが上限を超えて配信に失敗しうる',
+          why: 'SNS トピックのメッセージ上限は既定で 256 KiB（MaximumMessageSize を変更すると最大 1 MiB）で、元のペイロードにメタデータを加えた呼び出しレコードが上限を超えて配信に失敗しうる',
           rejected: [
-            { option: 'SNS トピックを送信先にする', why: '256 KB の上限を超えて配信失敗になりうる' },
+            { option: 'SNS トピックを送信先にする', why: '既定の 256 KiB の上限を超えて配信失敗になりうる。上限を 1 MiB に上げても、メタデータを加えた呼び出しレコードは超えうる' },
           ],
           services: ['AWS Lambda Destinations', 'Amazon SQS', 'Amazon S3', 'Amazon SNS'],
           tasks: ['1.2'],

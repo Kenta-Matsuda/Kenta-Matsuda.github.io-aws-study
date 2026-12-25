@@ -295,6 +295,11 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     }
   }
 
+  /** The open exam, or null on a page that is not an exam (the beginner's guide). */
+  function currentExam() {
+    return isRealExamId(state.examId) ? getExamById(state.examId) : null;
+  }
+
   // Session id of the Daily Challenge session that first claimed today's XP
   // award. Only that session keeps awarding base XP for its questions; later
   // replays on the same local day award nothing (see DAILY_CHALLENGE_XP_DAY_KEY).
@@ -2027,7 +2032,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     if (!btn || btn.disabled) return;
     const answerIndex = parseInt(btn.dataset.choiceIndex, 10);
     if (Number.isNaN(answerIndex)) return;
-    handleQuizAnswer({ els, answerIndex, exam: getExamById(state.examId), state });
+    handleQuizAnswer({ els, answerIndex, exam: currentExam(), state });
   });
 
   function handleQuizAnswer({ els, answerIndex, exam, state: appState }) {
@@ -2363,7 +2368,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     closeModal,
     onXp: (result) => {
       if (result?.unlocked?.length) showMilestoneToast({ els, unlocked: result.unlocked });
-      renderXpDashboard({ els, exam: getExamById(state.examId), state });
+      renderXpDashboard({ els, exam: currentExam(), state });
     },
     celebrate: () => launchConfetti(els.confettiCanvas),
   });
@@ -2378,11 +2383,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       && !els.quizArea?.classList.contains('hidden')
       && Boolean(els.quizSummary?.classList.contains('hidden')),
     onXpAwarded: () => {
-      try {
-        renderXpDashboard({ els, exam: getExamById(state.examId), state });
-      } catch {
-        // the dashboard is refreshed on the next render anyway
-      }
+      renderXpDashboard({ els, exam: currentExam(), state });
     },
     showMilestone: (unlocked) => showMilestoneToast({ els, unlocked }),
   });
@@ -2684,7 +2685,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     closeModal,
     onXp: (result) => {
       if (result?.unlocked?.length) showMilestoneToast({ els, unlocked: result.unlocked });
-      renderXpDashboard({ els, exam: getExamById(state.examId), state });
+      renderXpDashboard({ els, exam: currentExam(), state });
     },
     onMission: (missionRes) => handleMissionCompletions({ els, missionRes }),
   });
@@ -3615,7 +3616,7 @@ function computeNextAction({ exam, analytics, streakInfo }) {
 }
 
 function renderLearningStatus({ els, exam, state }) {
-  if (!els.learningStatusPanel) return;
+  if (!els.learningStatusPanel || !exam) return;
 
   const analytics = getQuizAnalytics(exam.id);
   const streakInfo = getStreakInfo();
@@ -3766,6 +3767,12 @@ function showMissionToast({ els, mission, xpAwarded }) {
 
 function renderXpDashboard({ els, exam, state }) {
   if (!els.xpDashboard) return;
+  // The beginner's guide has no dashboard of its own, but quizzes, lessons and the dojo
+  // can be started there: the daily hub at the top still has to follow.
+  if (!exam) {
+    refreshDailyHub();
+    return;
+  }
 
   const name = getUserName();
   const summary = getXpSummary();

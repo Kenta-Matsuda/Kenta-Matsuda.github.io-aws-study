@@ -836,6 +836,7 @@
     "aborted": "The request was cancelled. Please try again.",
     "streamingUnsupported": "Streaming is not supported in this environment.",
     "chartLoadFailed": "Could not load chart library (Chart.js).",
+    "apiKeyMissing": "No API key is set.",
     "examDataNotFound": "Data for this exam is not registered yet.",
     "domainTaskNotFound": "No tasks found for this domain.",
     "stepsNotFound": "Study steps for this exam are not registered yet."

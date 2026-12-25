@@ -836,6 +836,7 @@
     "aborted": "リクエストが中断されました。もう一度お試しください。",
     "streamingUnsupported": "ストリーミングに対応していない環境です。",
     "chartLoadFailed": "チャートライブラリを読み込めませんでした（Chart.js）。",
+    "apiKeyMissing": "API キーが設定されていません。",
     "examDataNotFound": "この試験のデータは未登録です。",
     "domainTaskNotFound": "このドメインのタスクが見つかりませんでした。",
     "stepsNotFound": "この試験の学習ステップはまだ登録されていません。"
