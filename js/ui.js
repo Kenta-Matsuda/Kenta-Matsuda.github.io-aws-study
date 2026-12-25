@@ -77,7 +77,7 @@ import {
 } from './quiz.js';
 import { initChat, resetChat } from './chat.js';
 import { getDailyChallengeQuestions } from './data/daily-challenge.js';
-import { getOfflineExamQuestions, getOfflineExamPoolSize } from './data/offline-exam-bank.js';
+import { getOfflineExamPlan, getOfflineExamQuestions } from './data/offline-exam-bank.js';
 import { t, getLocale, setLocale, onLocaleChange, translateStaticElements, getLocalizedUrl } from './i18n.js';
 import { getRegisteredLocaleCodes, getLocaleLabel } from './localeRegistry.js';
 import { recordLearningEvent } from './learningEvents.js';
@@ -874,13 +874,14 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   els.offlineExamBtn?.addEventListener('click', () => {
     // 実在の試験IDにフォールバック（'__beginner__' などの擬似モード対策）。
     const offlineExamId = isRealExamId(state.examId) ? state.examId : 'clf-c02';
-    const poolSize = getOfflineExamPoolSize(offlineExamId);
+    const plan = getOfflineExamPlan(offlineExamId);
     // mock セッションを作り、本番形式（時間制限・65問枠）の枠組みを適用する。
     quizSession = createTrackedQuizSession({ examId: offlineExamId, mode: 'mock' });
     quizSession.sessionId = 'qs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-    // 静的プールのサイズで出題数をクランプ（多くの試験で65、プールが小さい試験は最大数）。
-    const targetCount = Math.min(quizSession.questionCount || 65, poolSize);
-    const questions = getOfflineExamQuestions(offlineExamId, targetCount, { locale: getLocale() });
+    // 出題数と制限時間は、内蔵バンクの実際の問題数に合わせる（足りない試験では短い模試になる）。
+    // シードはセッションごとに変え、受けるたびに問題と選択肢の並びが変わるようにする。
+    quizSession.timeLimitSec = plan.timeLimitMin * 60;
+    const questions = getOfflineExamQuestions(offlineExamId, plan.questionCount, { locale: getLocale(), seed: quizSession.sessionId });
     if (!questions.length) return;
 
     quizSession.questionCount = questions.length;
@@ -897,9 +898,10 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     attachExamSet(quizSession, { source: 'offline', title: getLocale() === 'ja' ? '本番形式（APIキー不要）' : 'Practice Exam (no API key)', questions: quizSession.questions });
 
     const exam = getExamById(offlineExamId);
+    const offlineLabel = t(plan.isFullLength ? 'dashboard.quizCarousel.offlineExamBtn' : 'dashboard.quizCarousel.offlineExamBtnMini');
     const offlineTitle = getLocale() === 'ja'
-      ? `本番形式（APIキー不要）: ${exam?.code || offlineExamId}（${questions.length}問）`
-      : `Practice Exam (no API key): ${exam?.code || offlineExamId} (${questions.length} questions)`;
+      ? `${offlineLabel}: ${exam?.code || offlineExamId}（${questions.length}問）`
+      : `${offlineLabel}: ${exam?.code || offlineExamId} (${questions.length} questions)`;
 
     lastAiRequest = {
       type: 'quiz',
@@ -2785,6 +2787,8 @@ function getElements() {
     dashboardReviewBtn: document.getElementById('dashboardReviewBtn'),
     dailyChallengeBtn: document.getElementById('dailyChallengeBtn'),
     offlineExamBtn: document.getElementById('offlineExamBtn'),
+    offlineExamLabel: document.getElementById('offlineExamLabel'),
+    offlineExamHint: document.getElementById('offlineExamHint'),
 
     // Quiz history review modal
     quizHistoryModal: document.getElementById('quizHistoryModal'),
@@ -3438,7 +3442,23 @@ function showMissionToast({ els, mission, xpAwarded }) {
   }, 4000);
 }
 
+/** 内蔵バンクの模擬試験ボタンに、選択中の試験で実際に出る問題数と時間を表示する。 */
+function renderOfflineExamEntry({ els, exam }) {
+  if (!exam?.id) return;
+  const plan = getOfflineExamPlan(exam.id);
+  if (els.offlineExamLabel) {
+    els.offlineExamLabel.textContent = t(plan.isFullLength ? 'dashboard.quizCarousel.offlineExamBtn' : 'dashboard.quizCarousel.offlineExamBtnMini');
+  }
+  if (els.offlineExamHint) {
+    els.offlineExamHint.textContent = t(
+      plan.isFullLength ? 'dashboard.quizCarousel.offlineExamHintFull' : 'dashboard.quizCarousel.offlineExamHintMini',
+      { count: plan.questionCount, minutes: plan.timeLimitMin },
+    );
+  }
+}
+
 function renderXpDashboard({ els, exam, state }) {
+  renderOfflineExamEntry({ els, exam });
   if (!els.xpDashboard) return;
 
   const name = getUserName();

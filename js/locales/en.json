@@ -71,7 +71,10 @@
       "dailyChallengeHint": "Solve questions without an API key · 5 a day, no setup",
       "offlineExamBtn": "Practice Exam (no API key)",
       "offlineExamBadge": "No API key",
-      "offlineExamHint": "Full-length, production-format exam (up to 65 timed questions) from a built-in question bank · no API key"
+      "offlineExamHint": "Full-length, production-format exam (up to 65 timed questions) from a built-in question bank · no API key",
+      "offlineExamBtnMini": "Mini Exam (no API key)",
+      "offlineExamHintFull": "{{count}} questions in {{minutes}} minutes from a built-in bank shared by exams at this level",
+      "offlineExamHintMini": "The built-in bank has only {{count}} questions at this level so far ({{minutes}} minutes). For a full-length exam, use \"Start Challenge\" (API key required)"
     },
     "xpCarousel": {
       "totalXp": "Total XP",

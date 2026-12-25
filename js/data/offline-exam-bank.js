@@ -29,7 +29,8 @@
  * - プールは後から追加拡張できます。
  */
 
-import { getExamLevel } from '../quiz.js';
+import { EXAM_MOCK_CONFIG, getExamLevel } from '../quiz.js';
+import { shuffleChoices } from '../utils.js';
 
 const D = 'https://docs.aws.amazon.com';
 
@@ -2987,18 +2988,25 @@ function mulberry32(seed) {
  * プールの問題を指定 locale のレンダラー形状へ正規化する。
  * en フィールドが欠落している場合は ja フィールドにフォールバックする。
  * 出典 URL は解説末尾に追記して、buildMockQuizSystemPrompt の出典可視化と整合させる。
+ * 選択肢は rand で並べ替える（バンク上の正解位置は A に偏っているため）。
  * @param {object} q
  * @param {'ja'|'en'} locale
+ * @param {() => number} rand
  * @returns {{ question: string, choices: string[], correctIndex: number, explanation: string }}
  */
-function localizeQuestion(q, locale) {
+function localizeQuestion(q, locale, rand) {
   const useEn = locale === 'en';
   const baseExplanation = (useEn && q.explanationEn) ? q.explanationEn : q.explanation;
   const ref = q.reference ? `\n\n${useEn ? 'Reference' : '出典'}: ${q.reference}` : '';
+  const { choices, correctIndex } = shuffleChoices(
+    (useEn && Array.isArray(q.choicesEn)) ? q.choicesEn : q.choices,
+    q.correctIndex,
+    rand,
+  );
   return {
     question: (useEn && q.questionEn) ? q.questionEn : q.question,
-    choices: (useEn && Array.isArray(q.choicesEn)) ? q.choicesEn.slice() : q.choices.slice(),
-    correctIndex: q.correctIndex,
+    choices,
+    correctIndex,
     explanation: `${baseExplanation}${ref}`,
   };
 }
@@ -3033,7 +3041,7 @@ export function getOfflineExamQuestions(examId, count = 65, opts = {}) {
   if (n === 0) return [];
 
   // シードは、明示指定があればそれを、なければ examId + level を用いて決定的にする。
-  // 同一 examId では毎回同じ順序になり、リロードや再挑戦でも安定した本番形式セットを得られる。
+  // UI は受験のたびに違うシードを渡す（同じ並びを覚えてしまわないように）。
   const seedSource = opts.seed != null ? String(opts.seed) : `${examId || ''}::${level}`;
   const rand = mulberry32(stringToSeed(seedSource));
 
@@ -3046,7 +3054,7 @@ export function getOfflineExamQuestions(examId, count = 65, opts = {}) {
     indices[j] = tmp;
   }
 
-  return indices.slice(0, n).map((idx) => localizeQuestion(pool[idx], locale));
+  return indices.slice(0, n).map((idx) => localizeQuestion(pool[idx], locale, rand));
 }
 
 /**
@@ -3057,4 +3065,23 @@ export function getOfflineExamQuestions(examId, count = 65, opts = {}) {
  */
 export function getOfflineExamPoolSize(examId) {
   return getPoolForLevel(getExamLevel(examId)).length;
+}
+
+/**
+ * オフライン模擬試験の実際の規模を返す。
+ *
+ * プールが本番の問題数に足りない試験（Professional / Specialty / Business）では、本番の制限時間を
+ * そのまま使うと 6 問に 180 分のようになる。1 問あたりの時間が本番と同じになるよう、分単位に切り上げて縮める。
+ *
+ * @param {string} examId
+ * @returns {{ questionCount: number, timeLimitMin: number, isFullLength: boolean }}
+ */
+export function getOfflineExamPlan(examId) {
+  const official = EXAM_MOCK_CONFIG[examId] || { questionCount: 65, timeLimitMin: 130 };
+  const questionCount = Math.min(official.questionCount, getOfflineExamPoolSize(examId));
+  return {
+    questionCount,
+    timeLimitMin: Math.ceil((official.timeLimitMin * questionCount) / official.questionCount),
+    isFullLength: questionCount === official.questionCount,
+  };
 }
