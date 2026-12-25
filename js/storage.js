@@ -18,6 +18,12 @@ const MISSIONS_STORAGE_KEY = 'asn_missions_v1'; // local daily/weekly/monthly mi
 
 export function resetAppStorage() {
   // Avoid localStorage.clear() to not wipe unrelated data.
+  localStorage.removeItem(QUIZ_HISTORY_STORAGE_KEY);
+  localStorage.removeItem(REVIEW_SCHEDULE_KEY);
+  localStorage.removeItem('asn_votes_v1'); // Good/Bad votes (js/votes.js)
+  localStorage.removeItem('asn_daily_challenge_xp_day'); // once-a-day XP claim (js/ui.js)
+  // The leaderboard entry (asn_leaderboard_v1) stays: it holds the only token that
+  // can remove this learner's row from the server, and leaving is a separate switch.
   localStorage.removeItem(API_KEY_STORAGE_KEY);
   localStorage.removeItem(OPENAI_KEY_STORAGE_KEY);
   localStorage.removeItem(AI_PROVIDER_STORAGE_KEY);
@@ -110,7 +116,8 @@ function dayDiff(fromDayString, toDayString) {
   const from = new Date(fy, fm - 1, fd);
   const to = new Date(ty, tm - 1, td);
   const ms = to.getTime() - from.getTime();
-  return Math.floor(ms / 86400000);
+  // round, not floor: a local day is 23 or 25 hours long when daylight saving changes.
+  return Math.round(ms / 86400000);
 }
 
 function ensureWeekRing(week, todayDay) {
@@ -598,6 +605,25 @@ export function getQuizHistory(examId) {
 }
 
 /**
+ * Questions whose latest answer is wrong, newest first, one entry per question.
+ * Answering a question correctly again takes it off this list.
+ * @param {string} [examId] - Optional filter by exam ID.
+ */
+export function getOpenMistakes(examId) {
+  return openMistakesIn(getQuizHistory(examId));
+}
+
+function openMistakesIn(history) {
+  // History is stored newest first, so the first entry of a question is the latest answer.
+  const latest = new Map();
+  for (const h of history) {
+    const key = String(h.question || '').trim();
+    if (key && !latest.has(`${h.examId}|${key}`)) latest.set(`${h.examId}|${key}`, h);
+  }
+  return [...latest.values()].filter(h => !h.isCorrect);
+}
+
+/**
  * Export quiz history as markdown text for external tools (NotebookLM etc.).
  * @param {string} [examId] - Optional filter by exam ID.
  * @returns {string}
@@ -938,18 +964,11 @@ export function getSmartReviewQuestions(examId) {
   const now = Date.now();
   const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
-  // All wrong answers
-  const wrongEntries = history.filter(h => !h.isCorrect);
-
-  // Deduplicate by question text, keeping most recent attempt
-  const questionMap = new Map();
-  for (const h of wrongEntries) {
-    const key = h.question.trim();
-    if (!questionMap.has(key) || new Date(h.answeredAt) > new Date(questionMap.get(key).answeredAt)) {
-      questionMap.set(key, h);
-    }
-  }
-  const uniqueWrong = [...questionMap.values()];
+  // Questions still open: the latest answer is wrong
+  const uniqueWrong = openMistakesIn(history);
+  const openKeys = new Set(uniqueWrong.map(h => h.question.trim()));
+  // Every wrong answer to those questions (for "most frequently wrong" below)
+  const wrongEntries = history.filter(h => !h.isCorrect && openKeys.has(h.question.trim()));
 
   // 1. Old mistakes: questions answered wrong 7+ days ago (spaced repetition)
   const oldMistakes = uniqueWrong.filter(h => {
@@ -981,10 +1000,9 @@ export function getSmartReviewQuestions(examId) {
     const key = h.question.trim();
     wrongCounts[key] = (wrongCounts[key] || 0) + 1;
   }
-  const weakServices = [...questionMap.entries()]
-    .sort((a, b) => (wrongCounts[b[0]] || 0) - (wrongCounts[a[0]] || 0))
-    .slice(0, 10)
-    .map(([, h]) => h);
+  const weakServices = [...uniqueWrong]
+    .sort((a, b) => (wrongCounts[b.question.trim()] || 0) - (wrongCounts[a.question.trim()] || 0))
+    .slice(0, 10);
 
   return { weakServices, oldMistakes, weakDomainQuestions };
 }
