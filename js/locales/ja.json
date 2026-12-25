@@ -183,6 +183,7 @@
     "timerOvertime": " 延長中",
     "generateBtn": "模擬問題を作成",
     "explainBtn": "解説",
+    "scheduleReview": "間違えた問題を明日復習する",
     "smartReview": "スマート復習",
     "smartReviewDesc": "苦手問題・過去の間違いから自動出題。効率的に弱点を克服！"
   },

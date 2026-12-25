@@ -183,6 +183,7 @@
     "timerOvertime": " overtime",
     "generateBtn": "Generate Quiz",
     "explainBtn": "Explain",
+    "scheduleReview": "Review missed questions tomorrow",
     "smartReview": "Smart Review",
     "smartReviewDesc": "Auto-generated from weak areas and past mistakes. Efficiently overcome weaknesses!"
   },
