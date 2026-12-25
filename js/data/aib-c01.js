@@ -19,13 +19,13 @@ export const AIB_C01 = {
         'AIB-C01 belongs to the "Business" category of AWS Certification. No other AWS certification or hands-on implementation experience is required as a prerequisite.',
       ],
       knowledge: [
-        '試験時間: 130分 / 出題形式: 択一選択問題・複数選択問題',
+        '試験時間: 標準版は130分（試験ガイドの記載）。いま受けられるのはベータ試験で、170分・85問 / 出題形式: 択一選択問題・複数選択問題',
         '合否判定: 100〜1,000のスケールドスコアで700点以上が合格',
         '受験言語: 日本語・英語に対応',
         '前提条件: なし（コーディングや AWS の実装経験は不要）',
       ],
       knowledgeEn: [
-        'Exam duration: 130 minutes / Question types: multiple choice and multiple response',
+        'Exam duration: 130 minutes for the standard version (per the exam guide). The exam offered now is the beta: 170 minutes, 85 questions / Question types: multiple choice and multiple response',
         'Scoring: scaled score of 100-1,000 with a minimum passing score of 700',
         'Languages: available in Japanese and English',
         'Prerequisites: none (no coding or AWS implementation experience required)',
@@ -113,8 +113,8 @@ export const AIB_C01 = {
               titleEn: 'AWS Certified AI Business Strategist (AIB-C01) Exam Guide',
               url: 'https://docs.aws.amazon.com/ja_jp/aws-certification/latest/ai-business-strategist-01/ai-business-strategist-01.html',
               urlEn: 'https://docs.aws.amazon.com/aws-certification/latest/ai-business-strategist-01/ai-business-strategist-01.html',
-              note: '出題範囲・配点比率・対象者像を確認（試験時間 130 分 / 合格スコア 700 も本ガイドに記載）',
-              noteEn: 'Check exam scope, domain weightings, and target candidate (the guide also states the 130-minute duration and passing score of 700)',
+              note: '出題範囲・配点比率・対象者像を確認（標準版の試験時間 130 分 / 合格スコア 700 も本ガイドに記載。ベータ試験の時間と問題数は公式の試験ページを参照）',
+              noteEn: 'Check exam scope, domain weightings, and target candidate (the guide also states the standard 130-minute duration and passing score of 700; see the certification page for the beta exam)',
               recommend: true,
             },
             {
