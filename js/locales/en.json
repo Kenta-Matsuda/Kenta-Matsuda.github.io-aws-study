@@ -46,6 +46,9 @@
     "title": "Study Dashboard",
     "dailyHighlight": "Today's Highlight",
     "domainRatio": "Domain Question Ratio",
+    "carousel": {
+      "goTo": "Show slide {{number}} of {{total}}"
+    },
     "feedback": "Send Feedback",
     "defaultGreeting": "Let's build up your learning progress.",
     "changeUsername": "Change Username",
@@ -456,6 +459,7 @@
     "copyright": "© 2024 AWS Study Navigator. Powered by Gemini / OpenAI."
   },
   "examSets": {
+    "delete": "Delete",
     "metrics": {
       "judge": "Reviewed {{passed}}/{{judged}} passed",
       "cluster": "Largest answer overlap {{n}}"

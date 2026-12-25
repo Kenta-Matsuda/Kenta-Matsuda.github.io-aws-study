@@ -528,7 +528,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
           </div>
           <div class="flex items-center gap-2 flex-shrink-0">
             ${summary.startable ? `<button type="button" data-set-action="start" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition-colors flex items-center gap-1"><i class="fas fa-play"></i> ${escapeHtml(t(taken > 0 ? 'examSets.retry' : 'examSets.start'))}</button>` : ''}
-            <button type="button" data-set-action="delete" class="px-3 py-1.5 bg-white hover:bg-gray-50 text-gray-600 border border-gray-200 rounded-lg text-xs font-medium transition-colors"><i class="fas fa-trash"></i></button>
+            <button type="button" data-set-action="delete" class="px-3 py-1.5 bg-white hover:bg-gray-50 text-gray-600 border border-gray-200 rounded-lg text-xs font-medium transition-colors" aria-label="${escapeHtml(t('examSets.delete'))}: ${escapeHtml(set.title || '')}"><i class="fas fa-trash"></i></button>
           </div>
         </div>`;
     }).join('');
@@ -957,6 +957,14 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       renderQuizHistoryContent({ els, exams, getExamById });
       return;
     }
+  });
+
+  els.quizHistoryList?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (!e.target.matches('[data-session-id]')) return;
+    e.preventDefault();
+    e.target.click();
+    els.quizHistoryBreadcrumb?.querySelector('[data-action="back-to-sessions"]')?.focus();
   });
 
   els.quizHistoryBreadcrumb?.addEventListener('click', (e) => {
@@ -2065,6 +2073,10 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       }
       if (els.aiRetryBtn) els.aiRetryBtn.classList.add('hidden');
     }
+    // The chosen button is disabled now and would drop focus to the page: hand it on.
+    if (els.quizNextBtn && !els.quizNextBtn.classList.contains('hidden')) {
+      els.quizNextBtn.focus({ preventScroll: true });
+    }
   }
 
   els.aiVoteGoodBtn?.addEventListener('click', () => {
@@ -2132,16 +2144,12 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   renderExamSidebar({ els, exams, state, onSelect: (id) => setExam(id) });
 
   // Sidebar toggle (mobile)
-  els.sidebarToggleBtn?.addEventListener('click', () => {
-    els.examSidebar?.classList.add('open');
-    els.sidebarBackdrop?.classList.remove('hidden');
-    els.sidebarToggleBtn?.setAttribute('aria-expanded', 'true');
+  setSidebarOpen(els, false);
+  els.sidebarToggleBtn?.addEventListener('click', () => setSidebarOpen(els, true));
+  const closeSidebar = () => setSidebarOpen(els, false);
+  els.examSidebar?.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeSidebar();
   });
-  const closeSidebar = () => {
-    els.examSidebar?.classList.remove('open');
-    els.sidebarBackdrop?.classList.add('hidden');
-    els.sidebarToggleBtn?.setAttribute('aria-expanded', 'false');
-  };
   els.sidebarCloseBtn?.addEventListener('click', closeSidebar);
   els.sidebarBackdrop?.addEventListener('click', closeSidebar);
 
@@ -2408,6 +2416,26 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   return { setExam };
 }
 
+/**
+ * Open or close the exam list. While closed it is only moved off screen, so it is
+ * made inert: otherwise Tab would stop on controls nobody can see. Focus moves in
+ * on open and back to the button that opened it on close.
+ */
+function setSidebarOpen(els, open) {
+  const sidebar = els.examSidebar;
+  if (!sidebar) return;
+  const hadFocus = sidebar.contains(document.activeElement);
+  sidebar.classList.toggle('open', open);
+  sidebar.inert = !open;
+  els.sidebarBackdrop?.classList.toggle('hidden', !open);
+  els.sidebarToggleBtn?.setAttribute('aria-expanded', String(open));
+  if (open) {
+    (sidebar.querySelector('.exam-sidebar-item[aria-current="true"]') || els.sidebarCloseBtn)?.focus({ preventScroll: true });
+  } else if (hadFocus) {
+    els.sidebarToggleBtn?.focus({ preventScroll: true });
+  }
+}
+
 function renderExamSidebar({ els, exams, state, onSelect }) {
   const container = els.examSidebarContent;
   if (!container) return;
@@ -2416,14 +2444,14 @@ function renderExamSidebar({ els, exams, state, onSelect }) {
   container.innerHTML = '';
 
   // Special: Beginner guide item
-  const beginnerItem = document.createElement('div');
+  const beginnerItem = document.createElement('button');
+  beginnerItem.type = 'button';
   beginnerItem.className = 'exam-sidebar-item beginner-guide-item' + (state.examId === '__beginner__' ? ' active' : '');
   beginnerItem.dataset.examId = '__beginner__';
   beginnerItem.innerHTML = `<i class="fas fa-hand-holding-heart text-pink-500 text-sm"></i><span class="truncate">${t('sidebar.beginnerGuide')}</span>`;
   beginnerItem.addEventListener('click', () => {
     onSelect('__beginner__');
-    els.examSidebar?.classList.remove('open');
-    els.sidebarBackdrop?.classList.add('hidden');
+    setSidebarOpen(els, false);
   });
   container.appendChild(beginnerItem);
 
@@ -2447,7 +2475,8 @@ function renderExamSidebar({ els, exams, state, onSelect }) {
     section.appendChild(label);
 
     for (const exam of categoryExams) {
-      const item = document.createElement('div');
+      const item = document.createElement('button');
+      item.type = 'button';
       item.className = 'exam-sidebar-item' + (exam.id === state.examId ? ' active' : '');
       item.dataset.examId = exam.id;
       item.innerHTML = `<span class="exam-code">${exam.code}</span><span class="truncate">${exam.shortLabel}</span>`;
@@ -2462,22 +2491,24 @@ function renderExamSidebar({ els, exams, state, onSelect }) {
       }
       item.addEventListener('click', () => {
         onSelect(exam.id);
-        // Close sidebar
-        els.examSidebar?.classList.remove('open');
-        els.sidebarBackdrop?.classList.add('hidden');
+        setSidebarOpen(els, false);
       });
       section.appendChild(item);
     }
 
     container.appendChild(section);
   }
+  updateSidebarActiveState({ els, examId: state.examId });
 }
 
 function updateSidebarActiveState({ els, examId }) {
   const container = els.examSidebarContent;
   if (!container) return;
   container.querySelectorAll('.exam-sidebar-item').forEach(item => {
-    item.classList.toggle('active', item.dataset.examId === examId);
+    const active = item.dataset.examId === examId;
+    item.classList.toggle('active', active);
+    if (active) item.setAttribute('aria-current', 'true');
+    else item.removeAttribute('aria-current');
   });
 }
 
@@ -3527,45 +3558,63 @@ function initDashboardCarousel(els) {
     const pct = (100 / visibleCount) * currentIndex;
     track.style.transform = `translateX(-${pct}%)`;
 
-    // Update dots
+    // Slides outside the viewport stay in the DOM; keep Tab out of them.
+    slides.forEach((slide, i) => { slide.inert = i < currentIndex || i >= currentIndex + visibleCount; });
+
+    // Update dots in place: rebuilding them would drop keyboard focus on every move.
     const maxIdx = getMaxIndex();
-    dotsContainer.innerHTML = '';
-    for (let i = 0; i <= maxIdx; i++) {
+    while (dotsContainer.children.length > maxIdx + 1) dotsContainer.lastElementChild.remove();
+    while (dotsContainer.children.length <= maxIdx) {
+      const index = dotsContainer.children.length;
       const dot = document.createElement('button');
-      dot.className = 'dashboard-carousel-dot' + (i === currentIndex ? ' active' : '');
-      dot.setAttribute('aria-label', `スライド ${i + 1}`);
-      dot.addEventListener('click', () => { currentIndex = i; update(); resetAutoSlide(); });
+      dot.type = 'button';
+      dot.addEventListener('click', () => { currentIndex = index; update(); });
       dotsContainer.appendChild(dot);
     }
+    [...dotsContainer.children].forEach((dot, i) => {
+      dot.className = 'dashboard-carousel-dot' + (i === currentIndex ? ' active' : '');
+      dot.setAttribute('aria-label', t('dashboard.carousel.goTo', { number: i + 1, total: maxIdx + 1 }));
+      if (i === currentIndex) dot.setAttribute('aria-current', 'true');
+      else dot.removeAttribute('aria-current');
+    });
 
     // Show/hide nav buttons
     if (prevBtn) prevBtn.style.display = currentIndex <= 0 ? 'none' : '';
     if (nextBtn) nextBtn.style.display = currentIndex >= maxIdx ? 'none' : '';
   }
 
-  prevBtn?.addEventListener('click', () => { if (currentIndex > 0) { currentIndex--; update(); resetAutoSlide(); } });
-  nextBtn?.addEventListener('click', () => { if (currentIndex < getMaxIndex()) { currentIndex++; update(); resetAutoSlide(); } });
+  prevBtn?.addEventListener('click', () => { if (currentIndex > 0) { currentIndex--; update(); } });
+  nextBtn?.addEventListener('click', () => { if (currentIndex < getMaxIndex()) { currentIndex++; update(); } });
 
   // Auto-slide every 5 seconds, but hold the first slide (the quiz launcher)
   // noticeably longer right after the page opens so it can actually be read (#168).
   const AUTO_SLIDE_MS = 5000;
   const FIRST_SLIDE_MS = 12000;
 
-  let autoSlideTimer = setTimeout(() => {
-    advance();
-    autoSlideTimer = setInterval(advance, AUTO_SLIDE_MS);
-  }, FIRST_SLIDE_MS);
+  let autoSlideTimer = null;
+  if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    autoSlideTimer = setTimeout(() => {
+      advance();
+      autoSlideTimer = setInterval(advance, AUTO_SLIDE_MS);
+    }, FIRST_SLIDE_MS);
+  }
 
   function advance() {
     currentIndex = currentIndex < getMaxIndex() ? currentIndex + 1 : 0;
     update();
   }
-  function resetAutoSlide() {
+  function stopAutoSlide() {
     // Timeout and interval ids share one namespace, so clearing both is safe and
     // covers the initial "hold the first slide" timer as well as the loop.
     clearTimeout(autoSlideTimer);
     clearInterval(autoSlideTimer);
-    autoSlideTimer = setInterval(advance, AUTO_SLIDE_MS);
+  }
+  // Moving content needs a way to stop it (WCAG 2.2.2), and a slide must not leave
+  // while it is being used: touching, pointing at or focusing the carousel ends the
+  // rotation for this visit.
+  const carousel = track.parentElement;
+  for (const type of ['pointerdown', 'pointerenter', 'focusin']) {
+    carousel?.addEventListener(type, stopAutoSlide, { once: true });
   }
 
   // Re-calculate on resize
@@ -3574,6 +3623,7 @@ function initDashboardCarousel(els) {
     update();
   });
 
+  onLocaleChange(() => update()); // the dots are named in the display language
   update();
 }
 
@@ -4541,7 +4591,7 @@ function renderTabs({ els, exam, state, onDomainSelect }) {
     ].join(' ');
     if (isAllActive) {
       allBtn.style.borderColor = '#f97316';
-      allBtn.style.color = '#f97316';
+      allBtn.setAttribute('aria-current', 'true');
     }
     // The tab shows the exam-wide learning flow, so label it
     // "ラーニングパス / Learning Path" (via roadmap.examWide) rather than
@@ -4565,8 +4615,8 @@ function renderTabs({ els, exam, state, onDomainSelect }) {
     ].join(' ');
 
     if (isActive) {
-      btn.style.borderColor = domain.color;
-      btn.style.color = domain.color;
+      btn.style.borderColor = domain.color; // colour on the underline only: as text it is about 2:1 on white
+      btn.setAttribute('aria-current', 'true');
     }
 
     btn.textContent = `Domain ${domain.id}`;
@@ -6107,10 +6157,7 @@ function initAccessibility() {
   }
 
   const sidebarToggle = document.getElementById('sidebarToggleBtn');
-  if (sidebarToggle) {
-    sidebarToggle.setAttribute('aria-controls', 'examSidebar');
-    sidebarToggle.setAttribute('aria-expanded', 'false');
-  }
+  if (sidebarToggle) sidebarToggle.setAttribute('aria-controls', 'examSidebar');
 
   document.addEventListener('keydown', (event) => {
     const openModals = Array.from(document.querySelectorAll('.modal'))
@@ -6121,7 +6168,11 @@ function initAccessibility() {
     if (event.key === 'Escape') {
       if (modal.getAttribute('data-locked') === 'true') return;
       event.preventDefault();
-      closeModal(modal);
+      // Go through the dialog's own close button so Escape runs the same cleanup
+      // as a click (the quiz dialog stops its timer and session there).
+      const closeButton = modal.querySelector(`[data-close-modal="${modal.id}"]`);
+      if (closeButton) closeButton.click();
+      else closeModal(modal);
       return;
     }
 
@@ -6659,7 +6710,12 @@ function showQuizSummary({ els, session }) {
     if (els.quizSumTimeValue) els.quizSumTimeValue.textContent = formatTime(elapsed);
   }
 
-  if (els.quizSummary) els.quizSummary.classList.remove('hidden');
+  if (els.quizSummary) {
+    els.quizSummary.classList.remove('hidden');
+    // "Next" just disappeared with the focus on it: carry on from the result.
+    els.quizSummary.tabIndex = -1;
+    els.quizSummary.focus({ preventScroll: true });
+  }
 
   // Explanation review: render all Q/A pairs
   if (els.quizSumExplanations && session.questions.length > 1) {
@@ -6767,6 +6823,9 @@ function renderInteractiveQuiz({ els, quiz }) {
   // Render question
   if (els.quizQuestion) {
     els.quizQuestion.textContent = quiz.question;
+    // Move focus to the new question so it is read out and Tab goes on to its choices.
+    els.quizQuestion.tabIndex = -1;
+    els.quizQuestion.focus({ preventScroll: true });
   }
 
   // Render choices as buttons
@@ -6978,7 +7037,7 @@ function renderQuizHistoryContent({ els, exams, getExamById }) {
       const accuracyColor = s.accuracy >= 80 ? 'text-green-600' : s.accuracy >= 50 ? 'text-yellow-600' : 'text-red-600';
 
       return `
-        <div data-session-id="${escapeHtml(s.sessionId)}" class="rounded-lg border border-gray-200 p-3 cursor-pointer hover:bg-gray-50 hover:border-indigo-200 transition-all group">
+        <div data-session-id="${escapeHtml(s.sessionId)}" role="button" tabindex="0" class="rounded-lg border border-gray-200 p-3 cursor-pointer hover:bg-gray-50 hover:border-indigo-200 transition-all group">
           <div class="flex items-center gap-3">
             <span class="text-xl flex-shrink-0">${s.modeIcon}</span>
             <div class="flex-1 min-w-0">
