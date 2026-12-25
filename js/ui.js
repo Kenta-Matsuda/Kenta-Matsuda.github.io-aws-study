@@ -51,6 +51,7 @@ import {
   buildGlossaryCsv,
 } from './studyPack.js';
 import { escapeHtml, escapeRegExp } from './utils.js';
+import { includesMessage } from './i18n.js';
 import {
   parseQuizResponse,
   looksLikeQuizJson,
@@ -1737,7 +1738,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
         } catch (e2) {
           // eslint-disable-next-line no-console
           console.error('[batch->fallback] also failed:', e2);
-          setBatchToastState('error', `通常モードでの生成も失敗しました: ${e2?.message || '不明なエラー'}`);
+          setBatchToastState('error', `${t('batch.fallbackFailed')}: ${e2?.message || t('errors.unknown')}`);
         }
         return;
       }
@@ -1745,9 +1746,9 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       await markBatchSetFailed(session);
       setBatchToastState(
         'error',
-        `バッチAPIでの生成に失敗しました: ${msg || '不明なエラー'}`
+        `${t('batch.apiFailed')}: ${msg || t('errors.unknown')}`
       );
-      notifyBrowser('生成に失敗しました', '本番模擬試験のバッチ生成でエラーが発生しました');
+      notifyBrowser(t('batch.failed'), t('batch.apiFailed'));
       return;
     }
 
@@ -1808,9 +1809,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   });
   els.batchProgressCloseBtn?.addEventListener('click', () => {
     if (batchInProgress) {
-      const ok = window.confirm(
-        'バッチ生成中です。閉じても生成は続行されますが、通知トーストは非表示になります。\n本当に閉じますか？'
-      );
+      const ok = window.confirm(t('batch.confirmCloseToast'));
       if (!ok) return;
     }
     hideBatchToast();
@@ -2052,14 +2051,14 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       quizSession.finishedAt = Date.now();
       stopQuizTimer();
       if (els.quizNextBtn) {
-        els.quizNextBtn.innerHTML = '<i class="fas fa-chart-bar"></i> 結果を見る';
+        els.quizNextBtn.innerHTML = `<i class="fas fa-chart-bar"></i> ${escapeHtml(t('quiz.seeResults'))}`;
         els.quizNextBtn.classList.remove('hidden');
       }
       if (els.aiRetryBtn) els.aiRetryBtn.classList.add('hidden');
     } else if (quizSession.preGenerate) {
       // Pre-generated mode (speed/mock): show "次の問題" button
       if (els.quizNextBtn) {
-        els.quizNextBtn.innerHTML = '<i class="fas fa-arrow-right"></i> 次の問題';
+        els.quizNextBtn.innerHTML = `<i class="fas fa-arrow-right"></i> ${escapeHtml(t('quiz.nextQuestion'))}`;
         els.quizNextBtn.classList.remove('hidden');
       }
       if (els.aiRetryBtn) els.aiRetryBtn.classList.add('hidden');
@@ -2067,8 +2066,8 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       // Sequential mode (single/quick5): show "次の問題" button
       if (els.quizNextBtn) {
         els.quizNextBtn.innerHTML = quizSession.mode === 'single'
-          ? '<i class="fas fa-redo"></i> もう1問'
-          : '<i class="fas fa-arrow-right"></i> 次の問題';
+          ? `<i class="fas fa-redo"></i> ${escapeHtml(t('quiz.oneMore'))}`
+          : `<i class="fas fa-arrow-right"></i> ${escapeHtml(t('quiz.nextQuestion'))}`;
         els.quizNextBtn.classList.remove('hidden');
       }
       if (els.aiRetryBtn) els.aiRetryBtn.classList.add('hidden');
@@ -4138,7 +4137,7 @@ function renderSkillRadarChart({ els, exam, state }) {
     labels,
     datasets: [
       {
-        label: '正答率 (%)',
+        label: `${t('quiz.accuracy')} (%)`,
         data: dataValues,
         backgroundColor: 'rgba(99, 102, 241, 0.15)',
         borderColor: '#6366f1',
@@ -4166,7 +4165,7 @@ function renderSkillRadarChart({ els, exam, state }) {
           label: (ctx) => {
             const idx = ctx.dataIndex;
             const count = totalCounts[idx] || 0;
-            return `正答率: ${ctx.raw}%（${count}問回答）`;
+            return t('dashboard.skillRadar.tooltip', { accuracy: ctx.raw, count });
           },
         },
       },
@@ -4254,7 +4253,7 @@ function renderRecentXpActionsHtml(actions) {
         // ignore
       }
 
-      const bonusBadge = bonus > 0 ? `<span class="ml-1 text-[11px] font-bold text-orange-700">初回+${bonus}</span>` : '';
+      const bonusBadge = bonus > 0 ? `<span class="ml-1 text-[11px] font-bold text-orange-700">${escapeHtml(t('xpActions.firstTime', { xp: bonus }))}</span>` : '';
 
       return `
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2">
@@ -6063,7 +6062,7 @@ function wireResourceSearchHandlers({ els, exams }) {
         onRequireApiKey: () => { setStatus(t('search.aiNeedsKey')); },
         onTextDelta: () => {},
       });
-      if (String(answer || '').includes('ストリーミングに対応していない環境')) {
+      if (includesMessage(answer, 'errors.streamingUnsupported')) {
         answer = await callAi({
           userPrompt,
           systemPrompt,
@@ -6509,7 +6508,7 @@ async function explainTerm({ els, exam, term, taskContext }) {
     });
 
     // Fallback to non-streaming when the runtime doesn't support streams/SSE.
-    if (String(response || '').includes('ストリーミングに対応していない環境')) {
+    if (includesMessage(response, 'errors.streamingUnsupported')) {
       response = await callAi({
         userPrompt,
         systemPrompt: systemPrompt + contextPrompt,
@@ -6547,7 +6546,7 @@ async function explainTerm({ els, exam, term, taskContext }) {
   });
 
   // Fallback to non-streaming when the runtime doesn't support streams/SSE.
-  if (String(response || '').includes('ストリーミングに対応していない環境')) {
+  if (includesMessage(response, 'errors.streamingUnsupported')) {
     response = await callAi({
       userPrompt,
       systemPrompt: systemPrompt + contextPrompt,
@@ -6605,7 +6604,7 @@ async function generateQuiz({ els, exam, taskTitle, taskId, taskContext, session
       },
     });
 
-    if (String(response || '').includes('ストリーミングに対応していない環境')) {
+    if (includesMessage(response, 'errors.streamingUnsupported')) {
       response = await callAi({
         userPrompt,
         systemPrompt,
@@ -6613,7 +6612,7 @@ async function generateQuiz({ els, exam, taskTitle, taskId, taskContext, session
       });
     }
   } catch (err) {
-    updateAiModalContent(els, `エラーが発生しました: ${err.message || err}`);
+    updateAiModalContent(els, t('errors.generic', { msg: err.message || err }));
     return false;
   }
 
@@ -6726,7 +6725,7 @@ function showQuizSummary({ els, session }) {
         const userAnswer = session.answers[i];
         const isCorrect = userAnswer === q.correctIndex;
         const icon = userAnswer === -1 ? '⏭️' : isCorrect ? '✅' : '❌';
-        const userLetter = userAnswer >= 0 ? indexToLetter(userAnswer) : '未回答';
+        const userLetter = userAnswer >= 0 ? indexToLetter(userAnswer) : t('quizHistory.unanswered');
         const correctLetter = indexToLetter(q.correctIndex);
         return `
           <div class="rounded-lg border ${isCorrect ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'} p-3">
@@ -6738,8 +6737,8 @@ function showQuizSummary({ els, session }) {
               </div>
             </div>
             <div class="text-xs text-gray-600 ml-6 mb-1">
-              あなたの回答: <span class="font-bold ${isCorrect ? 'text-green-700' : 'text-red-700'}">${userLetter}</span>
-              ${!isCorrect ? ` / 正解: <span class="font-bold text-green-700">${correctLetter}</span>` : ''}
+              ${escapeHtml(t('quizHistory.yourAnswer'))} <span class="font-bold ${isCorrect ? 'text-green-700' : 'text-red-700'}">${escapeHtml(userLetter)}</span>
+              ${!isCorrect ? ` / ${escapeHtml(t('quizHistory.correctAnswer'))} <span class="font-bold text-green-700">${correctLetter}</span>` : ''}
             </div>
             ${q.explanation ? `<div class="text-xs text-gray-700 ml-6 mt-2 p-2 bg-white bg-opacity-60 rounded">${escapeHtml(q.explanation)}</div>` : ''}
           </div>
@@ -6847,7 +6846,7 @@ function renderInteractiveQuiz({ els, quiz }) {
 
   // Set copy text
   if (els.modalContent?.dataset) {
-    els.modalContent.dataset.aiCopyText = `${quiz.question}\n\n${quiz.choices.join('\n')}\n\n正解: ${indexToLetter(quiz.correctIndex)}\n${quiz.explanation}`;
+    els.modalContent.dataset.aiCopyText = `${quiz.question}\n\n${quiz.choices.join('\n')}\n\n${t('quizHistory.correctAnswer')} ${indexToLetter(quiz.correctIndex)}\n${quiz.explanation}`;
   }
   setAiCopyButtonEnabled(els, true);
 }
@@ -6876,8 +6875,13 @@ const REVIEW_MODE_ICONS = { single: '📝', quick5: '⚡', speed: '⏱️', mock
 function formatElapsedMs(ms) {
   if (ms == null) return '';
   const sec = Math.round(ms / 1000);
-  if (sec < 60) return `${sec}秒`;
-  return `${Math.floor(sec / 60)}分${sec % 60}秒`;
+  if (sec < 60) return t('quizHistory.seconds', { s: sec });
+  return t('quizHistory.minutesSeconds', { m: Math.floor(sec / 60), s: sec % 60 });
+}
+
+function formatHistoryDate(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleString(getLocale() === 'ja' ? 'ja-JP' : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
 function groupHistoryBySessions(history) {
@@ -6914,7 +6918,7 @@ function groupHistoryBySessions(history) {
 function renderQuizHistoryModal({ els, examId, exams, getExamById }) {
   // Render tabs
   if (els.quizHistoryTabs) {
-    const allTab = `<button data-exam-tab="" class="px-3 py-1.5 rounded-full text-xs font-bold transition ${!examId ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}">すべて</button>`;
+    const allTab = `<button data-exam-tab="" class="px-3 py-1.5 rounded-full text-xs font-bold transition ${!examId ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}">${escapeHtml(t('common.all'))}</button>`;
     const examTabs = exams.map(e =>
       `<button data-exam-tab="${escapeHtml(e.id)}" class="px-3 py-1.5 rounded-full text-xs font-bold transition ${e.id === examId ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}">${escapeHtml(e.code)}</button>`
     ).join('');
@@ -6963,9 +6967,9 @@ function renderQuizHistoryContent({ els, exams, getExamById }) {
     if (els.quizHistoryActions) els.quizHistoryActions.innerHTML = '';
     if (els.quizHistoryBreadcrumb) {
       els.quizHistoryBreadcrumb.classList.remove('hidden');
-      const dateStr = session.date ? new Date(session.date).toLocaleString('ja-JP', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+      const dateStr = formatHistoryDate(session.date);
       els.quizHistoryBreadcrumb.innerHTML = `
-        <button data-action="back-to-sessions" class="text-indigo-600 hover:text-indigo-800 font-bold flex items-center gap-1"><i class="fas fa-arrow-left text-xs"></i> 戻る</button>
+        <button data-action="back-to-sessions" class="text-indigo-600 hover:text-indigo-800 font-bold flex items-center gap-1"><i class="fas fa-arrow-left text-xs"></i> ${escapeHtml(t('common.back'))}</button>
         <span class="text-gray-400">/</span>
         <span class="text-gray-700 font-medium">${session.modeIcon} ${escapeHtml(session.modeLabel)} (${escapeHtml(dateStr)})</span>
       `;
@@ -6974,7 +6978,7 @@ function renderQuizHistoryContent({ els, exams, getExamById }) {
     els.quizHistoryList.innerHTML = session.entries.map((h, idx) => {
       const isCorrect = h.isCorrect;
       const icon = isCorrect ? '✅' : '❌';
-      const userLetter = h.userAnswer != null ? indexToLetter(h.userAnswer) : '未回答';
+      const userLetter = h.userAnswer != null ? indexToLetter(h.userAnswer) : t('quizHistory.unanswered');
       const correctLetter = h.correctIndex != null ? indexToLetter(h.correctIndex) : '?';
       const elapsed = formatElapsedMs(h.elapsedMs);
 
@@ -6993,8 +6997,8 @@ function renderQuizHistoryContent({ els, exams, getExamById }) {
 
       // Bottom summary line with color
       const answerSummary = `<div class="text-xs mt-2 px-2 py-1.5 rounded ${isCorrect ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'}">` +
-        `あなたの回答: <span class="font-bold">${escapeHtml(userLetter)}</span>` +
-        ` / 正解: <span class="font-bold">${escapeHtml(correctLetter)}</span>` +
+        `${escapeHtml(t('quizHistory.yourAnswer'))} <span class="font-bold">${escapeHtml(userLetter)}</span>` +
+        ` / ${escapeHtml(t('quizHistory.correctAnswer'))} <span class="font-bold">${escapeHtml(correctLetter)}</span>` +
         (elapsed ? ` / <i class="fas fa-stopwatch text-[10px]"></i> ${escapeHtml(elapsed)}` : '') +
         (h.xpEarned ? ` / +${h.xpEarned} XP` : '') +
         `</div>`;
@@ -7025,12 +7029,12 @@ function renderQuizHistoryContent({ els, exams, getExamById }) {
     const wrongCount = reviewable.filter(h => !h.isCorrect).length;
     if (els.quizHistoryActions) {
       els.quizHistoryActions.innerHTML = wrongCount > 0
-        ? `<button data-action="retry-wrong" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-lg text-xs font-bold transition flex items-center gap-1.5"><i class="fas fa-redo"></i> 間違えた問題を解き直す（${wrongCount}問）</button>`
+        ? `<button data-action="retry-wrong" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-lg text-xs font-bold transition flex items-center gap-1.5"><i class="fas fa-redo"></i> ${escapeHtml(t('quizHistory.retryWrong', { count: wrongCount }))}</button>`
         : '';
     }
 
     els.quizHistoryList.innerHTML = sessions.map(s => {
-      const dateStr = s.date ? new Date(s.date).toLocaleString('ja-JP', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+      const dateStr = formatHistoryDate(s.date);
       let examLabel = '';
       try { examLabel = getExamById(s.examId).code; } catch { examLabel = s.examId; }
 
@@ -7050,7 +7054,7 @@ function renderQuizHistoryContent({ els, exams, getExamById }) {
             <div class="flex items-center gap-3 flex-shrink-0">
               <div class="text-right">
                 <div class="text-sm font-bold ${accuracyColor}">${s.accuracy}%</div>
-                <div class="text-[10px] text-gray-400">${s.correct}/${s.total} 正解</div>
+                <div class="text-[10px] text-gray-400">${s.correct}/${s.total} ${escapeHtml(t('quizHistory.correct'))}</div>
               </div>
               <i class="fas fa-chevron-right text-gray-300 group-hover:text-indigo-400 transition text-xs"></i>
             </div>

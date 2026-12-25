@@ -1312,9 +1312,9 @@
 <body class="min-h-screen flex flex-col">
 
     <!-- PWA: install prompt (hidden until beforeinstallprompt fires) -->
-    <button id="pwaInstallBtn" type="button" class="hidden fixed z-50 items-center gap-2 rounded-full bg-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-lg hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-orange-300 flex" aria-label="ホーム画面に追加">
+    <button id="pwaInstallBtn" type="button" class="hidden fixed z-50 items-center gap-2 rounded-full bg-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-lg hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-orange-300 flex" aria-label="Add to home screen" data-i18n-aria="common.installAppAria">
         <i class="fas fa-download"></i>
-        <span>アプリを追加</span>
+        <span data-i18n="common.installApp">Install app</span>
     </button>
 
     <!-- SEO: Static content for crawlers and AI indexers that may not fully execute JavaScript -->
@@ -1942,7 +1942,7 @@
                         <!-- Schedule Review Button -->
                         <div id="quizSumScheduleReview" class="hidden mt-4">
                             <button id="scheduleReviewBtn" type="button" class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg text-sm font-bold transition-colors">
-                                <i class="fas fa-calendar-plus"></i> 間違えた問題を明日復習する
+                                <i class="fas fa-calendar-plus"></i> <span data-i18n="quiz.scheduleReview">Review missed questions tomorrow</span>
                             </button>
                             <p id="scheduleReviewMsg" class="hidden text-xs text-emerald-600 mt-2 text-center"></p>
                         </div>
@@ -2080,7 +2080,7 @@
                     </label>
                     <div class="flex gap-2">
                         <input class="shadow appearance-none border rounded flex-1 py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="apiKeyInput" type="password" placeholder="AIzaSy...">
-                        <button id="apiKeyClearBtn" type="button" class="px-3 py-2 text-red-500 hover:bg-red-50 rounded-lg text-sm font-medium transition-colors border border-red-200" title="削除">
+                        <button id="apiKeyClearBtn" type="button" class="px-3 py-2 text-red-500 hover:bg-red-50 rounded-lg text-sm font-medium transition-colors border border-red-200" title="Delete" data-i18n-title="common.delete" data-i18n-aria="common.delete">
                             <i class="fas fa-trash-can"></i>
                         </button>
                     </div>
@@ -2096,7 +2096,7 @@
                     </label>
                     <div class="flex gap-2">
                         <input class="shadow appearance-none border rounded flex-1 py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="openaiKeyInput" type="password" placeholder="sk-...">
-                        <button id="openaiKeyClearBtn" type="button" class="px-3 py-2 text-red-500 hover:bg-red-50 rounded-lg text-sm font-medium transition-colors border border-red-200" title="削除">
+                        <button id="openaiKeyClearBtn" type="button" class="px-3 py-2 text-red-500 hover:bg-red-50 rounded-lg text-sm font-medium transition-colors border border-red-200" title="Delete" data-i18n-title="common.delete" data-i18n-aria="common.delete">
                             <i class="fas fa-trash-can"></i>
                         </button>
                     </div>
@@ -2419,7 +2419,7 @@
                         <button id="feedbackNudgeDismissBtn" type="button" class="text-xs font-medium text-gray-500 hover:text-gray-700 px-2 py-1.5" data-i18n="feedbackNudge.dismiss">Not now</button>
                     </div>
                 </div>
-                <button id="feedbackNudgeCloseBtn" type="button" class="text-gray-400 hover:text-gray-600" aria-label="閉じる">
+                <button id="feedbackNudgeCloseBtn" type="button" class="text-gray-400 hover:text-gray-600" aria-label="閉じる" data-i18n-aria="common.close">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
@@ -2470,7 +2470,7 @@
                     <div class="text-sm font-bold text-gray-900" data-i18n="examDate.passToastTitle">Congratulations!</div>
                     <div id="examPassToastText" class="text-sm text-gray-700 mt-1">-</div>
                 </div>
-                <button id="examPassToastCloseBtn" type="button" class="text-gray-400 hover:text-gray-600" aria-label="閉じる">
+                <button id="examPassToastCloseBtn" type="button" class="text-gray-400 hover:text-gray-600" aria-label="Close" data-i18n-aria="common.close">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
@@ -2494,7 +2494,7 @@
                         Start Quiz
                     </button>
                 </div>
-                <button id="batchProgressCloseBtn" type="button" class="text-gray-400 hover:text-gray-600" aria-label="閉じる">
+                <button id="batchProgressCloseBtn" type="button" class="text-gray-400 hover:text-gray-600" aria-label="Close" data-i18n-aria="common.close">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
@@ -2510,7 +2510,7 @@
                     <span id="chatExamBadge" class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full"></span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button id="chatClearBtn" type="button" class="text-white/70 hover:text-white" title="会話をクリア"><i class="fas fa-trash-alt text-xs"></i></button>
+                    <button id="chatClearBtn" type="button" class="text-white/70 hover:text-white" title="Clear conversation" data-i18n-title="chat.clear" data-i18n-aria="chat.clear"><i class="fas fa-trash-alt text-xs"></i></button>
                     <button id="chatCloseBtn" type="button" class="text-white/70 hover:text-white" aria-label="Close" data-i18n-aria="common.close"><i class="fas fa-times"></i></button>
                 </div>
             </div>
@@ -2520,9 +2520,9 @@
                 </div>
             </div>
             <div id="chatSuggestions" class="px-3 py-2 flex gap-2 flex-wrap border-t border-gray-100">
-                <button type="button" data-chat-suggest="What are the key points of this exam?" class="text-xs px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-full hover:bg-indigo-100 transition" data-i18n="chat.suggestions.keyPoints">Key Points</button>
-                <button type="button" data-chat-suggest="Tell me the frequently tested services" class="text-xs px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-full hover:bg-indigo-100 transition" data-i18n="chat.suggestions.frequentServices">Frequent Services</button>
-                <button type="button" data-chat-suggest="Give me study advice" class="text-xs px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-full hover:bg-indigo-100 transition" data-i18n="chat.suggestions.studyTips">Study Tips</button>
+                <button type="button" data-chat-suggest="keyPointsQuery" class="text-xs px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-full hover:bg-indigo-100 transition" data-i18n="chat.suggestions.keyPoints">Key Points</button>
+                <button type="button" data-chat-suggest="frequentServicesQuery" class="text-xs px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-full hover:bg-indigo-100 transition" data-i18n="chat.suggestions.frequentServices">Frequent Services</button>
+                <button type="button" data-chat-suggest="studyTipsQuery" class="text-xs px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-full hover:bg-indigo-100 transition" data-i18n="chat.suggestions.studyTips">Study Tips</button>
             </div>
             <div class="flex items-center gap-2 px-3 py-3 border-t border-gray-200">
                 <input id="chatInput" type="text" aria-label="Enter a question..." data-i18n-aria="chat.inputPlaceholder" maxlength="500" placeholder="Enter a question..." data-i18n-placeholder="chat.inputPlaceholder" class="flex-1 text-sm border border-gray-200 rounded-full px-4 py-2 focus:outline-none focus:border-indigo-400">

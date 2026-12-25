@@ -1,5 +1,8 @@
 {
   "common": {
+    "delete": "Delete",
+    "installApp": "Install app",
+    "installAppAria": "Add to home screen",
     "save": "Save",
     "cancel": "Cancel",
     "close": "Close",
@@ -107,6 +110,7 @@
       "zeroXp": "0 XP"
     },
     "skillRadar": {
+      "tooltip": "Accuracy: {{accuracy}}% ({{count}} answered)",
       "title": "Skills by Domain",
       "placeholder": "Answer quizzes to see your skill chart"
     },
@@ -175,6 +179,8 @@
     "elapsed": "Time Taken",
     "explanationList": "Explanations",
     "nextQuestion": "Next Question",
+    "seeResults": "View results",
+    "oneMore": "One More",
     "sourcesLabel": "Sources (AWS official documentation)",
     "correctFeedback": "Correct! {{combo}}",
     "incorrectFeedback": "Incorrect — Answer is {{letter}}",
@@ -186,10 +192,23 @@
     "timerOvertime": " overtime",
     "generateBtn": "Generate Quiz",
     "explainBtn": "Explain",
+    "scheduleReview": "Review missed questions tomorrow",
     "smartReview": "Smart Review",
     "smartReviewDesc": "Auto-generated from weak areas and past mistakes. Efficiently overcome weaknesses!"
   },
   "quizHistory": {
+    "seconds": "{{s}}s",
+    "minutesSeconds": "{{m}}m {{s}}s",
+    "export": {
+      "title": "AWS certification study history",
+      "exportedAt": "Exported at",
+      "exam": "Exam",
+      "totals": "Questions: {{total}} / Correct: {{correct}} / Accuracy: {{accuracy}}%",
+      "session": "Session",
+      "result": "Result",
+      "question": "Question",
+      "explanation": "Explanation"
+    },
     "title": "Review Past Questions",
     "empty": "No answer history yet.",
     "emptyHint": "Try a quiz and your questions and answers will be recorded here.",
@@ -280,6 +299,7 @@
     "dismiss": "Later"
   },
   "chat": {
+    "clear": "Clear conversation",
     "title": "AI Tutor",
     "greeting": "Hi! Ask me anything about AWS study. I'll answer questions about the selected exam 💡",
     "suggestions": {
@@ -309,6 +329,7 @@
     "toastText": "Unlocked \"{{title}}\" ({{xp}} XP)"
   },
   "xpActions": {
+    "firstTime": "First time +{{xp}}",
     "link": "Link Visit",
     "explain": "AI Explain",
     "quiz": "AI Quiz",
@@ -374,6 +395,16 @@
     "shareScore": "Share this score on X"
   },
   "batch": {
+    "errorNoKey": "No API key is set.",
+    "errorNoRequests": "There are no requests to put in the batch.",
+    "errorCreate": "Could not create the batch: {{status}}",
+    "errorNoJobName": "Could not get the batch job name.",
+    "errorCancelled": "The batch was cancelled.",
+    "errorStatus": "Could not get the batch status: {{status}}",
+    "errorEnded": "The batch ended with {{state}}.",
+    "apiFailed": "Batch API generation failed",
+    "fallbackFailed": "Generation in normal mode failed too",
+    "confirmCloseToast": "A batch is still being generated. It continues if you close this, but the notification is hidden.\nClose it?",
     "alreadyInProgress": "A batch generation is already in progress. Please wait until it completes.",
     "confirmStart": "Generate a Practice Exam using the Gemini Batch API.\n\nThis may take several minutes to tens of minutes. You can close this tab or browser; the results are picked up the next time you open the app.\n\nProceed?",
     "ready": "Practice Exam is ready!",
@@ -390,6 +421,7 @@
     "stateFixing": "Revising flagged questions"
   },
   "errors": {
+    "unknown": "Unknown error",
     "cannotGenerate": "Error: Could not generate questions. Please try again.",
     "partialGenerate": "Generated {{count}} of {{total}} questions.",
     "noResponse": "Could not generate a response.",
