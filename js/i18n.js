@@ -114,6 +114,15 @@ export function t(key, params) {
 const BASE_URL_LOCALE = 'ja';
 
 /**
+ * True when `text` contains the message for `key` in the display language.
+ * For callers that receive an already translated message and have to tell what
+ * it was — never compare with a literal of one language.
+ */
+export function includesMessage(text, key) {
+  return String(text || '').includes(t(key));
+}
+
+/**
  * Get a locale-aware URL.
  *
  * The first argument is the base (Japanese) URL and the second is the explicit

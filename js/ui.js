@@ -51,6 +51,7 @@ import {
   buildGlossaryCsv,
 } from './studyPack.js';
 import { escapeHtml, escapeRegExp } from './utils.js';
+import { includesMessage } from './i18n.js';
 import {
   parseQuizResponse,
   looksLikeQuizJson,
@@ -528,7 +529,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
           </div>
           <div class="flex items-center gap-2 flex-shrink-0">
             ${summary.startable ? `<button type="button" data-set-action="start" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition-colors flex items-center gap-1"><i class="fas fa-play"></i> ${escapeHtml(t(taken > 0 ? 'examSets.retry' : 'examSets.start'))}</button>` : ''}
-            <button type="button" data-set-action="delete" class="px-3 py-1.5 bg-white hover:bg-gray-50 text-gray-600 border border-gray-200 rounded-lg text-xs font-medium transition-colors"><i class="fas fa-trash"></i></button>
+            <button type="button" data-set-action="delete" class="px-3 py-1.5 bg-white hover:bg-gray-50 text-gray-600 border border-gray-200 rounded-lg text-xs font-medium transition-colors" aria-label="${escapeHtml(t('examSets.delete'))}: ${escapeHtml(set.title || '')}"><i class="fas fa-trash"></i></button>
           </div>
         </div>`;
     }).join('');
@@ -957,6 +958,14 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       renderQuizHistoryContent({ els, exams, getExamById });
       return;
     }
+  });
+
+  els.quizHistoryList?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (!e.target.matches('[data-session-id]')) return;
+    e.preventDefault();
+    e.target.click();
+    els.quizHistoryBreadcrumb?.querySelector('[data-action="back-to-sessions"]')?.focus();
   });
 
   els.quizHistoryBreadcrumb?.addEventListener('click', (e) => {
@@ -1729,7 +1738,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
         } catch (e2) {
           // eslint-disable-next-line no-console
           console.error('[batch->fallback] also failed:', e2);
-          setBatchToastState('error', `通常モードでの生成も失敗しました: ${e2?.message || '不明なエラー'}`);
+          setBatchToastState('error', `${t('batch.fallbackFailed')}: ${e2?.message || t('errors.unknown')}`);
         }
         return;
       }
@@ -1737,9 +1746,9 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       await markBatchSetFailed(session);
       setBatchToastState(
         'error',
-        `バッチAPIでの生成に失敗しました: ${msg || '不明なエラー'}`
+        `${t('batch.apiFailed')}: ${msg || t('errors.unknown')}`
       );
-      notifyBrowser('生成に失敗しました', '本番模擬試験のバッチ生成でエラーが発生しました');
+      notifyBrowser(t('batch.failed'), t('batch.apiFailed'));
       return;
     }
 
@@ -1800,9 +1809,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   });
   els.batchProgressCloseBtn?.addEventListener('click', () => {
     if (batchInProgress) {
-      const ok = window.confirm(
-        'バッチ生成中です。閉じても生成は続行されますが、通知トーストは非表示になります。\n本当に閉じますか？'
-      );
+      const ok = window.confirm(t('batch.confirmCloseToast'));
       if (!ok) return;
     }
     hideBatchToast();
@@ -2044,14 +2051,14 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       quizSession.finishedAt = Date.now();
       stopQuizTimer();
       if (els.quizNextBtn) {
-        els.quizNextBtn.innerHTML = '<i class="fas fa-chart-bar"></i> 結果を見る';
+        els.quizNextBtn.innerHTML = `<i class="fas fa-chart-bar"></i> ${escapeHtml(t('quiz.seeResults'))}`;
         els.quizNextBtn.classList.remove('hidden');
       }
       if (els.aiRetryBtn) els.aiRetryBtn.classList.add('hidden');
     } else if (quizSession.preGenerate) {
       // Pre-generated mode (speed/mock): show "次の問題" button
       if (els.quizNextBtn) {
-        els.quizNextBtn.innerHTML = '<i class="fas fa-arrow-right"></i> 次の問題';
+        els.quizNextBtn.innerHTML = `<i class="fas fa-arrow-right"></i> ${escapeHtml(t('quiz.nextQuestion'))}`;
         els.quizNextBtn.classList.remove('hidden');
       }
       if (els.aiRetryBtn) els.aiRetryBtn.classList.add('hidden');
@@ -2059,11 +2066,15 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       // Sequential mode (single/quick5): show "次の問題" button
       if (els.quizNextBtn) {
         els.quizNextBtn.innerHTML = quizSession.mode === 'single'
-          ? '<i class="fas fa-redo"></i> もう1問'
-          : '<i class="fas fa-arrow-right"></i> 次の問題';
+          ? `<i class="fas fa-redo"></i> ${escapeHtml(t('quiz.oneMore'))}`
+          : `<i class="fas fa-arrow-right"></i> ${escapeHtml(t('quiz.nextQuestion'))}`;
         els.quizNextBtn.classList.remove('hidden');
       }
       if (els.aiRetryBtn) els.aiRetryBtn.classList.add('hidden');
+    }
+    // The chosen button is disabled now and would drop focus to the page: hand it on.
+    if (els.quizNextBtn && !els.quizNextBtn.classList.contains('hidden')) {
+      els.quizNextBtn.focus({ preventScroll: true });
     }
   }
 
@@ -2132,16 +2143,12 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   renderExamSidebar({ els, exams, state, onSelect: (id) => setExam(id) });
 
   // Sidebar toggle (mobile)
-  els.sidebarToggleBtn?.addEventListener('click', () => {
-    els.examSidebar?.classList.add('open');
-    els.sidebarBackdrop?.classList.remove('hidden');
-    els.sidebarToggleBtn?.setAttribute('aria-expanded', 'true');
+  setSidebarOpen(els, false);
+  els.sidebarToggleBtn?.addEventListener('click', () => setSidebarOpen(els, true));
+  const closeSidebar = () => setSidebarOpen(els, false);
+  els.examSidebar?.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeSidebar();
   });
-  const closeSidebar = () => {
-    els.examSidebar?.classList.remove('open');
-    els.sidebarBackdrop?.classList.add('hidden');
-    els.sidebarToggleBtn?.setAttribute('aria-expanded', 'false');
-  };
   els.sidebarCloseBtn?.addEventListener('click', closeSidebar);
   els.sidebarBackdrop?.addEventListener('click', closeSidebar);
 
@@ -2408,6 +2415,26 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   return { setExam };
 }
 
+/**
+ * Open or close the exam list. While closed it is only moved off screen, so it is
+ * made inert: otherwise Tab would stop on controls nobody can see. Focus moves in
+ * on open and back to the button that opened it on close.
+ */
+function setSidebarOpen(els, open) {
+  const sidebar = els.examSidebar;
+  if (!sidebar) return;
+  const hadFocus = sidebar.contains(document.activeElement);
+  sidebar.classList.toggle('open', open);
+  sidebar.inert = !open;
+  els.sidebarBackdrop?.classList.toggle('hidden', !open);
+  els.sidebarToggleBtn?.setAttribute('aria-expanded', String(open));
+  if (open) {
+    (sidebar.querySelector('.exam-sidebar-item[aria-current="true"]') || els.sidebarCloseBtn)?.focus({ preventScroll: true });
+  } else if (hadFocus) {
+    els.sidebarToggleBtn?.focus({ preventScroll: true });
+  }
+}
+
 function renderExamSidebar({ els, exams, state, onSelect }) {
   const container = els.examSidebarContent;
   if (!container) return;
@@ -2416,14 +2443,14 @@ function renderExamSidebar({ els, exams, state, onSelect }) {
   container.innerHTML = '';
 
   // Special: Beginner guide item
-  const beginnerItem = document.createElement('div');
+  const beginnerItem = document.createElement('button');
+  beginnerItem.type = 'button';
   beginnerItem.className = 'exam-sidebar-item beginner-guide-item' + (state.examId === '__beginner__' ? ' active' : '');
   beginnerItem.dataset.examId = '__beginner__';
   beginnerItem.innerHTML = `<i class="fas fa-hand-holding-heart text-pink-500 text-sm"></i><span class="truncate">${t('sidebar.beginnerGuide')}</span>`;
   beginnerItem.addEventListener('click', () => {
     onSelect('__beginner__');
-    els.examSidebar?.classList.remove('open');
-    els.sidebarBackdrop?.classList.add('hidden');
+    setSidebarOpen(els, false);
   });
   container.appendChild(beginnerItem);
 
@@ -2447,7 +2474,8 @@ function renderExamSidebar({ els, exams, state, onSelect }) {
     section.appendChild(label);
 
     for (const exam of categoryExams) {
-      const item = document.createElement('div');
+      const item = document.createElement('button');
+      item.type = 'button';
       item.className = 'exam-sidebar-item' + (exam.id === state.examId ? ' active' : '');
       item.dataset.examId = exam.id;
       item.innerHTML = `<span class="exam-code">${exam.code}</span><span class="truncate">${exam.shortLabel}</span>`;
@@ -2462,22 +2490,24 @@ function renderExamSidebar({ els, exams, state, onSelect }) {
       }
       item.addEventListener('click', () => {
         onSelect(exam.id);
-        // Close sidebar
-        els.examSidebar?.classList.remove('open');
-        els.sidebarBackdrop?.classList.add('hidden');
+        setSidebarOpen(els, false);
       });
       section.appendChild(item);
     }
 
     container.appendChild(section);
   }
+  updateSidebarActiveState({ els, examId: state.examId });
 }
 
 function updateSidebarActiveState({ els, examId }) {
   const container = els.examSidebarContent;
   if (!container) return;
   container.querySelectorAll('.exam-sidebar-item').forEach(item => {
-    item.classList.toggle('active', item.dataset.examId === examId);
+    const active = item.dataset.examId === examId;
+    item.classList.toggle('active', active);
+    if (active) item.setAttribute('aria-current', 'true');
+    else item.removeAttribute('aria-current');
   });
 }
 
@@ -3527,45 +3557,63 @@ function initDashboardCarousel(els) {
     const pct = (100 / visibleCount) * currentIndex;
     track.style.transform = `translateX(-${pct}%)`;
 
-    // Update dots
+    // Slides outside the viewport stay in the DOM; keep Tab out of them.
+    slides.forEach((slide, i) => { slide.inert = i < currentIndex || i >= currentIndex + visibleCount; });
+
+    // Update dots in place: rebuilding them would drop keyboard focus on every move.
     const maxIdx = getMaxIndex();
-    dotsContainer.innerHTML = '';
-    for (let i = 0; i <= maxIdx; i++) {
+    while (dotsContainer.children.length > maxIdx + 1) dotsContainer.lastElementChild.remove();
+    while (dotsContainer.children.length <= maxIdx) {
+      const index = dotsContainer.children.length;
       const dot = document.createElement('button');
-      dot.className = 'dashboard-carousel-dot' + (i === currentIndex ? ' active' : '');
-      dot.setAttribute('aria-label', `スライド ${i + 1}`);
-      dot.addEventListener('click', () => { currentIndex = i; update(); resetAutoSlide(); });
+      dot.type = 'button';
+      dot.addEventListener('click', () => { currentIndex = index; update(); });
       dotsContainer.appendChild(dot);
     }
+    [...dotsContainer.children].forEach((dot, i) => {
+      dot.className = 'dashboard-carousel-dot' + (i === currentIndex ? ' active' : '');
+      dot.setAttribute('aria-label', t('dashboard.carousel.goTo', { number: i + 1, total: maxIdx + 1 }));
+      if (i === currentIndex) dot.setAttribute('aria-current', 'true');
+      else dot.removeAttribute('aria-current');
+    });
 
     // Show/hide nav buttons
     if (prevBtn) prevBtn.style.display = currentIndex <= 0 ? 'none' : '';
     if (nextBtn) nextBtn.style.display = currentIndex >= maxIdx ? 'none' : '';
   }
 
-  prevBtn?.addEventListener('click', () => { if (currentIndex > 0) { currentIndex--; update(); resetAutoSlide(); } });
-  nextBtn?.addEventListener('click', () => { if (currentIndex < getMaxIndex()) { currentIndex++; update(); resetAutoSlide(); } });
+  prevBtn?.addEventListener('click', () => { if (currentIndex > 0) { currentIndex--; update(); } });
+  nextBtn?.addEventListener('click', () => { if (currentIndex < getMaxIndex()) { currentIndex++; update(); } });
 
   // Auto-slide every 5 seconds, but hold the first slide (the quiz launcher)
   // noticeably longer right after the page opens so it can actually be read (#168).
   const AUTO_SLIDE_MS = 5000;
   const FIRST_SLIDE_MS = 12000;
 
-  let autoSlideTimer = setTimeout(() => {
-    advance();
-    autoSlideTimer = setInterval(advance, AUTO_SLIDE_MS);
-  }, FIRST_SLIDE_MS);
+  let autoSlideTimer = null;
+  if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    autoSlideTimer = setTimeout(() => {
+      advance();
+      autoSlideTimer = setInterval(advance, AUTO_SLIDE_MS);
+    }, FIRST_SLIDE_MS);
+  }
 
   function advance() {
     currentIndex = currentIndex < getMaxIndex() ? currentIndex + 1 : 0;
     update();
   }
-  function resetAutoSlide() {
+  function stopAutoSlide() {
     // Timeout and interval ids share one namespace, so clearing both is safe and
     // covers the initial "hold the first slide" timer as well as the loop.
     clearTimeout(autoSlideTimer);
     clearInterval(autoSlideTimer);
-    autoSlideTimer = setInterval(advance, AUTO_SLIDE_MS);
+  }
+  // Moving content needs a way to stop it (WCAG 2.2.2), and a slide must not leave
+  // while it is being used: touching, pointing at or focusing the carousel ends the
+  // rotation for this visit.
+  const carousel = track.parentElement;
+  for (const type of ['pointerdown', 'pointerenter', 'focusin']) {
+    carousel?.addEventListener(type, stopAutoSlide, { once: true });
   }
 
   // Re-calculate on resize
@@ -3574,6 +3622,7 @@ function initDashboardCarousel(els) {
     update();
   });
 
+  onLocaleChange(() => update()); // the dots are named in the display language
   update();
 }
 
@@ -4088,7 +4137,7 @@ function renderSkillRadarChart({ els, exam, state }) {
     labels,
     datasets: [
       {
-        label: '正答率 (%)',
+        label: `${t('quiz.accuracy')} (%)`,
         data: dataValues,
         backgroundColor: 'rgba(99, 102, 241, 0.15)',
         borderColor: '#6366f1',
@@ -4116,7 +4165,7 @@ function renderSkillRadarChart({ els, exam, state }) {
           label: (ctx) => {
             const idx = ctx.dataIndex;
             const count = totalCounts[idx] || 0;
-            return `正答率: ${ctx.raw}%（${count}問回答）`;
+            return t('dashboard.skillRadar.tooltip', { accuracy: ctx.raw, count });
           },
         },
       },
@@ -4204,7 +4253,7 @@ function renderRecentXpActionsHtml(actions) {
         // ignore
       }
 
-      const bonusBadge = bonus > 0 ? `<span class="ml-1 text-[11px] font-bold text-orange-700">初回+${bonus}</span>` : '';
+      const bonusBadge = bonus > 0 ? `<span class="ml-1 text-[11px] font-bold text-orange-700">${escapeHtml(t('xpActions.firstTime', { xp: bonus }))}</span>` : '';
 
       return `
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2">
@@ -4541,7 +4590,7 @@ function renderTabs({ els, exam, state, onDomainSelect }) {
     ].join(' ');
     if (isAllActive) {
       allBtn.style.borderColor = '#f97316';
-      allBtn.style.color = '#f97316';
+      allBtn.setAttribute('aria-current', 'true');
     }
     // The tab shows the exam-wide learning flow, so label it
     // "ラーニングパス / Learning Path" (via roadmap.examWide) rather than
@@ -4565,8 +4614,8 @@ function renderTabs({ els, exam, state, onDomainSelect }) {
     ].join(' ');
 
     if (isActive) {
-      btn.style.borderColor = domain.color;
-      btn.style.color = domain.color;
+      btn.style.borderColor = domain.color; // colour on the underline only: as text it is about 2:1 on white
+      btn.setAttribute('aria-current', 'true');
     }
 
     btn.textContent = `Domain ${domain.id}`;
@@ -6013,7 +6062,7 @@ function wireResourceSearchHandlers({ els, exams }) {
         onRequireApiKey: () => { setStatus(t('search.aiNeedsKey')); },
         onTextDelta: () => {},
       });
-      if (String(answer || '').includes('ストリーミングに対応していない環境')) {
+      if (includesMessage(answer, 'errors.streamingUnsupported')) {
         answer = await callAi({
           userPrompt,
           systemPrompt,
@@ -6107,10 +6156,7 @@ function initAccessibility() {
   }
 
   const sidebarToggle = document.getElementById('sidebarToggleBtn');
-  if (sidebarToggle) {
-    sidebarToggle.setAttribute('aria-controls', 'examSidebar');
-    sidebarToggle.setAttribute('aria-expanded', 'false');
-  }
+  if (sidebarToggle) sidebarToggle.setAttribute('aria-controls', 'examSidebar');
 
   document.addEventListener('keydown', (event) => {
     const openModals = Array.from(document.querySelectorAll('.modal'))
@@ -6121,7 +6167,11 @@ function initAccessibility() {
     if (event.key === 'Escape') {
       if (modal.getAttribute('data-locked') === 'true') return;
       event.preventDefault();
-      closeModal(modal);
+      // Go through the dialog's own close button so Escape runs the same cleanup
+      // as a click (the quiz dialog stops its timer and session there).
+      const closeButton = modal.querySelector(`[data-close-modal="${modal.id}"]`);
+      if (closeButton) closeButton.click();
+      else closeModal(modal);
       return;
     }
 
@@ -6458,7 +6508,7 @@ async function explainTerm({ els, exam, term, taskContext }) {
     });
 
     // Fallback to non-streaming when the runtime doesn't support streams/SSE.
-    if (String(response || '').includes('ストリーミングに対応していない環境')) {
+    if (includesMessage(response, 'errors.streamingUnsupported')) {
       response = await callAi({
         userPrompt,
         systemPrompt: systemPrompt + contextPrompt,
@@ -6496,7 +6546,7 @@ async function explainTerm({ els, exam, term, taskContext }) {
   });
 
   // Fallback to non-streaming when the runtime doesn't support streams/SSE.
-  if (String(response || '').includes('ストリーミングに対応していない環境')) {
+  if (includesMessage(response, 'errors.streamingUnsupported')) {
     response = await callAi({
       userPrompt,
       systemPrompt: systemPrompt + contextPrompt,
@@ -6554,7 +6604,7 @@ async function generateQuiz({ els, exam, taskTitle, taskId, taskContext, session
       },
     });
 
-    if (String(response || '').includes('ストリーミングに対応していない環境')) {
+    if (includesMessage(response, 'errors.streamingUnsupported')) {
       response = await callAi({
         userPrompt,
         systemPrompt,
@@ -6562,7 +6612,7 @@ async function generateQuiz({ els, exam, taskTitle, taskId, taskContext, session
       });
     }
   } catch (err) {
-    updateAiModalContent(els, `エラーが発生しました: ${err.message || err}`);
+    updateAiModalContent(els, t('errors.generic', { msg: err.message || err }));
     return false;
   }
 
@@ -6659,7 +6709,12 @@ function showQuizSummary({ els, session }) {
     if (els.quizSumTimeValue) els.quizSumTimeValue.textContent = formatTime(elapsed);
   }
 
-  if (els.quizSummary) els.quizSummary.classList.remove('hidden');
+  if (els.quizSummary) {
+    els.quizSummary.classList.remove('hidden');
+    // "Next" just disappeared with the focus on it: carry on from the result.
+    els.quizSummary.tabIndex = -1;
+    els.quizSummary.focus({ preventScroll: true });
+  }
 
   // Explanation review: render all Q/A pairs
   if (els.quizSumExplanations && session.questions.length > 1) {
@@ -6670,7 +6725,7 @@ function showQuizSummary({ els, session }) {
         const userAnswer = session.answers[i];
         const isCorrect = userAnswer === q.correctIndex;
         const icon = userAnswer === -1 ? '⏭️' : isCorrect ? '✅' : '❌';
-        const userLetter = userAnswer >= 0 ? indexToLetter(userAnswer) : '未回答';
+        const userLetter = userAnswer >= 0 ? indexToLetter(userAnswer) : t('quizHistory.unanswered');
         const correctLetter = indexToLetter(q.correctIndex);
         return `
           <div class="rounded-lg border ${isCorrect ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'} p-3">
@@ -6682,8 +6737,8 @@ function showQuizSummary({ els, session }) {
               </div>
             </div>
             <div class="text-xs text-gray-600 ml-6 mb-1">
-              あなたの回答: <span class="font-bold ${isCorrect ? 'text-green-700' : 'text-red-700'}">${userLetter}</span>
-              ${!isCorrect ? ` / 正解: <span class="font-bold text-green-700">${correctLetter}</span>` : ''}
+              ${escapeHtml(t('quizHistory.yourAnswer'))} <span class="font-bold ${isCorrect ? 'text-green-700' : 'text-red-700'}">${escapeHtml(userLetter)}</span>
+              ${!isCorrect ? ` / ${escapeHtml(t('quizHistory.correctAnswer'))} <span class="font-bold text-green-700">${correctLetter}</span>` : ''}
             </div>
             ${q.explanation ? `<div class="text-xs text-gray-700 ml-6 mt-2 p-2 bg-white bg-opacity-60 rounded">${escapeHtml(q.explanation)}</div>` : ''}
           </div>
@@ -6767,6 +6822,9 @@ function renderInteractiveQuiz({ els, quiz }) {
   // Render question
   if (els.quizQuestion) {
     els.quizQuestion.textContent = quiz.question;
+    // Move focus to the new question so it is read out and Tab goes on to its choices.
+    els.quizQuestion.tabIndex = -1;
+    els.quizQuestion.focus({ preventScroll: true });
   }
 
   // Render choices as buttons
@@ -6788,7 +6846,7 @@ function renderInteractiveQuiz({ els, quiz }) {
 
   // Set copy text
   if (els.modalContent?.dataset) {
-    els.modalContent.dataset.aiCopyText = `${quiz.question}\n\n${quiz.choices.join('\n')}\n\n正解: ${indexToLetter(quiz.correctIndex)}\n${quiz.explanation}`;
+    els.modalContent.dataset.aiCopyText = `${quiz.question}\n\n${quiz.choices.join('\n')}\n\n${t('quizHistory.correctAnswer')} ${indexToLetter(quiz.correctIndex)}\n${quiz.explanation}`;
   }
   setAiCopyButtonEnabled(els, true);
 }
@@ -6817,8 +6875,13 @@ const REVIEW_MODE_ICONS = { single: '📝', quick5: '⚡', speed: '⏱️', mock
 function formatElapsedMs(ms) {
   if (ms == null) return '';
   const sec = Math.round(ms / 1000);
-  if (sec < 60) return `${sec}秒`;
-  return `${Math.floor(sec / 60)}分${sec % 60}秒`;
+  if (sec < 60) return t('quizHistory.seconds', { s: sec });
+  return t('quizHistory.minutesSeconds', { m: Math.floor(sec / 60), s: sec % 60 });
+}
+
+function formatHistoryDate(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleString(getLocale() === 'ja' ? 'ja-JP' : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
 function groupHistoryBySessions(history) {
@@ -6855,7 +6918,7 @@ function groupHistoryBySessions(history) {
 function renderQuizHistoryModal({ els, examId, exams, getExamById }) {
   // Render tabs
   if (els.quizHistoryTabs) {
-    const allTab = `<button data-exam-tab="" class="px-3 py-1.5 rounded-full text-xs font-bold transition ${!examId ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}">すべて</button>`;
+    const allTab = `<button data-exam-tab="" class="px-3 py-1.5 rounded-full text-xs font-bold transition ${!examId ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}">${escapeHtml(t('common.all'))}</button>`;
     const examTabs = exams.map(e =>
       `<button data-exam-tab="${escapeHtml(e.id)}" class="px-3 py-1.5 rounded-full text-xs font-bold transition ${e.id === examId ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}">${escapeHtml(e.code)}</button>`
     ).join('');
@@ -6904,9 +6967,9 @@ function renderQuizHistoryContent({ els, exams, getExamById }) {
     if (els.quizHistoryActions) els.quizHistoryActions.innerHTML = '';
     if (els.quizHistoryBreadcrumb) {
       els.quizHistoryBreadcrumb.classList.remove('hidden');
-      const dateStr = session.date ? new Date(session.date).toLocaleString('ja-JP', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+      const dateStr = formatHistoryDate(session.date);
       els.quizHistoryBreadcrumb.innerHTML = `
-        <button data-action="back-to-sessions" class="text-indigo-600 hover:text-indigo-800 font-bold flex items-center gap-1"><i class="fas fa-arrow-left text-xs"></i> 戻る</button>
+        <button data-action="back-to-sessions" class="text-indigo-600 hover:text-indigo-800 font-bold flex items-center gap-1"><i class="fas fa-arrow-left text-xs"></i> ${escapeHtml(t('common.back'))}</button>
         <span class="text-gray-400">/</span>
         <span class="text-gray-700 font-medium">${session.modeIcon} ${escapeHtml(session.modeLabel)} (${escapeHtml(dateStr)})</span>
       `;
@@ -6915,7 +6978,7 @@ function renderQuizHistoryContent({ els, exams, getExamById }) {
     els.quizHistoryList.innerHTML = session.entries.map((h, idx) => {
       const isCorrect = h.isCorrect;
       const icon = isCorrect ? '✅' : '❌';
-      const userLetter = h.userAnswer != null ? indexToLetter(h.userAnswer) : '未回答';
+      const userLetter = h.userAnswer != null ? indexToLetter(h.userAnswer) : t('quizHistory.unanswered');
       const correctLetter = h.correctIndex != null ? indexToLetter(h.correctIndex) : '?';
       const elapsed = formatElapsedMs(h.elapsedMs);
 
@@ -6934,8 +6997,8 @@ function renderQuizHistoryContent({ els, exams, getExamById }) {
 
       // Bottom summary line with color
       const answerSummary = `<div class="text-xs mt-2 px-2 py-1.5 rounded ${isCorrect ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'}">` +
-        `あなたの回答: <span class="font-bold">${escapeHtml(userLetter)}</span>` +
-        ` / 正解: <span class="font-bold">${escapeHtml(correctLetter)}</span>` +
+        `${escapeHtml(t('quizHistory.yourAnswer'))} <span class="font-bold">${escapeHtml(userLetter)}</span>` +
+        ` / ${escapeHtml(t('quizHistory.correctAnswer'))} <span class="font-bold">${escapeHtml(correctLetter)}</span>` +
         (elapsed ? ` / <i class="fas fa-stopwatch text-[10px]"></i> ${escapeHtml(elapsed)}` : '') +
         (h.xpEarned ? ` / +${h.xpEarned} XP` : '') +
         `</div>`;
@@ -6966,19 +7029,19 @@ function renderQuizHistoryContent({ els, exams, getExamById }) {
     const wrongCount = reviewable.filter(h => !h.isCorrect).length;
     if (els.quizHistoryActions) {
       els.quizHistoryActions.innerHTML = wrongCount > 0
-        ? `<button data-action="retry-wrong" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-lg text-xs font-bold transition flex items-center gap-1.5"><i class="fas fa-redo"></i> 間違えた問題を解き直す（${wrongCount}問）</button>`
+        ? `<button data-action="retry-wrong" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-lg text-xs font-bold transition flex items-center gap-1.5"><i class="fas fa-redo"></i> ${escapeHtml(t('quizHistory.retryWrong', { count: wrongCount }))}</button>`
         : '';
     }
 
     els.quizHistoryList.innerHTML = sessions.map(s => {
-      const dateStr = s.date ? new Date(s.date).toLocaleString('ja-JP', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+      const dateStr = formatHistoryDate(s.date);
       let examLabel = '';
       try { examLabel = getExamById(s.examId).code; } catch { examLabel = s.examId; }
 
       const accuracyColor = s.accuracy >= 80 ? 'text-green-600' : s.accuracy >= 50 ? 'text-yellow-600' : 'text-red-600';
 
       return `
-        <div data-session-id="${escapeHtml(s.sessionId)}" class="rounded-lg border border-gray-200 p-3 cursor-pointer hover:bg-gray-50 hover:border-indigo-200 transition-all group">
+        <div data-session-id="${escapeHtml(s.sessionId)}" role="button" tabindex="0" class="rounded-lg border border-gray-200 p-3 cursor-pointer hover:bg-gray-50 hover:border-indigo-200 transition-all group">
           <div class="flex items-center gap-3">
             <span class="text-xl flex-shrink-0">${s.modeIcon}</span>
             <div class="flex-1 min-w-0">
@@ -6991,7 +7054,7 @@ function renderQuizHistoryContent({ els, exams, getExamById }) {
             <div class="flex items-center gap-3 flex-shrink-0">
               <div class="text-right">
                 <div class="text-sm font-bold ${accuracyColor}">${s.accuracy}%</div>
-                <div class="text-[10px] text-gray-400">${s.correct}/${s.total} 正解</div>
+                <div class="text-[10px] text-gray-400">${s.correct}/${s.total} ${escapeHtml(t('quizHistory.correct'))}</div>
               </div>
               <i class="fas fa-chevron-right text-gray-300 group-hover:text-indigo-400 transition text-xs"></i>
             </div>

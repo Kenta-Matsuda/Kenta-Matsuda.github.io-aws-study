@@ -1,8 +1,38 @@
 /* Keyboard focus must remain visible even where utility classes remove outlines. */
 :where(a[href], button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 3px solid #f59e0b !important;
+  outline: 3px solid #b45309 !important; /* 5.0:1 on white */
   outline-offset: 3px !important;
 }
+
+/* The brand amber is only visible enough on dark surfaces. */
+:where(html.dark, header) :where(a[href], button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline-color: #f59e0b !important;
+}
+
+/* Focus moves here only from script, to have the new question or the result read out. */
+:is(#quizQuestion, #quizSummary):focus { outline: none !important; }
+
+/* Carousel dots: keep the 10px look, enlarge the hit area to 24px (WCAG 2.5.8). */
+.dashboard-carousel-dots { gap: 14px; }
+.dashboard-carousel-dot { position: relative; }
+.dashboard-carousel-dot::after { content: ''; position: absolute; inset: -7px; }
+
+/* Text contrast of at least 4.5:1 (WCAG 1.4.3). Tailwind's gray-400 is 2.5:1 on white. */
+html:not(.dark) .text-gray-400:not(footer, footer *) { color: #6b7280 !important; }
+html.dark .text-gray-500,
+html.dark .text-gray-400,
+html.dark .recommend-card .text-gray-500,
+html.dark .recommend-card .text-gray-400 { color: #9d9d9d !important; }
+html.dark .ai-response-area :is(h1, h2, h3) { color: #e5e5e5; }
+html.dark .bg-green-50 { background-color: #1e3326 !important; }
+html.dark .border-green-100,
+html.dark .border-green-200 { border-color: #3a5a45 !important; }
+html.dark .text-green-600,
+html.dark .text-green-700,
+html.dark .text-green-800 { color: #a0d8b0 !important; }
+html.dark .text-red-600,
+html.dark .text-red-700 { color: #e8b0b0 !important; }
+html.dark .text-orange-800 { color: #e0c48a !important; }
 
 .quiz-mode-card:focus-visible {
   border-color: #4f46e5;
