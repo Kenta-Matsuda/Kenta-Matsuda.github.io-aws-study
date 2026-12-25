@@ -403,6 +403,7 @@
     "stepsNotFound": "この試験の学習ステップはまだ登録されていません。"
   },
   "storage": {
+    "saveFailed": "ブラウザの保存領域がいっぱいか、保存が許可されていないため、学習の記録を保存できませんでした。問題はこのまま続けられます。",
     "apiKeyEmpty": "APIキーを入力してください。",
     "apiKeySaved": "APIキーを保存しました。",
     "apiKeyDeleted": "APIキーを削除しました。",
