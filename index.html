@@ -1194,6 +1194,8 @@
             gap: 0.375rem;
         }
         .exam-sidebar-item {
+            width: 100%;
+            text-align: left;
             display: flex;
             align-items: center;
             gap: 0.5rem;
@@ -1365,7 +1367,7 @@
             <div class="flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3">
                     <!-- Sidebar toggle -->
-                    <button id="sidebarToggleBtn" type="button" class="bg-gray-700 bg-opacity-50 hover:bg-gray-600 rounded-lg p-2 transition" aria-label="Toggle sidebar">
+                    <button id="sidebarToggleBtn" type="button" class="bg-gray-700 bg-opacity-50 hover:bg-gray-600 rounded-lg p-2 transition" aria-label="Select Exam" data-i18n-aria="sidebar.title">
                         <i class="fas fa-bars text-lg"></i>
                     </button>
                     <img src="./assets/icon.svg" alt="" width="36" height="36" class="hidden sm:block w-9 h-9 rounded-lg flex-shrink-0" aria-hidden="true">
@@ -2393,7 +2395,7 @@
                     <div class="text-sm font-bold text-gray-900" data-i18n="milestones.unlocked">Title Unlocked!</div>
                     <div id="milestoneToastText" class="text-sm text-gray-700 mt-1">-</div>
                 </div>
-                <button id="milestoneToastCloseBtn" type="button" class="text-gray-400 hover:text-gray-600">
+                <button id="milestoneToastCloseBtn" type="button" class="text-gray-400 hover:text-gray-600" aria-label="Close" data-i18n-aria="common.close">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
@@ -2435,7 +2437,7 @@
                     <div class="text-sm font-bold text-gray-900" data-i18n="dashboard.streak.milestoneToastTitle">Streak Milestone!</div>
                     <div id="streakMilestoneToastText" class="text-sm text-gray-700 mt-1">-</div>
                 </div>
-                <button id="streakMilestoneToastCloseBtn" type="button" class="text-gray-400 hover:text-gray-600">
+                <button id="streakMilestoneToastCloseBtn" type="button" class="text-gray-400 hover:text-gray-600" aria-label="Close" data-i18n-aria="common.close">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
@@ -2509,7 +2511,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <button id="chatClearBtn" type="button" class="text-white/70 hover:text-white" title="会話をクリア"><i class="fas fa-trash-alt text-xs"></i></button>
-                    <button id="chatCloseBtn" type="button" class="text-white/70 hover:text-white"><i class="fas fa-times"></i></button>
+                    <button id="chatCloseBtn" type="button" class="text-white/70 hover:text-white" aria-label="Close" data-i18n-aria="common.close"><i class="fas fa-times"></i></button>
                 </div>
             </div>
             <div id="chatMessages" class="chat-messages">
@@ -2523,8 +2525,8 @@
                 <button type="button" data-chat-suggest="Give me study advice" class="text-xs px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-full hover:bg-indigo-100 transition" data-i18n="chat.suggestions.studyTips">Study Tips</button>
             </div>
             <div class="flex items-center gap-2 px-3 py-3 border-t border-gray-200">
-                <input id="chatInput" type="text" maxlength="500" placeholder="Enter a question..." data-i18n-placeholder="chat.inputPlaceholder" class="flex-1 text-sm border border-gray-200 rounded-full px-4 py-2 focus:outline-none focus:border-indigo-400">
-                <button id="chatSendBtn" type="button" class="w-8 h-8 rounded-full bg-indigo-500 hover:bg-indigo-600 text-white flex items-center justify-center transition text-sm">
+                <input id="chatInput" type="text" aria-label="Enter a question..." data-i18n-aria="chat.inputPlaceholder" maxlength="500" placeholder="Enter a question..." data-i18n-placeholder="chat.inputPlaceholder" class="flex-1 text-sm border border-gray-200 rounded-full px-4 py-2 focus:outline-none focus:border-indigo-400">
+                <button id="chatSendBtn" type="button" aria-label="Send" data-i18n-aria="common.send" class="w-8 h-8 rounded-full bg-indigo-500 hover:bg-indigo-600 text-white flex items-center justify-center transition text-sm">
                     <i class="fas fa-paper-plane text-xs"></i>
                 </button>
             </div>
