@@ -5009,7 +5009,7 @@ function renderKnowledgeRow({ knowledge, term, taskContext }) {
         data-task-context="${escapeHtml(taskContext || '')}"
         class="text-xs text-purple-600 border border-purple-200 bg-purple-50 hover:bg-purple-100 px-2 py-1 rounded flex items-center gap-1 whitespace-nowrap transition"
       >
-        <i class="fas fa-sparkles"></i> ${t('quiz.explainBtn')}
+        <i class="fas fa-wand-magic-sparkles"></i> ${t('quiz.explainBtn')}
       </button>
     </li>
   `;
