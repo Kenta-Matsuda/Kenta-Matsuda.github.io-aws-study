@@ -71,7 +71,10 @@
       "dailyChallengeHint": "APIキーなしで解ける問題はこちら・設定不要で1日5問",
       "offlineExamBtn": "本番形式（APIキー不要）",
       "offlineExamBadge": "APIキー不要",
-      "offlineExamHint": "内蔵の問題バンクから本番形式（最大65問・時間制限あり）を出題・APIキー不要"
+      "offlineExamHint": "内蔵の問題バンクから本番形式（最大65問・時間制限あり）を出題・APIキー不要",
+      "offlineExamBtnMini": "ミニ模試（APIキー不要）",
+      "offlineExamHintFull": "内蔵の問題バンクから {{count}} 問・{{minutes}} 分。同じレベルの試験で共通の問題です",
+      "offlineExamHintMini": "内蔵の問題は、このレベルではまだ {{count}} 問です（{{minutes}} 分）。本番と同じ問題数の模擬試験は「チャレンジ開始」から作れます（APIキーが必要）"
     },
     "xpCarousel": {
       "totalXp": "これまでの累積 XP",
