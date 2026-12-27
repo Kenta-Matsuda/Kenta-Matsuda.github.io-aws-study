@@ -906,7 +906,7 @@ export const CARDS_ANS_C01 = {
         {
           id: 'd1',
           question: '高帯域の DX 接続を暗号化するのに IPsec VPN と MACsec のどちらを使うか',
-          chosen: '10 / 100 Gbps の専用接続で MACsec（IEEE 802.1AE）を使う',
+          chosen: '10 / 100 / 400 Gbps の専用接続で MACsec（IEEE 802.1AE）を使う',
           why: 'L2 のハードウェア（ASIC / PHY）で暗号化するため双方向でラインレートに近い性能が出る。L2 なので ARP・DHCP・LLDP・BGP などの制御プレーンも保護される',
           rejected: [
             { option: 'Direct Connect 上で IPsec VPN を張る', why: 'スループットが暗号エンジンとパケットサイズに依存し、高帯域では限界に当たる' },
@@ -1052,10 +1052,10 @@ export const CARDS_ANS_C01 = {
         verifiedAt: V,
       },
       context: 'オンプレミスの利用者とワークロードを IPsec の Site-to-Site VPN で AWS に接続している。VPN 接続ごとに冗長な 2 本のトンネルがある。暗号オプション・MTU / MSS・TCP 輻輳制御・ECMP を見直し、性能を最大化したい。',
-      constraints: ['トンネルあたり最大 1.25 Gbps / 140,000 PPS（見積もり値で保証ではない）', 'AWS の VPN は PMTUD とジャンボフレームに対応しない', 'カスタマーゲートウェイが対応するオプションに制約される'],
+      constraints: ['標準トンネルあたり最大 1.25 Gbps / 140,000 PPS（見積もり値で保証ではない。大容量トンネルは最大 5 Gbps / 400,000 PPS）', 'AWS の VPN は PMTUD とジャンボフレームに対応しない', 'カスタマーゲートウェイが対応するオプションに制約される'],
       tasks: ['1.5', '3.3', '4.3'],
       pitfalls: [
-        'ECMP を使ってもフローあたりは約 1.25 Gbps が上限',
+        'ECMP を使ってもフローあたりは約 1.25 Gbps（標準トンネル）が上限',
         'GovCloud リージョンは SHA-1 に対応しない',
         'BBR は Windows で未対応。利用可能な帯域を使い切ることがあるので重要度の高い・一時的なワークロードに限って使う',
         '推奨値（SHA-384、DH グループ 20、AES256-GCM-16）は特別な要件がない場合のもので、ゲートウェイの互換性が優先する',
@@ -1121,7 +1121,7 @@ export const CARDS_ANS_C01 = {
           rejected: [
             { option: '仮想プライベートゲートウェイ（VGW）で ECMP を使う', why: 'VGW の接続では ECMP はサポートされない' },
             { option: '静的ルーティングの VPN で ECMP を使う', why: 'ECMP には動的ルーティングが必要' },
-            { option: 'ECMP で 1 フローの速度も上がると期待する', why: 'フローあたり約 1.25 Gbps の上限は変わらない' },
+            { option: 'ECMP で 1 フローの速度も上がると期待する', why: 'フローあたりの上限（標準トンネルで約 1.25 Gbps）は変わらない' },
           ],
           services: ['AWS Site-to-Site VPN', 'AWS Transit Gateway（ECMP）', 'AWS Cloud WAN'],
           tasks: ['1.5', '2.1', '3.3'],
@@ -1455,7 +1455,7 @@ export const CARDS_ANS_C01 = {
       tasks: ['1.6', '2.2'],
       pitfalls: [
         'NAT を使う方式は一部のアプリを壊すことがあり、ファイアウォールの管理負荷も増える',
-        'PrivateLink は UDP、複数 TCP ポート、バックエンドのサーバーアフィニティが必要なアプリには向かず、プロバイダー側から接続を開始できない',
+        'PrivateLink はバックエンドのサーバーアフィニティが必要なアプリには向かず、プロバイダー側から接続を開始できない（出典の記事は UDP も非対応としているが、2024-10 から対応している）',
         'PrivateLink と Private NAT Gateway には料金がかかる',
       ],
       decisions: [
@@ -1477,7 +1477,7 @@ export const CARDS_ANS_C01 = {
           chosen: 'NLB の背後にアプリを置き AWS PrivateLink のエンドポイントサービスとして公開する',
           why: '両側 NAT で、利用側はローカル IP の ENI を、提供側は自 VPC のローカル IP からの接続を見る。接続要求の承認、設定した TCP ポートのみの許可、提供側から利用側への接続不可というセキュリティ上の利点があり、数百の利用側 VPC に拡張できる',
           rejected: [
-            { option: 'UDP や複数ポートのアプリも PrivateLink で公開する', why: 'PrivateLink は単一 TCP ポートとして見えるアプリ向けで、UDP や複数ポートには向かない' },
+            { option: 'バックエンドのサーバーアフィニティが必要なアプリを PrivateLink で公開する', why: '出典の記事が、PrivateLink に向かない例として挙げている' },
           ],
           services: ['AWS PrivateLink', 'Network Load Balancer'],
           tasks: ['1.6', '2.2'],
