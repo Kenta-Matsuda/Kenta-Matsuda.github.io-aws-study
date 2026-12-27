@@ -124,25 +124,29 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  event.respondWith(staleWhileRevalidate(request));
+  event.respondWith(staleWhileRevalidate(event));
 });
 
-async function staleWhileRevalidate(request) {
+async function staleWhileRevalidate(event) {
+  const { request } = event;
   const cache = await caches.open(CACHE_NAME);
   const cached = await cache.match(request);
 
-  const networkFetch = fetch(request)
+  // no-cache: 更新の確認でブラウザの HTTP キャッシュ（GitHub Pages は 10 分）を使わない。
+  // 使うと、公開の直後に新旧のモジュールが混ざって保存され、次の起動に失敗することがある。
+  const networkFetch = fetch(request, { cache: 'no-cache' })
     .then((response) => {
       // 正常なレスポンスのみキャッシュを更新する。
       if (response && response.ok && response.type === 'basic') {
-        cache.put(request, response.clone()).catch(() => {});
+        event.waitUntil(cache.put(request, response.clone()).catch(() => {}));
       }
       return response;
     })
     .catch(() => null);
 
   if (cached) {
-    // 裏で更新しつつキャッシュを即返す。
+    // 裏で更新しつつキャッシュを即返す。更新が終わるまで SW を止めさせない。
+    event.waitUntil(networkFetch);
     return cached;
   }
 
