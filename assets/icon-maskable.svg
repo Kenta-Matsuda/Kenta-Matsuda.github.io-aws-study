@@ -1,20 +1,56 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="AWS Study Navigator app icon (maskable)">
   <title>AWS Study Navigator</title>
-  <!-- Full-bleed background so maskable cropping never exposes edges; motif kept inside the safe zone. -->
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#2b3a52"/>
-      <stop offset="1" stop-color="#111a28"/>
+    <linearGradient id="icon-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e2b46"/>
+      <stop offset="1" stop-color="#0b1220"/>
     </linearGradient>
-    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#ff9900" stop-opacity="0.28"/>
+    <radialGradient id="icon-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ff9900" stop-opacity="0.5"/>
       <stop offset="1" stop-color="#ff9900" stop-opacity="0"/>
     </radialGradient>
+    <clipPath id="mascot-clip"><path d="M120 34C166 34 200 70 204 122C208 174 178 214 120 214C62 214 32 174 36 122C40 70 74 34 120 34Z"/></clipPath>
   </defs>
-  <rect width="512" height="512" fill="url(#bg)"/>
-  <g transform="translate(256 256) scale(0.8) translate(-256 -256)">
-    <circle cx="256" cy="256" r="196" fill="url(#glow)"/>
-    <path fill="#ffc266" d="M256 256L256 64L218 218ZM256 256L88 256L218 218ZM256 256L424 256L294 218ZM256 256L256 448L218 294Z"/>
-    <path fill="#ff9900" d="M256 256L256 64L294 218ZM256 256L424 256L294 294ZM256 256L256 448L294 294ZM256 256L88 256L218 294Z"/>
+  <rect width="512" height="512" fill="url(#icon-bg)"/>
+  <circle cx="256" cy="256" r="224" fill="url(#icon-glow)"/>
+  <g transform="translate(-8 -16.8) scale(2.2)">
+  <g class="mascot-figure"><g class="mascot-pose">
+    <g class="mascot-body" id="mascot-body">
+      <path d="M120 34C166 34 200 70 204 122C208 174 178 214 120 214C62 214 32 174 36 122C40 70 74 34 120 34Z" fill="#1b2538"/>
+      <g clip-path="url(#mascot-clip)">
+        <ellipse cx="120" cy="70" rx="150" ry="120" fill="#26344f"/>
+        <path d="M120 34C166 34 200 70 204 122C208 174 178 214 120 214C62 214 32 174 36 122C40 70 74 34 120 34Z" fill="none" stroke="#3d5178" stroke-width="4"/>
+      </g>
+      <g class="mascot-robe" fill="#ffb84d">
+        <path d="M56 150Q48 190 88 206Q60 186 56 150Z"/>
+        <path d="M74 157Q68 184 97 198Q77 181 74 157Z"/>
+        <path d="M184 150Q192 190 152 206Q180 186 184 150Z"/>
+        <path d="M166 157Q172 184 143 198Q163 181 166 157Z"/>
+      </g>
+      <g class="mascot-star">
+        <path d="M120 152L127.8 169.2 145 177 127.8 184.8 120 202 112.2 184.8 95 177 112.2 169.2Z" fill="#ff9900"/>
+        <path d="M120 177V152L112.2 169.2ZM120 177H95L112.2 169.2ZM120 177H145L127.8 169.2ZM120 177V202L112.2 184.8Z" fill="#ffc266"/>
+      </g>
+      <ellipse cx="120" cy="100" rx="66" ry="48" fill="#ff9900"/>
+      <ellipse cx="120" cy="100" rx="60" ry="42" fill="#fff6e6"/>
+    </g>
+    <g class="mascot-face">
+      <g class="mascot-brows" fill="none" stroke="#1f2a40" stroke-width="8" stroke-linecap="round">
+        <path d="M77 87Q91 74 108 81"/>
+        <path d="M163 87Q149 74 132 81"/>
+      </g>
+      <g class="mascot-eyes" id="mascot-eyes">
+        <circle cx="96" cy="105" r="11.5" fill="#1f2a40"/>
+        <circle cx="99.8" cy="101.2" r="3.6" fill="#ffffff"/>
+        <circle cx="144" cy="105" r="11.5" fill="#1f2a40"/>
+        <circle cx="147.8" cy="101.2" r="3.6" fill="#ffffff"/>
+      </g>
+      <g class="mascot-cheeks" fill="none" stroke="#ffb84d" stroke-width="5" stroke-linecap="round">
+        <path d="M70 113Q72 122 81 126"/>
+        <path d="M170 113Q168 122 159 126"/>
+      </g>
+      <path class="mascot-mouth" d="M110 120Q120 130 130 120" fill="none" stroke="#1f2a40" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  </g></g>
   </g>
 </svg>

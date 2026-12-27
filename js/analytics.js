@@ -17,6 +17,10 @@ export const ANALYTICS_EVENTS = Object.freeze({
   question_answered: ['exam_id', 'mode', 'is_correct'],
   quiz_complete: ['exam_id', 'mode', 'total', 'accuracy_pct'],
   share_click: ['method', 'exam_id', 'score_pct'],
+  // ケースで学ぶ (js/caseLessonsUi.js)
+  lesson_open: ['exam_id'],
+  lesson_item_answered: ['exam_id', 'is_correct'],
+  lesson_session_complete: ['exam_id', 'total', 'accuracy_pct'],
 });
 
 const ATTRIBUTION_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];

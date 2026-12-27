@@ -4,6 +4,7 @@
  */
 
 import { getLocale } from './i18n.js';
+import { buildExamStyleGuide } from './examStyle.js';
 
 // ─── Quiz Parsing ───────────────────────────────────────────
 
@@ -261,8 +262,11 @@ export function getComboLabel(streak) {
 
 /** Mode configuration: question count and time limits */
 export const QUIZ_MODE_CONFIG = {
+  // preGenerate: the session's questions come from the exam generator (js/examGenerator.js),
+  // which writes several at a time; the session starts on the first one and the
+  // rest is generated while the learner answers. `single` generates on demand.
   single: { questionCount: 1, timeLimitSec: 0, preGenerate: false, label: '1問チャレンジ', labelEn: 'Single Question' },
-  quick5: { questionCount: 5, timeLimitSec: 0, preGenerate: false, label: '5問連続', labelEn: '5 Questions' },
+  quick5: { questionCount: 5, timeLimitSec: 0, preGenerate: true, label: '5問連続', labelEn: '5 Questions' },
   speed:  { questionCount: 10, timeLimitSec: 300, preGenerate: true, label: 'スピードチャレンジ', labelEn: 'Speed Run' },
   mock:   { questionCount: 65, timeLimitSec: 7800, preGenerate: true, label: '本番模擬試験', labelEn: 'Practice Exam' },  // defaults; overridden per-exam
 };
@@ -376,44 +380,93 @@ export function getSessionSummary(session) {
 // ─── Quiz System Prompt ─────────────────────────────────────
 
 /**
- * Build a system prompt that asks the AI for JSON-formatted quiz output.
+ * Where an explanation may take its URLs from. The request usually lists
+ * reference resources and/or card material with a source; then only those may
+ * be cited (js/examJudge.js removes any other link afterwards). The former rule
+ * "the URL MUST be on docs.aws.amazon.com" contradicted that list whenever it
+ * contained a blog post or a whitepaper, and invited invented documentation
+ * paths.
  */
-export function buildQuizSystemPrompt(examCode, examShortLabel) {
+function citationRule(en) {
+  return en
+    ? 'URLs in the explanation: when the request lists [Reference Resources] or material with a "Source", cite ONLY URLs given there. When it lists neither, cite only real URLs on the https://docs.aws.amazon.com/ domain. Do NOT fabricate URLs.'
+    : '解説で引用する URL: ユーザーメッセージに【参照リソース】や素材の「出典」がある場合は、そこに挙げられた URL だけを引用してください。どちらも無い場合は https://docs.aws.amazon.com/ ドメインの実在する URL に限ります。URL を捏造しないでください。';
+}
+
+/**
+ * Item-writing rules shared by every writer prompt. They state, for the writer,
+ * what the deterministic checks and the judge (js/examJudge.js) look for
+ * afterwards — one defensible answer, plausible distractors, no cues — so that
+ * fewer items come back for an Editor pass.
+ */
+function itemWritingRules(en) {
+  if (en) {
+    return (
+      '[Item-writing rules]\n' +
+      '- Exactly ONE choice is correct. Every wrong choice must look plausible yet fail a requirement or constraint stated in the question; write the deciding condition into the question.\n' +
+      '- Keep the four choices similar in length, specificity and style. The correct choice must not stand out as the longest or the most detailed.\n' +
+      '- No absolute wording ("always", "never", "only") and no "All of the above" / "None of the above".\n' +
+      '- Do not invent services, features or settings that do not exist.\n' +
+      '- When the explanation refers to a choice, use the same letter (A-D) as in "choices".'
+    );
+  }
+  return (
+    '【作問ルール】\n' +
+    '- 正解は 1 つだけにする。誤答は「一見もっともらしいが、問題文の要件・制約のどれかを満たさない」選択肢にし、その決め手となる条件を問題文に必ず書く。\n' +
+    '- 4 つの選択肢は長さ・具体性・文体を揃える。正解だけが長い・詳しい、という状態にしない。\n' +
+    '- 「常に」「絶対に」「必ず」などの極端な表現や、「上記のすべて」「いずれでもない」は使わない。\n' +
+    '- 実在しないサービス・機能・設定を作らない。\n' +
+    '- 解説で選択肢に触れるときは、choices と同じ記号（A〜D）を使う。'
+  );
+}
+
+/**
+ * Build a system prompt that asks the AI for JSON-formatted quiz output.
+ *
+ * With `examLevel` the question is written in the form of that exam (stem and
+ * choice length, closing question, near-miss wrong choices — js/examStyle.js),
+ * so a 5-question drill reads like the practice exam does. Without it the
+ * prompt only asks for a practical scenario.
+ */
+export function buildQuizSystemPrompt(examCode, examShortLabel, examLevel) {
+  const styleGuide = (en) => (examLevel ? `${buildExamStyleGuide(examLevel, en)}\n\n` : '');
   if (getLocale() === 'en') {
     return (
       `You are an AWS certification exam expert. Create 1 multiple-choice question at the ${examCode} (${examShortLabel}) level.\n\n` +
       `[Reliability Rules]\n` +
       `- Base the question ONLY on content documented in the official AWS documentation. Do NOT guess or speculate.\n` +
-      `- Do NOT include non-existent services or features.\n` +
-      `- Include at least one supporting AWS official documentation URL in the explanation. The URL MUST be on the https://docs.aws.amazon.com/ domain (format: Reference: https://docs.aws.amazon.com/...). Do NOT fabricate URLs.\n\n` +
+      `- Include at least one supporting URL in the explanation (format: Reference: URL). ${citationRule(true)}\n\n` +
+      `${itemWritingRules(true)}\n\n` +
+      styleGuide(true) +
       `You MUST output ONLY the following JSON format (no markdown or other text):\n` +
       '```json\n' +
       '{\n' +
       '  "question": "Scenario-based question text",\n' +
       '  "choices": ["A. Choice 1", "B. Choice 2", "C. Choice 3", "D. Choice 4"],\n' +
       '  "correct": "B",\n' +
-      '  "explanation": "Brief explanation of why the answer is correct and why others are incorrect. End with Reference: an AWS official documentation URL"\n' +
+      '  "explanation": "Brief explanation of why the answer is correct and why others are incorrect. End with Reference: URL"\n' +
       '}\n' +
       '```\n' +
-      'Create a practical scenario-based question. Cover a different AWS service or topic each time — do not repeat the same service.'
+      'Create a practical scenario-based question. What it tests is given by the [Question Design] in the request.'
     );
   }
   return (
     `あなたはAWS認定試験のエキスパートです。${examCode}（${examShortLabel}）レベルの4択問題を1問作成してください。\n\n` +
     `【信頼性ルール】\n` +
     `- AWS公式ドキュメントに記載がある内容のみに基づいて出題してください。推測や憶測で出題しないでください。\n` +
-    `- 存在しないサービスや機能を問題に含めないでください。\n` +
-    `- 解説には根拠となるAWS公式ドキュメントのURLを1件以上含めてください。URLは必ず https://docs.aws.amazon.com/ ドメインのものにしてください（形式: 参考: https://docs.aws.amazon.com/...）。URLを捏造しないでください。\n\n` +
+    `- 解説には根拠となるURLを1件以上含めてください（形式: 参考: URL）。${citationRule(false)}\n\n` +
+    `${itemWritingRules(false)}\n\n` +
+    styleGuide(false) +
     `必ず以下のJSON形式のみで出力してください（マークダウンやそれ以外のテキストは不要です）：\n` +
     '```json\n' +
     '{\n' +
     '  "question": "シナリオを含む問題文",\n' +
     '  "choices": ["A. 選択肢1", "B. 選択肢2", "C. 選択肢3", "D. 選択肢4"],\n' +
     '  "correct": "B",\n' +
-    '  "explanation": "正解の理由と、他の選択肢が不正解である理由の簡潔な解説。末尾に参考: AWS公式ドキュメントURL"\n' +
+    '  "explanation": "正解の理由と、他の選択肢が不正解である理由の簡潔な解説。末尾に参考: URL"\n' +
     '}\n' +
     '```\n' +
-    '実践的なシナリオベースの問題を作成してください。毎回異なるAWSサービスやトピックを扱い、同じサービスを繰り返さないでください。'
+    '実践的なシナリオベースの問題を作成してください。何を問うかは、ユーザーメッセージの【出題設計】に従ってください。'
   );
 }
 
@@ -447,7 +500,8 @@ export function buildSpeedQuizSystemPrompt(examCode, examShortLabel) {
       `- Choices should be short (service names or feature names)\n` +
       `- Should be answerable within 30 seconds\n` +
       `- Base the question ONLY on content documented in the official AWS documentation; do NOT guess or speculate\n` +
-      `- Any reference URL in the explanation MUST be on the https://docs.aws.amazon.com/ domain; do NOT fabricate URLs\n\n` +
+      `- ${citationRule(true)}\n\n` +
+      `${itemWritingRules(true)}\n\n` +
       `You MUST output ONLY the following JSON format (no markdown or other text):\n` +
       '```json\n' +
       '{\n' +
@@ -466,14 +520,15 @@ export function buildSpeedQuizSystemPrompt(examCode, examShortLabel) {
     `- 選択肢はサービス名や機能名など短いものにする\n` +
     `- 30秒以内に解答できるレベルの問題にする\n` +
     `- AWS公式ドキュメントに記載がある内容のみ出題すること（推測や憶測で出題しない）\n` +
-    `- 解説に参考URLを載せる場合は必ず https://docs.aws.amazon.com/ ドメインのものにし、URLを捏造しないこと\n\n` +
+    `- ${citationRule(false)}\n\n` +
+    `${itemWritingRules(false)}\n\n` +
     `必ず以下のJSON形式のみで出力してください（マークダウンやそれ以外のテキストは不要です）：\n` +
     '```json\n' +
     '{\n' +
     '  "question": "短い問題文（1〜2文）",\n' +
     '  "choices": ["A. 選択肢1", "B. 選択肢2", "C. 選択肢3", "D. 選択肢4"],\n' +
     '  "correct": "B",\n' +
-    '  "explanation": "正解の理由の簡潔な解説（1〜2文）。参考: AWS公式ドキュメントURL"\n' +
+    '  "explanation": "正解の理由の簡潔な解説（1〜2文）。参考: URL"\n' +
     '}\n' +
     '```'
   );
@@ -499,7 +554,9 @@ export function buildGeneralQuizUserPrompt(examCode, targetDomain, targetTask) {
       let prompt = `Create 1 question from the "${name}" domain of the ${examCode} exam in the specified JSON format, on Task ${targetTask.id}: "${taskName}".`;
       const lines = taskStatementLines(targetTask, true);
       if (lines.length) prompt += `\n\n[Task Statement]\n${lines.join('\n')}`;
-      prompt += '\n\nPick a knowledge/skill item from the task statement that differs from previous questions.';
+      // The statement is context; which of its items to test is fixed by the
+      // [Question Design] every caller appends (js/examPipeline.js).
+      prompt += '\n\nThe task statement is the scope, for context. What exactly to test is specified in [Question Design] below.';
       return prompt;
     }
     if (targetDomain) {
@@ -519,7 +576,7 @@ export function buildGeneralQuizUserPrompt(examCode, targetDomain, targetTask) {
     let prompt = `${examCode}試験のドメイン「${name}」のタスク ${targetTask.id}「${taskName}」から問題を1問、指定のJSON形式で作成してください。`;
     const lines = taskStatementLines(targetTask, false);
     if (lines.length) prompt += `\n\n【タスクステートメント】\n${lines.join('\n')}`;
-    prompt += '\n\nタスクステートメントの対象知識・スキルのうち、前の問題と異なる項目を選んで出題してください。';
+    prompt += '\n\nタスクステートメントは出題範囲を示す文脈です。具体的に何を問うかは、下の【出題設計】で指定します。';
     return prompt;
   }
   if (targetDomain) {
@@ -535,75 +592,59 @@ export function buildGeneralQuizUserPrompt(examCode, targetDomain, targetTask) {
 }
 
 /**
- * Build a system prompt for mock exam mode — realistic exam-level questions
- * with detailed explanations and AWS documentation citations.
+ * Build a system prompt for mock exam mode — questions in the form of the real
+ * exam at this level (js/examStyle.js), with detailed explanations and AWS
+ * documentation citations.
  */
 export function buildMockQuizSystemPrompt(examCode, examShortLabel, examLevel) {
   const levelGuide = {
     'Foundational': {
       questionDesc: '基礎的なAWSクラウドの知識を幅広く問う問題',
-      questionLength: '問題文は2〜4文で、基本的な状況設定を含む',
-      choiceLength: '選択肢はそれぞれ1文（サービス名や基本概念を問う形式）',
       difficultyNote: 'AWS初学者が6ヶ月程度の学習で解答できるレベル',
     },
     'Business': {
       questionDesc: 'AIの導入判断・ガバナンス・ビジネス価値を問うシナリオ問題（技術実装の詳細は問わない）',
-      questionLength: '問題文は2〜4文で、ビジネス上の状況設定を含む',
-      choiceLength: '選択肢はそれぞれ1〜2文（戦略・判断・ガバナンスの選択肢）',
       difficultyNote: 'AIの技術実装ではなくビジネス判断を問うレベル（AI/ML/生成AIの基礎用語の理解を前提とする）',
     },
     'Associate': {
       questionDesc: '実務で直面するシナリオベースの問題',
-      questionLength: '問題文は3〜5文の具体的なビジネスシナリオ（要件・制約を含む）',
-      choiceLength: '選択肢はそれぞれ1〜2文の具体的なソリューション提案',
       difficultyNote: 'AWS実務経験1年以上を想定した中級レベル',
     },
     'Professional': {
       questionDesc: '複雑なマルチサービス・マルチアカウント環境のアーキテクチャ判断を問う問題',
-      questionLength: '問題文は5〜8文の複雑なシナリオ（複数の要件・制約・既存環境の記述を含む）',
-      choiceLength: '選択肢はそれぞれ2〜3文で、具体的なアーキテクチャ戦略や手順を記述',
       difficultyNote: 'AWS実務経験2年以上を想定した上級レベル。トレードオフの判断力を問う',
     },
     'Specialty': {
       questionDesc: '専門領域の深い技術知識とベストプラクティスを問うシナリオ問題',
-      questionLength: '問題文は4〜7文の専門的なシナリオ（技術的な制約や要件を詳述）',
-      choiceLength: '選択肢はそれぞれ1〜3文で、技術的に異なるアプローチを提案',
       difficultyNote: '当該専門分野でのAWS実務経験2〜5年を想定した高度なレベル',
     },
   };
 
   const guide = levelGuide[examLevel] || levelGuide['Associate'];
+  // The form of the item (lengths, closing question, wrong choices) is one
+  // definition shared with the checks and the judge: js/examStyle.js.
+  const styleLevel = levelGuide[examLevel] ? examLevel : 'Associate';
 
   if (getLocale() === 'en') {
     const enLevelGuide = {
       'Foundational': {
         questionDesc: 'Questions testing broad foundational AWS cloud knowledge',
-        questionLength: 'Question text is 2-4 sentences with basic situational context',
-        choiceLength: 'Each choice is 1 sentence (testing service names or basic concepts)',
         difficultyNote: 'Level suitable for someone with ~6 months of AWS study',
       },
       'Business': {
         questionDesc: 'Scenario questions about AI adoption decisions, governance, and business value (not technical implementation details)',
-        questionLength: 'Question text is 2-4 sentences with a business situational context',
-        choiceLength: 'Each choice is 1-2 sentences (strategy, judgment, or governance options)',
         difficultyNote: 'Level testing business judgment rather than technical implementation (assumes command of foundational AI/ML/GenAI terminology)',
       },
       'Associate': {
         questionDesc: 'Scenario-based questions reflecting real-world situations',
-        questionLength: 'Question text is 3-5 sentences with specific business scenarios (including requirements and constraints)',
-        choiceLength: 'Each choice is 1-2 sentences proposing specific solutions',
         difficultyNote: 'Intermediate level assuming 1+ years of AWS hands-on experience',
       },
       'Professional': {
         questionDesc: 'Questions about complex multi-service, multi-account architecture decisions',
-        questionLength: 'Question text is 5-8 sentences with complex scenarios (multiple requirements, constraints, existing infrastructure)',
-        choiceLength: 'Each choice is 2-3 sentences describing specific architecture strategies or procedures',
         difficultyNote: 'Advanced level assuming 2+ years of AWS experience. Tests trade-off judgment',
       },
       'Specialty': {
         questionDesc: 'Scenario-based questions testing deep technical knowledge and best practices in specialized domains',
-        questionLength: 'Question text is 4-7 sentences with specialized scenarios (detailed technical constraints and requirements)',
-        choiceLength: 'Each choice is 1-3 sentences proposing technically different approaches',
         difficultyNote: 'Advanced level assuming 2-5 years of AWS experience in the specialty domain',
       },
     };
@@ -612,16 +653,16 @@ export function buildMockQuizSystemPrompt(examCode, examShortLabel, examLevel) {
       `You are an expert AWS certification exam question author. Create 1 multiple-choice question of identical quality to the real ${examCode} (${examShortLabel}) exam.\n\n` +
       `[Exam Level] ${examLevel}\n` +
       `[Question Format] ${enGuide.questionDesc}\n` +
-      `[Question Length] ${enGuide.questionLength}\n` +
-      `[Choice Length] ${enGuide.choiceLength}\n` +
       `[Difficulty] ${enGuide.difficultyNote}\n\n` +
+      `${buildExamStyleGuide(styleLevel, true)}\n\n` +
       `[Explanation Requirements — IMPORTANT]\n` +
       `Create a detailed explanation with the following structure:\n` +
       `1. Explain specifically why the correct choice is right\n` +
-      `2. Explain why each incorrect choice (A/B/C/D) is inappropriate in 1-2 sentences each\n` +
-      `3. Reference relevant AWS best practices or Well-Architected Framework principles\n` +
-      `4. Cite 1-2 relevant AWS official documentation URLs. Every cited URL MUST be on the https://docs.aws.amazon.com/ domain (format: Reference: https://docs.aws.amazon.com/...). Do NOT fabricate URLs.\n` +
+      `2. Explain why each incorrect choice is inappropriate in 1-2 sentences each, naming the requirement or constraint it fails\n` +
+      `3. Where one applies, name the AWS best practice or Well-Architected Framework principle behind the correct answer (omit this when none applies)\n` +
+      `4. Cite 1-2 supporting URLs (format: Reference: URL). ${citationRule(true)}\n` +
       `Base every question and explanation ONLY on content documented in the official AWS documentation; do NOT guess or speculate.\n\n` +
+      `${itemWritingRules(true)}\n\n` +
       `You MUST output ONLY the following JSON format (no markdown or other text):\n` +
       '```json\n' +
       '{\n' +
@@ -638,23 +679,23 @@ export function buildMockQuizSystemPrompt(examCode, examShortLabel, examLevel) {
     `あなたはAWS認定試験のエキスパート問題作成者です。${examCode}（${examShortLabel}）の本番試験とまったく同等品質の4択問題を1問作成してください。\n\n` +
     `【試験レベル】${examLevel}\n` +
     `【出題形式】${guide.questionDesc}\n` +
-    `【問題文の長さ】${guide.questionLength}\n` +
-    `【選択肢の長さ】${guide.choiceLength}\n` +
     `【難易度】${guide.difficultyNote}\n\n` +
+    `${buildExamStyleGuide(styleLevel, false)}\n\n` +
     `【解説の要件 — 重要】\n` +
     `以下の構成で詳細な解説を作成してください：\n` +
     `1. 正解の選択肢が正しい理由を具体的に説明\n` +
-    `2. 不正解の各選択肢（A/B/C/D）がなぜ不適切かを個別に1〜2文で説明\n` +
-    `3. 関連するAWSのベストプラクティスやWell-Architectedフレームワークの原則に言及\n` +
-    `4. 根拠として関連するAWS公式ドキュメントのURLを1〜2件引用。引用するURLは必ず https://docs.aws.amazon.com/ ドメインのものにし、URLを捏造しないこと（形式: 参考: https://docs.aws.amazon.com/...）\n` +
+    `2. 不正解の各選択肢がなぜ不適切かを、満たせない要件・制約を挙げて個別に1〜2文で説明\n` +
+    `3. 該当するものがある場合は、正解の根拠となるAWSのベストプラクティスやWell-Architectedフレームワークの原則に言及（無ければ省く）\n` +
+    `4. 根拠となるURLを1〜2件引用（形式: 参考: URL）。${citationRule(false)}\n` +
     `問題文・解説はすべてAWS公式ドキュメントに記載がある内容のみに基づき、推測や憶測で出題しないでください。\n\n` +
+    `${itemWritingRules(false)}\n\n` +
     `必ず以下のJSON形式のみで出力してください（マークダウンやそれ以外のテキストは不要です）：\n` +
     '```json\n' +
     '{\n' +
     '  "question": "本番同等のシナリオ問題文",\n' +
     '  "choices": ["A. 選択肢1", "B. 選択肢2", "C. 選択肢3", "D. 選択肢4"],\n' +
     '  "correct": "B",\n' +
-    '  "explanation": "詳細な解説（正解理由 → 各不正解理由 → ベストプラクティス → AWS公式ドキュメントURL）"\n' +
+    '  "explanation": "詳細な解説（正解理由 → 各不正解理由 → ベストプラクティス → 参考URL）"\n' +
     '}\n' +
     '```'
   );
@@ -663,8 +704,18 @@ export function buildMockQuizSystemPrompt(examCode, examShortLabel, examLevel) {
 /**
  * Distribute questions across exam domains based on weight proportions.
  * Returns an array of domain objects, one per question, shuffled.
+ *
+ * Each domain gets the whole part of its share; the slots left over go to the
+ * domains by their fractional parts with randomized rounding (systematic
+ * sampling), so a domain's EXPECTED count equals its exact share and no domain
+ * is ever more than one question away from it. Handing the leftovers to the
+ * largest fractions instead is deterministic, which for small sets starves the
+ * lighter domains: a 1-question set would always come from the heaviest domain.
+ * @param {Array<{ weight?: number }>} domains
+ * @param {number} questionCount
+ * @param {() => number} [rng]
  */
-export function assignDomainTargets(domains, questionCount) {
+export function assignDomainTargets(domains, questionCount, rng = Math.random) {
   if (!domains || domains.length === 0) return Array(questionCount).fill(null);
 
   const totalWeight = domains.reduce((sum, d) => sum + (d.weight || 0), 0);
@@ -681,18 +732,32 @@ export function assignDomainTargets(domains, questionCount) {
     for (let i = 0; i < a.count; i++) targets.push(a.domain);
   }
 
-  // Fill remaining slots by highest fractional part
-  const byFraction = [...allocations].sort(
-    (a, b) => (b.exact - b.count) - (a.exact - a.count)
-  );
-  for (const a of byFraction) {
-    if (targets.length >= questionCount) break;
-    targets.push(a.domain);
+  // Leftover slots: walk the fractional parts laid end to end and take the
+  // domain under each of the points u, u+1, u+2, … (u random in [0, 1)).
+  // A fraction is < 1, so no domain is taken twice.
+  const remaining = questionCount - targets.length;
+  if (remaining > 0) {
+    const start = rng();
+    const taken = new Set();
+    let edge = 0;
+    for (const a of allocations) {
+      edge += a.exact - a.count;
+      if (taken.size < remaining && edge > start + taken.size + 1e-9) {
+        targets.push(a.domain);
+        taken.add(a);
+      }
+    }
+    // Floating-point slack: fill what is still open by largest fraction.
+    const byFraction = allocations.filter((a) => !taken.has(a)).sort((a, b) => (b.exact - b.count) - (a.exact - a.count));
+    for (const a of byFraction) {
+      if (targets.length >= questionCount) break;
+      targets.push(a.domain);
+    }
   }
 
   // Fisher-Yates shuffle
   for (let i = targets.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rng() * (i + 1));
     [targets[i], targets[j]] = [targets[j], targets[i]];
   }
 
@@ -723,7 +788,7 @@ function shuffleInPlace(arr, rng) {
  * @returns {Array<{ domain: object, task: object|null } | null>}
  */
 export function assignTaskTargets(domains, questionCount, rng = Math.random) {
-  const domainSlots = assignDomainTargets(domains, questionCount);
+  const domainSlots = assignDomainTargets(domains, questionCount, rng);
   const tasksByDomain = new Map();
   const targets = domainSlots.map((domain) => {
     if (!domain) return null;
@@ -824,17 +889,77 @@ export function selectTaskResources(task, occurrence = 0, limit = 3) {
   return Array.from({ length: limit }, (_, i) => ranked[(start + i) % ranked.length]);
 }
 
+// Words that say nothing about what a resource or a card unit is about.
+const RESOURCE_STOPWORDS = new Set(['aws', 'amazon', 'the', 'and', 'for', 'with', 'from', 'into', 'that', 'this', 'use', 'using', 'used', 'via', 'how', 'what', 'when', 'which', 'your', 'you', 'are', 'not', 'can', 'guide', 'user', 'service', 'services', 'latest', 'docs', 'https', 'http', 'com', 'html', 'www']);
+
+// Latin / digit keywords of a text: service names and acronyms ("s3", "kms",
+// "transit", "gateway"). Japanese prose is ignored — AWS material names its
+// services in Latin script in both languages, which is what matching needs.
+function latinKeywords(text) {
+  const out = new Set();
+  for (const w of String(text ?? '').toLowerCase().match(/[a-z][a-z0-9]+|[0-9]+[a-z][a-z0-9]*/g) || []) {
+    if (RESOURCE_STOPWORDS.has(w)) continue;
+    if (w.length >= 3 || /\d/.test(w)) out.add(w);
+  }
+  return out;
+}
+
+/**
+ * The task's resources that are about what a card unit tests, best first.
+ *
+ * `selectTaskResources` rotates a window over the task's whole list, so a
+ * question written from a card on, say, Secrets Manager rotation could be
+ * handed three S3 pages as "reference resources" — and cite them. This ranks
+ * the resources by how many of the unit's keywords (its services first, then
+ * the Latin words of its label / chosen option / term) appear in the
+ * resource's titles, notes and URL. Returns [] when nothing matches; the
+ * caller then falls back to the rotating window.
+ * @param {object} task
+ * @param {{ label?: string, detail?: object }} unit  a card unit (js/cards.js listUnits)
+ * @param {number} [limit]
+ * @returns {object[]}
+ */
+export function selectResourcesForUnit(task, unit, limit = 3) {
+  if (!unit) return [];
+  const d = unit.detail || {};
+  const strong = latinKeywords([...(Array.isArray(d.services) ? d.services : []), d.service, d.term].filter(Boolean).join(' '));
+  const weak = latinKeywords([unit.label, d.chosen, d.capability, d.question].filter(Boolean).join(' '));
+  for (const k of strong) weak.delete(k);
+  if (strong.size === 0 && weak.size === 0) return [];
+  const scored = rankTaskResources(task).map((item, order) => {
+    const hay = latinKeywords(`${item.title || ''} ${item.titleEn || ''} ${item.note || ''} ${item.noteEn || ''} ${item.url || ''}`);
+    const text = [...hay].join(' ');
+    let score = 0;
+    // Short names match as substrings, so "s3" finds "amazons3" in a
+    // documentation URL; longer ones as whole words ("config" ≠ "configuration").
+    for (const k of strong) if (k.length <= 4 || /\d/.test(k) ? text.includes(k) : hay.has(k)) score += 3;
+    for (const k of weak) if (hay.has(k)) score += 1;
+    return { item, score, order };
+  }).filter((x) => x.score > 0);
+  scored.sort((a, b) => b.score - a.score || a.order - b.order);
+  return scored.slice(0, limit).map((x) => x.item);
+}
+
 /**
  * Prompt suffix listing the reference resources (already localized
  * `{ title, url, note }`).
  * @param {Array<{ title: string, url: string, note?: string }>} resources
+ * @param {{ supplementary?: boolean }} [opts]  true when the request also carries
+ *   card material: the card's source is then the primary reference, and these
+ *   resources are cited only where they actually cover the question
  * @returns {string}
  */
-export function buildResourceGroundingHint(resources) {
+export function buildResourceGroundingHint(resources, { supplementary = false } = {}) {
   if (!Array.isArray(resources) || resources.length === 0) return '';
   const lines = resources.map((r, i) => `${i + 1}. ${r.title} — ${r.url}${r.note ? ` (${r.note})` : ''}`).join('\n');
   if (getLocale() === 'en') {
+    if (supplementary) {
+      return `\n\n[Reference Resources]\n${lines}\nThe material given below is the primary source; cite its Source URL. Cite a resource from this list as well only if it actually covers what the question tests. Do not use any URL outside this list and the material's Source.`;
+    }
     return `\n\n[Reference Resources]\n${lines}\nBase the question and explanation on what these official resources cover. Cite the URL(s) you relied on from this list in the explanation; do not invent other URLs.`;
+  }
+  if (supplementary) {
+    return `\n\n【参照リソース】\n${lines}\n根拠の中心は、下に示す素材とその出典です（出典の URL を引用してください）。この一覧のリソースは、問題が問う内容を実際に扱っている場合に限り、あわせて引用してください。この一覧と素材の出典にない URL は使わないこと。`;
   }
   return `\n\n【参照リソース】\n${lines}\nこれらの公式リソースが扱う内容に基づいて問題と解説を作成し、解説には根拠にした URL をこの一覧から引用してください（一覧にない URL を作らないこと）。`;
 }

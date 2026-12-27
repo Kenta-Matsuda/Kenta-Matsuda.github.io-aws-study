@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="AWS Study Navigator">
+  <title>AWS Study Navigator</title>
+  <rect width="64" height="64" rx="14" fill="#1b2740"/>
+  <g fill="#ffb84d">
+    <path d="M6 44Q5 56 16 62Q8 54 6 44Z"/>
+    <path d="M58 44Q59 56 48 62Q56 54 58 44Z"/>
+  </g>
+  <path d="M32 46L34.6 51.4 40 54 34.6 56.6 32 62 29.4 56.6 24 54 29.4 51.4Z" fill="#ff9900"/>
+  <path d="M32 54V46L29.4 51.4ZM32 54H24L29.4 51.4ZM32 54H40L34.6 51.4ZM32 54V62L29.4 56.6Z" fill="#ffc266"/>
+  <ellipse cx="32" cy="23" rx="28" ry="20" fill="#ff9900"/>
+  <ellipse cx="32" cy="23" rx="24.5" ry="16.5" fill="#fff6e6"/>
+  <g fill="none" stroke="#1f2a40" stroke-width="3.4" stroke-linecap="round">
+    <path d="M16.5 16.5Q22.5 11.5 29 14.5"/>
+    <path d="M47.5 16.5Q41.5 11.5 35 14.5"/>
+  </g>
+  <circle cx="24" cy="24" r="4.5" fill="#1f2a40"/>
+  <circle cx="40" cy="24" r="4.5" fill="#1f2a40"/>
+  <path d="M27.5 32Q32 36 36.5 32" fill="none" stroke="#1f2a40" stroke-width="2.8" stroke-linecap="round"/>
+</svg>
