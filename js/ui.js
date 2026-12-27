@@ -22,6 +22,8 @@ import {
   getStreakInfo,
   getStudyReminderEnabled,
   setStudyReminderEnabled,
+  claimStudyReminderToday,
+  setLastExamId,
   getCelebratedStreakMilestone,
   setCelebratedStreakMilestone,
   addQuizResult,
@@ -2324,6 +2326,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
 
   wireProfileHandlers({ els, state, getExamById });
   wireToastHandlers({ els });
+  wireStorageErrorNotice();
 
   // Initialize chat widget
   initChat({
@@ -2494,6 +2497,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     const exam = getExamById(examId);
 
     state.examId = examId;
+    setLastExamId(examId);
     trackEvent('exam_view', { exam_id: examId, locale: getLocale() });
     const hasExamSteps = Array.isArray(exam.steps) && exam.steps.length > 0;
     state.currentDomainId = hasExamSteps ? 'all' : (exam.domains?.[0]?.id ?? null);
@@ -3392,6 +3396,20 @@ function wireProfileHandlers({ els, state, getExamById }) {
   });
 }
 
+/** Tell the learner once per visit that the browser is not keeping the record (storage full or blocked). */
+function wireStorageErrorNotice() {
+  window.addEventListener('asn:storage-error', () => {
+    const notice = document.createElement('div');
+    notice.id = 'storageErrorNotice';
+    notice.setAttribute('role', 'alert');
+    notice.className = 'fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-sm z-[1100] flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800 shadow-lg';
+    notice.innerHTML = `<p class="flex-1">${escapeHtml(t('storage.saveFailed'))}</p>
+      <button type="button" class="text-red-700 hover:text-red-900" aria-label="${escapeHtml(t('common.close'))}"><i class="fas fa-times"></i></button>`;
+    notice.querySelector('button').addEventListener('click', () => notice.remove());
+    document.body.appendChild(notice);
+  }, { once: true });
+}
+
 function wireToastHandlers({ els }) {
   els.milestoneToastCloseBtn?.addEventListener('click', () => hideMilestoneToast({ els }));
   els.streakMilestoneToastCloseBtn?.addEventListener('click', () => hideStreakMilestoneToast({ els }));
@@ -4153,7 +4171,7 @@ function maybeFireStudyReminder(els) {
   // Raster PNG: some platforms ignore SVG notification icons.
   try {
     if (typeof Notification === 'undefined') return;
-    if (Notification.permission === 'granted') {
+    if (Notification.permission === 'granted' && claimStudyReminderToday()) {
       new Notification(title, { body, icon: 'assets/icon-192.png' });
     }
   } catch { /* ignore: notifications are optional */ }
