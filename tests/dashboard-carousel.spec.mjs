@@ -2,7 +2,8 @@ import { test, expect } from '@playwright/test';
 
 // Coverage for issue #168:
 // - the first carousel slide must be the question-generation entry point
-// - the book promotion must come last
+// - the carousel holds study features only (the book promotion slide that
+//   used to come last was removed on request, 2026-12)
 // - the first slide must stay visible longer than the regular 5s rotation
 //   right after the page opens
 
@@ -22,7 +23,7 @@ test.describe('dashboard carousel order and initial dwell (#168)', () => {
     });
   });
 
-  test('first slide is the quiz launcher and the book promo is last', async ({ page }) => {
+  test('first slide is the quiz launcher and no promotional slide is shown', async ({ page }) => {
     await page.goto('/');
     await page.waitForSelector('#carouselTrack .dashboard-carousel-slide');
 
@@ -33,8 +34,10 @@ test.describe('dashboard carousel order and initial dwell (#168)', () => {
     await expect(slides.first()).toHaveAttribute('data-carousel-slide', 'quiz');
     await expect(slides.first().locator('#dashboardQuizBtn')).toHaveCount(1);
 
-    await expect(slides.nth(count - 1)).toHaveAttribute('data-carousel-slide', 'book-promo');
-    await expect(slides.nth(count - 1).locator('.book-promo-card')).toHaveCount(1);
+    // The book promotion slide is gone: no slide, no card, no store links.
+    await expect(page.locator('[data-carousel-slide="book-promo"]')).toHaveCount(0);
+    await expect(page.locator('.book-promo-card')).toHaveCount(0);
+    await expect(page.locator('#carouselTrack a[href*="amzn."], #carouselTrack a[href*="techbookfest"]')).toHaveCount(0);
   });
 
   test('the first slide is held longer than the regular rotation', async ({ page }) => {

@@ -523,84 +523,8 @@
         .dashboard-carousel-nav:hover { background: #f3f4f6; }
         .dashboard-carousel-prev { left: 2px; }
         .dashboard-carousel-next { right: 2px; }
-        .book-promo-card {
-            background: linear-gradient(135deg, #ff9900 0%, #f59e0b 52%, #1f2937 52%, #111827 100%);
-            color: #fff;
-        }
-        .book-promo-layout {
-            display: grid;
-            grid-template-columns: 72px minmax(0, 1fr);
-            gap: 14px;
-            align-items: center;
-            height: 100%;
-        }
-        .book-promo-cover {
-            width: 100%;
-            max-width: 124px;
-            aspect-ratio: 1080 / 1500;
-            object-fit: cover;
-            border-radius: 8px;
-            transform: translateY(-2px);
-            box-shadow: 0 22px 36px rgba(0,0,0,0.42), 0 0 0 3px rgba(255,255,255,0.92), 0 0 0 6px rgba(17,24,39,0.24);
-        }
-        .book-promo-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            border-radius: 6px;
-            background: rgba(17,24,39,0.94);
-            color: #fff;
-            padding: 4px 10px;
-            font-size: 11px;
-            font-weight: 800;
-            box-shadow: 0 6px 14px rgba(0,0,0,0.18);
-        }
-        .book-promo-title {
-            font-size: 16px;
-            line-height: 1.16;
-            font-weight: 800;
-        }
-        .book-promo-title span {
-            display: block;
-            white-space: nowrap;
-        }
-        .book-promo-link {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            min-height: 40px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 800;
-            transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
-        }
-        .book-promo-link:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 8px 18px rgba(0,0,0,0.16);
-        }
-        .book-promo-amazon {
-            background: #ffad33;
-            color: #111827;
-            border: 1px solid rgba(255,255,255,0.45);
-        }
-        .book-promo-amazon:hover {
-            background: #ff9900;
-        }
-        @media (min-width: 420px) {
-            .book-promo-layout {
-                grid-template-columns: 92px minmax(0, 1fr);
-                gap: 16px;
-            }
-            .book-promo-title { font-size: 18px; }
-        }
-        @media (min-width: 640px) {
-            .book-promo-layout { grid-template-columns: 112px minmax(0, 1fr); }
-        }
         @media (min-width: 768px) {
             .dashboard-carousel-slide { min-width: 50%; }
-            .book-promo-layout { grid-template-columns: 124px minmax(0, 1fr); }
-            .book-promo-title { font-size: 20px; }
         }
 
         /* ── Quiz Timer Overtime ── */
@@ -1686,29 +1610,6 @@
                                 </div>
                                 <p id="skillRadarEmpty" class="hidden text-center text-xs text-gray-400 mt-1" data-i18n="dashboard.skillRadar.placeholder">Answer quizzes to see your skill chart</p>
                                 <div id="skillRadarLegend" class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] leading-tight"></div>
-                            </div>
-                        </div>
-                        <!-- Slide 6: Book Promo (last so the promotion comes after the study features, #168) -->
-                        <div class="dashboard-carousel-slide" data-carousel-slide="book-promo">
-                            <div class="book-promo-card rounded-xl border border-orange-200 p-5 md:p-6 h-full overflow-hidden">
-                                <div class="book-promo-layout">
-                                    <img src="./assets/books/aws-zenkan-kouryakubon-cover.jpg" alt="AWS認定 全冠攻略本の表紙" class="book-promo-cover" loading="lazy">
-                                    <div class="min-w-0">
-                                        <div class="book-promo-badge">
-                                            <i class="fas fa-book-open"></i> <span data-i18n="dashboard.bookPromo.onSale">On Sale</span>
-                                        </div>
-                                        <div class="book-promo-title mt-3"><span data-i18n="dashboard.bookPromo.title">AWS Certification</span><span data-i18n="dashboard.bookPromo.subtitle">Complete Guide</span></div>
-                                        <p class="mt-2 text-xs md:text-sm leading-relaxed text-orange-50/90" data-i18n="dashboard.bookPromo.description">All AWS certification know-how in one book!</p>
-                                        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                            <a href="https://amzn.asia/d/0hIOAXuc" target="_blank" rel="noopener noreferrer" class="book-promo-link book-promo-amazon" aria-label="AWS認定 全冠攻略本をAmazonで見る">
-                                                <i class="fa-brands fa-amazon"></i>
-                                            </a>
-                                            <a href="https://techbookfest.org/product/1Vy2rcDFtWJuK15ihfVwns" target="_blank" rel="noopener noreferrer" class="book-promo-link bg-green-500 text-white hover:bg-green-400" aria-label="AWS認定 全冠攻略本を技術書典で見る">
-                                                技術<br>書典
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
