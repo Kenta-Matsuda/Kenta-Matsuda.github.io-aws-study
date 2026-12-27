@@ -65,6 +65,7 @@
 
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { pathToFileURL } from 'node:url';
 
 const execFileAsync = promisify(execFile);
 
@@ -776,7 +777,9 @@ async function main() {
 
 // 直接実行されたときだけ main() を走らせる。テスト等から import されたときは
 // 純ロジック（computeRedundantSkipSignal など）だけを使えるようにする。
-if (import.meta.url === `file://${process.argv[1]}`) {
+// pathToFileURL: `file://${process.argv[1]}` never matches on Windows (file:///C:/… vs C:\…),
+// so the script silently did nothing there.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((err) => {
     process.stderr.write(`[error] ${err?.stack || err}\n`);
     process.exitCode = 1;
