@@ -348,7 +348,10 @@ test.describe('home view (browser)', () => {
       // Switching the language redraws the list in place.
       const other = locale === 'ja' ? 'en' : 'ja';
       await page.locator('#settingsBtn').click();
-      await page.locator(`#langSwitch button[data-lang="${other}"]`).click();
+      // Two buttons now, a <select> once the site has more languages (#197).
+      const select = page.locator('#langSelect');
+      if (await select.count()) await select.selectOption(other);
+      else await page.locator(`#langSwitch button[data-lang="${other}"]`).click();
       await expect(page.locator('#homeStart h2')).toHaveText(LOCALES[other].home.firstTitle);
       await expect(page).toHaveTitle(LOCALES[other].home.docTitle);
       await expect(page.locator('#examMain')).toBeHidden();
@@ -370,6 +373,7 @@ test.describe('home view (browser)', () => {
       expect(box.y + box.height).toBeLessThan(640);
 
       await page.locator('#homeStart a').click();
+      await expect(page.locator('#homeLink')).toBeVisible(); // the view changes on hashchange, after the click
       const home = await page.locator('#homeLink').boundingBox();
       expect(home.height).toBeGreaterThanOrEqual(43.5);
       expect(home.width).toBeGreaterThanOrEqual(43.5);

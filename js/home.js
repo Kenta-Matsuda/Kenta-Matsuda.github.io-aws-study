@@ -128,7 +128,8 @@ export function buildHomeModel({ exams, history = [], lastExamId = '', examDateO
 // ─── 表示する文言 ────────────────────────────────────────────
 
 function formatDate(date) {
-  return date.toLocaleDateString(getLocale() === 'ja' ? 'ja-JP' : 'en-US', { year: 'numeric', month: getLocale() === 'ja' ? 'long' : 'short', day: 'numeric' });
+  const locale = getLocale();
+  return date.toLocaleDateString(locale === 'en' ? 'en-US' : locale, { year: 'numeric', month: locale === 'ja' ? 'long' : 'short', day: 'numeric' });
 }
 
 function statusText({ status, kind, date, successor }) {
