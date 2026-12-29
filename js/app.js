@@ -7,6 +7,7 @@ import { getLastExamId } from './storage.js';
 import { initI18n, setLocale, getLocale, translateStaticElements } from './i18n.js';
 import { getRegisteredLocaleCodes, nextLocale } from './localeRegistry.js';
 import { initGrowthAnalytics } from './analytics.js';
+import { isHomeHash, startsAtHome } from './home.js';
 
 function handleBootError(e) {
   // index.html のフォールバックバナーで表示する
@@ -31,8 +32,9 @@ async function loadLocales() {
 }
 
 /**
- * Determine the initial exam: the URL hash, then the exam opened last time (a
- * bookmark or the installed app opens the page without a hash), then DEFAULT_EXAM_ID.
+ * Determine the initial exam: the URL hash, then the exam opened last time, then
+ * DEFAULT_EXAM_ID. Without a hash the page starts at the list of all exams
+ * (js/home.js); the exam is then only the one the header's tools refer to.
  */
 function getInitialExamId() {
   const hash = location.hash.replace(/^#/, '');
@@ -76,10 +78,15 @@ async function boot() {
     exams: getPublicExams(),
     getExamById,
     defaultExamId: initialExamId,
+    startAtHome: startsAtHome(location),
   });
 
-  // Listen for hash changes to switch exam
+  // Listen for hash changes to switch between the home view and the exams
   window.addEventListener('hashchange', () => {
+    if (isHomeHash(location.hash)) {
+      appApi?.showHome?.({ focus: true });
+      return;
+    }
     const hash = location.hash.replace(/^#/, '');
     const examId = resolveExamFromHash(hash);
     if (examId && appApi && appApi.setExam) {

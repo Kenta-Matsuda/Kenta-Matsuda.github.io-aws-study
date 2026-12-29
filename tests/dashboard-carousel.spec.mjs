@@ -24,7 +24,7 @@ test.describe('dashboard carousel order and initial dwell (#168)', () => {
   });
 
   test('first slide is the quiz launcher and no promotional slide is shown', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#clf');
     await page.waitForSelector('#carouselTrack .dashboard-carousel-slide');
 
     const slides = page.locator('#carouselTrack .dashboard-carousel-slide');
@@ -41,7 +41,7 @@ test.describe('dashboard carousel order and initial dwell (#168)', () => {
   });
 
   test('the first slide is held longer than the regular rotation', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#clf');
     await page.waitForSelector('#carouselTrack .dashboard-carousel-slide');
 
     // The browser normalizes `translateX(-0%)` to `translateX(0%)`.

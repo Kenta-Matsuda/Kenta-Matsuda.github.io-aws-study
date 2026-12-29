@@ -17,10 +17,12 @@ test.describe('Routing and Language switching', () => {
   test('default page loads without JS errors', async ({ page }) => {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
+    // Without a hash the list of all exams is shown (tests/home.spec.mjs has the details).
     await page.goto('/');
-    await page.waitForSelector('#siteTitle');
+    await page.waitForSelector('#homeTitle');
     await page.waitForTimeout(1500);
     expect(errors).toHaveLength(0);
+    await expect(page.locator('#examMain')).toBeHidden();
   });
 
   test('hash #clf loads CLF exam', async ({ page }) => {
@@ -180,7 +182,7 @@ test.describe('Routing and Language switching', () => {
   });
 
   test('language switch persists on reload', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#clf');
     await page.waitForSelector('#siteTitle');
     await page.waitForTimeout(1000);
 
@@ -206,7 +208,7 @@ test.describe('Routing and Language switching', () => {
     const hashes = ['#clf', '#saa', '#sap', '#beginner', '#dva', '#invalid-hash', ''];
     for (const hash of hashes) {
       await page.goto('/' + hash);
-      await page.waitForSelector('#siteTitle');
+      await page.waitForSelector(hash ? '#siteTitle' : '#homeTitle');
       await page.waitForTimeout(500);
     }
     expect(errors).toHaveLength(0);
@@ -222,7 +224,7 @@ test.describe('Routing and Language switching', () => {
   });
 
   test('theme switch works from settings', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#clf');
     await page.waitForSelector('#siteTitle');
     await page.waitForTimeout(1000);
 

@@ -32,7 +32,7 @@ test.describe('i18n core (N-locale generalization, ja/en regression)', () => {
   test('default locale renders English subtitle', async ({ page }) => {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('/');
+    await page.goto('/#clf');
     await page.waitForSelector('#siteTitle');
     await page.waitForTimeout(1000);
     expect(errors).toHaveLength(0);
@@ -75,7 +75,7 @@ test.describe('i18n core (N-locale generalization, ja/en regression)', () => {
     await page.addInitScript(() => {
       localStorage.setItem('asn_locale', 'ja');
     });
-    await page.goto('/');
+    await page.goto('/#clf');
     await page.waitForSelector('#siteTitle');
     await page.waitForTimeout(1000);
 

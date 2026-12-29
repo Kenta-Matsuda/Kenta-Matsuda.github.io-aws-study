@@ -1231,6 +1231,7 @@
     <link rel="modulepreload" href="./js/feedbackApi.js">
     <link rel="modulepreload" href="./js/gemini.js">
     <link rel="modulepreload" href="./js/geminiBatch.js">
+    <link rel="modulepreload" href="./js/home.js">
     <link rel="modulepreload" href="./js/i18n.js">
     <link rel="modulepreload" href="./js/leaderboard.js">
     <link rel="modulepreload" href="./js/leaderboardUi.js">
@@ -1258,6 +1259,7 @@
     <link rel="modulepreload" href="./js/votes.js">
     <!-- modulepreload:end -->
     <link rel="stylesheet" href="./assets/a11y.css">
+    <link rel="stylesheet" href="./assets/home.css">
     <link rel="stylesheet" href="./assets/mascot.css">
     <link rel="stylesheet" href="./assets/lessons.css">
     <link rel="stylesheet" href="./assets/share.css">
@@ -1266,6 +1268,7 @@
     <link rel="stylesheet" href="./assets/dojo.css">
 </head>
 <body class="min-h-screen flex flex-col">
+    <a id="skipLink" class="home-skip" href="#examMain" data-i18n="home.skip">本文へ移動</a>
 
     <!-- PWA: install prompt (hidden until beforeinstallprompt fires) -->
     <button id="pwaInstallBtn" type="button" class="hidden fixed z-50 items-center gap-2 rounded-full bg-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-lg hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-orange-300 flex" aria-label="Add to home screen" data-i18n-aria="common.installAppAria">
@@ -1328,6 +1331,8 @@
                     </button>
                     <img id="brandMark" src="./assets/favicon.svg" alt="" width="40" height="40" class="brand-mark hidden sm:block" aria-hidden="true">
                     <div>
+                        <p id="homeBrand" class="home-brand" hidden>AWS Study Navigator</p>
+                        <a id="homeLink" class="home-link" href="#home"><i class="fas fa-house" aria-hidden="true"></i><span data-i18n="home.navLabel">すべての試験</span></a>
                         <h1 id="siteTitle" class="text-xl md:text-2xl font-bold tracking-tight">AWS Study Navigator</h1>
                         <p id="siteSubtitle" class="text-gray-300 mt-1 text-xs md:text-sm" data-i18n="header.subtitle">
                             Study Resource Navigator based on the Exam Guide
@@ -1375,8 +1380,32 @@
     <!-- Sidebar backdrop -->
     <div id="sidebarBackdrop" class="fixed inset-0 bg-black bg-opacity-50 z-30 hidden"></div>
 
+    <!-- Home: all exams (js/home.js, assets/home.css, docs/issues/exam-home.md). Shown for no hash and #home. -->
+    <main id="homeMain" class="home" hidden>
+        <div class="home-hero">
+            <div class="home-hero__text">
+                <h1 id="homeTitle" class="home-h1" data-i18n="home.title">AWS認定 すべての試験</h1>
+                <p class="home-text" data-i18n="home.lead">試験ガイドに沿った学習の進め方と練習問題を、試験ごとに無料で使えます。</p>
+            </div>
+            <span class="mascot-slot home-hero__mascot" data-mascot="wave" data-mascot-animate="true"></span>
+        </div>
+        <div id="homeStart"></div>
+        <div id="homeExams"><p class="home-text" data-i18n="common.loading">Loading...</p></div>
+        <p id="homeMore"></p>
+    </main>
+    <script>
+        // 描画前に、最初に見せる画面を決める（js/home.js の startsAtHome と同じ判定）。
+        (function () {
+            var name = location.hash.replace(/^#/, '').toLowerCase();
+            if (name ? name !== 'home' : /[?&]utm_medium=reminder(&|$)/.test(location.search)) return;
+            document.documentElement.setAttribute('data-view', 'home');
+            document.getElementById('homeMain').hidden = false;
+            document.getElementById('homeBrand').hidden = false;
+        })();
+    </script>
+
     <!-- Main Content Grid -->
-    <main class="flex-grow container mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <main id="examMain" class="flex-grow container mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
 
         <!-- Exam version update / retirement notice (js/examLifecycle.js; schedule in js/data/exam-lifecycle.js).
              Full width and first in the grid so it is the first thing shown on phones too. -->
@@ -2665,6 +2694,8 @@
                 clearInterval(timer);
                 var el = document.getElementById('appBootError');
                 if (!el) return;
+                // The notice sits on the exam page: bring it along when the home view is shown.
+                if (document.documentElement.getAttribute('data-view') === 'home') document.getElementById('homeMain').prepend(el);
                 if (err) {
                     // The translations may not have loaded: say it in both languages.
                     var label = el.querySelector('[data-i18n="dashboard.bootError"]');

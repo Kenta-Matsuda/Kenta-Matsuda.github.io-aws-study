@@ -14,7 +14,7 @@
  *  - CACHE_VERSION を上げると activate で旧キャッシュが削除され、更新が反映される。
  */
 
-const CACHE_VERSION = 'v16';
+const CACHE_VERSION = 'v17';
 const CACHE_NAME = `aws-study-nav-${CACHE_VERSION}`;
 
 // スコープ (登録元ディレクトリ) を基準にした相対パス。
@@ -99,6 +99,7 @@ const APP_SHELL = [
   './js/feedbackApi.js',
   './js/gemini.js',
   './js/geminiBatch.js',
+  './js/home.js',
   './js/i18n.js',
   './js/leaderboard.js',
   './js/leaderboardUi.js',
@@ -128,6 +129,7 @@ const APP_SHELL = [
   './js/locales/ja.json',
   './js/locales/urls.json',
   './assets/a11y.css',
+  './assets/home.css',
   './assets/lessons.css',
   './assets/share.css',
   './assets/daily.css',
