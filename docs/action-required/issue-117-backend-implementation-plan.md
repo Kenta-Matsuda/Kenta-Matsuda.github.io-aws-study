@@ -203,6 +203,8 @@ issue #117 は「バックエンドが欲しい。人間側の作業も含めた
 
 ### フェーズ 3: プッシュ通知基盤（#107 / #119 の共通土台）
 
+> 2026-12 更新: 既存の `infra/feedback` スタックに実装済みです。残りの作業は [`streak-push-notifications.md`](streak-push-notifications.md) の手順だけで、以下のコマンド例は使いません。
+
 > 詳細は既存ドキュメント [`streak-push-notifications.md`](streak-push-notifications.md)（関連 #107）、およびバックグラウンド生成 + 通知の計画（intended filename: `issue-119-background-generation-notifications.md` / 関連 #119）を参照。ここでは共通の Push 基盤としての位置づけのみ示し、重複させません。
 
 **⚠️ 要人間対応: AWS操作が必要**

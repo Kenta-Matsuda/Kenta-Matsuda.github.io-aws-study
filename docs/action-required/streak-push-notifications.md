@@ -1,104 +1,92 @@
-# ストリーク維持のためのプッシュ通知（アプリを閉じている間に届く通知）
+# スマホへの学習リマインダー（プッシュ通知）を有効にする
 
-🔴 未対応（要対応）
+🟡 対応中（コードは実装済み / 鍵の作成と既存スタックへの再デプロイは要人間対応）
 
-- 種別: 要人間対応（バックエンド / Web Push サービス）
-- 関連: #107
-- 補足: 本ファイルに記載する構成・コマンドは、**サーバ / 通知インフラを扱える人間が検討・実行するための提案**です。エージェントは AWS 操作（`aws` / `sam` / `cdk` / `terraform` など）を一切実行しません。
+- 種別: 要人間対応（AWS 操作: SSM へ鍵を保存・`infra/feedback` の再デプロイ / 実機での確認）
+- 関連: #107（通知基盤は #119 の完了通知でも再利用できる）
+- 補足: エージェントは AWS 操作（`aws` / `sam` など）を実行していません。下のコマンドは、AWS 権限を持つ人が内容を確認して実行してください。
 
-## 症状
+## 実装済みのこと
 
-issue #107 は Duolingo 風に「ユーザーへ沢山通知して学習継続を促す仕組み」を求めています。このうち、**アプリ（タブ）を閉じている間にも端末へ届く本物のプッシュ通知**は、現状のコードベースだけでは実装できません。
+設定とデイリーハブに「スマホに通知する」（PC では「この端末に通知する」）を追加しました。選んだ時刻に 1 日 1 回、その日にまだ学習していない人にだけ届きます。仕組みと設計の理由は [スマホへの学習リマインダー](../issues/study-push-notifications.md)、API とデータ・コストは [`infra/feedback/README.md`](../../infra/feedback/README.md) の「学習リマインダーのプッシュ通知」にあります。
 
-- ブラウザのタブを閉じた後や、後日の決まった時刻に「学習を続けて！」という通知を**能動的に配信**する経路が存在しない。
-- 通知を送るには「誰に・いつ・何を送るか」を保持し、スケジュールに従って送信するサーバ側の仕組みが必要だが、それが無い。
+**有効にするまでは、画面に何も表示されません**（サーバーが「準備完了」と答えたときだけスイッチが現れます）。先にサイトだけ公開しても、ほかの機能に影響はありません。
 
-> なお、**アプリを開いている間に表示するローカルなリマインド**（ストリークが途切れそうなときの通知 / アプリ内ナッジ）と、ストリークのマイルストーン祝福などの内発的動機づけ要素は、この PR でクライアントサイドのみで実装済みです（`docs/issues/streak-engagement.md` を参照）。本ファイルが扱うのは、それでは実現できない**サーバ依存のプッシュ通知**部分のみです。
+## 残っている作業（⚠️ 要人間対応: AWS操作が必要）
 
-## 推定原因
+- 必要な操作内容: VAPID 秘密鍵を SSM に保存し、既存スタックを更新する
+- 対象リソース: SSM パラメータ `/study-navigator/push/vapid-private-key`、CloudFormation スタック `aws-study-feedback`（ap-northeast-1）。追加されるのは送信用の Lambda・EventBridge Scheduler のスケジュール・ロググループ・それぞれの IAM ロール。テーブルの作り直しはない
+- 想定コマンド（PowerShell。リポジトリのルートから）:
 
-これは不具合ではなく、**アーキテクチャ上の制約**に起因します。
+1. PR のマージ後、最新の main を取得する
 
-- このサイトは **ビルドステップの無い静的 PWA（Vanilla JS + HTML）** で、**GitHub Pages** から配信される純粋なフロントエンドです。
-- **バックエンド（サーバ / API / データベース）が存在しません。** 学習状態は各ブラウザの `localStorage`（`js/storage.js`）にのみ保存されます。
-- Web の「アプリを閉じていても届くプッシュ通知」は、**Push API + Service Worker + Web Push サービス**の組み合わせで成立します。具体的には次が必須です。
-  - 各ブラウザで取得した **Push Subscription（購読情報）をサーバ側に保存**する。
-  - **VAPID 鍵**（送信元を識別する公開鍵 / 秘密鍵）を用意し、秘密鍵を安全に保管する。
-  - **決まったタイミングでプッシュを送信するサーバ / スケジューラ**（例: 「今日まだ学習していないユーザーへ夕方に送る」）を用意する。
-- これらはいずれも**サーバ側コンポーネント**であり、クライアント単体（ブラウザ内のローカルデータのみ）では成立しません。
+   ```powershell
+   git switch main
+   git pull
+   ```
 
-## 切り分け手順
+2. 鍵を作って SSM に保存する（秘密鍵は画面にもファイルにも残りません。公開鍵の保存は不要です）
 
-要人間対応と判断するに至った確認手順は次のとおりです。
+   ```powershell
+   $vapid = node scripts/generate-vapid-keys.mjs --private-only
+   aws ssm put-parameter --region ap-northeast-1 --type SecureString --name /study-navigator/push/vapid-private-key --value $vapid
+   Remove-Variable vapid
+   ```
 
-1. **既存の永続層 / 送信経路を確認する。** `js/storage.js` を確認し、状態が `localStorage` のみに保存され、外部への送信経路や購読情報の保存先が無いことを確認する。
-2. **Service Worker の役割を確認する。** `sw.js` はアプリシェルのキャッシュ（オフライン表示）のためのもので、`push` イベントの受信ハンドラや購読処理を持たないことを確認する。
-3. **バックエンド有無を確認する。** リポジトリ内に API サーバ / サーバレス関数 / データベース / スケジューラ / VAPID 鍵管理が存在しないことを確認する。
-4. **機能要件との突き合わせ。** 「アプリを閉じている間に届くプッシュ通知」は購読情報の保存・VAPID 鍵・送信スケジューラを必須とするため、クライアントのみでは実装不能と結論づける。
-5. **クライアントで前進できる範囲を確定する。** アプリを開いている間のローカル通知 / アプリ内ナッジ、ストリークのマイルストーン祝福はクライアントのみで実装可能と判断し、この PR で実装した。
+3. デプロイする（渡さなかったパラメータは前回の値のまま）
 
-上記より、サーバ依存のプッシュ通知については「実装ではなく、この構造化された設計・引き継ぎドキュメント」をクライアントサイドの成果物として残すと判断した。
+   ```powershell
+   cd infra/feedback
+   sam build
+   sam deploy --stack-name aws-study-feedback --region ap-northeast-1 --resolve-s3 --capabilities CAPABILITY_IAM
+   cd ../..
+   ```
 
-## 要人間対応事項
+4. 送信用の関数を 1 回動かし、準備完了になったか確認する（動かさなくても 15 分以内に自動で反映されます）
 
-アプリを閉じている間にも届くプッシュ通知を実現するには、静的サイトの外に通知インフラを用意する必要があります。以下はサーバ / AWS 権限を持つ人間が検討・実行するための**設計案と想定コマンド**です（エージェントは実行しません）。
+   ```powershell
+   $fn = aws cloudformation describe-stacks --region ap-northeast-1 --stack-name aws-study-feedback --query "Stacks[0].Outputs[?OutputKey=='PushSenderFunctionName'].OutputValue" --output text
+   aws lambda invoke --region ap-northeast-1 --function-name $fn "$env:TEMP\push-out.json"
+   Get-Content "$env:TEMP\push-out.json"
+   curl.exe -H "Origin: https://kenta-matsuda.github.io" "https://wneqwkukpmgsg2jdl7tstu3rcu0jezij.lambda-url.ap-northeast-1.on.aws/push/key"
+   ```
 
-### バックエンド設計案（概要）
+   関数の結果が `"status":"done"`、curl の結果が `"enabled":true` と `"publicKey"` を含めば完了です（最大 1 分ほど前の状態が返ることがあります）。`"status":"no_key"` なら手順 2 のパラメータ名かリージョンを、`"invalid_key"` なら値を確認してください。
 
-- **VAPID 鍵の生成 / 保管**: Web Push の送信元を識別する公開鍵 / 秘密鍵を生成し、秘密鍵をシークレットとして安全に保管する。公開鍵はクライアントの購読時に使う。
-- **Service Worker の拡張**: `sw.js` に `push` イベントハンドラ（`self.registration.showNotification(...)`）と `notificationclick` ハンドラを追加し、クライアントに `pushManager.subscribe({ applicationServerKey })` で購読させる。
-- **購読情報（Push Subscription）の保存 API**: クライアントから受け取った購読情報とユーザー識別子・学習状態（最終学習日など）をサーバ側データストアに保存する Write API。
-- **送信スケジューラ**: 「今日まだ学習していないユーザー」を定期的に抽出し、Web Push（VAPID 署名付き）で通知を送るバッチ / スケジュール実行。
-- **クライアント改修**: 既存の opt-in リマインダー設定（`getStudyReminderEnabled` / `setStudyReminderEnabled`）を拡張し、有効化時に Push 購読を行い、購読情報を保存 API へ送る経路を追加する。バックエンド未接続時は現在のローカル通知 / アプリ内ナッジにフォールバックする。
+5. スマホで確認する
+   - サイトを開き、設定 →「スマホに通知する」をオンにして許可する。時刻は次の 15 分刻み（例: 今が 20:50 なら 21:00）にする
+   - iPhone・iPad は、先に「ホーム画面に追加」して、そのアイコンから開く（iOS / iPadOS 16.4 以降）
+   - **その日にもう学習しているスマホには届きません。** 学習する前に試すか、翌日に確認してください
+   - 以前に開いた端末では、スイッチが現れるまで最大 1 時間かかります（サーバーの状態を端末が覚えているため）
+   - 届いた通知をタップして、サイトが開くことを確認する
 
-### 候補 AWS リソース
+6. 確認できたら、`js/data/changelog.js` に項目を追加し、このファイルを削除して一覧（README / `docs/index.md` / CHECKLIST）を更新する（エージェントに依頼できます）
 
-上記設計を AWS で構築する場合の候補（いずれも人間が構成を検討・決定するもの）:
+## 止め方
 
-- **Amazon DynamoDB**: Push Subscription・ユーザーの最終学習日などを保持するテーブル。
-- **AWS Lambda**: 購読保存 API と、プッシュ送信バッチの処理本体（Web Push ライブラリで VAPID 署名して送信）。
-- **Amazon API Gateway**（HTTP API）: クライアントからの購読保存エンドポイントを公開。CORS を GitHub Pages のオリジンに限定。
-- **Amazon EventBridge Scheduler**: 「毎日夕方に未学習ユーザーへ送信」などの定期実行トリガ。
-- **AWS Secrets Manager / SSM Parameter Store**: VAPID 秘密鍵の安全な保管。
+プッシュ通知だけを止めます。登録は残り、`true` に戻すと再開します。
 
-### ⚠️ 要人間対応: AWS操作が必要
+```powershell
+cd infra/feedback
+sam build
+sam deploy --stack-name aws-study-feedback --region ap-northeast-1 --resolve-s3 --capabilities CAPABILITY_IAM --parameter-overrides PushEnabled=false
+```
 
-- **必要な操作内容:**
-  - VAPID 鍵ペアを生成し、秘密鍵をシークレットとして安全に保管する。
-  - Push Subscription を保存するデータストアと保存 API を構築する。
-  - 未学習ユーザーへ Web Push を送るスケジューラ / 送信バッチを構築する。
-  - `sw.js` に `push` / `notificationclick` ハンドラを追加し、クライアントに購読処理と購読情報送信の経路を追加する改修を、別 issue / PR として起票する。
-- **対象リソース:**
-  - Amazon DynamoDB（購読情報 / 学習状態テーブル）
-  - AWS Lambda（購読保存 API / プッシュ送信バッチ）
-  - Amazon API Gateway（HTTP API エンドポイント）
-  - Amazon EventBridge Scheduler（定期送信トリガ）
-  - AWS Secrets Manager または SSM Parameter Store（VAPID 秘密鍵の保管）
-- **想定コマンド:**（人間が内容を確認・調整のうえ実行する提案。エージェントは実行しない）
+`PushEnabled` の値は次のデプロイにも引き継がれます。再開するときは `PushEnabled=true` を明示してください。
 
-  ```bash
-  # ここに記載するコマンドはエージェントが実行するものではなく、
-  # サーバ / AWS 権限を持つ人間が内容を精査・調整したうえで実行する「提案」です。
+## 元に戻す方法
 
-  # 例: VAPID 鍵ペアの生成（web-push CLI を利用する場合）
-  npx web-push generate-vapid-keys
+1. 上の「止め方」で送信を止める。
+2. GitHub で PR を revert する（画面からスイッチが消える）。
+3. main を取得し直して `sam build` → `sam deploy`（送信用の関数とスケジュールが削除される。フィードバック・ランキングのデータには影響しない）。
+4. 鍵を消す: `aws ssm delete-parameter --region ap-northeast-1 --name /study-navigator/push/vapid-private-key`
 
-  # 例: VAPID 秘密鍵を Secrets Manager に保管
-  aws secretsmanager create-secret \
-    --name aws-study/vapid-private-key \
-    --secret-string "<生成した VAPID 秘密鍵>"
+テーブルに残った登録情報は、最後にサイトを開いた日から 180 日で自動的に削除されます。
 
-  # 例: 購読情報テーブルの作成
-  aws dynamodb create-table \
-    --table-name aws-study-push-subscriptions \
-    --attribute-definitions AttributeName=userId,AttributeType=S \
-    --key-schema AttributeName=userId,KeyType=HASH \
-    --billing-mode PAY_PER_REQUEST
+## うまく届かないとき（切り分け手順）
 
-  # 例: SAM / CDK でスタックとして構築する場合（テンプレート作成後）
-  sam build && sam deploy --guided
-  # または
-  cdk deploy
-  ```
-
-  > これらのコマンドはあくまで方向性を示す例です。実際のテーブル設計・IAM 権限・CORS 設定・鍵管理・送信頻度は人間が決定してください。
+1. `/push/key` が `"enabled":false` → 手順 2〜4 を確認する。
+2. ログを見る: `aws logs tail /aws/lambda/aws-study-feedback-push-sender --region ap-northeast-1 --since 1h`。`push_run` の `counts` の意味は README の表のとおり。
+3. `counts` が空 → その時刻の登録がない（時刻・タイムゾーン・スイッチを確認）。
+4. `sent` なのに届かない → 端末側（OS の通知設定、集中モード、省電力）を確認する。
+5. `push_rejected 403` → 鍵の不一致。端末でサイトを開き直すと、新しい鍵で登録し直される。

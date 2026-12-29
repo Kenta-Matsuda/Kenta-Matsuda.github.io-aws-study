@@ -288,7 +288,7 @@
     "themeSystem": "System",
     "reminderLabel": "Study Reminder",
     "reminderToggle": "Remind me to keep my streak",
-    "reminderNote": "This is a local reminder shown while the app is open. Push notifications while the app is closed require a server and are not available on this static site.",
+    "reminderNote": "This reminder shows while the app is open.",
     "aiProvider": "AI Provider",
     "gemini": "Gemini",
     "openai": "OpenAI",
@@ -660,6 +660,30 @@
     "nameRequired": {
       "leaderboard": "Set a display name to join the leaderboard."
     }
+  },
+  "push": {
+    "label": "Notify me on this phone",
+    "labelDesktop": "Notify me on this device",
+    "timeLabel": "Notification time",
+    "statusOff": "Off. When on, you get one study reminder a day at the time you choose.",
+    "statusOn": "On. It arrives every day around {{time}}, except on days you have already studied.",
+    "statusBusy": "Setting up…",
+    "statusPending": "Not registered with the server yet. This is retried automatically once you are online.",
+    "statusPaused": "Notifications are paused at the moment. They continue with this setting once resumed.",
+    "statusOffLater": "Turned off. The server could not be reached, so the registered data is deleted the next time you are online.",
+    "failed": "Notifications could not be set up. Check your connection and try again.",
+    "dismissed": "Notifications were not allowed, so this stays off.",
+    "denied": "Notifications are blocked. Open the site information in the address bar (lock or sliders icon) and allow notifications, then turn them on here.",
+    "deniedIos": "Notifications are off. On your iPhone or iPad, open Settings → Notifications and allow them for this app, then turn them on here.",
+    "unsupported": "This browser does not support push notifications. You can use the calendar reminder instead.",
+    "retry": "Try again",
+    "iosTitle": "How to get notifications on iPhone and iPad",
+    "iosStep1": "Tap the browser's Share button (a square with an arrow pointing up).",
+    "iosStep2": "Choose \"Add to Home Screen\".",
+    "iosStep3": "Open the app from the new icon and turn notifications on in Settings.",
+    "iosNote": "Requires iOS / iPadOS 16.4 or later. The Home Screen app may keep its study record separately from the browser.",
+    "note": "It can arrive up to about 15 minutes late. If you do not open the site for two weeks, reminders pause and resume on your next visit. Turning this off deletes the data registered on the server.",
+    "privacyLink": "What is stored"
   },
   "greeting": {
     "morning": "Good morning.",

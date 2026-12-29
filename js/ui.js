@@ -46,6 +46,8 @@ import {
 } from './storage.js';
 import { clearVote, getExistingVote, submitVote } from './votes.js';
 import { initLeaderboardUi } from './leaderboardUi.js';
+import { isPushActive, resetPush } from './push.js';
+import { initPushUi } from './pushUi.js';
 import { initShareUi, notifyShareMoment, openShareDialog } from './shareUi.js';
 import { initDailyHub, refreshDailyHub, dailyXpReasonLabel } from './dailyHub.js';
 import { initDojo } from './dojoUi.js';
@@ -2395,6 +2397,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
     launchConfetti: () => launchConfetti(els.confettiCanvas),
     openUserModal: () => openUserModal({ els, locked: false, returnToDashboard: false }),
   });
+  initPushUi(); // study-reminder push (issue #107), after the hub has drawn its slot
 
   // 初期表示
   if (startAtHome) showHome();
@@ -3392,7 +3395,7 @@ function wireGlobalUiHandlers({ els, exams }) {
     closeModal(els.settingsModal);
     // Reload once the databases are emptied (a reload cuts a running delete short),
     // but don't hang on a blocked one. The reload keeps UI + in-memory state consistent.
-    const databases = Promise.allSettled([clearExamSetStorage(), clearLearningEvents()]);
+    const databases = Promise.allSettled([clearExamSetStorage(), clearLearningEvents(), resetPush()]);
     const timeout = new Promise((resolve) => { setTimeout(resolve, 3000); });
     Promise.race([databases, timeout]).then(() => window.location.reload());
   });
@@ -4122,6 +4125,7 @@ function hideStreakNudge(els) {
 // in-app nudge; never throws when Notification is unavailable or denied.
 function maybeFireStudyReminder(els) {
   if (!getStudyReminderEnabled()) return;
+  if (isPushActive()) return; // the push reminder covers today (js/push.js): never both
 
   const streak = getStreakInfo();
   // "At risk" = the user has an active streak but has not studied today yet.

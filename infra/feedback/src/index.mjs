@@ -17,6 +17,9 @@
 //        aggregation by exam + unit/task. Ids only; no question text.
 //   POST /leaderboard/xp, POST /leaderboard/leave, GET /leaderboard?period=...
 //     -> opt-in global XP leaderboard (issue #32), see leaderboard.mjs.
+//   GET /push/key, POST /push/subscribe, /push/studied, /push/unsubscribe
+//     -> opt-in study-reminder push notifications (issue #107), see push.mjs.
+//        They are sent by a separate function on a schedule (pushSender.mjs).
 //   GET  /health
 //
 // CORS is handled by the Function URL config (template.yaml); this handler
@@ -29,6 +32,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { HttpError, json } from './http.mjs';
 import { createLeaderboard } from './leaderboard.mjs';
+import { assertPushBodySize, createPushRoutes } from './push.mjs';
 
 export const FEEDBACK_MAX_LENGTH = 1000;
 export const MAX_URLS_IN_FEEDBACK = 3;
@@ -62,6 +66,9 @@ const RATE_LIMITS = {
   events: [60, 60],
   leaderboard: [60, 20],
   leaderboard_leave: [600, 5],
+  // Phones on a mobile network share addresses, so leave room for several people.
+  push: [600, 60],
+  push_leave: [600, 30],
 };
 
 const CATEGORIES = {
@@ -278,6 +285,7 @@ export function createHandler(deps) {
   }
 
   const leaderboard = createLeaderboard({ ddb, table, now, enforceRateLimit });
+  const push = createPushRoutes({ ddb, table, now, env, enforceRateLimit });
 
   async function createGithubIssue(issue) {
     const token = await getGithubToken();
@@ -426,21 +434,25 @@ export function createHandler(deps) {
 
     try {
       if (method === 'GET' && path === '/health') return json(200, { ok: true });
-      if (method !== 'POST' && !(method === 'GET' && path === '/leaderboard')) throw new HttpError(404, 'not_found');
+      if (method !== 'POST' && !(method === 'GET' && ['/leaderboard', '/push/key'].includes(path))) throw new HttpError(404, 'not_found');
 
       // Function URL CORS stops browsers on other origins from reading the
       // response, but not from sending; reject foreign origins outright too.
       const origin = event?.headers?.origin || '';
       if (allowedOrigins.length && !allowedOrigins.includes(origin)) throw new HttpError(403, 'forbidden_origin');
 
-      // Reads (cached per container, no writes) and leaving the leaderboard
-      // (a privacy request) keep working while submissions are paused.
+      // Reads (cached per container, no writes) and leaving the leaderboard or
+      // the push reminders (privacy requests) keep working while submissions
+      // are paused.
+      if (method === 'GET' && path === '/push/key') return await push.handleKey();
       if (method === 'GET') return await leaderboard.handleRead(event?.queryStringParameters || {});
 
       const ip = event?.requestContext?.http?.sourceIp || 'unknown';
       const ipHash = hashIp(ip, env.HASH_SALT || '');
+      if (path.startsWith('/push/')) assertPushBodySize(event);
       const body = parseBody(event);
       if (path === '/leaderboard/leave') return await leaderboard.handleLeave(body, ipHash);
+      if (path === '/push/unsubscribe') return await push.handleUnsubscribe(body, ipHash);
 
       // Kill switch: flip ACCEPT_SUBMISSIONS to "false" to stop all writes.
       if (env.ACCEPT_SUBMISSIONS !== 'true') throw new HttpError(503, 'paused');
@@ -449,6 +461,8 @@ export function createHandler(deps) {
       if (path === '/votes') return await handleVotes(body, ipHash);
       if (path === '/events') return await handleLearningEvents(body, ipHash);
       if (path === '/leaderboard/xp') return await leaderboard.handleXp(body, ipHash);
+      if (path === '/push/subscribe') return await push.handleSubscribe(body, ipHash);
+      if (path === '/push/studied') return await push.handleStudied(body, ipHash);
       throw new HttpError(404, 'not_found');
     } catch (err) {
       if (err instanceof HttpError) return json(err.status, { ok: false, error: err.code });

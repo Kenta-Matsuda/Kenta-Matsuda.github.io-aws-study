@@ -83,6 +83,11 @@ test.describe('learning events – browser', () => {
       window.__ASN_FEEDBACK_API_URL__ = 'https://feedback.example.test';
     }, STATE);
     await page.route('https://feedback.example.test/**', async (route) => {
+      // The page also asks whether push reminders are set up (js/push.js); not an event.
+      if (route.request().method() === 'GET' && route.request().url().endsWith('/push/key')) {
+        await route.fulfill({ status: 404, json: { ok: false } });
+        return;
+      }
       posted.push({ path: new URL(route.request().url()).pathname, body: JSON.parse(route.request().postData() || '{}') });
       const status = await page.evaluate(() => window.__eventsStatus || 202);
       await route.fulfill({ status, json: { ok: status < 300, accepted: status < 300 ? 1 : 0 } });

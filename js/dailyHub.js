@@ -423,6 +423,7 @@ function template() {
         <span class="dh-waiting-label">${escapeHtml(t('daily.waiting.label'))}</span>
         <span class="dh-waiting-items" id="dhWaitingItems"></span>
       </div>
+      <div data-push-slot="hub" hidden></div>
       <div class="dh-secondary">
         <button type="button" class="dh-link" id="dhCalendarToggle" data-dh-action="calendar-toggle" aria-expanded="false" aria-controls="dhCalendarPanel">${ICON.calendar}<span>${escapeHtml(t('daily.calendar.open'))}</span></button>
       </div>
