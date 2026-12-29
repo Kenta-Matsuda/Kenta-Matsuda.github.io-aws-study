@@ -644,16 +644,20 @@
     ]
   },
   "mascot": {
-    "name": "Navimaru",
-    "alt": "Navimaru, the Study Navigator mascot",
-    "intro": "Navimaru: a daruma good-luck charm whose belly compass guides you to a pass.",
+    "name": "Navisuke",
+    "alt": "Navisuke, the Study Navigator mascot",
+    "intro": "Navisuke: the compass needle on its head moves with its mood. It walks with you all the way to a pass.",
     "mood": {
-      "idle": "Navimaru",
-      "happy": "Navimaru looking happy",
-      "cheer": "Navimaru celebrating",
-      "think": "Navimaru thinking",
-      "sleepy": "Navimaru looking sleepy",
-      "wave": "Navimaru waving"
+      "idle": "Navisuke",
+      "happy": "Navisuke looking happy",
+      "cheer": "Navisuke celebrating",
+      "think": "Navisuke thinking",
+      "sleepy": "Navisuke looking sleepy",
+      "wave": "Navisuke waving",
+      "surprise": "Navisuke looking surprised",
+      "oops": "Navisuke wincing",
+      "proud": "Navisuke looking proud",
+      "sage": "Navisuke dressed up as a great sage"
     }
   },
   "days": {

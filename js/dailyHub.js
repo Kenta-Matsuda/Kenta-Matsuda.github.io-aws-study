@@ -68,7 +68,7 @@ import {
 import { DEFAULT_QUESTION_LEVEL, getQuestionOfTheDay } from './dailyQuestion.js';
 
 const MASCOT_DIR = './assets/mascot';
-const MASCOT_MOODS = ['idle', 'happy', 'cheer', 'think', 'sleepy', 'wave'];
+const MASCOT_MOODS = ['idle', 'happy', 'cheer', 'think', 'sleepy', 'wave', 'oops'];
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 const RING_RADIUS = 27;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;

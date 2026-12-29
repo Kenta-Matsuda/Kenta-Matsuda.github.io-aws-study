@@ -30,7 +30,7 @@ import {
 export const SHARE_CARD_WIDTH = 1200;
 export const SHARE_CARD_HEIGHT = 675;
 export const SHARE_CARD_TYPES = SHARE_CARD_TYPE_IDS;
-export const SHARE_MASCOT_MOODS = Object.freeze(['idle', 'happy', 'cheer', 'think', 'sleepy', 'wave']);
+export const SHARE_MASCOT_MOODS = Object.freeze(['idle', 'happy', 'cheer', 'think', 'sleepy', 'wave', 'proud', 'sage']);
 
 /** 「今日の積み上げ」カードが日替わりで使うテーマ。連続する 2 日が同じ色にならない。 */
 export const TODAY_THEME_IDS = Object.freeze(['navy', 'dusk', 'mint', 'paper']);

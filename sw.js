@@ -14,7 +14,7 @@
  *  - CACHE_VERSION を上げると activate で旧キャッシュが削除され、更新が反映される。
  */
 
-const CACHE_VERSION = 'v16';
+const CACHE_VERSION = 'v17';
 const CACHE_NAME = `aws-study-nav-${CACHE_VERSION}`;
 
 // スコープ (登録元ディレクトリ) を基準にした相対パス。
@@ -150,6 +150,10 @@ const APP_SHELL = [
   './assets/mascot/mascot-think.svg',
   './assets/mascot/mascot-sleepy.svg',
   './assets/mascot/mascot-wave.svg',
+  './assets/mascot/mascot-surprise.svg',
+  './assets/mascot/mascot-oops.svg',
+  './assets/mascot/mascot-proud.svg',
+  './assets/mascot/mascot-sage.svg',
 ];
 
 self.addEventListener('install', (event) => {

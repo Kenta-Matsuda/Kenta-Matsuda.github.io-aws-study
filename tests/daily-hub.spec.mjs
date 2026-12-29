@@ -430,7 +430,7 @@ test.describe('daily hub – mascot mood', () => {
   test('mood follows the state of the day', () => {
     expect(pickMascotMood({ ritualComplete: true, lastAnswer: 'wrong' })).toBe('cheer');
     expect(pickMascotMood({ lastAnswer: 'correct' })).toBe('happy');
-    expect(pickMascotMood({ lastAnswer: 'wrong' })).toBe('think');
+    expect(pickMascotMood({ lastAnswer: 'wrong' })).toBe('oops');
     expect(pickMascotMood({ streakAtRisk: true, dayPart: 'evening' })).toBe('sleepy');
     expect(pickMascotMood({ streakAtRisk: true, dayPart: 'morning' })).toBe('idle');
     expect(pickMascotMood({ firstVisitToday: true })).toBe('wave');
