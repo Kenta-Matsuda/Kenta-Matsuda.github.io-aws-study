@@ -89,20 +89,18 @@ test.describe('cross-resource search wiring (#189) — app boot smoke [browser, 
     page.on('pageerror', (err) => pageErrors.push(String(err)));
 
     await page.addInitScript(() => {
+      // Boot as a true first-time visitor: no saved profile. The first-run name
+      // modal (#userModal) used to open here, locked, covering the header and
+      // intercepting the click on #resourceSearchBtn. Since the daily hub work
+      // the app starts as a guest, so no seeded name is needed any more.
       localStorage.setItem('asn_locale', 'ja');
-      // Seed a named profile like the other browser specs do: without it the
-      // locked first-run name modal (#userModal) covers the header and
-      // intercepts the click on #resourceSearchBtn.
-      localStorage.setItem('asn_study_state_v1', JSON.stringify({
-        schemaVersion: 2,
-        profile: { name: 'testuser' },
-        xp: { total: 0, history: [], weekRing: [] },
-        quizHistory: [],
-      }));
     });
     await page.goto('/#clf');
     await page.waitForSelector('#siteTitle');
     await page.waitForTimeout(1200);
+
+    // A first-time visitor is not blocked by the name modal.
+    await expect(page.locator('#userModal')).toBeHidden();
 
     // If init aborted (e.g. the `exams` ReferenceError), a pageerror fires and
     // downstream wiring never runs.

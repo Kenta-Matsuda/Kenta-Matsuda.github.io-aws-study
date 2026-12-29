@@ -59,10 +59,19 @@
 
 ### 新バージョンへ切り替えるとき（試験ガイド公開後、旧版の受験期間が終わったら）
 
-1. 新バージョンの試験ガイドに沿って `js/data/<新コード>.js` を作る（ドメイン・配点・タスクステートメント・スキルを日英で書き起こし、リソースは引き継げるものを引き継ぐ）。
-2. `js/exams.js`（import / `ALL_EXAMS` / `EXAM_CATEGORIES` / `EXAM_HASH_MAP` — 短縮ハッシュ `#sap` などは新 ID に向け直す）、`js/config.js`（`PUBLIC_EXAM_IDS`）、`js/quiz.js`（`EXAM_MOCK_CONFIG`）、`index.html` / `manifest.json` / `README.md` の試験コード一覧を更新する。
-3. **学習記録の扱いを決める**: XP 履歴・クイズ履歴・受験予定日などは試験 ID（例: `sap-c02`）をキーに端末へ保存されています。ID を切り替えると、旧 ID の記録は新 ID の画面には出ません。移行するか旧版として残すかを、そのときに決めてください。
-4. `js/data/exam-lifecycle.js` から該当エントリを削除する。
+2026-12 に SAP-C02 → SAP-C03 と DVA-C02 → DVA-C03 をこの手順で切り替えました（[試験バージョンの切り替え（2026-12）](exam-versions-2026-12.md)）。MLA-C01 → MLA-C02 は、MLA-C01 の最終受験日（2027-01-13）を過ぎたら同じ手順で行います。
+
+1. 新バージョンの試験ガイドに沿って `js/data/<新コード>.js` と `js/data/cards/<新コード>.js` を作る（ドメイン・配点・タスクステートメント・スキルを日英で書き起こし、リソースとカードは引き継げるものを引き継ぐ）。
+2. 旧タスク → 新タスクの対応表 `js/data/migrations/<旧>-to-<新>.js` を作る（`{ fromExamId, toExamId, effectiveDate, domainMap, taskMap, removedTasks, addedTasks }`。公式の比較ページを根拠に、近い順に並べる）。
+3. 旧バージョンをまだ受験できる間は、新旧の両方を掲載する: `js/exams.js`（import / `ALL_EXAMS` / `EXAM_CATEGORIES`）、`js/config.js`（`PUBLIC_EXAM_IDS`）、`js/quiz.js`（`EXAM_MOCK_CONFIG`）、`sw.js`（カードのプリキャッシュ）に新 ID を足し、短縮ハッシュ（`#mla` など）は新 ID に向ける。`js/data/exam-lifecycle.js` には旧 ID に `successorExamId`、新 ID に `predecessorExamId` と `upcoming` フェーズを書く（バナーに相手のページへのリンクが出る）。
+4. 旧バージョンの最終受験日を過ぎたら、旧 ID をサイトから外す:
+   - `js/data/exam-successions.js` の `EXAM_SUCCESSIONS` に手順 2 の対応表を足す。これだけで、旧 URL（`#<旧 ID>`）が新しいページを開き、端末内の学習記録（クイズ履歴・受験予定日・復習の予定・保存した問題セットと受験記録）が次回の起動時に新 ID へ移ります（`js/examMigration.js`。移した記録には `migratedFrom` が残ります）。
+   - `js/exams.js` / `js/config.js` / `js/quiz.js` / `sw.js` から旧 ID を外し、`js/data/<旧コード>.js` と `js/data/cards/<旧コード>.js` を削除する。`sw.js` には対応表のファイルを足す。
+   - `js/data/exam-lifecycle.js` から旧 ID のエントリと、新 ID の `upcoming` エントリを削除する。
+   - `index.html`（キーワード・FAQ・JavaScript 無効時の一覧）、`README.md`、`trust/index.html` / `en/trust/index.html` の試験コードを更新する。
+5. `npx playwright test tests/exam-versions.spec.mjs tests/exam-lifecycle.spec.mjs tests/exam-migration.spec.mjs tests/cards.spec.mjs` を通す（`tests/exam-versions.spec.mjs` の ID 一覧と `EXAM_SUCCESSIONS` の期待値は、切り替えに合わせて書き換える）。
+
+XP・称号・連続学習日数は試験をまたいで 1 つなので、移行は不要です。
 
 ### 廃止された試験
 

@@ -277,13 +277,17 @@ export const QUIZ_MODE_CONFIG = {
 export const EXAM_MOCK_CONFIG = {
   'clf-c02':  { questionCount: 65, timeLimitMin: 90,  level: 'Foundational' },
   'saa-c03':  { questionCount: 65, timeLimitMin: 130, level: 'Associate' },
-  'dva-c02':  { questionCount: 65, timeLimitMin: 130, level: 'Associate' },
+  'dva-c03':  { questionCount: 65, timeLimitMin: 130, level: 'Associate' },
   'soa-c03':  { questionCount: 65, timeLimitMin: 130, level: 'Associate' },
-  'sap-c02':  { questionCount: 75, timeLimitMin: 180, level: 'Professional' },
+  'sap-c03':  { questionCount: 75, timeLimitMin: 180, level: 'Professional' },
   'dop-c02':  { questionCount: 75, timeLimitMin: 180, level: 'Professional' },
   'ans-c01':  { questionCount: 65, timeLimitMin: 170, level: 'Specialty' },
   'scs-c03':  { questionCount: 65, timeLimitMin: 170, level: 'Specialty' },
   'mla-c01':  { questionCount: 65, timeLimitMin: 130, level: 'Associate' },
+  // MLA-C02: the exam guide gives 65 questions (50 scored + 15 unscored). AWS has not published the
+  // duration of the standard version yet (the beta runs 170 minutes with 85 questions), so the
+  // MLA-C01 value is used until the official page states it.
+  'mla-c02':  { questionCount: 65, timeLimitMin: 130, level: 'Associate' },
   'dea-c01':  { questionCount: 65, timeLimitMin: 130, level: 'Associate' },
   'aif-c01':  { questionCount: 65, timeLimitMin: 90,  level: 'Foundational' },
   'aip-c01':  { questionCount: 75, timeLimitMin: 180, level: 'Professional' },

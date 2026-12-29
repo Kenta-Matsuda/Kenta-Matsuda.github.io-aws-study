@@ -210,7 +210,7 @@ test.describe('instructions', () => {
   test('scenario prompts carry the guide for the level; the speed run does not', () => {
     // The prompts follow the UI locale, which this file does not set: either language is accepted.
     const FORM = /【本番試験の形式（厳守）】|\[Form of the real exam/;
-    const mock = buildMockQuizSystemPrompt('SAP-C02', 'SAP', 'Professional');
+    const mock = buildMockQuizSystemPrompt('SAP-C03', 'SAP', 'Professional');
     expect(mock).toMatch(FORM);
     expect(mock).toMatch(/280〜640 文字|110-240 words/);
     expect(mock).toMatch(/【誤答の作り方|\[Wrong choices/);

@@ -47,15 +47,23 @@ export function initI18n(localeData, urlMapping) {
   urlMap = urlMapping || {};
   const derived = Object.keys(locales);
   supportedLocales = derived.length ? derived : DEFAULT_SUPPORTED_LOCALES.slice();
-  const saved = localStorage.getItem(LOCALE_STORAGE_KEY);
-  if (saved && supportedLocales.includes(saved)) {
-    currentLocale = saved;
+  // A language-specific landing page links here with ?lang=<code>. Treat that
+  // explicit choice as the locale for this visit and persist it for the app.
+  const requestedLocale = new URLSearchParams(globalThis.location?.search || '').get('lang');
+  if (requestedLocale && supportedLocales.includes(requestedLocale)) {
+    currentLocale = requestedLocale;
+    localStorage.setItem(LOCALE_STORAGE_KEY, requestedLocale);
   } else {
-    // Detect browser language: use the 2-letter navigator.language when it is
-    // a supported locale, otherwise the default locale. For the current ja/en
-    // set this keeps 'ja' -> 'ja' and everything-else -> 'en' unchanged.
-    const browserLang = (navigator.language || '').slice(0, 2);
-    currentLocale = supportedLocales.includes(browserLang) ? browserLang : DEFAULT_LOCALE;
+    const saved = localStorage.getItem(LOCALE_STORAGE_KEY);
+    if (saved && supportedLocales.includes(saved)) {
+      currentLocale = saved;
+    } else {
+      // Detect browser language: use the 2-letter navigator.language when it is
+      // a supported locale, otherwise the default locale. For the current ja/en
+      // set this keeps 'ja' -> 'ja' and everything-else -> 'en' unchanged.
+      const browserLang = (navigator.language || '').slice(0, 2);
+      currentLocale = supportedLocales.includes(browserLang) ? browserLang : DEFAULT_LOCALE;
+    }
   }
   applyLocaleToDocument();
 }
@@ -69,12 +77,26 @@ export function getLocale() {
 }
 
 /**
+ * Remove ?lang=<code> from the address once the learner picks a language in the
+ * app: initI18n reads it on every load, so it would undo the choice on reload.
+ */
+function dropRequestedLocaleFromUrl() {
+  const { location, history } = globalThis;
+  if (!location?.href || !history?.replaceState) return;
+  const url = new URL(location.href);
+  if (!url.searchParams.has('lang')) return;
+  url.searchParams.delete('lang');
+  history.replaceState(history.state, '', url);
+}
+
+/**
  * Set the locale and persist to localStorage.
  * @param {string} locale - must be one of the supported locales
  */
 export function setLocale(locale) {
   if (!supportedLocales.includes(locale)) return;
   currentLocale = locale;
+  dropRequestedLocaleFromUrl();
   localStorage.setItem(LOCALE_STORAGE_KEY, locale);
   applyLocaleToDocument();
   translateStaticElements();

@@ -247,7 +247,7 @@ export function resetOpenAiOnceState() {
  */
 export async function callOpenAiOnce({ userPrompt, systemPrompt, json = false, signal = null, now = Date.now }) {
   const apiKey = getOpenAiApiKey();
-  if (!apiKey) throw new AiCallError('API キーが設定されていません。', { kind: 'auth' });
+  if (!apiKey) throw new AiCallError(t('errors.apiKeyMissing'), { kind: 'auth' });
   if (onceState.apiKey !== apiKey) {
     resetOpenAiOnceState();
     onceState.apiKey = apiKey;

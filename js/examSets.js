@@ -18,6 +18,9 @@
  * for now (history modal, CSV export, smart review depend on it).
  */
 
+import { EXAM_SUCCESSIONS } from './data/exam-successions.js';
+import { migrateExamSetRecord, migrateAttemptRecord, resolveCurrentExamId } from './examMigration.js';
+
 const DB_NAME = 'asn-exam-sets';
 const DB_VERSION = 1;
 const SETS = 'examSets';
@@ -101,6 +104,35 @@ async function idbBackend() {
 
 let backendPromise = null;
 
+/**
+ * Sets and attempts saved under a replaced exam version (sap-c02, dva-c02) move to
+ * its successor, once, right after the store opens and before anything reads it.
+ * A failure leaves the records as they were; the next page load tries again.
+ */
+async function migrateReplacedExamIds(b) {
+  try {
+    const isReplaced = (r) => r && resolveCurrentExamId(r.examId, EXAM_SUCCESSIONS) !== String(r.examId || '');
+    const sets = (await b.all(SETS)).filter(isReplaced);
+    const attempts = (await b.all(ATTEMPTS)).filter(isReplaced);
+    if (!sets.length && !attempts.length) return b;
+    // The exam data is only needed to put a moved question into its new domain,
+    // so it is loaded only when there is something to move.
+    const { getDomainIdOfTask } = await import('./exams.js');
+    for (const set of sets) {
+      const out = migrateExamSetRecord(set, EXAM_SUCCESSIONS, { domainOfTask: getDomainIdOfTask });
+      if (out.changed) await b.put(SETS, out.value);
+    }
+    for (const attempt of attempts) {
+      const out = migrateAttemptRecord(attempt, EXAM_SUCCESSIONS);
+      if (out.changed) await b.put(ATTEMPTS, out.value);
+    }
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.warn('[examSets] could not move records of a replaced exam version:', err);
+  }
+  return b;
+}
+
 function backend() {
   if (!backendPromise) {
     backendPromise = (hasIndexedDb() ? idbBackend() : Promise.resolve(memoryBackend()))
@@ -108,7 +140,8 @@ function backend() {
         // eslint-disable-next-line no-console
         console.warn('[examSets] IndexedDB unavailable, using in-memory store:', err);
         return memoryBackend();
-      });
+      })
+      .then(migrateReplacedExamIds);
   }
   return backendPromise;
 }

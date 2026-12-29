@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EXAM_LIFECYCLE } from '../js/data/exam-lifecycle.js';
+import { getExamOfficialRefs } from '../js/exams.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -11,22 +12,29 @@ function urls(examId) {
 }
 
 test.describe('current exam guide sources', () => {
-  test('SAP-C03 guide and comparison are linked in both locales', () => {
-    expect(urls('sap-c02')).toContain('https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03.html');
-    expect(urls('sap-c02')).toContain('https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/sap-03-comparison.html');
-    expect(EXAM_LIFECYCLE['sap-c02'].verifiedAt).toBe('2026-12-13');
+  test('SAP-C03 and DVA-C03 are the current versions: their guides are the study data\'s own links', () => {
+    // The lifecycle entries were removed when the site switched to the new exam IDs.
+    expect(EXAM_LIFECYCLE['sap-c02']).toBeUndefined();
+    expect(EXAM_LIFECYCLE['dva-c02']).toBeUndefined();
+    expect(EXAM_LIFECYCLE['sap-c03']).toBeUndefined();
+    expect(EXAM_LIFECYCLE['dva-c03']).toBeUndefined();
+    const guideUrls = (id) => getExamOfficialRefs(id, { locale: 'en' }).map((ref) => ref.url).join(' ');
+    expect(guideUrls('sap-c03')).toContain('solutions-architect-professional-03');
+    expect(guideUrls('dva-c03')).toContain('developer-associate-03');
   });
 
-  test('DVA-C03 guide and comparison are linked in both locales', () => {
-    expect(urls('dva-c02')).toContain('https://docs.aws.amazon.com/aws-certification/latest/developer-associate-03/developer-associate-03.html');
-    expect(urls('dva-c02')).toContain('https://docs.aws.amazon.com/aws-certification/latest/developer-associate-03/dva-03-comparison.html');
-    expect(EXAM_LIFECYCLE['dva-c02'].verifiedAt).toBe('2026-12-13');
+  test('MLA-C02 guide, comparison and the schedule announcement are linked from both MLA versions', () => {
+    for (const id of ['mla-c01', 'mla-c02']) {
+      expect(urls(id)).toContain('https://docs.aws.amazon.com/aws-certification/latest/machine-learning-engineer-associate-02/machine-learning-engineer-associate-02.html');
+      expect(urls(id)).toContain('https://docs.aws.amazon.com/aws-certification/latest/machine-learning-engineer-associate-02/mla-02-comparison.html');
+      expect(urls(id)).toContain('https://aws.amazon.com/blogs/training-and-certification/september-2026-new-offerings/');
+      expect(EXAM_LIFECYCLE[id].verifiedAt).toBe('2026-12-24');
+    }
   });
 
-  test('MLA-C02 guide and comparison remain linked', () => {
-    expect(urls('mla-c01')).toContain('https://docs.aws.amazon.com/aws-certification/latest/machine-learning-engineer-associate-02/machine-learning-engineer-associate-02.html');
-    expect(urls('mla-c01')).toContain('https://docs.aws.amazon.com/aws-certification/latest/machine-learning-engineer-associate-02/mla-02-comparison.html');
-    expect(EXAM_LIFECYCLE['mla-c01'].verifiedAt).toBe('2026-12-13');
+  test('the ANS-C01 retirement date was re-checked against the primary source', () => {
+    expect(EXAM_LIFECYCLE['ans-c01'].verifiedAt).toBe('2026-12-24');
+    expect(urls('ans-c01')).toContain('https://aws.amazon.com/certification/certified-advanced-networking-specialty/');
   });
 
   test('the freshness SLA records ownership, verification and migration order', () => {

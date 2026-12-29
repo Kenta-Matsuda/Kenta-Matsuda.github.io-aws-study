@@ -83,6 +83,7 @@
 - [恒久ブロック中の issue 索引（人間 / AWS 対応待ち）](blocked-issues-index.md)
 - [効率化・自己拡張ログ](efficiency-log.md)
 - [レビュー待ちオープン PR キュー](open-prs-review-queue.md)
+- [AWS 認定の提供状況 一次情報チェック（2026-12）](certification-lineup-2026-12.md)
 
 ## 更新履歴
 
@@ -90,3 +91,4 @@
 - 2026-09-06: `github-issue-resolver` を自己改善型へ再構成したことに伴い、Wiki の対象エージェントを 2 つに拡張し、[issue 解決プレイブック](issue-resolution-playbook.md) をページ一覧に追加（出典: `.kiro/agents/github-issue-resolver.md`）。
 - 2026-09-12: 人間 / AWS 対応待ちで恒久ブロック中の issue（#32 / #162 / #167）の再トリアージ重複を減らすため [恒久ブロック中の issue 索引](blocked-issues-index.md) を新設し、ページ一覧に追加（出典: `.kiro/agents/github-issue-resolver.md` / `docs/wiki/issue-resolution-playbook.md` A-15）。
 - 2026-09-15: レビュー待ちで滞留しているオープン PR を俯瞰する機械生成索引 [レビュー待ちオープン PR キュー](open-prs-review-queue.md)（`scripts/list-open-prs.mjs` が生成）をページ一覧に追加（出典: `.kiro/agents/github-issue-resolver.md`）。
+- 2026-12-24: 13 試験の現行コード・改定 / 廃止予定・試験形式を一次情報で確認した調査メモ [AWS 認定の提供状況 一次情報チェック（2026-12）](certification-lineup-2026-12.md) をページ一覧に追加（出典: 同ページ記載の AWS 公式ページ・試験ガイド・Training and Certification Blog）。
