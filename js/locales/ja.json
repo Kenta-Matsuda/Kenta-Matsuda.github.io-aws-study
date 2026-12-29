@@ -1,5 +1,8 @@
 {
   "common": {
+    "delete": "削除",
+    "installApp": "アプリを追加",
+    "installAppAria": "ホーム画面に追加",
     "save": "保存",
     "cancel": "キャンセル",
     "close": "閉じる",
@@ -46,6 +49,9 @@
     "title": "学習ダッシュボード",
     "dailyHighlight": "今日のハイライト",
     "domainRatio": "ドメイン別出題比率",
+    "carousel": {
+      "goTo": "{{total}} 枚中 {{number}} 枚目を表示"
+    },
     "feedback": "フィードバックを送る",
     "defaultGreeting": "学習の総量を積み上げていきましょう。",
     "changeUsername": "ユーザー名変更",
@@ -65,7 +71,10 @@
       "dailyChallengeHint": "APIキーなしで解ける問題はこちら・設定不要で1日5問",
       "offlineExamBtn": "本番形式（APIキー不要）",
       "offlineExamBadge": "APIキー不要",
-      "offlineExamHint": "内蔵の問題バンクから本番形式（最大65問・時間制限あり）を出題・APIキー不要"
+      "offlineExamHint": "内蔵の問題バンクから本番形式（最大65問・時間制限あり）を出題・APIキー不要",
+      "offlineExamBtnMini": "ミニ模試（APIキー不要）",
+      "offlineExamHintFull": "内蔵の問題バンクから {{count}} 問・{{minutes}} 分。同じレベルの試験で共通の問題です",
+      "offlineExamHintMini": "内蔵の問題は、このレベルではまだ {{count}} 問です（{{minutes}} 分）。本番と同じ問題数の模擬試験は「チャレンジ開始」から作れます（APIキーが必要）"
     },
     "xpCarousel": {
       "totalXp": "これまでの累積 XP",
@@ -98,6 +107,7 @@
       "zeroXp": "0 XP"
     },
     "skillRadar": {
+      "tooltip": "正答率: {{accuracy}}%（{{count}}問回答）",
       "title": "ドメイン別スキル",
       "placeholder": "クイズに回答するとスキルチャートが表示されます"
     },
@@ -188,6 +198,8 @@
     "elapsed": "所要時間",
     "explanationList": "解説一覧",
     "nextQuestion": "次の問題",
+    "seeResults": "結果を見る",
+    "oneMore": "もう1問",
     "sourcesLabel": "出典（AWS公式ドキュメント）",
     "correctFeedback": "正解！ {{combo}}",
     "incorrectFeedback": "不正解 — 正解は {{letter}}",
@@ -199,10 +211,23 @@
     "timerOvertime": " 延長中",
     "generateBtn": "模擬問題を作成",
     "explainBtn": "解説",
+    "scheduleReview": "間違えた問題を明日復習する",
     "smartReview": "スマート復習",
     "smartReviewDesc": "苦手問題・過去の間違いから自動出題。効率的に弱点を克服！"
   },
   "quizHistory": {
+    "seconds": "{{s}}秒",
+    "minutesSeconds": "{{m}}分{{s}}秒",
+    "export": {
+      "title": "AWS認定試験 学習履歴",
+      "exportedAt": "エクスポート日時",
+      "exam": "試験",
+      "totals": "総問題数: {{total}} / 正答数: {{correct}} / 正答率: {{accuracy}}%",
+      "session": "セッション",
+      "result": "結果",
+      "question": "問題",
+      "explanation": "解説"
+    },
     "title": "過去の問題を見直す",
     "empty": "まだ回答履歴がありません。",
     "emptyHint": "クイズに挑戦すると、ここに問題と回答が記録されます。",
@@ -398,6 +423,7 @@
     }
   },
   "chat": {
+    "clear": "会話をクリア",
     "title": "AI チューター",
     "greeting": "こんにちは！AWS学習について何でも聞いてください。選択中の試験に関する質問に回答します 💡",
     "suggestions": {
@@ -427,6 +453,7 @@
     "toastText": "「{{title}}」を解放（{{xp}} XP）"
   },
   "xpActions": {
+    "firstTime": "初回+{{xp}}",
     "link": "URL遷移",
     "explain": "AI解説",
     "quiz": "AI作問",
@@ -810,6 +837,16 @@
     }
   },
   "batch": {
+    "errorNoKey": "API キーが設定されていません。",
+    "errorNoRequests": "バッチに含めるリクエストがありません。",
+    "errorCreate": "バッチ作成に失敗しました: {{status}}",
+    "errorNoJobName": "バッチジョブ名を取得できませんでした。",
+    "errorCancelled": "バッチ処理がキャンセルされました。",
+    "errorStatus": "バッチ状態の取得に失敗しました: {{status}}",
+    "errorEnded": "バッチが {{state}} で終了しました。",
+    "apiFailed": "バッチAPIでの生成に失敗しました",
+    "fallbackFailed": "通常モードでの生成も失敗しました",
+    "confirmCloseToast": "バッチ生成中です。閉じても生成は続行されますが、通知は非表示になります。\n本当に閉じますか？",
     "alreadyInProgress": "既にバッチ生成が進行中です。完了するまでお待ちください。",
     "ready": "本番模擬試験の準備ができました",
     "failed": "生成に失敗しました",
@@ -825,6 +862,7 @@
     "stateFixing": "指摘のあった問題を修正中"
   },
   "errors": {
+    "unknown": "不明なエラー",
     "cannotGenerate": "エラー: 問題を生成できませんでした。もう一度お試しください。",
     "partialGenerate": "{{total}}問中{{count}}問を生成しました。",
     "noResponse": "回答を生成できませんでした。",
@@ -1017,6 +1055,7 @@
     "copyright": "© 2024 AWS Study Navigator. Powered by Gemini / OpenAI."
   },
   "examSets": {
+    "delete": "削除",
     "metrics": {
       "judge": "査読通過 {{passed}}/{{judged}}",
       "cluster": "正解の重複 最大 {{n}}"
