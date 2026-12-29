@@ -202,7 +202,7 @@ function seed(page, { theme = 'light', locale = 'ja' } = {}) {
 }
 
 async function boot(page, query = '') {
-  await page.goto(`/${query}`);
+  await page.goto(`/${query}#clf`);
   await page.waitForSelector('#dojoEntryBtn', { state: 'attached' }); // phones show the daily hub's shortcut instead
   // The app wires its handlers at the end of boot; clicking earlier does nothing.
   await page.waitForFunction(() => window.__APP_READY__ === true, null, { timeout: 90000 });
