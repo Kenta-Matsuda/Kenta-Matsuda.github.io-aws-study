@@ -12,11 +12,6 @@
 /* Focus moves here only from script, to have the new question or the result read out. */
 :is(#quizQuestion, #quizSummary):focus { outline: none !important; }
 
-/* Carousel dots: keep the 10px look, enlarge the hit area to 24px (WCAG 2.5.8). */
-.dashboard-carousel-dots { gap: 14px; }
-.dashboard-carousel-dot { position: relative; }
-.dashboard-carousel-dot::after { content: ''; position: absolute; inset: -7px; }
-
 /* Text contrast of at least 4.5:1 (WCAG 1.4.3). Tailwind's gray-400 is 2.5:1 on white. */
 html:not(.dark) .text-gray-400:not(footer, footer *) { color: #6b7280 !important; }
 html.dark .text-gray-500,

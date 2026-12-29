@@ -47,6 +47,7 @@
 - [ケースで学ぶ: カードをそのまま読んで解ける学習コンテンツにする（APIキー不要）](issues/case-lessons.md)
 - [画像つきで X にシェアできる「シェアカード」](issues/share-cards.md)
 - [デイリーハブ: 毎日 2〜3 分で終わる「今日」のエリアと、初回の名前入力の廃止](issues/daily-hub.md)
+- [スマホを先に考えたトップページ（カルーセルの廃止・カード化・並び順）](issues/mobile-first-dashboard.md)
 - [フィードバックを増やす仕組み（ワンタップ評価・問題の報告・機能投票・改善のお知らせ）](issues/feedback-pulse.md)
 
 ## 成長・配布（docs/growth/）

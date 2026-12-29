@@ -91,7 +91,8 @@
 - ルーティンの 2 つ目は、クイズのセッション終了時に `js/ui.js` が送る `asn:quiz-session-complete` イベントで検知します。
 - シェアは `asn:share-request` イベント（`detail.type` が `today` または `weekly`、`detail.data` に数字）を送るだけで、シェア画面はシェア機能側が開きます。
 - マスコットは `assets/mascot/mascot-<気分>.svg` を表示します。画像がない場合は、時間帯のアイコンをそのまま表示します。
-- スマホ幅（1 カラム）では、ハブを出題比率のグラフより上に表示します。
+- スマホ幅（1 カラム）では、出題比率のグラフとフィードバックを学習内容の後ろへ移すので、ハブが一番上に表示されます（`js/dashboardLayout.js`、[スマホを先に考えたトップページ](mobile-first-dashboard.md)）。
+- `daily.css` のボタンの初期化は `:where(.dh) button` と書きます。`.dh button` と書くと `.dh-btn-primary` などより優先されて、文字色や太さが打ち消されます（藍色のボタンに黒い文字が出る不具合の原因でした）。
 
 ### 保存する状態（`asn_daily_v1`）
 

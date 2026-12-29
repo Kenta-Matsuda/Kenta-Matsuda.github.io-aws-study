@@ -14,7 +14,7 @@
  *  - CACHE_VERSION を上げると activate で旧キャッシュが削除され、更新が反映される。
  */
 
-const CACHE_VERSION = 'v16';
+const CACHE_VERSION = 'v17';
 const CACHE_NAME = `aws-study-nav-${CACHE_VERSION}`;
 
 // スコープ (登録元ディレクトリ) を基準にした相対パス。
@@ -87,6 +87,7 @@ const APP_SHELL = [
   './js/dojoEngine.js',
   './js/dojoProgress.js',
   './js/dojoUi.js',
+  './js/dashboardLayout.js',
   './js/examBatchChain.js',
   './js/examGenerator.js',
   './js/examJudge.js',
@@ -131,6 +132,7 @@ const APP_SHELL = [
   './assets/lessons.css',
   './assets/share.css',
   './assets/daily.css',
+  './assets/dashboard.css',
   './assets/pulse.css',
   './assets/dojo.css',
   './assets/vendor/marked.min.js',
