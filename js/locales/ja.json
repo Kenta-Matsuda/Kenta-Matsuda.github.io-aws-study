@@ -45,6 +45,29 @@
     "title": "試験を選択",
     "beginnerGuide": "初めてAWS認定を受験する"
   },
+  "home": {
+    "docTitle": "AWS Study Navigator | AWS認定 合格ナビゲーター",
+    "navLabel": "すべての試験",
+    "skip": "本文へ移動",
+    "title": "AWS認定 すべての試験",
+    "lead": "試験ガイドに沿った学習の進め方と練習問題を、試験ごとに無料で使えます。",
+    "continueTitle": "続きから",
+    "firstTitle": "はじめての方",
+    "firstText": "迷ったら、次のどちらかから始めてみてください。経験のある方は飛ばして、目的の試験を選んでかまいません。",
+    "firstExam": {
+      "clf-c02": "AWS の基本を広く学びたいとき",
+      "aif-c01": "AI の基本から学びたいとき"
+    },
+    "beginnerGuide": "初めてAWS認定を受験する方へ（申し込みと勉強の進め方）",
+    "progress": "進み {{percent}}%",
+    "examInDays": "受験予定日まであと{{days}}日",
+    "examTomorrow": "受験予定日は明日",
+    "examToday": "今日が受験予定日",
+    "statusWithDate": "{{status}}（{{detail}}）",
+    "lastDay": "{{date}}まで受験可",
+    "availableFrom": "{{date}}から一般提供",
+    "replacedOn": "{{date}}に {{successor}} へ"
+  },
   "dashboard": {
     "title": "学習ダッシュボード",
     "dailyHighlight": "今日のハイライト",

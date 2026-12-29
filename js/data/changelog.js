@@ -33,6 +33,14 @@ export const CHANGELOG = Object.freeze([
     en: 'Added the Architecture Dojo, where you assemble a design and test it against failures and traffic surges.',
   },
   {
+    id: 'exam-home',
+    date: '2026-12-29',
+    fromFeedback: false,
+    ref: 'exam-home',
+    ja: 'すべての試験を一覧できるトップページを追加しました。前回の試験の続きも、ここから 1 タップで開けます。',
+    en: 'Added a top page that lists every exam. You can also pick up the exam you studied last from there in one tap.',
+  },
+  {
     id: 'daily-hub',
     date: '2026-12-25',
     fromFeedback: false,

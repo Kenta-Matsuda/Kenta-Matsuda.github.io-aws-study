@@ -126,7 +126,7 @@ test.describe('exam date panel renders translated text', () => {
           }),
         );
       }, locale);
-      await page.goto('/');
+      await page.goto('/#clf');
       await page.waitForSelector('#examDatePanelTitle', { state: 'attached' });
 
       const expected = LOCALES[locale].examDate;

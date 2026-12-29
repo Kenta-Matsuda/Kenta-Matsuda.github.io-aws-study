@@ -31,7 +31,7 @@ async function seed(page, { apiUrl = '', leaderboard = null, name = 'testuser' }
 }
 
 async function boot(page) {
-  await page.goto('/');
+  await page.goto('/#clf');
   await page.waitForSelector('#siteTitle');
   await page.waitForFunction(() => document.getElementById('leaderboardOptInStatus')?.textContent !== '-');
 }

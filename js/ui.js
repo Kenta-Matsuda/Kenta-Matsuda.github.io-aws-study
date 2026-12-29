@@ -112,6 +112,7 @@ import { listUnits, indexUnitsByTask } from './cards.js';
 import { initCaseLessons } from './caseLessonsUi.js';
 import { runBatchChain, isResumableChain } from './examBatchChain.js';
 import { getExamLifecycleNotice } from './examLifecycle.js';
+import { HOME_VIEW_ID, examProgressPercent, focusViewHeading, renderHome, setVisibleView, wireSkipLink } from './home.js';
 import { generateExamQuestions, planBlueprint, allowedUrlsFor, citableFor, withCuratedLinks, materialFor, designFor, DEFAULT_SLOT_CONCURRENCY } from './examGenerator.js';
 import { sanitizeExplanationUrls } from './examJudge.js';
 import {
@@ -278,7 +279,7 @@ function feedbackLocalDayString(d = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
-export function initApp({ exams, getExamById, defaultExamId }) {
+export function initApp({ exams, getExamById, defaultExamId, startAtHome = false }) {
   const els = getElements();
 
   // Brand mascot (ナビ丸): fill the static [data-mascot] placeholders (toasts, XP walker).
@@ -2309,6 +2310,9 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   });
 
   const state = {
+    // 'home' (all exams, js/home.js) or 'exam'. On the home view examId is the exam a quiz,
+    // the history or a search opened from the header refers to; its page is not rendered.
+    view: '',
     examId: defaultExamId,
     currentDomainId: null,
   };
@@ -2344,12 +2348,13 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   initChat({
     els,
     getExamById,
-    getState: () => state,
+    getState: () => (state.view === 'home' ? { ...state, examId: '' } : state),
     openSettingsModal: () => openSettingsModal(els),
   });
 
   // ── Exam Sidebar ──
-  renderExamSidebar({ els, exams, state, onSelect: (id) => setExam(id) });
+  renderExamSidebar({ els, exams, state, onSelect: (id) => selectExam(id) });
+  wireSkipLink();
 
   // Sidebar toggle (mobile)
   setSidebarOpen(els, false);
@@ -2438,7 +2443,8 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   });
 
   // 初期表示
-  setExam(defaultExamId);
+  if (startAtHome) showHome();
+  else setExam(defaultExamId);
 
   // Boot marker for non-JS/module failure detection
   window.__APP_READY__ = true;
@@ -2450,12 +2456,20 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   onLocaleChange(() => {
     translateStaticElements();
 
+    // Home: the exam page is rendered again when an exam is opened.
+    if (state.view === 'home') {
+      renderExamSidebar({ els, exams, state, onSelect: (id) => selectExam(id) });
+      renderHome({ exams });
+      return;
+    }
+
     // Special: if on beginner guide, just re-render that
     if (state.examId === '__beginner__') {
-      renderExamSidebar({ els, exams, state, onSelect: (id) => setExam(id) });
+      renderExamSidebar({ els, exams, state, onSelect: (id) => selectExam(id) });
       // Re-apply beginner title in new locale
       setHeaderTitle(els.siteTitle, { title: getLocale() === 'ja' ? '初めてAWS認定を受験する' : 'First-time AWS Certification', short: t('dashboard.cards.beginnerShort') });
       if (els.siteSubtitle) els.siteSubtitle.textContent = getLocale() === 'ja' ? 'AWS認定試験の基本情報と共通の学習リソース' : 'Basic information and common learning resources for AWS certifications';
+      document.title = t('sidebar.beginnerGuide');
       renderContent({ els, exam: { domains: [], steps: [] }, state });
       return;
     }
@@ -2463,7 +2477,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     const exam = getExamById(state.examId);
     renderExamMeta({ els, exam });
     renderExamLifecycleNotice({ els, exam });
-    renderExamSidebar({ els, exams, state, onSelect: (id) => setExam(id) });
+    renderExamSidebar({ els, exams, state, onSelect: (id) => selectExam(id) });
     renderXpDashboard({ els, exam, state });
     renderLearningStatus({ els, exam, state });
     renderDailyHighlight({ els, exam, state });
@@ -2472,7 +2486,34 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     renderContent({ els, exam, state });
   });
 
+  /** All exams (`#home` or no hash). The URL is left as it is. */
+  function showHome({ focus = false } = {}) {
+    state.view = 'home';
+    setVisibleView('home');
+    renderHome({ exams });
+    if (els.chatExamBadge) els.chatExamBadge.textContent = '';
+    updateSidebarActiveState({ els, examId: HOME_VIEW_ID });
+    if (focus) focusViewHeading();
+  }
+
+  /** From the exam menu. Leaving the home view adds a history entry, so Back returns to it. */
+  function selectExam(examId) {
+    if (state.view === 'home') {
+      location.hash = examId === '__beginner__' ? 'beginner' : EXAM_ID_TO_HASH[examId] || examId;
+      return;
+    }
+    setExam(examId);
+  }
+
   function setExam(examId) {
+    const fromHome = state.view === 'home';
+    state.view = 'exam';
+    setVisibleView('exam'); // before rendering: the charts take their size from the page
+    renderExamPage(examId);
+    if (fromHome) focusViewHeading();
+  }
+
+  function renderExamPage(examId) {
     // Special: Beginner guide (not a real exam)
     if (examId === '__beginner__') {
       state.examId = '__beginner__';
@@ -2496,6 +2537,8 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       if (els.learningStatusPanel) els.learningStatusPanel.classList.add('hidden');
       if (els.xpDashboard) els.xpDashboard.classList.add('hidden');
       if (els.domainTabs) els.domainTabs.innerHTML = '';
+
+      document.title = t('sidebar.beginnerGuide');
 
       renderContent({ els, exam: { domains: [], steps: [] }, state });
 
@@ -2693,7 +2736,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   // ケースで学ぶ (docs/issues/case-lessons.md): entry card, per-task buttons, lesson modal.
   initCaseLessons({
     getExam: (examId) => {
-      const id = examId || state.examId;
+      const id = examId || (state.view === 'home' ? '' : state.examId);
       return isRealExamId(id) ? getExamById(id) : null;
     },
     openModal,
@@ -2706,7 +2749,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   });
 
   // Return public API for external callers (e.g. hashchange routing)
-  return { setExam };
+  return { setExam, showHome };
 }
 
 /**
@@ -2735,6 +2778,15 @@ function renderExamSidebar({ els, exams, state, onSelect }) {
 
   const locale = getLocale();
   container.innerHTML = '';
+
+  // All exams (js/home.js): a plain hash link, so the normal routing handles it.
+  const homeItem = document.createElement('a');
+  homeItem.href = '#home';
+  homeItem.className = 'exam-sidebar-item home-sidebar-item';
+  homeItem.dataset.examId = HOME_VIEW_ID;
+  homeItem.innerHTML = `<i class="fas fa-house text-sm"></i><span>${escapeHtml(t('home.navLabel'))}</span>`;
+  homeItem.addEventListener('click', () => setSidebarOpen(els, false));
+  container.appendChild(homeItem);
 
   // Special: Beginner guide item
   const beginnerItem = document.createElement('button');
@@ -2791,7 +2843,7 @@ function renderExamSidebar({ els, exams, state, onSelect }) {
 
     container.appendChild(section);
   }
-  updateSidebarActiveState({ els, examId: state.examId });
+  updateSidebarActiveState({ els, examId: state.view === 'home' ? HOME_VIEW_ID : state.examId });
 }
 
 function updateSidebarActiveState({ els, examId }) {
@@ -3675,9 +3727,8 @@ function renderLearningStatus({ els, exam, state }) {
     els.statusExamBadge.textContent = exam.code;
   }
 
-  // Calculate progress: based on total questions answered vs a target (e.g., 100 questions per exam)
-  const TARGET_QUESTIONS = 100;
-  const progressPct = Math.min(100, Math.round((analytics.total / TARGET_QUESTIONS) * 100));
+  // Questions answered vs a target per exam; the home view shows the same number (js/home.js)
+  const progressPct = examProgressPercent(analytics.total);
   if (els.statusProgress) {
     els.statusProgress.textContent = `${progressPct}%`;
   }
@@ -3827,8 +3878,9 @@ function renderXpDashboard({ els, exam, state }) {
   renderOfflineExamEntry({ els, exam });
   if (!els.xpDashboard) return;
   // The beginner's guide has no dashboard of its own, but quizzes, lessons and the dojo
-  // can be started there: the daily hub at the top still has to follow.
-  if (!exam) {
+  // can be started there: the daily hub at the top still has to follow. On the home view the
+  // dashboard is not on screen (no study reminder either); opening an exam renders it.
+  if (!exam || state?.view === 'home') {
     refreshDailyHub();
     return;
   }
