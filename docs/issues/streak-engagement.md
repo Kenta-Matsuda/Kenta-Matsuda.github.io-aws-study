@@ -37,6 +37,8 @@
 
 ## スコープ外（要人間対応）
 
+> その後、プッシュ通知を実装しました。[スマホへの学習リマインダー](study-push-notifications.md) を参照してください。
+
 - **アプリ（タブ）を閉じている間にも届くプッシュ通知**は、Push API + Service Worker + Web Push サービス（VAPID 鍵・購読情報の保存・送信スケジューラ）が必須であり、静的サイト単体では実現できない。設計案・想定コマンドは `docs/action-required/streak-push-notifications.md` に構造化して残した。
 
 ## 受入条件

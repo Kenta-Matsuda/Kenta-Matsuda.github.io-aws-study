@@ -48,6 +48,7 @@
 - [画像つきで X にシェアできる「シェアカード」](issues/share-cards.md)
 - [デイリーハブ: 毎日 2〜3 分で終わる「今日」のエリアと、初回の名前入力の廃止](issues/daily-hub.md)
 - [フィードバックを増やす仕組み（ワンタップ評価・問題の報告・機能投票・改善のお知らせ）](issues/feedback-pulse.md)
+- [スマホへの学習リマインダー（プッシュ通知） (#107)](issues/study-push-notifications.md)
 
 ## 成長・配布（docs/growth/）
 
@@ -83,7 +84,7 @@ AWS 操作など、人間しか実施できない**未対応（要対応）**の
 - [要人間対応事項の運用ルール（README）](action-required/README.md)
 - [グローバルリーダーボード（毎日 / 毎週 / 毎月 / 累積の XP ランキング）](action-required/global-leaderboard.md) — 🔴 未対応（要対応） / 関連: #32
 - [AWS ドキュメント MCP サーバによる問題生成の grounding と LLM as a judge による検証](action-required/mcp-grounding-llm-judge.md) — 🔴 未対応（要対応） / 関連: #109
-- [ストリーク維持のためのプッシュ通知（アプリを閉じている間に届く通知）](action-required/streak-push-notifications.md) — 🔴 未対応（要対応） / 関連: #107
+- [スマホへの学習リマインダー（プッシュ通知）を有効にする](action-required/streak-push-notifications.md) — 🟡 対応中 / 関連: #107 ※ コードは実装済み。鍵の作成と再デプロイが残り
 - [サイトを離れても続くバックグラウンド問題生成と、完了時のプッシュ通知](action-required/issue-119-background-generation-notifications.md) — 🔴 未対応（要対応） / 関連: #119
 - [バックエンド実装計画（コマンドレベルの具体案 / 人間対応事項を含む）](action-required/issue-117-backend-implementation-plan.md) — 🔴 未対応（要対応） / 関連: #117（関連 #109 #119 #32 #107）
 - [Web/AI 検索での発見性向上（SEO / AI 検索対策）](action-required/issue-125-seo-discoverability.md) — 🔴 未対応（要対応） / 関連: #125

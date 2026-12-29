@@ -14,7 +14,7 @@
  *  - CACHE_VERSION を上げると activate で旧キャッシュが削除され、更新が反映される。
  */
 
-const CACHE_VERSION = 'v16';
+const CACHE_VERSION = 'v17';
 const CACHE_NAME = `aws-study-nav-${CACHE_VERSION}`;
 
 // スコープ (登録元ディレクトリ) を基準にした相対パス。
@@ -112,6 +112,8 @@ const APP_SHELL = [
   './js/promptGate.js',
   './js/pulse.js',
   './js/pulseUi.js',
+  './js/push.js',
+  './js/pushUi.js',
   './js/quiz.js',
   './js/quizCsv.js',
   './js/resourceSearch.js',
@@ -133,6 +135,7 @@ const APP_SHELL = [
   './assets/daily.css',
   './assets/pulse.css',
   './assets/dojo.css',
+  './assets/push.css',
   './assets/vendor/marked.min.js',
   './assets/vendor/purify.min.js',
   './assets/icon.svg',
@@ -143,6 +146,7 @@ const APP_SHELL = [
   './assets/apple-touch-icon.png',
   './assets/favicon.svg',
   './assets/favicon-32.png',
+  './assets/notification-badge.png',
   './assets/mascot.css',
   './assets/mascot/mascot-idle.svg',
   './assets/mascot/mascot-happy.svg',
@@ -228,4 +232,94 @@ async function staleWhileRevalidate(event) {
   }
 
   return Response.error();
+}
+
+// ─── 学習リマインダーのプッシュ通知（issue #107） ─────────────────
+// 送る側は infra/feedback/src/pushSender.mjs、設定の画面は js/push.js と js/pushUi.js。
+
+// js/push.js が書く控え（Service Worker からは localStorage が読めないため）。名前は js/push.js と同じ。
+const PUSH_STASH_CACHE = 'asn-push';
+const PUSH_STASH_URL = './push-registration.json';
+
+async function readPushStash() {
+  try {
+    const cache = await caches.open(PUSH_STASH_CACHE);
+    const response = await cache.match(PUSH_STASH_URL);
+    return (response && (await response.json())) || {};
+  } catch {
+    return {};
+  }
+}
+
+function parsePushData(data) {
+  try {
+    const value = data && data.json();
+    return value && typeof value === 'object' ? value : {};
+  } catch {
+    return {};
+  }
+}
+
+const pushText = (value, max) => (typeof value === 'string' ? value.slice(0, max) : '');
+
+self.addEventListener('push', (event) => {
+  // 中身が読めなくても必ず表示する。表示しないと、ブラウザが通知の許可を取り消すことがある。
+  const data = parsePushData(event.data);
+  const type = pushText(data.type, 40).replace(/[^a-z0-9-]/g, '') || 'notice';
+  const asset = (path) => new URL(path, self.registration.scope).href;
+  event.waitUntil(
+    self.registration.showNotification(pushText(data.title, 80) || 'AWS Study Navigator', {
+      body: pushText(data.body, 200),
+      lang: data.lang === 'ja' ? 'ja' : 'en',
+      icon: asset('./assets/icon-192.png'),
+      badge: asset('./assets/notification-badge.png'),
+      tag: `asn-${type}`, // 同じ種類の古い通知は置き換える（たまらないように）
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(openApp());
+});
+
+// 開いているタブがあればそこへ戻るだけにする（問題を解いている途中かもしれない）。
+// なければ、最後に開いていた試験を開く。行き先は通知の中身からは決めない。
+async function openApp() {
+  const scope = new URL(self.registration.scope);
+  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  const apps = windows.filter((client) => {
+    const url = new URL(client.url);
+    return url.origin === scope.origin && [scope.pathname, `${scope.pathname}index.html`].includes(url.pathname);
+  });
+  const open = apps.find((client) => client.visibilityState === 'visible') || apps[0];
+  if (open) {
+    try {
+      return await open.focus();
+    } catch {
+      /* 前面に出せないときは、新しく開く */
+    }
+  }
+  const exam = pushText((await readPushStash()).exam, 32);
+  return self.clients.openWindow(new URL(/^[a-z0-9-]+$/.test(exam) ? `./#${exam}` : './', scope).href);
+}
+
+// ブラウザが通知の宛先を取り替えたとき。サイトが開かれるのを待たずに登録し直す。
+// 失敗しても、次にサイトを開いたときに js/push.js が登録し直す。
+self.addEventListener('pushsubscriptionchange', (event) => {
+  event.waitUntil(renewPushRegistration(event).catch(() => {}));
+});
+
+async function renewPushRegistration(event) {
+  const { url, body } = await readPushStash();
+  if (!url || !body) return;
+  const subscription =
+    event.newSubscription ||
+    (await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: body.key }));
+  const { endpoint, keys } = subscription.toJSON();
+  await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'text/plain;charset=UTF-8' },
+    body: JSON.stringify({ ...body, subscription: { endpoint, keys } }),
+  });
 }
