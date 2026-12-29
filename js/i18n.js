@@ -48,17 +48,27 @@ export function initI18n(localeData, urlMapping) {
   urlMap = urlMapping || {};
   const derived = Object.keys(locales);
   supportedLocales = derived.length ? derived : DEFAULT_SUPPORTED_LOCALES.slice();
-  const saved = localStorage.getItem(LOCALE_STORAGE_KEY);
-  if (saved && supportedLocales.includes(saved)) {
-    currentLocale = saved;
+  // A language-specific landing page links here with ?lang=<code>. Treat that
+  // explicit choice as the locale for this visit and persist it for the app.
+  // Regional variants map like browser detection (?lang=zh-HK -> zh-TW).
+  const langParam = new URLSearchParams(globalThis.location?.search || '').get('lang');
+  const requestedLocale = langParam ? matchBrowserLocale([langParam], supportedLocales) : null;
+  if (requestedLocale) {
+    currentLocale = requestedLocale;
+    localStorage.setItem(LOCALE_STORAGE_KEY, requestedLocale);
   } else {
-    // Detect the browser language from navigator.languages (then
-    // navigator.language), mapping regional / script variants onto the
-    // supported set (zh-Hant / zh-HK -> zh-TW, pt -> pt-BR, fr-CA -> fr ...),
-    // otherwise the default locale.
-    const nav = typeof navigator !== 'undefined' ? navigator : {};
-    const tags = [...(Array.isArray(nav.languages) ? nav.languages : []), nav.language].filter(Boolean);
-    currentLocale = matchBrowserLocale(tags, supportedLocales) || DEFAULT_LOCALE;
+    const saved = localStorage.getItem(LOCALE_STORAGE_KEY);
+    if (saved && supportedLocales.includes(saved)) {
+      currentLocale = saved;
+    } else {
+      // Detect the browser language from navigator.languages (then
+      // navigator.language), mapping regional / script variants onto the
+      // supported set (zh-Hant / zh-HK -> zh-TW, pt -> pt-BR, fr-CA -> fr ...),
+      // otherwise the default locale.
+      const nav = typeof navigator !== 'undefined' ? navigator : {};
+      const tags = [...(Array.isArray(nav.languages) ? nav.languages : []), nav.language].filter(Boolean);
+      currentLocale = matchBrowserLocale(tags, supportedLocales) || DEFAULT_LOCALE;
+    }
   }
   applyLocaleToDocument();
 }
@@ -72,12 +82,26 @@ export function getLocale() {
 }
 
 /**
+ * Remove ?lang=<code> from the address once the learner picks a language in the
+ * app: initI18n reads it on every load, so it would undo the choice on reload.
+ */
+function dropRequestedLocaleFromUrl() {
+  const { location, history } = globalThis;
+  if (!location?.href || !history?.replaceState) return;
+  const url = new URL(location.href);
+  if (!url.searchParams.has('lang')) return;
+  url.searchParams.delete('lang');
+  history.replaceState(history.state, '', url);
+}
+
+/**
  * Set the locale and persist to localStorage.
  * @param {string} locale - must be one of the supported locales
  */
 export function setLocale(locale) {
   if (!supportedLocales.includes(locale)) return;
   currentLocale = locale;
+  dropRequestedLocaleFromUrl();
   localStorage.setItem(LOCALE_STORAGE_KEY, locale);
   applyLocaleToDocument();
   translateStaticElements();
@@ -109,6 +133,15 @@ export function t(key, params) {
     }
   }
   return value;
+}
+
+/**
+ * True when `text` contains the message for `key` in the display language.
+ * For callers that receive an already translated message and have to tell what
+ * it was — never compare with a literal of one language.
+ */
+export function includesMessage(text, key) {
+  return String(text || '').includes(t(key));
 }
 
 /**

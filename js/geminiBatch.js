@@ -131,8 +131,8 @@ export async function callGeminiBatch({
  */
 export async function submitGeminiBatch({ model, requests, displayName }) {
   const apiKey = getApiKey();
-  if (!apiKey) throw new Error('API キーが設定されていません。');
-  if (!Array.isArray(requests) || requests.length === 0) throw new Error('バッチに含めるリクエストがありません。');
+  if (!apiKey) throw new Error(t('batch.errorNoKey'));
+  if (!Array.isArray(requests) || requests.length === 0) throw new Error(t('batch.errorNoRequests'));
 
   // Build inline requests payload
   const inlineRequests = requests.map((r, i) => {
@@ -181,7 +181,7 @@ export async function submitGeminiBatch({ model, requests, displayName }) {
     const detail = await readErrorMessage(createRes);
     // eslint-disable-next-line no-console
     console.error('[geminiBatch] create failed', createRes.status, detail);
-    const err = new Error(detail || t('batch.errors.createFailed', { status: createRes.status }));
+    const err = new Error(detail || t('batch.errorCreate', { status: createRes.status }));
     err.status = createRes.status;
     throw err;
   }
@@ -207,7 +207,7 @@ export async function submitGeminiBatch({ model, requests, displayName }) {
   if (!batchName) {
     // eslint-disable-next-line no-console
     console.error('[geminiBatch] could not extract batch name from response:', createData);
-    throw new Error(t('batch.errors.noJobName'));
+    throw new Error(t('batch.errorNoJobName'));
   }
   // eslint-disable-next-line no-console
   console.log('[geminiBatch] created resource:', batchName);
@@ -237,9 +237,9 @@ function defaultPollIntervalMs() {
  */
 export async function pollGeminiBatch({ name, total, onProgress, pollIntervalMs, shouldAbort }) {
   const apiKey = getApiKey();
-  if (!apiKey) throw new Error(t('batch.errors.noApiKey'));
+  if (!apiKey) throw new Error(t('batch.errorNoKey'));
   const batchName = String(name || '');
-  if (!batchName) throw new Error(t('batch.errors.noBatchName'));
+  if (!batchName) throw new Error(t('batch.errorNoJobName'));
   const requestCount = Math.max(0, Number(total) || 0);
   const interval = pollIntervalMs || defaultPollIntervalMs();
 
@@ -260,7 +260,7 @@ export async function pollGeminiBatch({ name, total, onProgress, pollIntervalMs,
       } catch {
         /* ignore */
       }
-      const err = new Error(t('batch.errors.cancelled'));
+      const err = new Error(t('batch.errorCancelled'));
       err.cancelled = true;
       throw err;
     }
@@ -282,7 +282,7 @@ export async function pollGeminiBatch({ name, total, onProgress, pollIntervalMs,
       consecutiveErrors += 1;
       if (consecutiveErrors >= 5) {
         const detail = await readErrorMessage(getRes);
-        throw new Error(detail || t('batch.errors.statusFailed', { status: getRes.status }));
+        throw new Error(detail || t('batch.errorStatus', { status: getRes.status }));
       }
       continue;
     }
@@ -316,7 +316,7 @@ export async function pollGeminiBatch({ name, total, onProgress, pollIntervalMs,
 
     if (COMPLETED_STATES.has(state)) {
       if (!SUCCEEDED_STATES.has(state)) {
-        const errMsg = data?.error?.message || batchObj?.error?.message || t('batch.errors.endedWith', { state });
+        const errMsg = data?.error?.message || batchObj?.error?.message || t('batch.errorEnded', { state });
         throw new Error(errMsg);
       }
 

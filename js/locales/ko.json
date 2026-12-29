@@ -1,5 +1,8 @@
 {
   "common": {
+    "delete": "삭제",
+    "installApp": "앱 추가",
+    "installAppAria": "홈 화면에 추가",
     "save": "저장",
     "cancel": "취소",
     "close": "닫기",
@@ -21,9 +24,7 @@
     "exportMarkdown": "Markdown으로 내보내기",
     "exportCsv": "CSV로 내보내기",
     "send": "보내기",
-    "loading": "로드 중...",
-    "anonymous": "익명",
-    "delete": "삭제"
+    "loading": "로드 중..."
   },
   "studyPack": {
     "resourceLinksMd": "리소스 링크(Markdown)",
@@ -48,6 +49,9 @@
     "title": "학습 대시보드",
     "dailyHighlight": "오늘의 하이라이트",
     "domainRatio": "도메인별 출제 비율",
+    "carousel": {
+      "goTo": "총 {{total}}개 중 {{number}}번째 슬라이드 보기"
+    },
     "feedback": "피드백 보내기",
     "defaultGreeting": "학습 진도를 차곡차곡 쌓아 봅시다.",
     "changeUsername": "사용자 이름 변경",
@@ -57,12 +61,6 @@
       "resume": "오늘의 학습 이어하기"
     },
     "searchCta": "모든 시험의 학습 리소스 검색",
-    "bookPromo": {
-      "onSale": "판매 중",
-      "title": "AWS 자격증",
-      "subtitle": "전 자격증 공략서(일본어판)",
-      "description": "AWS 자격증 전 종목 취득 노하우를 한 권에 담았습니다! (일본어 도서)"
-    },
     "quizCarousel": {
       "title": "퀴즈 챌린지",
       "subtitle": "모든 도메인에서 실력을 확인해 보세요",
@@ -73,7 +71,10 @@
       "dailyChallengeHint": "API 키 없이 문제 풀기 · 하루 5문제, 설정 불필요",
       "offlineExamBtn": "모의시험(API 키 불필요)",
       "offlineExamBadge": "API 키 불필요",
-      "offlineExamHint": "내장 문제 은행으로 실전 형식의 전체 모의시험(시간 제한, 최대 65문제) · API 키 불필요"
+      "offlineExamHint": "내장 문제 은행으로 실전 형식의 전체 모의시험(시간 제한, 최대 65문제) · API 키 불필요",
+      "offlineExamBtnMini": "미니 모의시험(API 키 불필요)",
+      "offlineExamHintFull": "내장 문제 은행에서 {{count}}문제, {{minutes}}분. 같은 레벨의 시험이 함께 사용하는 문제입니다",
+      "offlineExamHintMini": "이 레벨의 내장 문제는 아직 {{count}}문제입니다({{minutes}}분). 실제 시험과 같은 문제 수로 풀려면 \"챌린지 시작\"을 이용하세요(API 키 필요)"
     },
     "xpCarousel": {
       "totalXp": "총 XP",
@@ -106,10 +107,9 @@
       "zeroXp": "0 XP"
     },
     "skillRadar": {
+      "tooltip": "정답률: {{accuracy}}%({{count}}문제 응답)",
       "title": "도메인별 실력",
-      "placeholder": "퀴즈를 풀면 실력 차트가 표시됩니다",
-      "accuracyLabel": "정답률(%)",
-      "tooltip": "정답률: {{pct}}%({{count}}문제 응답)"
+      "placeholder": "퀴즈를 풀면 실력 차트가 표시됩니다"
     },
     "missions": {
       "title": "미션",
@@ -117,30 +117,29 @@
       "subtitle": "미션을 완료하고 XP를 획득하세요",
       "toastTitle": "미션 완료!"
     },
-    "examDate": {
-      "titleShort": "시험일",
-      "title": "{{exam}} 시험일",
-      "empty": "응시 예정일을 등록하면 카운트다운과 응원 메시지가 표시됩니다.",
-      "inputLabel": "응시 예정일",
-      "save": "저장",
-      "clear": "지우기",
-      "markPassed": "합격했어요! 🎉",
-      "daysShort": "{{days}}일 남음",
-      "todayShort": "오늘",
-      "pastShort": "종료",
-      "passedStatus": "합격을 축하합니다! 🎉",
-      "passToastTitle": "축하합니다!",
-      "passToast": "🏆 {{exam}} 합격을 축하합니다! 노력이 결실을 맺었습니다.",
-      "stage": {
-        "far": "시험까지 {{days}}일 남았습니다. 차근차근 기초를 다지세요.",
-        "soon": "시험까지 {{days}}일 남았습니다. 이제 마무리 복습을 시작할 때입니다!",
-        "imminent": "{{days}}일밖에 남지 않았습니다! 약점 분야를 마지막으로 점검하세요 🔥",
-        "today": "오늘은 시험일입니다. 침착하게 최선을 다하세요! 💪",
-        "past": "시험일이 지났습니다. 결과를 기록하거나 새 날짜를 설정하세요."
-      }
-    },
-    "bootError": "페이지 데이터를 불러오지 못했습니다. 페이지를 새로 고치세요. 로컬에서 여는 경우 로컬 서버를 통해 열어야 합니다.",
-    "slideLabel": "슬라이드 {{n}}"
+    "bootError": "페이지 데이터를 불러오지 못했습니다. 페이지를 새로 고치세요. 로컬에서 여는 경우 로컬 서버를 통해 열어야 합니다."
+  },
+  "examDate": {
+    "titleShort": "시험일",
+    "title": "{{exam}} 시험일",
+    "empty": "응시 예정일을 등록하면 카운트다운과 응원 메시지가 표시됩니다.",
+    "inputLabel": "응시 예정일",
+    "save": "저장",
+    "clear": "지우기",
+    "markPassed": "합격했어요! 🎉",
+    "daysShort": "{{days}}일 남음",
+    "todayShort": "오늘",
+    "pastShort": "종료",
+    "passedStatus": "합격을 축하합니다! 🎉",
+    "passToastTitle": "축하합니다!",
+    "passToast": "🏆 {{exam}} 합격을 축하합니다! 노력이 결실을 맺었습니다.",
+    "stage": {
+      "far": "시험까지 {{days}}일 남았습니다. 차근차근 기초를 다지세요.",
+      "soon": "시험까지 {{days}}일 남았습니다. 이제 마무리 복습을 시작할 때입니다!",
+      "imminent": "{{days}}일밖에 남지 않았습니다! 약점 분야를 마지막으로 점검하세요 🔥",
+      "today": "오늘은 시험일입니다. 침착하게 최선을 다하세요! 💪",
+      "past": "시험일이 지났습니다. 결과를 기록하거나 새 날짜를 설정하세요."
+    }
   },
   "quiz": {
     "modeSelect": "퀴즈 모드 선택",
@@ -164,7 +163,29 @@
     "generating": "문제 생성 중...",
     "generatingProgress": "문제 생성 중... ({{chars}}자 수신)",
     "generateFailed": "AI 응답이 예상한 형식이 아니어서 문제를 만들 수 없습니다. 다시 시도하세요.",
-    "generatingSubtext": "모든 문제가 생성되면 퀴즈가 시작됩니다",
+    "preparingFirst": "첫 번째 문제를 준비하는 중...",
+    "preparingFirstSubtext": "첫 문제가 준비되는 대로 시작할 수 있습니다. 나머지는 문제를 푸는 동안 생성됩니다.",
+    "waitingNext": "다음 문제를 생성하는 중...",
+    "waitingNextSubtext": "준비되는 대로 자동으로 표시됩니다. 기다리는 동안 제한 시간은 흐르지 않습니다.",
+    "genPlanning": "출제 계획 설계 중…",
+    "genReviewing": "작성된 문제를 검토하는 중…",
+    "genFixing": "지적된 문제를 수정하는 중…",
+    "genCount": "{{done}} / {{total}}",
+    "genStatus": "생성 중 {{done}} / {{total}}",
+    "genStatusPaused": "일시 중지됨(API 속도 제한) {{done}} / {{total}}",
+    "genRateLimited": "API 속도 제한에 도달했습니다. 약 {{sec}}초 후 자동으로 다시 시작합니다.",
+    "genStoppedAuth": "API 키가 유효하지 않거나 권한이 없습니다. 설정을 확인해 주세요.",
+    "genStoppedQuota": "API 사용 한도에 도달하여 생성을 중지했습니다. 잠시 후 다시 시도해 주세요.",
+    "genStoppedErrors": "통신 오류가 계속되어 생성을 중지했습니다.",
+    "startingWithGenerated": "생성된 문제로 계속 진행할 수 있습니다.",
+    "viewResults": "결과 보기",
+    "mockStart": {
+      "title": "모의시험 생성 방법",
+      "now": "바로 시작",
+      "nowDesc": "첫 문제가 준비되는 대로 시작하고, 나머지는 문제를 푸는 동안 생성합니다. 이 탭을 열어 두세요.",
+      "batch": "백그라운드에서 생성",
+      "batchDesc": "Gemini Batch API로 모든 문제를 한 번에 생성합니다(API 비용이 저렴함). 몇 분에서 수십 분이 걸리지만 탭을 닫아도 계속되며, 준비되면 알려 드립니다."
+    },
     "thinking": "Gemini가 생각하는 중...",
     "combo": "콤보",
     "complete": "퀴즈 완료!",
@@ -177,6 +198,8 @@
     "elapsed": "소요 시간",
     "explanationList": "해설 목록",
     "nextQuestion": "다음 문제",
+    "seeResults": "결과 보기",
+    "oneMore": "한 번 더",
     "sourcesLabel": "출처(AWS 공식 문서)",
     "correctFeedback": "정답! {{combo}}",
     "incorrectFeedback": "오답 — 정답은 {{letter}}",
@@ -188,6 +211,7 @@
     "timerOvertime": " 초과",
     "generateBtn": "퀴즈 생성",
     "explainBtn": "해설",
+    "scheduleReview": "틀린 문제를 내일 복습하기",
     "smartReview": "스마트 복습",
     "smartReviewDesc": "약점 분야와 과거 오답에서 자동 생성합니다. 효율적으로 약점을 극복하세요!",
     "smartReviewEmpty": "아직 복습할 문제가 없습니다. 먼저 퀴즈를 풀어 보세요!",
@@ -198,11 +222,7 @@
     "smartReviewCount": "📊 복습할 문제 {{count}}개",
     "smartReviewNone": "📊 복습할 문제가 없습니다(먼저 퀴즈를 풀어 보세요!)",
     "offlineExamTitle": "모의시험(API 키 불필요)",
-    "offlineExamModalTitle": "모의시험(API 키 불필요): {{code}}({{count}}문제)",
-    "pregenProgress": "{{done}} / {{total}}",
-    "pipelinePlanning": "출제 계획 설계 중…",
-    "pipelineJudging": "검토 중… {{done}} / {{total}}",
-    "pipelineFixing": "수정 중… {{done}} / {{total}}",
+    "offlineExamModalTitle": "{{label}}: {{code}}({{count}}문제)",
     "readyNotificationTitle": "문제가 준비되었습니다!",
     "readyNotificationBody": "퀴즈 {{count}}문제를 바로 시작할 수 있습니다",
     "dailyChallengeTitle": "데일리 챌린지",
@@ -213,12 +233,21 @@
     "reviewScheduledCount": "{{count}}문제를 내일 복습하도록 예약했습니다",
     "quizTitlePrefix": "퀴즈",
     "readyNotificationPartial": "퀴즈 {{total}}문제 중 {{count}}문제를 바로 시작할 수 있습니다",
-    "viewResults": "결과 보기",
-    "oneMore": "한 번 더",
-    "recommendedResources": "추천 리소스",
-    "scheduleReview": "틀린 문제를 내일 복습하기"
+    "firstQuestionReady": "첫 번째 문제가 준비되었습니다"
   },
   "quizHistory": {
+    "seconds": "{{s}}초",
+    "minutesSeconds": "{{m}}분 {{s}}초",
+    "export": {
+      "title": "AWS 자격증 학습 기록",
+      "exportedAt": "내보낸 날짜",
+      "exam": "시험",
+      "totals": "문제 수: {{total}} / 정답: {{correct}} / 정답률: {{accuracy}}%",
+      "session": "세션",
+      "result": "결과",
+      "question": "문제",
+      "explanation": "해설"
+    },
     "title": "지난 문제 복습",
     "empty": "아직 응답 기록이 없습니다.",
     "emptyHint": "퀴즈를 풀면 문제와 답이 여기에 기록됩니다.",
@@ -232,10 +261,7 @@
     "yourAnswer": "내 답:",
     "correctAnswer": "정답:",
     "retryWrong": "틀린 문제 다시 풀기({{count}})",
-    "correct": "정답",
-    "elapsedSec": "{{s}}초",
-    "elapsedMinSec": "{{m}}분 {{s}}초",
-    "sessionScore": "{{total}}문제 중 {{correct}}문제 정답"
+    "correct": "정답"
   },
   "settings": {
     "title": "설정",
@@ -265,7 +291,7 @@
   },
   "userModal": {
     "title": "사용자 이름 등록",
-    "description": "학습 진도를 저장하려면 사용자 이름을 등록하세요. 이름은 대시보드와 게시물에 표시됩니다.",
+    "description": "대시보드, 공유 게시물, 리더보드에 표시되는 이름입니다. 설정하지 않아도 학습을 계속할 수 있습니다.",
     "placeholder": "예: matsu",
     "note": "나중에 언제든지 변경할 수 있습니다.",
     "label": "사용자 이름",
@@ -274,8 +300,8 @@
   },
   "feedbackModal": {
     "title": "피드백",
-    "description": "이 앱의 개선을 위한 의견과 요청을 들려주세요. 제출 내용(이미지 포함)은 공개되므로 개인 정보나 API 키는 포함하지 마세요.",
-    "categoryLabel": "카테고리",
+    "description": "한 줄이라도 환영합니다. 보내 주신 의견은 사이트 개선에 활용하며, 반영한 내용은 \"여러분의 의견으로 개선했습니다\"에 소개합니다.",
+    "categoryLabel": "카테고리(선택 사항)",
     "categories": {
       "general": "일반",
       "resources": "학습 리소스 추가(BlackBelt, 공식 문서 등)",
@@ -311,7 +337,113 @@
     "open": "피드백 남기기",
     "dismiss": "나중에"
   },
+  "pulse": {
+    "session": {
+      "title": "이번 문제는 어떠셨나요?",
+      "hint": "한 번 누르면 전송됩니다. 익명입니다.",
+      "faces": {
+        "poor": "별로예요",
+        "meh": "보통이에요",
+        "good": "좋아요",
+        "great": "아주 좋아요"
+      },
+      "thanks": "평가를 받았습니다. 감사합니다!",
+      "chipsLow": "어떤 점이 아쉬웠나요?(선택 사항, 복수 선택 가능)",
+      "chipsHigh": "어떤 점이 좋았나요?(선택 사항, 복수 선택 가능)",
+      "chips": {
+        "tooEasy": "너무 쉬움",
+        "tooHard": "너무 어려움",
+        "thinExplanation": "해설이 부족함",
+        "unlikeExam": "실제 시험과 다름",
+        "hasError": "오류가 있음",
+        "goodExplanation": "해설이 좋음",
+        "likeExam": "실제 시험과 비슷함",
+        "rightLevel": "난이도가 적당함"
+      },
+      "errorHint": "잘못된 문제는 해설 목록의 \"이 문제 신고\"로 알려 주시면 수정할 수 있습니다.",
+      "commentLabel": "한 줄 의견(선택 사항)",
+      "commentPlaceholder": "예: 선택지가 너무 길어 읽기 어려웠어요"
+    },
+    "written": {
+      "publicNote": "작성해서 보낸 내용은 공개됩니다. 개인 정보나 API 키를 적지 마세요.",
+      "send": "보내기",
+      "sending": "보내는 중…",
+      "sent": "보냈습니다. 감사합니다!",
+      "queued": "지금은 보낼 수 없어 이 기기에 저장했습니다. 다음에 사이트를 열 때 자동으로 전송됩니다.",
+      "failed": "보내지 못했습니다. 내용을 확인하고 다시 시도해 주세요.",
+      "unavailable": "지금은 글로 된 피드백을 보낼 수 없습니다.",
+      "tooManyLinks": "링크는 최대 3개까지 넣어 주세요."
+    },
+    "xp": {
+      "tap": "+{{xp}} XP(평가 감사 보상, 하루 한 번)",
+      "written": "+{{xp}} XP(의견 작성 감사 보상, 일주일에 한 번)",
+      "action": "피드백 감사 보상"
+    },
+    "report": {
+      "open": "이 문제 신고",
+      "reported": "신고됨",
+      "title": "이 문제 신고",
+      "questionLabel": "대상 문제",
+      "lead": "무엇이 잘못되었나요? 한 번 누르면 신고가 전송됩니다.",
+      "reasons": {
+        "wrongAnswer": "정답이 틀린 것 같음",
+        "ambiguous": "선택지가 모호함",
+        "outdated": "정보가 오래됨",
+        "typo": "오타 또는 표현",
+        "other": "기타"
+      },
+      "includes": "신고에는 이 문제의 본문, 선택지, 표시된 정답과 시험 및 모드 정보가 포함됩니다. 이름은 전송되지 않습니다.",
+      "thanks": "신고를 받았습니다. 감사합니다!",
+      "withdrawn": "신고를 취소했습니다.",
+      "noteLabel": "가능하다면 자세히 알려 주세요(선택 사항)",
+      "notePlaceholder": "예: B도 요구 사항을 충족하므로 정답을 하나로 정할 수 없습니다",
+      "noteSent": "자세한 내용을 보냈습니다. 수정된 항목은 \"여러분의 의견으로 개선했습니다\"에 소개합니다.",
+      "withImage": "스크린샷을 첨부해 자세히 쓰기"
+    },
+    "nps": {
+      "title": "이 사이트를 친구나 동료에게 추천할 의향이 얼마나 되나요?",
+      "hint": "0에서 10 사이의 숫자를 누르세요. 익명입니다.",
+      "low": "0: 추천하지 않음",
+      "high": "10: 적극 추천",
+      "scoreLabel": "10점 만점에 {{score}}점",
+      "thanks": "{{score}}점으로 기록했습니다. 감사합니다!",
+      "reasonLabel": "그 점수를 준 이유를 짧게 알려 주세요(선택 사항)",
+      "reasonPlaceholder": "예: API 키 없이도 무료로 모의시험을 볼 수 있어서"
+    },
+    "poll": {
+      "title": "다음에 어떤 기능이 있으면 좋을까요?",
+      "hint": "한 번 누르면 투표됩니다. 나중에 바꿀 수 있습니다.",
+      "voted": "투표했습니다. 감사합니다!",
+      "withdrawn": "투표를 취소했습니다.",
+      "other": "기타(직접 작성)",
+      "otherLabel": "원하는 기능을 짧게 설명해 주세요",
+      "otherPlaceholder": "예: 서비스 이름 단어장",
+      "otherSent": "아이디어를 보냈습니다. 감사합니다!"
+    },
+    "prompt": {
+      "later": "나중에"
+    },
+    "hub": {
+      "button": "여러분의 의견으로 개선했습니다",
+      "newBadge": "신규",
+      "title": "여러분의 의견으로 개선했습니다",
+      "lead": "여러분의 피드백은 실제로 이 사이트를 바꾸고 있습니다. 최근에 개선한 내용입니다.",
+      "fromFeedback": "여러분의 의견에서",
+      "showMore": "이전 개선 사항 {{count}}개 보기",
+      "ctaLead": "눈에 띈 점이 있나요? 한 줄이라도 도움이 됩니다."
+    },
+    "form": {
+      "publicNote": "보내신 내용(이미지 포함)은 공개됩니다. 개인 정보나 API 키를 적지 마세요.",
+      "moodLabel": "지금 사이트에 얼마나 만족하시나요?(선택 사항, 한 번 누르기)",
+      "contextLabel": "메시지와 함께 전송되는 내용",
+      "contextReport": "신고 \"{{reason}}\"과(와) 문제, 선택지, 표시된 정답:",
+      "thanksPublic": "메시지가 공개 이슈 목록에 등록되었습니다. 개별 답변은 어렵지만, 반영한 내용은 \"여러분의 의견으로 개선했습니다\"에 소개합니다.",
+      "thanksStored": "메시지를 받았습니다. 개별 답변은 어렵지만, 반영한 내용은 \"여러분의 의견으로 개선했습니다\"에 소개합니다.",
+      "seeChanges": "지금까지 개선된 내용 보기"
+    }
+  },
   "chat": {
+    "clear": "대화 지우기",
     "title": "AI 튜터",
     "greeting": "안녕하세요! AWS 학습에 관해 무엇이든 물어보세요. 선택한 시험에 대한 질문에 답해 드립니다 💡",
     "suggestions": {
@@ -325,8 +457,7 @@
     "inputPlaceholder": "질문을 입력하세요...",
     "fabTitle": "AI 튜터에게 질문",
     "noResponse": "응답을 생성하지 못했습니다.",
-    "thinking": "생각하는 중...",
-    "clear": "대화 지우기"
+    "thinking": "생각하는 중..."
   },
   "milestones": {
     "beginner": "입문자",
@@ -342,13 +473,13 @@
     "toastText": "\"{{title}}\" 칭호를 획득했습니다({{xp}} XP)"
   },
   "xpActions": {
+    "firstTime": "첫 회 +{{xp}}",
     "link": "링크 방문",
     "explain": "AI 해설",
     "quiz": "AI 퀴즈",
     "mission": "미션 완료",
     "xp": "XP",
-    "noHistory": "아직 XP 기록이 없습니다",
-    "firstBonus": "첫 회 +{{bonus}}"
+    "noHistory": "아직 XP 기록이 없습니다"
   },
   "missions": {
     "period": {
@@ -373,6 +504,147 @@
       "monthly_xp_500": "이번 달에 500 XP 획득하기"
     }
   },
+  "daily": {
+    "guestName": "게스트",
+    "eyebrow": "오늘",
+    "xpGain": "+{{xp}} XP",
+    "nameInvite": "이름 설정(선택 사항)",
+    "greeting": {
+      "morning": "좋은 아침입니다, {{name}}님",
+      "afternoon": "안녕하세요, {{name}}님",
+      "evening": "좋은 저녁입니다, {{name}}님",
+      "night": "늦게까지 수고하십니다, {{name}}님",
+      "comeback": "다시 오셨군요, {{name}}님"
+    },
+    "subline": {
+      "firstEver": "오늘의 한 문제부터 시작해 보세요. 가입도 API 키도 필요 없습니다.",
+      "start": "오늘의 루틴은 세 가지이며 2~3분이면 끝납니다.",
+      "progress": "오늘의 루틴 완료까지 {{count}}개 남았습니다.",
+      "complete": "오늘의 루틴을 마쳤습니다. 내일 또 만나요.",
+      "atRisk": "오늘의 문제에 답하면 {{count}}일 연속 기록이 이어집니다.",
+      "comeback": "다시 만나서 반갑습니다. 오늘의 문제부터 다시 시작해 보세요.",
+      "comebackDays": "{{days}}일 만이네요. 오늘의 문제로 천천히 다시 시작해 보세요."
+    },
+    "streak": {
+      "unit": "일 연속",
+      "aria": "연속 학습 {{count}}일",
+      "statusStart": "오늘의 문제에 답하면 연속 학습이 시작됩니다.",
+      "statusStarted": "오늘부터 연속 학습이 시작되었습니다.",
+      "statusDone": "오늘 몫은 달성했습니다.",
+      "statusAtRisk": "오늘 학습하면 {{next}}일 연속이 됩니다.",
+      "statusProtected": "어제는 휴식권이 연속 기록을 지켜 주었습니다.",
+      "statusEarned": "휴식권 1장을 받았습니다."
+    },
+    "freeze": {
+      "name": "휴식권",
+      "count": "휴식권 {{count}}장(최대 {{max}}장). 누르면 설명이 표시됩니다",
+      "hint": "휴식권은 7일 연속 학습할 때마다 1장씩 받습니다(최대 {{max}}장). 학습하지 못한 날이 있어도 1장당 하루씩 자동으로 연속 기록을 지켜 줍니다.",
+      "next": "다음 휴식권까지 {{days}}일 남았습니다."
+    },
+    "week": {
+      "label": "최근 7일",
+      "done": "{{day}}: 학습함",
+      "frozen": "{{day}}: 휴식권으로 보호됨",
+      "missed": "{{day}}: 학습 안 함",
+      "today": "{{day}}: 오늘, 아직 안 함"
+    },
+    "stamp": {
+      "title": "로그인 스탬프",
+      "claim": "오늘의 스탬프 찍기",
+      "hint": "하루에 한 번 찍을 수 있습니다. 7일째에는 +{{xp}} XP를 받습니다.",
+      "restarted": "하루를 건너뛰어 새 카드 1일째부터 시작합니다.",
+      "tomorrow": "내일은 {{day}}일째입니다(+{{xp}} XP).",
+      "cycleDone": "7개를 모두 모았습니다. 내일부터 새 카드가 시작됩니다.",
+      "slotDone": "{{day}}일째: 스탬프 찍음",
+      "slotNext": "{{day}}일째: 오늘 찍을 수 있음(+{{xp}} XP)",
+      "slotOpen": "{{day}}일째: +{{xp}} XP"
+    },
+    "question": {
+      "title": "오늘의 문제",
+      "levelLabel": "{{level}} 레벨 문제",
+      "countdownLabel": "다음 문제까지",
+      "correct": "정답입니다!",
+      "wrong": "아쉽네요. 정답은 {{letter}}입니다.",
+      "correctAnswer": "정답",
+      "yourAnswer": "내 답변",
+      "explanation": "해설",
+      "source": "출처: AWS 공식 문서",
+      "next": "이어서 데일리 챌린지(5문제)",
+      "answeredNote": "오늘의 문제에 이미 답했습니다. 내일 새 문제가 도착합니다.",
+      "comebackBonus": "복귀 보너스 +{{xp}} XP",
+      "unavailable": "오늘의 문제를 불러오지 못했습니다. 잠시 후 새로 고침해 주세요."
+    },
+    "quick": {
+      "label": "학습 방법",
+      "lessons": "사례로 배우기",
+      "lessonsNote": "오늘의 사례를 읽고 풀기",
+      "dojo": "아키텍처 도장",
+      "dojoNote": "설계하고 장애를 견디는지 시험하기"
+    },
+    "ritual": {
+      "title": "오늘의 루틴",
+      "bonusHint": "세 가지 모두 마치면 +{{xp}} XP",
+      "progressAria": "오늘의 루틴: {{total}}개 중 {{done}}개 완료",
+      "done": "완료",
+      "steps": {
+        "question": "오늘의 문제에 답하기",
+        "practice": "연습 한 세트 끝내기",
+        "explore": "복습하거나 학습 자료 하나 열기"
+      },
+      "actions": {
+        "question": "답하기",
+        "practice": "시작",
+        "explore": "둘러보기"
+      },
+      "completeTitle": "데일리 완료!",
+      "completeBody": "오늘의 세 가지를 모두 마쳤습니다. 내일 또 만나요."
+    },
+    "share": {
+      "today": "오늘의 학습 기록 공유"
+    },
+    "waiting": {
+      "label": "기다리고 있는 항목",
+      "reviews": "복습할 문제: {{count}}개",
+      "missions": "남은 데일리 미션: {{count}}개",
+      "exam": "{{exam}} 시험까지 {{days}}일",
+      "examToday": "오늘은 {{exam}} 시험일입니다"
+    },
+    "calendar": {
+      "open": "캘린더에 매일 알림 추가",
+      "timeLabel": "알림 시각",
+      "ics": ".ics 다운로드",
+      "google": "Google Calendar에서 열기",
+      "hint": "매일 반복되는 일정으로 추가합니다. 알림은 사용 중인 캘린더 앱에서 보내므로 이 사이트를 닫아도 작동합니다.",
+      "done": "파일을 저장했습니다. 파일을 열면 캘린더에 추가할 수 있습니다.",
+      "googleOpened": "새 탭에서 Google Calendar를 열었습니다. \"저장\"을 누르면 일정이 추가됩니다.",
+      "eventTitle": "AWS 학습 시간입니다(오늘의 문제)",
+      "eventDescription": "오늘의 문제에 답하고 연속 학습을 이어 가세요."
+    },
+    "recap": {
+      "title": "지난주 돌아보기",
+      "range": "{{from}} – {{to}}",
+      "xp": "획득한 XP",
+      "questions": "답한 문제",
+      "accuracy": "정답률",
+      "activeDays": "학습한 날",
+      "daysValue": "{{count}}",
+      "message": "이번 주도 이대로 계속해 봅시다.",
+      "share": "지난주 기록 공유",
+      "dismiss": "지난주 돌아보기 닫기"
+    },
+    "live": {
+      "stamp": "{{day}}일째 스탬프를 찍었습니다. +{{xp}} XP"
+    },
+    "xpReasons": {
+      "stamp": "로그인 스탬프",
+      "question": "오늘의 문제",
+      "ritual": "데일리 완료",
+      "comeback": "복귀 보너스"
+    },
+    "nameRequired": {
+      "leaderboard": "리더보드에 참여하려면 표시할 이름을 설정하세요."
+    }
+  },
   "greeting": {
     "morning": "좋은 아침입니다.",
     "afternoon": "안녕하세요.",
@@ -393,6 +665,19 @@
     "withName": "{{greeting}} {{name}}님!",
     "you": "학습자"
   },
+  "mascot": {
+    "name": "나비마루",
+    "alt": "학습 내비게이터의 마스코트 \"나비마루\"",
+    "intro": "나비마루: 합격을 기원하는 다루마 인형. 배에 있는 나침반으로 합격까지 안내합니다.",
+    "mood": {
+      "idle": "나비마루",
+      "happy": "기뻐하는 나비마루",
+      "cheer": "축하하는 나비마루",
+      "think": "생각하는 나비마루",
+      "sleepy": "졸린 나비마루",
+      "wave": "손을 흔드는 나비마루"
+    }
+  },
   "days": {
     "mon": "월",
     "tue": "화",
@@ -407,11 +692,184 @@
     "scoreTemplate": "{{name}}님이 {{code}} 모의시험에서 {{accuracy}}%({{total}}문제 중 {{correct}}문제 정답)를 기록했습니다! 🎉",
     "hashtag": "#AWS #AWSStudyNavigator",
     "cta": "무료 \"AWS Study Navigator\"로 효율적으로 공부하세요!",
-    "shareScore": "이 점수를 X에 공유"
+    "shareScore": "이 결과를 카드로 공유"
+  },
+  "share": {
+    "dialog": {
+      "title": "Share your progress",
+      "tabsLabel": "Card type",
+      "previewLoading": "Creating your card…",
+      "textLabel": "Post text (edit freely)",
+      "resetText": "Reset text",
+      "counter": "{{count}} / {{limit}}",
+      "overLimit": "This is {{over}} over X's character limit. Shorten it before posting.",
+      "hintWebShare": "Opens the share sheet. Choose X to post with the image attached.",
+      "hintClipboard": "Copies the image and opens X's post screen. Press {{keys}} there to paste the image.",
+      "hintClipboardMobile": "Copies the image and opens X's post screen. Long-press the text box there and choose Paste to add the image.",
+      "hintDownload": "Saves the image and opens X's post screen. Add the saved image to your post there.",
+      "privacy": "The card image is created in your browser and is never sent to this site's servers. It shows only your display name and your own study stats."
+    },
+    "tabs": {
+      "today": "Today",
+      "weekly": "7 days",
+      "result": "Result",
+      "title": "Title",
+      "streak": "Streak",
+      "passed": "Passed"
+    },
+    "actions": {
+      "post": "Post on X",
+      "save": "Save image",
+      "copyImage": "Copy image",
+      "copyText": "Copy text",
+      "native": "Share via another app",
+      "textOnly": "Open X without the image",
+      "openX": "Open X's post screen"
+    },
+    "status": {
+      "renderFailed": "Couldn't create the card image. You can still post the text.",
+      "shared": "Shared.",
+      "shareCancelled": "Sharing was cancelled.",
+      "shareFailed": "Couldn't open the share sheet, so we switched to another way.",
+      "nativeFailed": "Couldn't open the share sheet. Use “Save image” or “Copy image” instead.",
+      "copiedDesktop": "Image copied. Paste it on the post screen ({{keys}}).",
+      "copiedMobile": "Image copied. Long-press the text box on the post screen and choose Paste.",
+      "savedThenAttach": "Couldn't copy the image, so it was saved instead ({{file}}). Add it from the image button on the post screen.",
+      "popupHint": "If the post screen didn't open, open it here.",
+      "imageSaved": "Image saved ({{file}}).",
+      "saveFailed": "Couldn't save the image. Right-click (or long-press) the preview to save it.",
+      "imageCopied": "Image copied. Paste it into X or anywhere else.",
+      "imageCopyFailed": "Couldn't copy the image in this browser. Use “Save image” instead.",
+      "textCopied": "Text copied.",
+      "textCopyFailed": "Couldn't copy automatically. The text is selected — press {{keys}} to copy.",
+      "textOnlyOpened": "Opened X's post screen (without the image).",
+      "unexpected": "Something went wrong. You can still use “Save image” and the button below to post."
+    },
+    "bonus": {
+      "available": "Share to earn +{{xp}} XP (once a day)",
+      "claimedNow": "Share bonus: +{{xp}} XP earned!",
+      "claimedToday": "Today's share bonus is already claimed",
+      "monthCount": "Shares this month: {{count}}",
+      "streak": "{{days}}-day sharing streak",
+      "pill": "+{{xp}} XP"
+    },
+    "prompt": {
+      "label": "Share suggestion",
+      "title": "You unlocked the title “{{title}}” 🏅",
+      "streak": "You're on a {{days}}-day study streak 🔥",
+      "passed": "Congratulations on passing {{code}} 🎉",
+      "result": "New personal best on a practice exam: {{pct}}% 🎯",
+      "today": "You completed today's daily mission ✅",
+      "subBonus": "Share it as a card for +{{xp}} XP (once a day)",
+      "sub": "You can share it as a card",
+      "go": "Share",
+      "dismiss": "Dismiss suggestion"
+    },
+    "toast": {
+      "share": "Share as a card"
+    },
+    "personalBest": {
+      "first": "🎉 {{pct}}% on your first practice exam",
+      "improved": "🎉 New personal best ({{prev}}% → {{pct}}%)"
+    },
+    "xpAction": "Share",
+    "mode": {
+      "mock": "Practice Exam",
+      "daily": "Daily Challenge",
+      "quick5": "5 Questions",
+      "speed": "Speed Run",
+      "quiz": "Quiz"
+    },
+    "card": {
+      "site": "AWS Study Navigator",
+      "tagline": "AWS certification prep, one day at a time.",
+      "hashtag": "#AWSStudyNavigator",
+      "anonymous": "AWS learner",
+      "totalXp": "{{total}} XP total",
+      "statAnswered": "Answered",
+      "statAccuracy": "Accuracy",
+      "statStreak": "Streak",
+      "statActiveDays": "Active days",
+      "statMaxCombo": "Best combo",
+      "statXpEarned": "XP earned",
+      "statTime": "Time",
+      "statTotalXp": "Total XP",
+      "valueQuestions": "{{n}}",
+      "valuePercent": "{{n}}%",
+      "valueNone": "—",
+      "valueDay": "{{n}} day",
+      "valueDays": "{{n}} days",
+      "valueActiveDays": "{{n}}/7",
+      "valueXp": "+{{n}} XP",
+      "todayKicker": "Today's progress",
+      "todayNotYet": "Just getting started",
+      "todaySub": "Title: {{title}} · {{total}} XP total",
+      "todayAlt": "{{name}}'s study card for {{date}}: {{xp}} XP earned, {{answered}} questions answered, {{accuracy}} accuracy, {{streak}}-day streak.",
+      "weeklyKicker": "Last 7 days",
+      "weeklyBest": "Best day: {{date}} (+{{xp}} XP)",
+      "weeklyEmpty": "No activity in the last 7 days yet",
+      "weeklyAlt": "{{name}}'s study card for the last 7 days ({{range}}): {{xp}} XP earned, {{answered}} questions answered, {{accuracy}} accuracy, {{days}} of 7 days active.",
+      "resultKicker": "{{mode}} result",
+      "resultHeadline": "{{correct}} of {{total}} correct",
+      "resultScore": "Score",
+      "resultPassLine": "Pass mark guide: {{pct}}%",
+      "resultDomains": "Accuracy by domain",
+      "resultAlt": "{{name}}'s {{exam}} {{mode}} result card: {{score}}% ({{correct}} of {{total}} correct).",
+      "titleFallback": "Title",
+      "titleKickerFresh": "New title unlocked",
+      "titleKickerCurrent": "Current title",
+      "titleReached": "Reached {{xp}} XP",
+      "titleNext": "{{remaining}} XP to “{{next}}”",
+      "titleMax": "Top title reached",
+      "titleAlt": "{{name}}'s title card: “{{title}}”, {{total}} XP total.",
+      "streakKickerFresh": "Streak milestone",
+      "streakKicker": "Study streak",
+      "streakUnitOne": "day",
+      "streakUnit": "days",
+      "streakSub": "Showing up for AWS study every day",
+      "streakDots": "Last 7 days",
+      "streakAlt": "{{name}}'s study streak card: {{days}} days in a row.",
+      "passedKicker": "Exam passed",
+      "passedHeadline": "I passed!",
+      "passedAlt": "{{name}}'s exam pass card: passed {{code}} ({{exam}}).",
+      "dojoKicker": "Architecture Dojo",
+      "dojoFallback": "Design scenario",
+      "dojoStars": "{{stars}} of 3 stars",
+      "dojoSubClear": "Built a design that meets every requirement",
+      "dojoSubRetry": "Took on the failure and load simulation",
+      "dojoAlt": "Architecture Dojo result card for {{name}}. Scenario \"{{scenario}}\", {{stars}} of 3 stars."
+    },
+    "post": {
+      "todayHead": "Today's AWS study log 📚 {{code}}",
+      "todayStart": "Starting today's AWS study session 📚 {{code}}",
+      "lineXp": "• XP earned: +{{xp}}",
+      "lineAnswered": "• Answered: {{answered}} ({{accuracy}}% correct)",
+      "lineStreak": "• Streak: day {{streak}} 🔥",
+      "weeklyHead": "My last 7 days of AWS study 📊 {{code}}",
+      "lineActiveDays": "• Active days: {{days}}/7",
+      "result": "{{code}} {{mode}}: {{accuracy}}% ({{correct}}/{{total}} correct) 🎯",
+      "resultNoCode": "{{mode}}: {{accuracy}}% ({{correct}}/{{total}} correct) 🎯",
+      "titleFresh": "Unlocked a new AWS study title: “{{title}}” 🏅 ({{xp}} XP total)",
+      "titleCurrent": "My AWS study title: “{{title}}” 🏅 ({{xp}} XP total)",
+      "streakFresh": "Hit a {{days}}-day AWS study streak 🔥",
+      "streakOngoing": "On a {{days}}-day AWS study streak 🔥",
+      "passed": "I passed {{code}} ({{exam}})! 🎉",
+      "passedCodeOnly": "I passed {{code}}! 🎉",
+      "dojo": "Cleared the Architecture Dojo scenario \"{{scenario}}\" with {{stars}} 🏯"
+    }
   },
   "batch": {
+    "errorNoKey": "API 키가 설정되어 있지 않습니다.",
+    "errorNoRequests": "배치에 포함할 요청이 없습니다.",
+    "errorCreate": "배치를 생성하지 못했습니다: {{status}}",
+    "errorNoJobName": "배치 작업 리소스 이름을 가져올 수 없습니다.",
+    "errorCancelled": "배치가 취소되었습니다.",
+    "errorStatus": "배치 상태를 가져오지 못했습니다: {{status}}",
+    "errorEnded": "배치가 {{state}} 상태로 종료되었습니다.",
+    "apiFailed": "Batch API를 사용한 생성에 실패했습니다",
+    "fallbackFailed": "일반 모드에서의 생성도 실패했습니다",
+    "confirmCloseToast": "일괄 생성이 진행 중입니다. 닫아도 생성은 계속되지만 이 알림은 숨겨집니다.\n그래도 닫으시겠습니까?",
     "alreadyInProgress": "이미 일괄 생성이 진행 중입니다. 완료될 때까지 기다리세요.",
-    "confirmStart": "Gemini Batch API를 사용하여 모의시험을 생성합니다.\n\n몇 분에서 수십 분이 걸릴 수 있습니다. 이 탭이나 브라우저를 닫아도 되며, 결과는 다음에 앱을 열 때 가져옵니다.\n\n계속하시겠습니까?",
     "ready": "모의시험이 준비되었습니다!",
     "failed": "생성 실패",
     "generating": "모의시험 생성 중",
@@ -422,33 +880,20 @@
     "stateWaiting": "대기 중",
     "stateGenerating": "생성 중",
     "stateComplete": "완료",
+    "stateJudging": "품질 검토 중(Solver / Judge)",
+    "stateFixing": "지적된 문제 수정 중",
     "stateRunning": "실행 중",
     "progress": "{{state}}… {{done}} / {{total}}",
     "progressFailed": " (실패: {{failed}})",
     "resumeFailed": "생성 실패",
-    "noResults": "생성 실패",
     "modelSuffix": " (모델: {{model}})",
     "questionsReady": "{{count}}문제 준비 완료",
     "requestingProgress": "Batch API에 요청을 보내는 중… (0 / {{total}})",
     "parseFailed": "생성된 문제를 해석할 수 없습니다",
-    "parseFailedBody": "모의시험 응답을 해석할 수 없습니다",
-    "fallbackFailed": "일반 모드에서의 생성도 실패했습니다: {{msg}}",
-    "batchFailed": "Batch API를 사용한 생성에 실패했습니다: {{msg}}",
-    "batchFailedBody": "모의시험을 일괄 생성하는 중 오류가 발생했습니다",
-    "confirmClose": "일괄 생성이 진행 중입니다. 닫아도 생성은 계속되지만 이 알림은 숨겨집니다.\n그래도 닫으시겠습니까?",
-    "errors": {
-      "createFailed": "배치를 생성하지 못했습니다: {{status}}",
-      "noJobName": "배치 작업 리소스 이름을 가져올 수 없습니다.",
-      "noApiKey": "API 키가 설정되어 있지 않습니다.",
-      "noBatchName": "배치 작업 이름이 지정되지 않았습니다.",
-      "cancelled": "배치가 취소되었습니다.",
-      "statusFailed": "배치 상태를 가져오지 못했습니다: {{status}}",
-      "endedWith": "배치가 {{state}} 상태로 종료되었습니다."
-    },
-    "stateJudging": "품질 검토 중(Solver / Judge)",
-    "stateFixing": "지적된 문제 수정 중"
+    "batchFailedBody": "모의시험을 일괄 생성하는 중 오류가 발생했습니다"
   },
   "errors": {
+    "unknown": "알 수 없는 오류",
     "cannotGenerate": "오류: 문제를 생성할 수 없습니다. 다시 시도하세요.",
     "partialGenerate": "{{total}}문제 중 {{count}}문제를 생성했습니다.",
     "noResponse": "응답을 생성하지 못했습니다.",
@@ -460,13 +905,13 @@
     "aborted": "요청이 취소되었습니다. 다시 시도하세요.",
     "streamingUnsupported": "이 환경에서는 스트리밍을 지원하지 않습니다.",
     "chartLoadFailed": "차트 라이브러리(Chart.js)를 불러올 수 없습니다.",
+    "apiKeyMissing": "API 키가 설정되어 있지 않습니다.",
     "examDataNotFound": "이 시험의 데이터가 아직 등록되지 않았습니다.",
     "domainTaskNotFound": "이 도메인의 태스크를 찾을 수 없습니다.",
-    "stepsNotFound": "이 시험의 학습 단계가 아직 등록되지 않았습니다.",
-    "partialGenerateStarting": "{{partial}} 생성된 문제로 퀴즈를 시작합니다.",
-    "unknown": "알 수 없는 오류"
+    "stepsNotFound": "이 시험의 학습 단계가 아직 등록되지 않았습니다."
   },
   "storage": {
+    "saveFailed": "브라우저 저장 공간이 가득 찼거나 저장이 허용되지 않아 학습 기록을 저장하지 못했습니다. 문제는 계속 풀 수 있습니다.",
     "apiKeyEmpty": "API 키를 입력하세요.",
     "apiKeySaved": "API 키를 저장했습니다.",
     "apiKeyDeleted": "API 키를 삭제했습니다.",
@@ -491,6 +936,127 @@
     "keyPoints": "핵심 포인트",
     "recommend": "추천",
     "level": "기술 수준"
+  },
+  "lessons": {
+    "title": "Learn by Case",
+    "pitch": "Build real-world judgment from the decision points of actual AWS architectures",
+    "pitchCards": "Nail down easily confused terms and ideas, one short question at a time",
+    "noKeyBadge": "No API key",
+    "loading": "Loading…",
+    "empty": "Study cards for this exam are not available yet.",
+    "notice": "These study cards were organized with AI assistance from AWS official blogs and documentation, and each one links to its source. For exact details, check the AWS source linked on each card.",
+    "jaOnlyNotice": "Case content is currently available in Japanese only.",
+    "xpAction": "Case lesson",
+    "taskButton": "Learn this task by case ({{count}})",
+    "taskLabel": "Task {{id}}",
+    "domainLabel": "Domain {{id}}",
+    "entry": {
+      "progress": "Mastered {{mastered}} / {{total}}",
+      "progressAria": "{{mastered}} of {{total}} cards mastered",
+      "openHome": "Choose from the list",
+      "startToday": "Solve today's case",
+      "reviewToday": "Replay today's case",
+      "startTodayCard": "Answer today's question",
+      "reviewTodayCard": "Replay today's question"
+    },
+    "today": {
+      "label": "Today's case",
+      "labelCard": "Today's question",
+      "decisions": "{{count}} decision points",
+      "done": "Done",
+      "start": "Solve this case",
+      "startCard": "Answer this question"
+    },
+    "home": {
+      "masteryLabel": "Mastery",
+      "masteryAria": "Mastery {{pct}}% ({{mastered}} of {{total}} cards)",
+      "statTotal": "All cards",
+      "statSeen": "Studied",
+      "statMastered": "Mastered",
+      "statReview": "To review",
+      "quickStart": "Just 5 questions",
+      "quickHint": "Cards come up in this order: not yet studied, answered wrong, then not seen for a while.",
+      "review": "Review cards you missed ({{count}})",
+      "tasksHeading": "Pick a domain or task",
+      "taskCount": "Mastered {{mastered}} / {{total}}",
+      "taskStartAria": "Study the cards for task {{id}} ({{total}} cards)",
+      "otherTasks": "Other"
+    },
+    "kind": {
+      "case": "Case study",
+      "concept": "Term",
+      "framework": "Principle"
+    },
+    "player": {
+      "back": "Back to list",
+      "progress": "{{current}} / {{total}}",
+      "progressAria": "Question {{current}} of {{total}}",
+      "situation": "Situation",
+      "constraints": "Givens and constraints",
+      "decision": "Decision point",
+      "askIdentify": "Which one does this description fit?",
+      "askStatement": "Which statement fits this term?",
+      "askPrinciple": "Which statement fits this principle?",
+      "askRecall": "Can you explain this in your own words? Think first, then check the answer.",
+      "askRevealDecision": "Think about what you would decide, then check the answer.",
+      "maskHint": "{{mask}} stands for the term you are looking for.",
+      "keyHint": "Press a number key to answer and Enter to continue.",
+      "showAnswer": "Show the answer",
+      "selfRate": "How well did you know it before looking?",
+      "knew": "I knew it",
+      "unsure": "I was unsure",
+      "next": "Next",
+      "finish": "See results"
+    },
+    "feedback": {
+      "correct": "Correct",
+      "wrong": "Not quite",
+      "knew": "Recorded as mastered",
+      "unsure": "Added to your review list",
+      "xp": "+{{xp}} XP",
+      "tagChosen": "Decision in this case",
+      "tagCorrect": "Fitting statement",
+      "tagAnswer": "Answer",
+      "tagYours": "Your answer",
+      "rejectedWhy": "Why it was passed over",
+      "confusableWhy": "How it differs",
+      "misconception": "A common misconception",
+      "whyCase": "Why this decision",
+      "whyConcept": "Explanation",
+      "whyFramework": "Key point",
+      "answerLabel": "Answer",
+      "notesMisconception": "Misconceptions worth knowing",
+      "notesConfusable": "Easily confused with",
+      "pitfalls": "Pitfalls",
+      "pitfallsMore": "More pitfalls from this case ({{count}})",
+      "pitfallsAll": "Show the pitfalls of this case again ({{count}})",
+      "services": "Related services"
+    },
+    "source": {
+      "label": "Source",
+      "accessed": "Accessed {{date}}",
+      "published": "Published {{date}}",
+      "archived": "Archived article",
+      "note": "Note on the source",
+      "ja": "Japanese version",
+      "en": "English version",
+      "newTab": "Opens in a new tab"
+    },
+    "summary": {
+      "title": "Nice work",
+      "score": "{{correct}} of {{total}} correct",
+      "correctLabel": "correct",
+      "allCorrect": "All correct. Keep it going.",
+      "someWrong": "The cards you missed are on your review list. Use \"Retry the cards you missed\" below to go over them right away.",
+      "xp": "XP earned",
+      "mastery": "Mastery",
+      "reviewHeading": "Cards worth reviewing",
+      "answerPrefix": "Answer",
+      "retryWrong": "Retry the cards you missed",
+      "more": "5 more",
+      "home": "Back to the list",
+      "roadmap": "Review in the roadmap (task {{id}})"
+    }
   },
   "learningStatus": {
     "selected": "선택됨",
@@ -521,6 +1087,7 @@
     "copyright": "© 2024 AWS Study Navigator. Powered by Gemini / OpenAI."
   },
   "examSets": {
+    "delete": "삭제",
     "metrics": {
       "judge": "검토 {{judged}}건 중 {{passed}}건 통과",
       "cluster": "정답 최대 중복 {{n}}"
@@ -544,63 +1111,131 @@
       "failed": "실패"
     }
   },
-  "beginner": {
-    "title": "처음 AWS 자격증에 도전하는 분께",
-    "subtitle": "AWS 자격증의 기본 정보와 공통 학습 리소스"
-  },
-  "nextAction": {
-    "start": "{{code}} 학습을 시작해 봅시다",
-    "onARoll": "순조롭네요! 새로운 도메인에 도전해 보세요",
-    "focusWeak": "약점 분야 \"{{name}}\"에 집중하세요",
-    "startToday": "오늘의 학습을 시작하세요!",
-    "aim20": "기초를 다지기 위해 20문제를 목표로 하세요",
-    "deepen": "\"{{name}}\"에 대한 이해를 깊이 하세요",
-    "allDomains": "모든 도메인에 도전해 보세요"
-  },
-  "highlight": {
-    "streak7": "{{days}}일 연속 학습! 꾸준함이 합격으로 가는 길을 열고 있습니다.",
-    "streak3": "{{days}}일 연속! 착실하게 실력을 쌓고 있습니다.",
-    "bestDomain": "\"{{name}}\" 정답률 {{pct}}% — 이해도가 훌륭합니다!",
-    "worstDomain": "\"{{name}}\"에 집중하면 합격 가능성이 높아집니다. 조금만 더!",
-    "accuracy80": "전체 정답률 {{pct}}%! 합격권에 있습니다. 자신감을 가지세요!",
-    "accuracy60": "정답률 {{pct}}%에 도달했습니다. 합격선까지 한 걸음 남았습니다!",
-    "total100": "{{count}}문제를 풀었습니다! 이 연습이 시험에 대한 자신감을 높여 줄 것입니다.",
-    "total50": "{{count}}문제를 완료했습니다. 지식이 착실하게 쌓이고 있습니다.",
-    "xp500": "{{xp}} XP 획득! 학습자로서의 성장이 숫자로 나타나고 있습니다.",
-    "activeToday": "오늘도 와 주셔서 감사합니다. 한 걸음씩 계속 나아가세요!",
-    "default": "오늘의 학습으로 미래의 나에게 투자하세요. 작은 걸음이 큰 결과로 이어집니다."
-  },
-  "ai": {
-    "explainTitle": "해설"
-  },
-  "historyExport": {
-    "title": "AWS 자격증 학습 기록",
-    "exportedAt": "내보낸 날짜: {{date}}",
-    "exam": "시험: {{exam}}",
-    "totals": "문제 수: {{total}} / 정답: {{correct}} / 정답률: {{pct}}%",
-    "modes": {
-      "single": "퀴즈",
-      "quick5": "5문제",
-      "speed": "스피드런",
-      "mock": "모의시험"
+  "dojo": {
+    "title": "Architecture Dojo",
+    "subtitle": "Pick a design, then watch outages and surges hit it",
+    "back": "Back to scenarios",
+    "close": "Close the dojo",
+    "xpReason": "Architecture Dojo",
+    "entry": {
+      "title": "Architecture Dojo",
+      "badge": "No API key needed",
+      "pitch": "Assemble an architecture, press Start, and see whether your design survives an AZ outage or a traffic surge.",
+      "cta": "Enter the dojo",
+      "today": "Today's dojo: {{title}}",
+      "progress": "Stars earned {{stars}} / {{max}}"
     },
-    "session": "세션 {{n}}: {{mode}}({{date}})",
-    "result": "결과: {{total}}문제 중 {{correct}}문제 정답",
-    "question": "문제 {{n}}",
-    "answerLine": "내 답: {{user}} / 정답: {{correct}} / {{verdict}}",
-    "verdictCorrect": "✅ 정답",
-    "verdictIncorrect": "❌ 오답",
-    "elapsed": "소요 시간: {{s}}초",
-    "explanation": "해설: {{text}}"
-  },
-  "pwa": {
-    "install": "앱 추가"
-  },
-  "i18nNotice": {
-    "machineTranslated": "이 언어는 AI가 번역했으며 오류가 있을 수 있습니다.",
-    "report": "번역 문제 신고",
-    "settingsNote": "일본어와 영어 이외의 언어(UI 텍스트 및 학습 콘텐츠)는 AI가 기계 번역했습니다. 오류는 피드백 양식으로 알려 주세요.",
-    "feedbackPrefix": "[번역 문제] "
+    "level": {
+      "foundational": "Foundational",
+      "associate": "Associate",
+      "professional": "Professional",
+      "specialty": "Specialty"
+    },
+    "pillar": {
+      "reliability": "Reliability",
+      "performance": "Performance efficiency",
+      "cost": "Cost optimization",
+      "security": "Security",
+      "operations": "Operational excellence"
+    },
+    "picker": {
+      "lead": "Pick a scenario, fill the \"?\" boxes of the diagram and start the simulation. Watch how your design reacts to events such as an AZ outage, a traffic surge or an attack, then read why in the debrief.",
+      "progress": "Stars earned {{stars}} / {{max}} (three stars on {{mastered}} of {{total}} scenarios)",
+      "today": "Today's dojo",
+      "todayBonus": "Clear it today for a +{{xp}} XP bonus",
+      "todayDone": "Today's bonus is already yours",
+      "new": "New",
+      "play": "Play",
+      "replay": "Play again",
+      "slots": "Choices: {{count}}",
+      "events": "Events: {{count}}",
+      "related": "Related to your exam",
+      "note": "This is a simplified teaching model. It does not reproduce the real behaviour, performance or pricing of AWS."
+    },
+    "play": {
+      "brief": "Mission",
+      "requirements": "Requirements",
+      "yourDesign": "Your design",
+      "unset": "Not chosen (tap to choose)",
+      "remaining": "Tap a \"?\" box to choose its design (left to choose: {{count}})",
+      "ready": "Ready. Start the simulation.",
+      "start": "Start simulation",
+      "reset": "Clear choices",
+      "cost": "Cost index",
+      "ops": "Operations index",
+      "idleCost": "Fixed-cost index",
+      "diagramAria": "Architecture diagram. Select a \"?\" box to choose the design for that place.",
+      "slotAria": "{{slot}}: {{option}} (press Enter to change)",
+      "slotAriaUnset": "{{slot}}: not chosen (press Enter to choose)"
+    },
+    "sheet": {
+      "close": "Close options",
+      "selected": "Selected",
+      "cost": "Cost",
+      "ops": "Operations",
+      "pipsAria": "{{value}} of {{max}}"
+    },
+    "sim": {
+      "served": "Served",
+      "failed": "Failed",
+      "blocked": "Blocked",
+      "breached": "Got through",
+      "latency": "Response time",
+      "latency0": "Fast",
+      "latency1": "Slower",
+      "latency2": "Slow",
+      "latency3": "Very slow",
+      "pause": "Pause",
+      "resume": "Resume",
+      "skip": "Show result",
+      "speed": "Playback speed",
+      "speedValue": "{{value}}x speed",
+      "timeline": "Simulation progress",
+      "baseline": "Simulation started. Normal operation.",
+      "calmTitle": "Normal operation",
+      "calmDesc": "Requests are flowing through the diagram. An event is about to happen.",
+      "eventAnnounce": "Event: {{title}}",
+      "stepImpact": "Right after",
+      "stepSettled": "Afterwards",
+      "pass": "Met",
+      "fail": "Not met",
+      "reqPass": "Requirement met: {{text}}",
+      "reqFail": "Requirement not met: {{text}}"
+    },
+    "debrief": {
+      "stars": "{{stars}} of 3 stars",
+      "head3": "Well done! Every requirement is met",
+      "head2": "So close! One requirement is not met",
+      "head1": "Requirements not met: {{count}}. Read the debrief and try again",
+      "newBest": "New best",
+      "xp": "+{{xp}} XP",
+      "xpFirst": "First clear",
+      "xpStars": "New stars: {{count}}",
+      "xpDaily": "Today's dojo bonus",
+      "xpReplay": "Review",
+      "xpNone": "No XP this time (review XP is limited to {{count}} runs a day)",
+      "transient": "The {{failed}} requests that failed while the design was switching over or scaling out are within what the requirements allow.",
+      "pillars": "Score by Well-Architected pillar",
+      "requirements": "Requirements",
+      "events": "What happened in each event",
+      "components": "Why, component by component",
+      "verdictGood": "Good",
+      "verdictWarn": "Caution",
+      "verdictBad": "Problem",
+      "metric": "({{label}} {{value}} / target {{max}})",
+      "model": "Model answer",
+      "showModel": "Show the model answer",
+      "hideModel": "Hide the model answer",
+      "applyModel": "Try the model answer",
+      "modelNote": "One design that earns three stars. Run the simulation again to see why it works.",
+      "modelSame": "Your design is the same as the model answer.",
+      "modelOther": "Your design earns three stars too. The model answer is another example.",
+      "retry": "Try again",
+      "next": "Next scenario",
+      "list": "All scenarios",
+      "share": "Share result",
+      "learnMore": "Check it in the AWS documentation"
+    }
   },
   "leaderboard": {
     "title": "리더보드",
@@ -638,14 +1273,52 @@
       "updating": "{{exam}}이(가) {{successor}}(으)로 개정될 예정입니다",
       "superseded": "{{exam}}이(가) {{successor}}(으)로 대체되었습니다",
       "retiring": "{{exam}} 폐지 예정 안내",
-      "retired": "{{exam}}이(가) 폐지되었습니다"
+      "retired": "{{exam}}이(가) 폐지되었습니다",
+      "upcoming": "{{exam}}은(는) 출시 예정인 새 버전입니다"
     },
     "badge": {
       "updating": "개정 예정",
       "superseded": "구버전",
       "retiring": "폐지 예정",
-      "retired": "폐지"
+      "retired": "폐지",
+      "upcoming": "신규"
     },
-    "sources": "출처(AWS 공식):"
+    "sources": "출처(AWS 공식):",
+    "openRelated": "{{exam}} 학습 페이지 열기"
+  },
+  "beginner": {
+    "title": "처음 AWS 자격증에 도전하는 분께",
+    "subtitle": "AWS 자격증의 기본 정보와 공통 학습 리소스"
+  },
+  "nextAction": {
+    "start": "{{code}} 학습을 시작해 봅시다",
+    "onARoll": "순조롭네요! 새로운 도메인에 도전해 보세요",
+    "focusWeak": "약점 분야 \"{{name}}\"에 집중하세요",
+    "startToday": "오늘의 학습을 시작하세요!",
+    "aim20": "기초를 다지기 위해 20문제를 목표로 하세요",
+    "deepen": "\"{{name}}\"에 대한 이해를 깊이 하세요",
+    "allDomains": "모든 도메인에 도전해 보세요"
+  },
+  "highlight": {
+    "streak7": "{{days}}일 연속 학습! 꾸준함이 합격으로 가는 길을 열고 있습니다.",
+    "streak3": "{{days}}일 연속! 착실하게 실력을 쌓고 있습니다.",
+    "bestDomain": "\"{{name}}\" 정답률 {{pct}}% — 이해도가 훌륭합니다!",
+    "worstDomain": "\"{{name}}\"에 집중하면 합격 가능성이 높아집니다. 조금만 더!",
+    "accuracy80": "전체 정답률 {{pct}}%! 합격권에 있습니다. 자신감을 가지세요!",
+    "accuracy60": "정답률 {{pct}}%에 도달했습니다. 합격선까지 한 걸음 남았습니다!",
+    "total100": "{{count}}문제를 풀었습니다! 이 연습이 시험에 대한 자신감을 높여 줄 것입니다.",
+    "total50": "{{count}}문제를 완료했습니다. 지식이 착실하게 쌓이고 있습니다.",
+    "xp500": "{{xp}} XP 획득! 학습자로서의 성장이 숫자로 나타나고 있습니다.",
+    "activeToday": "오늘도 와 주셔서 감사합니다. 한 걸음씩 계속 나아가세요!",
+    "default": "오늘의 학습으로 미래의 나에게 투자하세요. 작은 걸음이 큰 결과로 이어집니다."
+  },
+  "ai": {
+    "explainTitle": "해설"
+  },
+  "i18nNotice": {
+    "machineTranslated": "이 언어는 AI가 번역했으며 오류가 있을 수 있습니다.",
+    "report": "번역 문제 신고",
+    "settingsNote": "일본어와 영어 이외의 언어(UI 텍스트 및 학습 콘텐츠)는 AI가 기계 번역했습니다. 오류는 피드백 양식으로 알려 주세요.",
+    "feedbackPrefix": "[번역 문제] "
   }
 }

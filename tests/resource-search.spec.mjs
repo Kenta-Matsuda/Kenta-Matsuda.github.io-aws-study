@@ -14,13 +14,15 @@ import { ALL_EXAMS } from '../js/exams.js';
 // test would fail if search regressed to returning nothing.
 
 test.describe('buildResourceIndex (#189)', () => {
-  test('covers all 13 exams and every record has a url and title', () => {
+  test('covers every exam and every record has a url and title', () => {
     const index = buildResourceIndex();
     expect(Array.isArray(index)).toBe(true);
     expect(index.length).toBeGreaterThan(0);
 
     const examIds = new Set(index.map((r) => r.examId));
-    expect(examIds.size).toBe(13);
+    // 13 certifications; MLA is listed twice (MLA-C01 and MLA-C02) until MLA-C01 closes.
+    expect(examIds.size).toBe(ALL_EXAMS.length);
+    expect(ALL_EXAMS.length).toBe(14);
     // The index must not invent exams outside the data set.
     const knownExamIds = new Set(ALL_EXAMS.map((e) => e.id));
     for (const id of examIds) {

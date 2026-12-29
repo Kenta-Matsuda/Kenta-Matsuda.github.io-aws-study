@@ -1717,7 +1717,7 @@ export const CARDS_DEA_C01 = {
           [['AWS が常に TLS を強制しているので何もしない', 'API エンドポイントは TLS 1.2 以上を要求するが、HTTP を受け付けるサービスもあり、強制は顧客が行う']],
           ['Amazon S3', 'Amazon DynamoDB', 'IAM 条件キー']),
         dec('d2', ['4.3', '4.1'], 'オンプレミスと AWS を結ぶ Direct Connect の通信を暗号化したい。どうするか',
-          '専用接続（10 Gbps / 100 Gbps）で MACsec によるレイヤー 2 暗号化を使うか、Direct Connect 上で Site-to-Site VPN（IPsec）を張る。MACsec は区間が限られるので他の層の暗号化と組み合わせる',
+          '専用接続（10 / 100 / 400 Gbps）で MACsec によるレイヤー 2 暗号化を使うか、Direct Connect 上で Site-to-Site VPN（IPsec）を張る。MACsec は区間が限られるので他の層の暗号化と組み合わせる',
           'Direct Connect は既定では暗号化されないため、MACsec の追加または VPN を重ねることで対処する',
           [['Direct Connect は専用線なので暗号化済みと考える', 'Direct Connect は既定では暗号化されない'],
            ['MACsec だけでエンドツーエンドの暗号化になると考える', 'MACsec はオンプレミス機器と Direct Connect ロケーションの AWS 機器の間だけを暗号化する']],

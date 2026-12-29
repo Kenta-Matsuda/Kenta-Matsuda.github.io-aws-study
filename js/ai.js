@@ -6,10 +6,11 @@
  * the appropriate module.
  */
 
-import { callGemini, callGeminiStream, getPreferredGemini3Model } from './gemini.js';
-import { callOpenAi, callOpenAiStream } from './openai.js';
+import { callGemini, callGeminiStream, callGeminiOnce, getPreferredGemini3Model } from './gemini.js';
+import { callOpenAi, callOpenAiStream, callOpenAiOnce } from './openai.js';
 import { callGeminiBatch, pollGeminiBatch, submitGeminiBatch } from './geminiBatch.js';
 import { getAiProvider, getApiKey, getOpenAiApiKey } from './storage.js';
+import { AiCallError } from './aiErrors.js';
 
 /**
  * Determine which provider to actually use.
@@ -96,6 +97,52 @@ export async function callAiStream({ userPrompt, systemPrompt, onRequireApiKey, 
     return callOpenAiStream({ userPrompt, systemPrompt, onRequireApiKey, onTextDelta, history });
   }
   return callGeminiStream({ userPrompt, systemPrompt, onRequireApiKey, onTextDelta, history, tools });
+}
+
+/**
+ * How long one pipeline request may take before it is given up. `fetch` has no
+ * timeout of its own, and a connection that stalls would otherwise hold its
+ * slot for good: with questions generated behind the quiz, the learner would
+ * simply never get the next one. Generous on purpose — a long question from a
+ * thinking model can take a minute or more, and giving up on an answer that
+ * was about to arrive wastes the request; a stalled slot only delays one
+ * question while the other slots keep going.
+ */
+export const AI_CALL_TIMEOUT_MS = 180 * 1000;
+
+/**
+ * One AI request without retries, for the exam pipeline (provider-agnostic).
+ *
+ * Unlike callAi, a failure is THROWN as an AiCallError (js/aiErrors.js) that
+ * says whether waiting helps, so the caller's scheduler (js/aiScheduler.js) can
+ * pace several requests at once. `json` asks the provider for JSON output;
+ * `signal` cancels the request. A request that gets no answer within
+ * `timeoutMs` is cancelled and reported as a `network` failure (which the
+ * scheduler retries) — not as `aborted`, which would mean the caller gave up.
+ *
+ * @param {{ userPrompt: string, systemPrompt?: string, json?: boolean, signal?: AbortSignal|null, timeoutMs?: number }} opts
+ * @returns {Promise<{ text: string, model: string }>}
+ */
+export async function callAiOnce({ userPrompt, systemPrompt, json = false, signal = null, timeoutMs = AI_CALL_TIMEOUT_MS }) {
+  if (signal?.aborted) throw new AiCallError('aborted', { kind: 'aborted' });
+  // One signal for the provider call: fired by the caller's abort or by the timeout.
+  const controller = new AbortController();
+  let timedOut = false;
+  const onAbort = () => controller.abort();
+  signal?.addEventListener?.('abort', onAbort, { once: true });
+  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs);
+  try {
+    const request = { userPrompt, systemPrompt, json, signal: controller.signal };
+    return await (resolveProvider() === 'openai' ? callOpenAiOnce(request) : callGeminiOnce(request));
+  } catch (err) {
+    if (timedOut && !signal?.aborted) {
+      throw new AiCallError(`no response within ${Math.round(timeoutMs / 1000)} s`, { kind: 'network', cause: err });
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener?.('abort', onAbort);
+  }
 }
 
 /**

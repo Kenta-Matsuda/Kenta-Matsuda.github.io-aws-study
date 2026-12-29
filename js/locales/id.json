@@ -1,5 +1,8 @@
 {
   "common": {
+    "delete": "Hapus",
+    "installApp": "Tambahkan aplikasi",
+    "installAppAria": "Tambahkan ke layar utama",
     "save": "Simpan",
     "cancel": "Batal",
     "close": "Tutup",
@@ -21,9 +24,7 @@
     "exportMarkdown": "Ekspor sebagai Markdown",
     "exportCsv": "Ekspor sebagai CSV",
     "send": "Kirim",
-    "loading": "Memuat...",
-    "anonymous": "Anonim",
-    "delete": "Hapus"
+    "loading": "Memuat..."
   },
   "studyPack": {
     "resourceLinksMd": "Tautan Sumber Belajar (Markdown)",
@@ -48,6 +49,9 @@
     "title": "Dasbor Belajar",
     "dailyHighlight": "Sorotan Hari Ini",
     "domainRatio": "Rasio Soal per Domain",
+    "carousel": {
+      "goTo": "Tampilkan slide {{number}} dari {{total}}"
+    },
     "feedback": "Kirim Masukan",
     "defaultGreeting": "Mari tingkatkan kemajuan belajar Anda.",
     "changeUsername": "Ubah Nama Pengguna",
@@ -57,12 +61,6 @@
       "resume": "Lanjutkan belajar hari ini"
     },
     "searchCta": "Cari sumber belajar di semua ujian",
-    "bookPromo": {
-      "onSale": "Sudah terbit",
-      "title": "Sertifikasi AWS",
-      "subtitle": "Buku panduan semua sertifikasi (bahasa Jepang)",
-      "description": "Kiat meraih semua sertifikasi AWS dalam satu buku (edisi bahasa Jepang)!"
-    },
     "quizCarousel": {
       "title": "Tantangan Kuis",
       "subtitle": "Uji kemampuan Anda di semua domain",
@@ -73,7 +71,10 @@
       "dailyChallengeHint": "Kerjakan soal tanpa kunci API · 5 soal per hari, tanpa pengaturan",
       "offlineExamBtn": "Ujian Latihan (tanpa kunci API)",
       "offlineExamBadge": "Tanpa kunci API",
-      "offlineExamHint": "Ujian lengkap berformat ujian sebenarnya (hingga 65 soal berbatas waktu) dari bank soal bawaan · tanpa kunci API"
+      "offlineExamHint": "Ujian lengkap berformat ujian sebenarnya (hingga 65 soal berbatas waktu) dari bank soal bawaan · tanpa kunci API",
+      "offlineExamBtnMini": "Ujian Mini (tanpa kunci API)",
+      "offlineExamHintFull": "{{count}} soal dalam {{minutes}} menit dari bank soal bawaan yang dipakai bersama oleh ujian di tingkat ini",
+      "offlineExamHintMini": "Bank soal bawaan baru memiliki {{count}} soal untuk tingkat ini ({{minutes}} menit). Untuk ujian dengan jumlah soal penuh, gunakan \"Mulai Tantangan\" (memerlukan kunci API)"
     },
     "xpCarousel": {
       "totalXp": "Total XP",
@@ -106,10 +107,9 @@
       "zeroXp": "0 XP"
     },
     "skillRadar": {
+      "tooltip": "Akurasi: {{accuracy}}% ({{count}} dijawab)",
       "title": "Kemampuan per Domain",
-      "placeholder": "Jawab kuis untuk melihat grafik kemampuan Anda",
-      "accuracyLabel": "Akurasi (%)",
-      "tooltip": "Akurasi: {{pct}}% ({{count}} dijawab)"
+      "placeholder": "Jawab kuis untuk melihat grafik kemampuan Anda"
     },
     "missions": {
       "title": "Misi",
@@ -117,30 +117,29 @@
       "subtitle": "Selesaikan misi untuk mendapatkan XP",
       "toastTitle": "Misi Selesai!"
     },
-    "examDate": {
-      "titleShort": "Tanggal Ujian",
-      "title": "Tanggal ujian {{exam}}",
-      "empty": "Daftarkan rencana tanggal ujian Anda untuk melihat hitung mundur dan penyemangat.",
-      "inputLabel": "Rencana tanggal ujian",
-      "save": "Simpan",
-      "clear": "Hapus",
-      "markPassed": "Saya lulus! 🎉",
-      "daysShort": "{{days}} hari lagi",
-      "todayShort": "Hari ini",
-      "pastShort": "Selesai",
-      "passedStatus": "Selamat atas kelulusan Anda! 🎉",
-      "passToastTitle": "Selamat!",
-      "passToast": "🏆 Selamat telah lulus {{exam}}! Kerja keras Anda membuahkan hasil.",
-      "stage": {
-        "far": "{{days}} hari menuju ujian. Luangkan waktu untuk membangun fondasi yang kuat.",
-        "soon": "{{days}} hari menuju ujian. Saatnya memulai tinjauan akhir!",
-        "imminent": "Tinggal {{days}} hari lagi! Periksa terakhir kali area yang masih lemah 🔥",
-        "today": "Hari ini hari ujian. Tetap tenang dan berikan yang terbaik! 💪",
-        "past": "Tanggal ujian Anda sudah lewat. Catat hasil Anda atau tetapkan tanggal baru."
-      }
-    },
-    "bootError": "Gagal memuat data halaman. Muat ulang halaman. Jika membuka secara lokal, Anda perlu membukanya melalui server lokal.",
-    "slideLabel": "Slide {{n}}"
+    "bootError": "Gagal memuat data halaman. Muat ulang halaman. Jika membuka secara lokal, Anda perlu membukanya melalui server lokal."
+  },
+  "examDate": {
+    "titleShort": "Tanggal Ujian",
+    "title": "Tanggal ujian {{exam}}",
+    "empty": "Daftarkan rencana tanggal ujian Anda untuk melihat hitung mundur dan penyemangat.",
+    "inputLabel": "Rencana tanggal ujian",
+    "save": "Simpan",
+    "clear": "Hapus",
+    "markPassed": "Saya lulus! 🎉",
+    "daysShort": "{{days}} hari lagi",
+    "todayShort": "Hari ini",
+    "pastShort": "Selesai",
+    "passedStatus": "Selamat atas kelulusan Anda! 🎉",
+    "passToastTitle": "Selamat!",
+    "passToast": "🏆 Selamat telah lulus {{exam}}! Kerja keras Anda membuahkan hasil.",
+    "stage": {
+      "far": "{{days}} hari menuju ujian. Luangkan waktu untuk membangun fondasi yang kuat.",
+      "soon": "{{days}} hari menuju ujian. Saatnya memulai tinjauan akhir!",
+      "imminent": "Tinggal {{days}} hari lagi! Periksa terakhir kali area yang masih lemah 🔥",
+      "today": "Hari ini hari ujian. Tetap tenang dan berikan yang terbaik! 💪",
+      "past": "Tanggal ujian Anda sudah lewat. Catat hasil Anda atau tetapkan tanggal baru."
+    }
   },
   "quiz": {
     "modeSelect": "Pilih Mode Kuis",
@@ -164,7 +163,29 @@
     "generating": "Membuat soal...",
     "generatingProgress": "Membuat soal... ({{chars}} karakter diterima)",
     "generateFailed": "Tidak dapat menyusun soal: respons AI tidak sesuai format yang diharapkan. Silakan coba lagi.",
-    "generatingSubtext": "Kuis akan dimulai setelah semua soal selesai dibuat",
+    "preparingFirst": "Menyiapkan soal pertama...",
+    "preparingFirstSubtext": "Anda dapat mulai begitu soal pertama siap. Sisanya dibuat selagi Anda menjawab.",
+    "waitingNext": "Membuat soal berikutnya...",
+    "waitingNextSubtext": "Soal akan muncul begitu siap. Waktu tidak berjalan selama Anda menunggu.",
+    "genPlanning": "Merancang rencana ujian…",
+    "genReviewing": "Meninjau soal yang sudah dibuat…",
+    "genFixing": "Memperbaiki soal yang ditandai…",
+    "genCount": "{{done}} / {{total}}",
+    "genStatus": "Membuat {{done}} / {{total}}",
+    "genStatusPaused": "Dijeda (batas laju API) {{done}} / {{total}}",
+    "genRateLimited": "Batas laju API tercapai; pembuatan akan dilanjutkan otomatis dalam sekitar {{sec}} dtk.",
+    "genStoppedAuth": "Kunci API tidak valid atau tidak memiliki izin. Periksa pengaturan.",
+    "genStoppedQuota": "Pembuatan dihentikan karena batas penggunaan API tercapai. Coba lagi nanti.",
+    "genStoppedErrors": "Pembuatan dihentikan setelah kesalahan koneksi berulang.",
+    "startingWithGenerated": "Anda dapat melanjutkan dengan soal yang sudah dibuat.",
+    "viewResults": "Lihat hasil",
+    "mockStart": {
+      "title": "Cara membuat ujian latihan",
+      "now": "Mulai sekarang",
+      "nowDesc": "Dimulai begitu soal pertama siap; sisanya dibuat selagi Anda menjawab. Biarkan tab ini tetap terbuka.",
+      "batch": "Buat di latar belakang",
+      "batchDesc": "Semua soal dibuat dengan Gemini Batch API (biaya API lebih rendah). Prosesnya memakan waktu beberapa hingga puluhan menit, tetap berjalan meski tab ditutup, dan Anda akan diberi tahu saat siap."
+    },
     "thinking": "Gemini sedang berpikir...",
     "combo": "Kombo",
     "complete": "Kuis Selesai!",
@@ -177,6 +198,8 @@
     "elapsed": "Waktu Pengerjaan",
     "explanationList": "Penjelasan",
     "nextQuestion": "Soal Berikutnya",
+    "seeResults": "Lihat hasil",
+    "oneMore": "Satu lagi",
     "sourcesLabel": "Sumber (dokumentasi resmi AWS)",
     "correctFeedback": "Benar! {{combo}}",
     "incorrectFeedback": "Salah — Jawabannya {{letter}}",
@@ -188,6 +211,7 @@
     "timerOvertime": " lewat waktu",
     "generateBtn": "Buat Kuis",
     "explainBtn": "Jelaskan",
+    "scheduleReview": "Tinjau soal yang salah besok",
     "smartReview": "Tinjauan Cerdas",
     "smartReviewDesc": "Dibuat otomatis dari area lemah dan kesalahan sebelumnya. Atasi kelemahan secara efisien!",
     "smartReviewEmpty": "Belum ada soal untuk ditinjau. Coba kerjakan kuis dulu!",
@@ -198,11 +222,7 @@
     "smartReviewCount": "📊 {{count}} soal untuk ditinjau",
     "smartReviewNone": "📊 Tidak ada soal untuk ditinjau (coba kerjakan kuis dulu!)",
     "offlineExamTitle": "Ujian Latihan (tanpa kunci API)",
-    "offlineExamModalTitle": "Ujian Latihan (tanpa kunci API): {{code}} ({{count}} soal)",
-    "pregenProgress": "{{done}} / {{total}}",
-    "pipelinePlanning": "Merancang rencana ujian…",
-    "pipelineJudging": "Meninjau… {{done}} / {{total}}",
-    "pipelineFixing": "Memperbaiki… {{done}} / {{total}}",
+    "offlineExamModalTitle": "{{label}}: {{code}} ({{count}} soal)",
     "readyNotificationTitle": "Soal sudah siap!",
     "readyNotificationBody": "{{count}} soal kuis siap dikerjakan",
     "dailyChallengeTitle": "Tantangan Harian",
@@ -213,12 +233,21 @@
     "reviewScheduledCount": "{{count}} soal dijadwalkan untuk ditinjau besok",
     "quizTitlePrefix": "Kuis",
     "readyNotificationPartial": "{{count}} dari {{total}} soal kuis siap dikerjakan",
-    "viewResults": "Lihat hasil",
-    "oneMore": "Satu lagi",
-    "recommendedResources": "Sumber belajar yang direkomendasikan",
-    "scheduleReview": "Tinjau soal yang salah besok"
+    "firstQuestionReady": "Soal pertama sudah siap"
   },
   "quizHistory": {
+    "seconds": "{{s}} dtk",
+    "minutesSeconds": "{{m}} mnt {{s}} dtk",
+    "export": {
+      "title": "Riwayat Belajar Sertifikasi AWS",
+      "exportedAt": "Diekspor pada",
+      "exam": "Ujian",
+      "totals": "Soal: {{total}} / Benar: {{correct}} / Akurasi: {{accuracy}}%",
+      "session": "Sesi",
+      "result": "Hasil",
+      "question": "Soal",
+      "explanation": "Penjelasan"
+    },
     "title": "Tinjau Soal Sebelumnya",
     "empty": "Belum ada riwayat jawaban.",
     "emptyHint": "Kerjakan kuis, dan soal serta jawaban Anda akan tercatat di sini.",
@@ -232,10 +261,7 @@
     "yourAnswer": "Jawaban Anda:",
     "correctAnswer": "Jawaban benar:",
     "retryWrong": "Ulangi soal yang salah ({{count}})",
-    "correct": "Benar",
-    "elapsedSec": "{{s}} dtk",
-    "elapsedMinSec": "{{m}} mnt {{s}} dtk",
-    "sessionScore": "{{correct}}/{{total}} benar"
+    "correct": "Benar"
   },
   "settings": {
     "title": "Pengaturan",
@@ -265,7 +291,7 @@
   },
   "userModal": {
     "title": "Daftarkan Nama Pengguna",
-    "description": "Daftarkan nama pengguna untuk menyimpan kemajuan belajar Anda. Nama ini akan ditampilkan di dasbor dan postingan.",
+    "description": "Nama ini tampil di dasbor, kiriman yang dibagikan, dan papan peringkat. Anda tetap dapat belajar tanpa mengaturnya.",
     "placeholder": "contoh: matsu",
     "note": "Anda dapat mengubahnya kapan saja nanti.",
     "label": "Nama pengguna",
@@ -274,8 +300,8 @@
   },
   "feedbackModal": {
     "title": "Masukan",
-    "description": "Bagikan pendapat dan permintaan Anda untuk meningkatkan aplikasi ini. Kiriman (termasuk gambar) bersifat publik, jadi jangan sertakan informasi pribadi atau kunci API.",
-    "categoryLabel": "Kategori",
+    "description": "Satu baris pun sangat berarti. Kami memakai masukan Anda untuk memperbaiki situs, dan mencantumkan yang sudah ditindaklanjuti di \"Diperbaiki berkat masukan Anda\".",
+    "categoryLabel": "Kategori (opsional)",
     "categories": {
       "general": "Umum",
       "resources": "Tambah sumber belajar (BlackBelt, dokumentasi resmi, dll.)",
@@ -311,7 +337,113 @@
     "open": "Beri masukan",
     "dismiss": "Nanti"
   },
+  "pulse": {
+    "session": {
+      "title": "Bagaimana soal-soal ini?",
+      "hint": "Sekali ketuk langsung terkirim. Anonim.",
+      "faces": {
+        "poor": "Kurang",
+        "meh": "Cukup",
+        "good": "Baik",
+        "great": "Sangat baik"
+      },
+      "thanks": "Penilaian Anda diterima. Terima kasih!",
+      "chipsLow": "Apa yang bisa diperbaiki? (opsional, boleh lebih dari satu)",
+      "chipsHigh": "Apa yang sudah baik? (opsional, boleh lebih dari satu)",
+      "chips": {
+        "tooEasy": "Terlalu mudah",
+        "tooHard": "Terlalu sulit",
+        "thinExplanation": "Penjelasan kurang lengkap",
+        "unlikeExam": "Tidak seperti ujian asli",
+        "hasError": "Ada kesalahan",
+        "goodExplanation": "Penjelasan bagus",
+        "likeExam": "Mirip ujian asli",
+        "rightLevel": "Tingkat kesulitan pas"
+      },
+      "errorHint": "Agar soal yang salah dapat diperbaiki, beri tahu kami lewat \"Laporkan soal ini\" di daftar penjelasan.",
+      "commentLabel": "Satu baris (opsional)",
+      "commentPlaceholder": "mis. Pilihannya terlalu panjang untuk dibaca"
+    },
+    "written": {
+      "publicNote": "Yang Anda tulis dan kirim akan menjadi publik. Jangan sertakan informasi pribadi atau kunci API.",
+      "send": "Kirim",
+      "sending": "Mengirim…",
+      "sent": "Terkirim. Terima kasih!",
+      "queued": "Saat ini tidak dapat dikirim. Tulisan Anda disimpan di perangkat ini dan akan dikirim otomatis saat Anda membuka situs berikutnya.",
+      "failed": "Gagal mengirim. Periksa teks dan coba lagi.",
+      "unavailable": "Masukan tertulis tidak dapat dikirim saat ini.",
+      "tooManyLinks": "Sertakan paling banyak 3 tautan."
+    },
+    "xp": {
+      "tap": "+{{xp}} XP (terima kasih atas penilaiannya, sekali sehari)",
+      "written": "+{{xp}} XP (terima kasih sudah menulis, sekali seminggu)",
+      "action": "Terima kasih atas masukannya"
+    },
+    "report": {
+      "open": "Laporkan soal ini",
+      "reported": "Dilaporkan",
+      "title": "Laporkan soal ini",
+      "questionLabel": "Soal",
+      "lead": "Apa yang salah? Sekali ketuk mengirim laporan.",
+      "reasons": {
+        "wrongAnswer": "Jawabannya tampak salah",
+        "ambiguous": "Pilihan ambigu",
+        "outdated": "Informasi usang",
+        "typo": "Salah ketik atau susunan kata",
+        "other": "Lainnya"
+      },
+      "includes": "Laporan berisi teks soal, pilihan, dan jawaban yang ditandai, serta ujian dan modenya. Nama Anda tidak dikirim.",
+      "thanks": "Laporan diterima. Terima kasih!",
+      "withdrawn": "Laporan ditarik.",
+      "noteLabel": "Ceritakan lebih lanjut jika bisa (opsional)",
+      "notePlaceholder": "mis. B juga memenuhi persyaratan, jadi tidak ada satu jawaban terbaik",
+      "noteSent": "Detail terkirim. Perbaikan dicantumkan di \"Diperbaiki berkat masukan Anda\".",
+      "withImage": "Tulis lebih banyak dan lampirkan tangkapan layar"
+    },
+    "nps": {
+      "title": "Seberapa besar kemungkinan Anda merekomendasikan situs ini kepada teman atau kolega?",
+      "hint": "Ketuk angka dari 0 sampai 10. Anonim.",
+      "low": "0: Tidak mungkin",
+      "high": "10: Sangat mungkin",
+      "scoreLabel": "{{score}} dari 10",
+      "thanks": "Tercatat {{score}}. Terima kasih!",
+      "reasonLabel": "Singkatnya, mengapa nilai itu? (opsional)",
+      "reasonPlaceholder": "mis. Ujian latihan gratis tanpa kunci API"
+    },
+    "poll": {
+      "title": "Fitur apa yang sebaiknya kami buat berikutnya?",
+      "hint": "Sekali ketuk untuk memilih. Anda dapat mengubahnya nanti.",
+      "voted": "Pilihan tercatat. Terima kasih!",
+      "withdrawn": "Pilihan ditarik.",
+      "other": "Lainnya (tulis sendiri)",
+      "otherLabel": "Jelaskan fiturnya secara singkat",
+      "otherPlaceholder": "mis. Kartu hafalan nama layanan",
+      "otherSent": "Ide terkirim. Terima kasih!"
+    },
+    "prompt": {
+      "later": "Nanti saja"
+    },
+    "hub": {
+      "button": "Diperbaiki berkat masukan Anda",
+      "newBadge": "Baru",
+      "title": "Diperbaiki berkat masukan Anda",
+      "lead": "Masukan Anda benar-benar mengubah situs ini. Inilah yang baru-baru ini diperbaiki.",
+      "fromFeedback": "Dari masukan Anda",
+      "showMore": "Tampilkan {{count}} perbaikan sebelumnya",
+      "ctaLead": "Menemukan sesuatu? Satu baris pun membantu."
+    },
+    "form": {
+      "publicNote": "Yang Anda kirim (termasuk gambar) akan menjadi publik. Jangan sertakan informasi pribadi atau kunci API.",
+      "moodLabel": "Bagaimana pendapat Anda tentang situs ini sekarang? (opsional, sekali ketuk)",
+      "contextLabel": "Dikirim bersama pesan Anda",
+      "contextReport": "Laporan \"{{reason}}\" beserta soal, pilihan, dan jawaban yang ditandai:",
+      "thanksPublic": "Pesan Anda ditambahkan ke daftar isu publik. Kami tidak dapat membalas satu per satu, tetapi yang kami tindak lanjuti dicantumkan di \"Diperbaiki berkat masukan Anda\".",
+      "thanksStored": "Pesan Anda diterima. Kami tidak dapat membalas satu per satu, tetapi yang kami tindak lanjuti dicantumkan di \"Diperbaiki berkat masukan Anda\".",
+      "seeChanges": "Lihat yang sudah berubah sejauh ini"
+    }
+  },
   "chat": {
+    "clear": "Hapus percakapan",
     "title": "Tutor AI",
     "greeting": "Halo! Tanyakan apa saja tentang belajar AWS. Saya akan menjawab pertanyaan seputar ujian yang dipilih 💡",
     "suggestions": {
@@ -325,8 +457,7 @@
     "inputPlaceholder": "Masukkan pertanyaan...",
     "fabTitle": "Tanya Tutor AI",
     "noResponse": "Tidak dapat membuat respons.",
-    "thinking": "Berpikir...",
-    "clear": "Hapus percakapan"
+    "thinking": "Berpikir..."
   },
   "milestones": {
     "beginner": "Pemula",
@@ -342,13 +473,13 @@
     "toastText": "Membuka \"{{title}}\" ({{xp}} XP)"
   },
   "xpActions": {
+    "firstTime": "Pertama +{{xp}}",
     "link": "Kunjungan Tautan",
     "explain": "Penjelasan AI",
     "quiz": "Kuis AI",
     "mission": "Misi Selesai",
     "xp": "XP",
-    "noHistory": "Belum ada riwayat XP",
-    "firstBonus": "Pertama +{{bonus}}"
+    "noHistory": "Belum ada riwayat XP"
   },
   "missions": {
     "period": {
@@ -373,6 +504,147 @@
       "monthly_xp_500": "Dapatkan 500 XP bulan ini"
     }
   },
+  "daily": {
+    "guestName": "Tamu",
+    "eyebrow": "Hari ini",
+    "xpGain": "+{{xp}} XP",
+    "nameInvite": "Atur nama Anda (opsional)",
+    "greeting": {
+      "morning": "Selamat pagi, {{name}}",
+      "afternoon": "Selamat siang, {{name}}",
+      "evening": "Selamat malam, {{name}}",
+      "night": "Belajar sampai larut, {{name}}?",
+      "comeback": "Selamat datang kembali, {{name}}"
+    },
+    "subline": {
+      "firstEver": "Mulailah dengan soal hari ini. Tanpa pendaftaran atau kunci API.",
+      "start": "Rutinitas hari ini terdiri dari tiga langkah dan memakan waktu 2–3 menit.",
+      "progress": "Tinggal {{count}} lagi untuk menyelesaikan rutinitas hari ini.",
+      "complete": "Rutinitas hari ini selesai. Sampai jumpa besok.",
+      "atRisk": "Jawab soal hari ini untuk menjaga rangkaian {{count}} hari Anda.",
+      "comeback": "Senang bertemu Anda lagi. Lanjutkan dengan soal hari ini.",
+      "comebackDays": "Sudah {{days}} hari. Mulai lagi dengan santai lewat soal hari ini."
+    },
+    "streak": {
+      "unit": "hari berturut-turut",
+      "aria": "Rangkaian belajar {{count}} hari",
+      "statusStart": "Jawab soal hari ini untuk memulai rangkaian.",
+      "statusStarted": "Rangkaian Anda dimulai hari ini.",
+      "statusDone": "Hari ini sudah tercatat.",
+      "statusAtRisk": "Belajar hari ini untuk mencapai hari ke-{{next}}.",
+      "statusProtected": "Kemarin tiket istirahat menjaga rangkaian Anda.",
+      "statusEarned": "Anda mendapat satu tiket istirahat."
+    },
+    "freeze": {
+      "name": "Tiket istirahat",
+      "count": "Tiket istirahat: {{count}} dari {{max}}. Tekan untuk detail",
+      "hint": "Anda mendapat satu tiket istirahat setiap 7 hari berturut-turut (maksimal {{max}}). Jika Anda melewatkan satu hari, satu tiket otomatis menutupinya dan menjaga rangkaian Anda.",
+      "next": "Hari hingga tiket berikutnya: {{days}}."
+    },
+    "week": {
+      "label": "7 hari terakhir",
+      "done": "{{day}}: sudah belajar",
+      "frozen": "{{day}}: ditutup tiket istirahat",
+      "missed": "{{day}}: tidak belajar",
+      "today": "{{day}}: hari ini, belum"
+    },
+    "stamp": {
+      "title": "Stempel masuk",
+      "claim": "Beri stempel kartu hari ini",
+      "hint": "Satu stempel per hari. Hari ke-7 memberi +{{xp}} XP.",
+      "restarted": "Ada hari yang terlewat, jadi ini kartu baru mulai dari hari ke-1.",
+      "tomorrow": "Besok adalah hari ke-{{day}} (+{{xp}} XP).",
+      "cycleDone": "Ketujuhnya terkumpul. Kartu baru dimulai besok.",
+      "slotDone": "Hari ke-{{day}}: sudah distempel",
+      "slotNext": "Hari ke-{{day}}: siap distempel hari ini (+{{xp}} XP)",
+      "slotOpen": "Hari ke-{{day}}: +{{xp}} XP"
+    },
+    "question": {
+      "title": "Soal hari ini",
+      "levelLabel": "Soal tingkat {{level}}",
+      "countdownLabel": "Soal berikutnya dalam",
+      "correct": "Benar!",
+      "wrong": "Kurang tepat. Jawabannya {{letter}}.",
+      "correctAnswer": "Jawaban benar",
+      "yourAnswer": "Jawaban Anda",
+      "explanation": "Penjelasan",
+      "source": "Sumber: dokumentasi AWS",
+      "next": "Lanjutkan: Tantangan Harian (5 soal)",
+      "answeredNote": "Anda sudah menjawab soal hari ini. Soal baru hadir besok.",
+      "comebackBonus": "Bonus selamat datang kembali +{{xp}} XP",
+      "unavailable": "Soal hari ini tidak dapat dimuat. Muat ulang halaman sebentar lagi."
+    },
+    "quick": {
+      "label": "Cara belajar",
+      "lessons": "Belajar dari Kasus",
+      "lessonsNote": "Baca dan selesaikan kasus hari ini",
+      "dojo": "Dojo Arsitektur",
+      "dojoNote": "Rancang, lalu uji terhadap gangguan"
+    },
+    "ritual": {
+      "title": "Rutinitas hari ini",
+      "bonusHint": "+{{xp}} XP untuk ketiganya",
+      "progressAria": "Rutinitas hari ini: {{done}} dari {{total}} selesai",
+      "done": "selesai",
+      "steps": {
+        "question": "Jawab soal hari ini",
+        "practice": "Selesaikan satu set latihan",
+        "explore": "Ulangi pelajaran, atau buka satu materi belajar"
+      },
+      "actions": {
+        "question": "Jawab",
+        "practice": "Mulai",
+        "explore": "Jelajahi"
+      },
+      "completeTitle": "Harian tuntas!",
+      "completeBody": "Anda menyelesaikan ketiganya hari ini. Sampai jumpa besok."
+    },
+    "share": {
+      "today": "Bagikan catatan belajar hari ini"
+    },
+    "waiting": {
+      "label": "Menunggu Anda",
+      "reviews": "Untuk diulang: {{count}}",
+      "missions": "Misi harian tersisa: {{count}}",
+      "exam": "Hari menuju ujian {{exam}} Anda: {{days}}",
+      "examToday": "Ujian {{exam}} Anda hari ini"
+    },
+    "calendar": {
+      "open": "Tambahkan pengingat harian ke kalender",
+      "timeLabel": "Waktu pengingat",
+      "ics": "Unduh .ics",
+      "google": "Buka di Google Kalender",
+      "hint": "Ini menambahkan acara yang berulang setiap hari. Notifikasi dikirim oleh aplikasi kalender Anda, jadi tetap berfungsi meskipun situs ini ditutup.",
+      "done": "File tersimpan. Buka file untuk menambahkan acara ke kalender.",
+      "googleOpened": "Google Kalender dibuka di tab baru. Tekan Simpan di sana untuk menambahkan acara.",
+      "eventTitle": "Waktunya belajar AWS (soal hari ini)",
+      "eventDescription": "Jawab soal hari ini dan jaga rangkaian belajar Anda."
+    },
+    "recap": {
+      "title": "Ulasan minggu lalu",
+      "range": "{{from}} – {{to}}",
+      "xp": "XP diperoleh",
+      "questions": "Soal dijawab",
+      "accuracy": "Akurasi",
+      "activeDays": "Hari aktif",
+      "daysValue": "{{count}}",
+      "message": "Mari pertahankan minggu ini.",
+      "share": "Bagikan minggu lalu",
+      "dismiss": "Tutup ulasan minggu lalu"
+    },
+    "live": {
+      "stamp": "Hari ke-{{day}} distempel. +{{xp}} XP"
+    },
+    "xpReasons": {
+      "stamp": "Stempel masuk",
+      "question": "Soal hari ini",
+      "ritual": "Harian tuntas",
+      "comeback": "Bonus selamat datang kembali"
+    },
+    "nameRequired": {
+      "leaderboard": "Atur nama tampilan untuk bergabung ke papan peringkat."
+    }
+  },
   "greeting": {
     "morning": "Selamat pagi.",
     "afternoon": "Selamat siang.",
@@ -393,6 +665,19 @@
     "withName": "{{greeting}}, {{name}}!",
     "you": "semuanya"
   },
+  "mascot": {
+    "name": "Navimaru",
+    "alt": "Navimaru, maskot Study Navigator",
+    "intro": "Navimaru: boneka daruma pembawa keberuntungan dengan kompas di perut yang memandu Anda hingga lulus.",
+    "mood": {
+      "idle": "Navimaru",
+      "happy": "Navimaru gembira",
+      "cheer": "Navimaru merayakan",
+      "think": "Navimaru berpikir",
+      "sleepy": "Navimaru mengantuk",
+      "wave": "Navimaru melambaikan tangan"
+    }
+  },
   "days": {
     "mon": "Sen",
     "tue": "Sel",
@@ -407,11 +692,184 @@
     "scoreTemplate": "{{name}} meraih skor {{accuracy}}% ({{correct}}/{{total}} benar) di Ujian Latihan {{code}}! 🎉",
     "hashtag": "#AWS #AWSStudyNavigator",
     "cta": "Belajar secara efisien dengan \"AWS Study Navigator\" yang gratis!",
-    "shareScore": "Bagikan skor ini di X"
+    "shareScore": "Bagikan hasil ini sebagai kartu"
+  },
+  "share": {
+    "dialog": {
+      "title": "Share your progress",
+      "tabsLabel": "Card type",
+      "previewLoading": "Creating your card…",
+      "textLabel": "Post text (edit freely)",
+      "resetText": "Reset text",
+      "counter": "{{count}} / {{limit}}",
+      "overLimit": "This is {{over}} over X's character limit. Shorten it before posting.",
+      "hintWebShare": "Opens the share sheet. Choose X to post with the image attached.",
+      "hintClipboard": "Copies the image and opens X's post screen. Press {{keys}} there to paste the image.",
+      "hintClipboardMobile": "Copies the image and opens X's post screen. Long-press the text box there and choose Paste to add the image.",
+      "hintDownload": "Saves the image and opens X's post screen. Add the saved image to your post there.",
+      "privacy": "The card image is created in your browser and is never sent to this site's servers. It shows only your display name and your own study stats."
+    },
+    "tabs": {
+      "today": "Today",
+      "weekly": "7 days",
+      "result": "Result",
+      "title": "Title",
+      "streak": "Streak",
+      "passed": "Passed"
+    },
+    "actions": {
+      "post": "Post on X",
+      "save": "Save image",
+      "copyImage": "Copy image",
+      "copyText": "Copy text",
+      "native": "Share via another app",
+      "textOnly": "Open X without the image",
+      "openX": "Open X's post screen"
+    },
+    "status": {
+      "renderFailed": "Couldn't create the card image. You can still post the text.",
+      "shared": "Shared.",
+      "shareCancelled": "Sharing was cancelled.",
+      "shareFailed": "Couldn't open the share sheet, so we switched to another way.",
+      "nativeFailed": "Couldn't open the share sheet. Use “Save image” or “Copy image” instead.",
+      "copiedDesktop": "Image copied. Paste it on the post screen ({{keys}}).",
+      "copiedMobile": "Image copied. Long-press the text box on the post screen and choose Paste.",
+      "savedThenAttach": "Couldn't copy the image, so it was saved instead ({{file}}). Add it from the image button on the post screen.",
+      "popupHint": "If the post screen didn't open, open it here.",
+      "imageSaved": "Image saved ({{file}}).",
+      "saveFailed": "Couldn't save the image. Right-click (or long-press) the preview to save it.",
+      "imageCopied": "Image copied. Paste it into X or anywhere else.",
+      "imageCopyFailed": "Couldn't copy the image in this browser. Use “Save image” instead.",
+      "textCopied": "Text copied.",
+      "textCopyFailed": "Couldn't copy automatically. The text is selected — press {{keys}} to copy.",
+      "textOnlyOpened": "Opened X's post screen (without the image).",
+      "unexpected": "Something went wrong. You can still use “Save image” and the button below to post."
+    },
+    "bonus": {
+      "available": "Share to earn +{{xp}} XP (once a day)",
+      "claimedNow": "Share bonus: +{{xp}} XP earned!",
+      "claimedToday": "Today's share bonus is already claimed",
+      "monthCount": "Shares this month: {{count}}",
+      "streak": "{{days}}-day sharing streak",
+      "pill": "+{{xp}} XP"
+    },
+    "prompt": {
+      "label": "Share suggestion",
+      "title": "You unlocked the title “{{title}}” 🏅",
+      "streak": "You're on a {{days}}-day study streak 🔥",
+      "passed": "Congratulations on passing {{code}} 🎉",
+      "result": "New personal best on a practice exam: {{pct}}% 🎯",
+      "today": "You completed today's daily mission ✅",
+      "subBonus": "Share it as a card for +{{xp}} XP (once a day)",
+      "sub": "You can share it as a card",
+      "go": "Share",
+      "dismiss": "Dismiss suggestion"
+    },
+    "toast": {
+      "share": "Share as a card"
+    },
+    "personalBest": {
+      "first": "🎉 {{pct}}% on your first practice exam",
+      "improved": "🎉 New personal best ({{prev}}% → {{pct}}%)"
+    },
+    "xpAction": "Share",
+    "mode": {
+      "mock": "Practice Exam",
+      "daily": "Daily Challenge",
+      "quick5": "5 Questions",
+      "speed": "Speed Run",
+      "quiz": "Quiz"
+    },
+    "card": {
+      "site": "AWS Study Navigator",
+      "tagline": "AWS certification prep, one day at a time.",
+      "hashtag": "#AWSStudyNavigator",
+      "anonymous": "AWS learner",
+      "totalXp": "{{total}} XP total",
+      "statAnswered": "Answered",
+      "statAccuracy": "Accuracy",
+      "statStreak": "Streak",
+      "statActiveDays": "Active days",
+      "statMaxCombo": "Best combo",
+      "statXpEarned": "XP earned",
+      "statTime": "Time",
+      "statTotalXp": "Total XP",
+      "valueQuestions": "{{n}}",
+      "valuePercent": "{{n}}%",
+      "valueNone": "—",
+      "valueDay": "{{n}} day",
+      "valueDays": "{{n}} days",
+      "valueActiveDays": "{{n}}/7",
+      "valueXp": "+{{n}} XP",
+      "todayKicker": "Today's progress",
+      "todayNotYet": "Just getting started",
+      "todaySub": "Title: {{title}} · {{total}} XP total",
+      "todayAlt": "{{name}}'s study card for {{date}}: {{xp}} XP earned, {{answered}} questions answered, {{accuracy}} accuracy, {{streak}}-day streak.",
+      "weeklyKicker": "Last 7 days",
+      "weeklyBest": "Best day: {{date}} (+{{xp}} XP)",
+      "weeklyEmpty": "No activity in the last 7 days yet",
+      "weeklyAlt": "{{name}}'s study card for the last 7 days ({{range}}): {{xp}} XP earned, {{answered}} questions answered, {{accuracy}} accuracy, {{days}} of 7 days active.",
+      "resultKicker": "{{mode}} result",
+      "resultHeadline": "{{correct}} of {{total}} correct",
+      "resultScore": "Score",
+      "resultPassLine": "Pass mark guide: {{pct}}%",
+      "resultDomains": "Accuracy by domain",
+      "resultAlt": "{{name}}'s {{exam}} {{mode}} result card: {{score}}% ({{correct}} of {{total}} correct).",
+      "titleFallback": "Title",
+      "titleKickerFresh": "New title unlocked",
+      "titleKickerCurrent": "Current title",
+      "titleReached": "Reached {{xp}} XP",
+      "titleNext": "{{remaining}} XP to “{{next}}”",
+      "titleMax": "Top title reached",
+      "titleAlt": "{{name}}'s title card: “{{title}}”, {{total}} XP total.",
+      "streakKickerFresh": "Streak milestone",
+      "streakKicker": "Study streak",
+      "streakUnitOne": "day",
+      "streakUnit": "days",
+      "streakSub": "Showing up for AWS study every day",
+      "streakDots": "Last 7 days",
+      "streakAlt": "{{name}}'s study streak card: {{days}} days in a row.",
+      "passedKicker": "Exam passed",
+      "passedHeadline": "I passed!",
+      "passedAlt": "{{name}}'s exam pass card: passed {{code}} ({{exam}}).",
+      "dojoKicker": "Architecture Dojo",
+      "dojoFallback": "Design scenario",
+      "dojoStars": "{{stars}} of 3 stars",
+      "dojoSubClear": "Built a design that meets every requirement",
+      "dojoSubRetry": "Took on the failure and load simulation",
+      "dojoAlt": "Architecture Dojo result card for {{name}}. Scenario \"{{scenario}}\", {{stars}} of 3 stars."
+    },
+    "post": {
+      "todayHead": "Today's AWS study log 📚 {{code}}",
+      "todayStart": "Starting today's AWS study session 📚 {{code}}",
+      "lineXp": "• XP earned: +{{xp}}",
+      "lineAnswered": "• Answered: {{answered}} ({{accuracy}}% correct)",
+      "lineStreak": "• Streak: day {{streak}} 🔥",
+      "weeklyHead": "My last 7 days of AWS study 📊 {{code}}",
+      "lineActiveDays": "• Active days: {{days}}/7",
+      "result": "{{code}} {{mode}}: {{accuracy}}% ({{correct}}/{{total}} correct) 🎯",
+      "resultNoCode": "{{mode}}: {{accuracy}}% ({{correct}}/{{total}} correct) 🎯",
+      "titleFresh": "Unlocked a new AWS study title: “{{title}}” 🏅 ({{xp}} XP total)",
+      "titleCurrent": "My AWS study title: “{{title}}” 🏅 ({{xp}} XP total)",
+      "streakFresh": "Hit a {{days}}-day AWS study streak 🔥",
+      "streakOngoing": "On a {{days}}-day AWS study streak 🔥",
+      "passed": "I passed {{code}} ({{exam}})! 🎉",
+      "passedCodeOnly": "I passed {{code}}! 🎉",
+      "dojo": "Cleared the Architecture Dojo scenario \"{{scenario}}\" with {{stars}} 🏯"
+    }
   },
   "batch": {
+    "errorNoKey": "Kunci API belum diatur.",
+    "errorNoRequests": "Tidak ada permintaan untuk dimasukkan ke batch.",
+    "errorCreate": "Gagal membuat batch: {{status}}",
+    "errorNoJobName": "Tidak dapat memperoleh nama sumber daya pekerjaan batch.",
+    "errorCancelled": "Batch dibatalkan.",
+    "errorStatus": "Gagal memperoleh status batch: {{status}}",
+    "errorEnded": "Batch berakhir dengan status {{state}}.",
+    "apiFailed": "Pembuatan dengan Batch API gagal",
+    "fallbackFailed": "Pembuatan dalam mode normal juga gagal",
+    "confirmCloseToast": "Pembuatan batch sedang berlangsung. Menutup tidak akan menghentikannya, tetapi notifikasi ini akan disembunyikan.\nTetap tutup?",
     "alreadyInProgress": "Pembuatan batch sedang berlangsung. Tunggu hingga selesai.",
-    "confirmStart": "Buat Ujian Latihan menggunakan Gemini Batch API.\n\nProses ini dapat memakan waktu beberapa menit hingga puluhan menit. Anda dapat menutup tab atau browser ini; hasilnya akan diambil saat Anda membuka aplikasi lagi.\n\nLanjutkan?",
     "ready": "Ujian Latihan sudah siap!",
     "failed": "Pembuatan gagal",
     "generating": "Membuat Ujian Latihan",
@@ -422,33 +880,20 @@
     "stateWaiting": "Menunggu",
     "stateGenerating": "Membuat",
     "stateComplete": "Selesai",
+    "stateJudging": "Tinjauan kualitas (Solver / Judge)",
+    "stateFixing": "Merevisi soal yang ditandai",
     "stateRunning": "Berjalan",
     "progress": "{{state}}… {{done}} / {{total}}",
     "progressFailed": " (gagal: {{failed}})",
     "resumeFailed": "Pembuatan gagal",
-    "noResults": "Pembuatan gagal",
     "modelSuffix": " (model: {{model}})",
     "questionsReady": "{{count}} soal siap",
     "requestingProgress": "Mengirim permintaan ke Batch API… (0 / {{total}})",
     "parseFailed": "Tidak dapat mengurai soal yang dibuat",
-    "parseFailedBody": "Tidak dapat mengurai respons Ujian Latihan",
-    "fallbackFailed": "Pembuatan dalam mode normal juga gagal: {{msg}}",
-    "batchFailed": "Pembuatan dengan Batch API gagal: {{msg}}",
-    "batchFailedBody": "Terjadi kesalahan saat membuat Ujian Latihan secara batch",
-    "confirmClose": "Pembuatan batch sedang berlangsung. Menutup tidak akan menghentikannya, tetapi notifikasi ini akan disembunyikan.\nTetap tutup?",
-    "errors": {
-      "createFailed": "Gagal membuat batch: {{status}}",
-      "noJobName": "Tidak dapat memperoleh nama sumber daya pekerjaan batch.",
-      "noApiKey": "Kunci API belum diatur.",
-      "noBatchName": "Nama pekerjaan batch tidak diberikan.",
-      "cancelled": "Batch dibatalkan.",
-      "statusFailed": "Gagal memperoleh status batch: {{status}}",
-      "endedWith": "Batch berakhir dengan status {{state}}."
-    },
-    "stateJudging": "Tinjauan kualitas (Solver / Judge)",
-    "stateFixing": "Merevisi soal yang ditandai"
+    "batchFailedBody": "Terjadi kesalahan saat membuat Ujian Latihan secara batch"
   },
   "errors": {
+    "unknown": "Kesalahan tidak diketahui",
     "cannotGenerate": "Kesalahan: Tidak dapat membuat soal. Silakan coba lagi.",
     "partialGenerate": "Berhasil membuat {{count}} dari {{total}} soal.",
     "noResponse": "Tidak dapat membuat respons.",
@@ -460,13 +905,13 @@
     "aborted": "Permintaan dibatalkan. Silakan coba lagi.",
     "streamingUnsupported": "Streaming tidak didukung di lingkungan ini.",
     "chartLoadFailed": "Tidak dapat memuat pustaka grafik (Chart.js).",
+    "apiKeyMissing": "Kunci API belum diatur.",
     "examDataNotFound": "Data untuk ujian ini belum terdaftar.",
     "domainTaskNotFound": "Tidak ada tugas untuk domain ini.",
-    "stepsNotFound": "Langkah belajar untuk ujian ini belum terdaftar.",
-    "partialGenerateStarting": "{{partial}} Memulai kuis dengan soal yang sudah dibuat.",
-    "unknown": "Kesalahan tidak diketahui"
+    "stepsNotFound": "Langkah belajar untuk ujian ini belum terdaftar."
   },
   "storage": {
+    "saveFailed": "Catatan belajar Anda tidak dapat disimpan: penyimpanan browser penuh atau diblokir. Anda tetap dapat melanjutkan soal.",
     "apiKeyEmpty": "Masukkan kunci API.",
     "apiKeySaved": "Kunci API disimpan.",
     "apiKeyDeleted": "Kunci API dihapus.",
@@ -491,6 +936,127 @@
     "keyPoints": "Poin Penting",
     "recommend": "Direkomendasikan",
     "level": "Tingkat teknis"
+  },
+  "lessons": {
+    "title": "Learn by Case",
+    "pitch": "Build real-world judgment from the decision points of actual AWS architectures",
+    "pitchCards": "Nail down easily confused terms and ideas, one short question at a time",
+    "noKeyBadge": "No API key",
+    "loading": "Loading…",
+    "empty": "Study cards for this exam are not available yet.",
+    "notice": "These study cards were organized with AI assistance from AWS official blogs and documentation, and each one links to its source. For exact details, check the AWS source linked on each card.",
+    "jaOnlyNotice": "Case content is currently available in Japanese only.",
+    "xpAction": "Case lesson",
+    "taskButton": "Learn this task by case ({{count}})",
+    "taskLabel": "Task {{id}}",
+    "domainLabel": "Domain {{id}}",
+    "entry": {
+      "progress": "Mastered {{mastered}} / {{total}}",
+      "progressAria": "{{mastered}} of {{total}} cards mastered",
+      "openHome": "Choose from the list",
+      "startToday": "Solve today's case",
+      "reviewToday": "Replay today's case",
+      "startTodayCard": "Answer today's question",
+      "reviewTodayCard": "Replay today's question"
+    },
+    "today": {
+      "label": "Today's case",
+      "labelCard": "Today's question",
+      "decisions": "{{count}} decision points",
+      "done": "Done",
+      "start": "Solve this case",
+      "startCard": "Answer this question"
+    },
+    "home": {
+      "masteryLabel": "Mastery",
+      "masteryAria": "Mastery {{pct}}% ({{mastered}} of {{total}} cards)",
+      "statTotal": "All cards",
+      "statSeen": "Studied",
+      "statMastered": "Mastered",
+      "statReview": "To review",
+      "quickStart": "Just 5 questions",
+      "quickHint": "Cards come up in this order: not yet studied, answered wrong, then not seen for a while.",
+      "review": "Review cards you missed ({{count}})",
+      "tasksHeading": "Pick a domain or task",
+      "taskCount": "Mastered {{mastered}} / {{total}}",
+      "taskStartAria": "Study the cards for task {{id}} ({{total}} cards)",
+      "otherTasks": "Other"
+    },
+    "kind": {
+      "case": "Case study",
+      "concept": "Term",
+      "framework": "Principle"
+    },
+    "player": {
+      "back": "Back to list",
+      "progress": "{{current}} / {{total}}",
+      "progressAria": "Question {{current}} of {{total}}",
+      "situation": "Situation",
+      "constraints": "Givens and constraints",
+      "decision": "Decision point",
+      "askIdentify": "Which one does this description fit?",
+      "askStatement": "Which statement fits this term?",
+      "askPrinciple": "Which statement fits this principle?",
+      "askRecall": "Can you explain this in your own words? Think first, then check the answer.",
+      "askRevealDecision": "Think about what you would decide, then check the answer.",
+      "maskHint": "{{mask}} stands for the term you are looking for.",
+      "keyHint": "Press a number key to answer and Enter to continue.",
+      "showAnswer": "Show the answer",
+      "selfRate": "How well did you know it before looking?",
+      "knew": "I knew it",
+      "unsure": "I was unsure",
+      "next": "Next",
+      "finish": "See results"
+    },
+    "feedback": {
+      "correct": "Correct",
+      "wrong": "Not quite",
+      "knew": "Recorded as mastered",
+      "unsure": "Added to your review list",
+      "xp": "+{{xp}} XP",
+      "tagChosen": "Decision in this case",
+      "tagCorrect": "Fitting statement",
+      "tagAnswer": "Answer",
+      "tagYours": "Your answer",
+      "rejectedWhy": "Why it was passed over",
+      "confusableWhy": "How it differs",
+      "misconception": "A common misconception",
+      "whyCase": "Why this decision",
+      "whyConcept": "Explanation",
+      "whyFramework": "Key point",
+      "answerLabel": "Answer",
+      "notesMisconception": "Misconceptions worth knowing",
+      "notesConfusable": "Easily confused with",
+      "pitfalls": "Pitfalls",
+      "pitfallsMore": "More pitfalls from this case ({{count}})",
+      "pitfallsAll": "Show the pitfalls of this case again ({{count}})",
+      "services": "Related services"
+    },
+    "source": {
+      "label": "Source",
+      "accessed": "Accessed {{date}}",
+      "published": "Published {{date}}",
+      "archived": "Archived article",
+      "note": "Note on the source",
+      "ja": "Japanese version",
+      "en": "English version",
+      "newTab": "Opens in a new tab"
+    },
+    "summary": {
+      "title": "Nice work",
+      "score": "{{correct}} of {{total}} correct",
+      "correctLabel": "correct",
+      "allCorrect": "All correct. Keep it going.",
+      "someWrong": "The cards you missed are on your review list. Use \"Retry the cards you missed\" below to go over them right away.",
+      "xp": "XP earned",
+      "mastery": "Mastery",
+      "reviewHeading": "Cards worth reviewing",
+      "answerPrefix": "Answer",
+      "retryWrong": "Retry the cards you missed",
+      "more": "5 more",
+      "home": "Back to the list",
+      "roadmap": "Review in the roadmap (task {{id}})"
+    }
   },
   "learningStatus": {
     "selected": "Dipilih",
@@ -521,6 +1087,7 @@
     "copyright": "© 2024 AWS Study Navigator. Didukung oleh Gemini / OpenAI."
   },
   "examSets": {
+    "delete": "Hapus",
     "metrics": {
       "judge": "Ditinjau: {{passed}}/{{judged}} lolos",
       "cluster": "Tumpang tindih jawaban terbesar {{n}}"
@@ -544,63 +1111,131 @@
       "failed": "Gagal"
     }
   },
-  "beginner": {
-    "title": "Pertama Kali Ikut Sertifikasi AWS",
-    "subtitle": "Informasi dasar dan sumber belajar umum untuk sertifikasi AWS"
-  },
-  "nextAction": {
-    "start": "Mari mulai belajar untuk {{code}}",
-    "onARoll": "Anda sedang bersemangat! Coba domain baru",
-    "focusWeak": "Fokus pada area lemah Anda: \"{{name}}\"",
-    "startToday": "Mulai sesi belajar hari ini!",
-    "aim20": "Targetkan 20 soal untuk membangun fondasi",
-    "deepen": "Perdalam pemahaman Anda tentang \"{{name}}\"",
-    "allDomains": "Tantang diri Anda di semua domain"
-  },
-  "highlight": {
-    "streak7": "Rangkaian belajar {{days}} hari! Konsistensi Anda membuka jalan menuju kesuksesan.",
-    "streak3": "{{days}} hari berturut-turut! Anda terus membangun kemampuan.",
-    "bestDomain": "Akurasi {{pct}}% di \"{{name}}\" — pemahaman yang sangat baik!",
-    "worstDomain": "Fokus pada \"{{name}}\" untuk meningkatkan peluang lulus. Sedikit lagi!",
-    "accuracy80": "Akurasi keseluruhan {{pct}}%! Anda berada di zona lulus. Tetap percaya diri!",
-    "accuracy60": "Anda telah mencapai akurasi {{pct}}%. Satu langkah lagi menuju batas lulus!",
-    "total100": "{{count}} soal dijawab! Latihan ini akan meningkatkan kepercayaan diri Anda saat ujian.",
-    "total50": "Anda telah menyelesaikan {{count}} soal. Pengetahuan Anda terus bertambah.",
-    "xp500": "{{xp}} XP diperoleh! Perkembangan Anda sebagai pelajar terlihat dari angkanya.",
-    "activeToday": "Terima kasih sudah hadir hari ini. Terus maju, selangkah demi selangkah!",
-    "default": "Berinvestasilah untuk diri Anda di masa depan dengan belajar hari ini. Langkah kecil membawa hasil besar."
-  },
-  "ai": {
-    "explainTitle": "Penjelasan"
-  },
-  "historyExport": {
-    "title": "Riwayat Belajar Sertifikasi AWS",
-    "exportedAt": "Diekspor: {{date}}",
-    "exam": "Ujian: {{exam}}",
-    "totals": "Soal: {{total}} / Benar: {{correct}} / Akurasi: {{pct}}%",
-    "modes": {
-      "single": "Kuis",
-      "quick5": "5 Soal",
-      "speed": "Adu Cepat",
-      "mock": "Ujian Latihan"
+  "dojo": {
+    "title": "Architecture Dojo",
+    "subtitle": "Pick a design, then watch outages and surges hit it",
+    "back": "Back to scenarios",
+    "close": "Close the dojo",
+    "xpReason": "Architecture Dojo",
+    "entry": {
+      "title": "Architecture Dojo",
+      "badge": "No API key needed",
+      "pitch": "Assemble an architecture, press Start, and see whether your design survives an AZ outage or a traffic surge.",
+      "cta": "Enter the dojo",
+      "today": "Today's dojo: {{title}}",
+      "progress": "Stars earned {{stars}} / {{max}}"
     },
-    "session": "Sesi {{n}}: {{mode}} ({{date}})",
-    "result": "Hasil: {{correct}}/{{total}} benar",
-    "question": "Soal {{n}}",
-    "answerLine": "Jawaban Anda: {{user}} / Jawaban benar: {{correct}} / {{verdict}}",
-    "verdictCorrect": "✅ Benar",
-    "verdictIncorrect": "❌ Salah",
-    "elapsed": "Waktu pengerjaan: {{s}} dtk",
-    "explanation": "Penjelasan: {{text}}"
-  },
-  "pwa": {
-    "install": "Tambahkan aplikasi"
-  },
-  "i18nNotice": {
-    "machineTranslated": "Bahasa ini diterjemahkan oleh AI dan mungkin mengandung kesalahan.",
-    "report": "Laporkan masalah terjemahan",
-    "settingsNote": "Bahasa selain Jepang dan Inggris (teks UI dan konten belajar) diterjemahkan secara otomatis oleh AI. Laporkan kesalahan melalui formulir masukan.",
-    "feedbackPrefix": "[Masalah terjemahan] "
+    "level": {
+      "foundational": "Foundational",
+      "associate": "Associate",
+      "professional": "Professional",
+      "specialty": "Specialty"
+    },
+    "pillar": {
+      "reliability": "Reliability",
+      "performance": "Performance efficiency",
+      "cost": "Cost optimization",
+      "security": "Security",
+      "operations": "Operational excellence"
+    },
+    "picker": {
+      "lead": "Pick a scenario, fill the \"?\" boxes of the diagram and start the simulation. Watch how your design reacts to events such as an AZ outage, a traffic surge or an attack, then read why in the debrief.",
+      "progress": "Stars earned {{stars}} / {{max}} (three stars on {{mastered}} of {{total}} scenarios)",
+      "today": "Today's dojo",
+      "todayBonus": "Clear it today for a +{{xp}} XP bonus",
+      "todayDone": "Today's bonus is already yours",
+      "new": "New",
+      "play": "Play",
+      "replay": "Play again",
+      "slots": "Choices: {{count}}",
+      "events": "Events: {{count}}",
+      "related": "Related to your exam",
+      "note": "This is a simplified teaching model. It does not reproduce the real behaviour, performance or pricing of AWS."
+    },
+    "play": {
+      "brief": "Mission",
+      "requirements": "Requirements",
+      "yourDesign": "Your design",
+      "unset": "Not chosen (tap to choose)",
+      "remaining": "Tap a \"?\" box to choose its design (left to choose: {{count}})",
+      "ready": "Ready. Start the simulation.",
+      "start": "Start simulation",
+      "reset": "Clear choices",
+      "cost": "Cost index",
+      "ops": "Operations index",
+      "idleCost": "Fixed-cost index",
+      "diagramAria": "Architecture diagram. Select a \"?\" box to choose the design for that place.",
+      "slotAria": "{{slot}}: {{option}} (press Enter to change)",
+      "slotAriaUnset": "{{slot}}: not chosen (press Enter to choose)"
+    },
+    "sheet": {
+      "close": "Close options",
+      "selected": "Selected",
+      "cost": "Cost",
+      "ops": "Operations",
+      "pipsAria": "{{value}} of {{max}}"
+    },
+    "sim": {
+      "served": "Served",
+      "failed": "Failed",
+      "blocked": "Blocked",
+      "breached": "Got through",
+      "latency": "Response time",
+      "latency0": "Fast",
+      "latency1": "Slower",
+      "latency2": "Slow",
+      "latency3": "Very slow",
+      "pause": "Pause",
+      "resume": "Resume",
+      "skip": "Show result",
+      "speed": "Playback speed",
+      "speedValue": "{{value}}x speed",
+      "timeline": "Simulation progress",
+      "baseline": "Simulation started. Normal operation.",
+      "calmTitle": "Normal operation",
+      "calmDesc": "Requests are flowing through the diagram. An event is about to happen.",
+      "eventAnnounce": "Event: {{title}}",
+      "stepImpact": "Right after",
+      "stepSettled": "Afterwards",
+      "pass": "Met",
+      "fail": "Not met",
+      "reqPass": "Requirement met: {{text}}",
+      "reqFail": "Requirement not met: {{text}}"
+    },
+    "debrief": {
+      "stars": "{{stars}} of 3 stars",
+      "head3": "Well done! Every requirement is met",
+      "head2": "So close! One requirement is not met",
+      "head1": "Requirements not met: {{count}}. Read the debrief and try again",
+      "newBest": "New best",
+      "xp": "+{{xp}} XP",
+      "xpFirst": "First clear",
+      "xpStars": "New stars: {{count}}",
+      "xpDaily": "Today's dojo bonus",
+      "xpReplay": "Review",
+      "xpNone": "No XP this time (review XP is limited to {{count}} runs a day)",
+      "transient": "The {{failed}} requests that failed while the design was switching over or scaling out are within what the requirements allow.",
+      "pillars": "Score by Well-Architected pillar",
+      "requirements": "Requirements",
+      "events": "What happened in each event",
+      "components": "Why, component by component",
+      "verdictGood": "Good",
+      "verdictWarn": "Caution",
+      "verdictBad": "Problem",
+      "metric": "({{label}} {{value}} / target {{max}})",
+      "model": "Model answer",
+      "showModel": "Show the model answer",
+      "hideModel": "Hide the model answer",
+      "applyModel": "Try the model answer",
+      "modelNote": "One design that earns three stars. Run the simulation again to see why it works.",
+      "modelSame": "Your design is the same as the model answer.",
+      "modelOther": "Your design earns three stars too. The model answer is another example.",
+      "retry": "Try again",
+      "next": "Next scenario",
+      "list": "All scenarios",
+      "share": "Share result",
+      "learnMore": "Check it in the AWS documentation"
+    }
   },
   "leaderboard": {
     "title": "Papan Peringkat",
@@ -638,14 +1273,52 @@
       "updating": "{{exam}} akan diperbarui menjadi {{successor}}",
       "superseded": "{{exam}} telah digantikan oleh {{successor}}",
       "retiring": "{{exam}} akan dihentikan",
-      "retired": "{{exam}} telah dihentikan"
+      "retired": "{{exam}} telah dihentikan",
+      "upcoming": "{{exam}} adalah versi yang akan datang"
     },
     "badge": {
       "updating": "Akan diperbarui",
       "superseded": "Versi lama",
       "retiring": "Akan dihentikan",
-      "retired": "Dihentikan"
+      "retired": "Dihentikan",
+      "upcoming": "Baru"
     },
-    "sources": "Sumber (AWS):"
+    "sources": "Sumber (AWS):",
+    "openRelated": "Buka halaman belajar {{exam}}"
+  },
+  "beginner": {
+    "title": "Pertama Kali Ikut Sertifikasi AWS",
+    "subtitle": "Informasi dasar dan sumber belajar umum untuk sertifikasi AWS"
+  },
+  "nextAction": {
+    "start": "Mari mulai belajar untuk {{code}}",
+    "onARoll": "Anda sedang bersemangat! Coba domain baru",
+    "focusWeak": "Fokus pada area lemah Anda: \"{{name}}\"",
+    "startToday": "Mulai sesi belajar hari ini!",
+    "aim20": "Targetkan 20 soal untuk membangun fondasi",
+    "deepen": "Perdalam pemahaman Anda tentang \"{{name}}\"",
+    "allDomains": "Tantang diri Anda di semua domain"
+  },
+  "highlight": {
+    "streak7": "Rangkaian belajar {{days}} hari! Konsistensi Anda membuka jalan menuju kesuksesan.",
+    "streak3": "{{days}} hari berturut-turut! Anda terus membangun kemampuan.",
+    "bestDomain": "Akurasi {{pct}}% di \"{{name}}\" — pemahaman yang sangat baik!",
+    "worstDomain": "Fokus pada \"{{name}}\" untuk meningkatkan peluang lulus. Sedikit lagi!",
+    "accuracy80": "Akurasi keseluruhan {{pct}}%! Anda berada di zona lulus. Tetap percaya diri!",
+    "accuracy60": "Anda telah mencapai akurasi {{pct}}%. Satu langkah lagi menuju batas lulus!",
+    "total100": "{{count}} soal dijawab! Latihan ini akan meningkatkan kepercayaan diri Anda saat ujian.",
+    "total50": "Anda telah menyelesaikan {{count}} soal. Pengetahuan Anda terus bertambah.",
+    "xp500": "{{xp}} XP diperoleh! Perkembangan Anda sebagai pelajar terlihat dari angkanya.",
+    "activeToday": "Terima kasih sudah hadir hari ini. Terus maju, selangkah demi selangkah!",
+    "default": "Berinvestasilah untuk diri Anda di masa depan dengan belajar hari ini. Langkah kecil membawa hasil besar."
+  },
+  "ai": {
+    "explainTitle": "Penjelasan"
+  },
+  "i18nNotice": {
+    "machineTranslated": "Bahasa ini diterjemahkan oleh AI dan mungkin mengandung kesalahan.",
+    "report": "Laporkan masalah terjemahan",
+    "settingsNote": "Bahasa selain Jepang dan Inggris (teks UI dan konten belajar) diterjemahkan secara otomatis oleh AI. Laporkan kesalahan melalui formulir masukan.",
+    "feedbackPrefix": "[Masalah terjemahan] "
   }
 }

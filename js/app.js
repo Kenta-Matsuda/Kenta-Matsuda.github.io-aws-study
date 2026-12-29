@@ -1,8 +1,11 @@
-import { getPublicExams, getExamById, resolveExamFromHash } from './exams.js';
+import { getPublicExams, getExamById, resolveExamFromHash, getDomainIdOfTask } from './exams.js';
+import { EXAM_SUCCESSIONS } from './data/exam-successions.js';
+import { migrateStoredExamRecords } from './examMigration.js';
 import { DEFAULT_EXAM_ID } from './config.js';
 import { initApp } from './ui.js';
+import { getLastExamId } from './storage.js';
 import { initI18n, setLocale, getLocale, translateStaticElements } from './i18n.js';
-import { getRegisteredLocaleCodes, nextLocale, matchBrowserLocale } from './localeRegistry.js';
+import { getRegisteredLocaleCodes, nextLocale } from './localeRegistry.js';
 import { loadContentOverlays } from './localeContent.js';
 import { initGrowthAnalytics } from './analytics.js';
 
@@ -29,23 +32,25 @@ async function loadLocales() {
 }
 
 /**
- * Determine initial exam from URL hash, falling back to DEFAULT_EXAM_ID.
+ * Determine the initial exam: the URL hash, then the exam opened last time (a
+ * bookmark or the installed app opens the page without a hash), then DEFAULT_EXAM_ID.
  */
 function getInitialExamId() {
   const hash = location.hash.replace(/^#/, '');
   const resolved = resolveExamFromHash(hash);
-  return resolved || DEFAULT_EXAM_ID;
+  if (resolved) return resolved;
+  try {
+    // getExamById also finds the successor of an exam that has been replaced.
+    return getExamById(getLastExamId()).id;
+  } catch {
+    return DEFAULT_EXAM_ID;
+  }
 }
 
 async function boot() {
   // Initialize i18n before app to ensure t() is ready
   const { localeData, urls } = await loadLocales();
   initI18n(localeData, urls);
-  // ?lang=<code> (e.g. a shared link) selects and remembers a language; regional
-  // variants map like browser detection (?lang=zh-HK -> zh-TW, ?lang=pt -> pt-BR).
-  const langParam = new URLSearchParams(location.search).get('lang');
-  const langFromUrl = langParam ? matchBrowserLocale([langParam], getRegisteredLocaleCodes()) : null;
-  if (langFromUrl && langFromUrl !== getLocale()) setLocale(langFromUrl);
   translateStaticElements();
   initGrowthAnalytics();
 
@@ -61,6 +66,10 @@ async function boot() {
       if (langLabel) langLabel.textContent = next.toUpperCase();
     });
   }
+
+  // Learning records saved under a replaced exam version (sap-c02, dva-c02) move to
+  // its successor before the UI reads them.
+  migrateStoredExamRecords(EXAM_SUCCESSIONS, { domainOfTask: getDomainIdOfTask });
 
   const initialExamId = getInitialExamId();
   // Content-overlay translations for the first render (no-op for ja / en and

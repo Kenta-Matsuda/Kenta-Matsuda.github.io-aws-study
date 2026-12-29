@@ -1,6 +1,8 @@
-import { callAi, callAiStream, submitAiBatch, resumeAiBatch, getActiveProvider, getActiveProviderLabel, isAiBatchEligible, markAiBatchUnavailable } from './ai.js';
+import { callAi, callAiOnce, callAiStream, submitAiBatch, resumeAiBatch, getActiveProvider, getActiveProviderLabel, isAiBatchEligible, markAiBatchUnavailable } from './ai.js';
+import { createAiScheduler } from './aiScheduler.js';
 import { EXAM_ID_TO_HASH, EXAM_CATEGORIES } from './exams.js';
 import { trackEvent } from './analytics.js';
+import { hydrateMascots, renderMascot, mascotMoodForEmoji } from './mascot.js';
 import { COMMON_STEPS, COMMON_STEP_TITLES } from './data/common-steps.js';
 import { applyResourceGroupDefaults } from './data/common-defaults.js';
 import {
@@ -20,10 +22,13 @@ import {
   getStreakInfo,
   getStudyReminderEnabled,
   setStudyReminderEnabled,
+  claimStudyReminderToday,
+  setLastExamId,
   getCelebratedStreakMilestone,
   setCelebratedStreakMilestone,
   addQuizResult,
   getQuizHistory,
+  getOpenMistakes,
   getQuizAnalytics,
   exportQuizHistory,
   getTheme,
@@ -41,7 +46,20 @@ import {
 } from './storage.js';
 import { clearVote, getExistingVote, submitVote } from './votes.js';
 import { initLeaderboardUi } from './leaderboardUi.js';
+import { initShareUi, notifyShareMoment, openShareDialog } from './shareUi.js';
+import { initDailyHub, refreshDailyHub, dailyXpReasonLabel } from './dailyHub.js';
+import { initDojo } from './dojoUi.js';
 import { encodeFeedbackImage, isFeedbackApiEnabled, MAX_FEEDBACK_IMAGES, sendFeedback } from './feedbackApi.js';
+import {
+  initPulseUi,
+  pulseDecorateHistoryList,
+  pulseFeedbackPage,
+  pulseMaybeAsk,
+  pulseOnFeedbackOpen,
+  pulseOnFeedbackSent,
+  pulseOnQuizExplanation,
+  pulseOnQuizSummary,
+} from './pulseUi.js';
 import { quizHistoryToCsv } from './quizCsv.js';
 import { taskStatementLines, taskStatementCopyText } from './roadmapTaskStatement.js';
 import {
@@ -51,6 +69,7 @@ import {
   buildGlossaryCsv,
 } from './studyPack.js';
 import { escapeHtml, escapeRegExp } from './utils.js';
+import { includesMessage } from './i18n.js';
 import {
   parseQuizResponse,
   looksLikeQuizJson,
@@ -67,8 +86,8 @@ import {
   buildGeneralQuizUserPrompt,
   buildAnswerPositionHint,
   selectTaskResources,
+  selectResourcesForUnit,
   buildResourceGroundingHint,
-  appendMissingResourceRefs,
   getExamLevel,
   QUIZ_MODE_CONFIG,
   EXAM_MOCK_CONFIG,
@@ -77,26 +96,24 @@ import {
 } from './quiz.js';
 import { initChat, resetChat } from './chat.js';
 import { getDailyChallengeQuestions } from './data/daily-challenge.js';
-import { getOfflineExamQuestions, getOfflineExamPoolSize } from './data/offline-exam-bank.js';
+import { getOfflineExamPlan, getOfflineExamQuestions } from './data/offline-exam-bank.js';
 import { t, getLocale, setLocale, onLocaleChange, translateStaticElements, getLocalizedUrl, formatDate, formatNumber } from './i18n.js';
 import { localizedField, pickLocalized, loadContentOverlays, usesJapanesePrompt, outputLanguageDirective, promptLanguageName } from './localeContent.js';
-import { isStreamingUnsupportedResponse } from './aiErrors.js';
 import { getRegisteredLocaleCodes, getLocaleLabel, isMachineTranslatedLocale } from './localeRegistry.js';
-import { recordLearningEvent } from './learningEvents.js';
+import { clearLearningEvents, recordLearningEvent } from './learningEvents.js';
 import {
   PLANNER_MIN_QUESTIONS,
   buildExamBlueprint,
   compactBlueprint,
-  buildPlannerPrompt,
-  parsePlan,
-  validatePlan,
   buildSlotPromptSuffix,
   correctChoiceText,
 } from './examPipeline.js';
-import { listUnits, indexUnitsByTask, renderUnitForPrompt } from './cards.js';
+import { listUnits, indexUnitsByTask } from './cards.js';
+import { initCaseLessons } from './caseLessonsUi.js';
 import { runBatchChain, isResumableChain } from './examBatchChain.js';
 import { getExamLifecycleNotice } from './examLifecycle.js';
-import { generateExamQuestions } from './examGenerator.js';
+import { generateExamQuestions, planBlueprint, allowedUrlsFor, citableFor, withCuratedLinks, materialFor, designFor, DEFAULT_SLOT_CONCURRENCY } from './examGenerator.js';
+import { sanitizeExplanationUrls } from './examJudge.js';
 import {
   SET_STATUS,
   createExamSet,
@@ -122,8 +139,6 @@ import {
 } from './examSchedule.js';
 import { buildResourceIndex, searchResources, searchResourcesMulti, selectAiCandidates, buildExamKeywordCatalog, augmentTermsWithCatalog, buildAugmentedScoringQuery } from './resourceSearch.js';
 import { AI_RELIABILITY_CONFIG } from './config.js';
-
-const isStreamingUnsupported = (response) => isStreamingUnsupportedResponse(response, t('errors.streamingUnsupported'));
 
 function createTrackedQuizSession(options) {
   const session = createQuizSession(options);
@@ -207,20 +222,17 @@ const XP_RULES = {
   link: 2,
   explain: 5,
   quiz: 10,
-  feedback: 5, // XP for submitting text feedback (once per day, see FEEDBACK_XP_DAY_KEY guard)
+  // Feedback XP (one-tap signals and written feedback) is decided and capped
+  // by planPulseXp() in js/pulse.js.
 };
-
-// localStorage key used to record the last day feedback XP was awarded, so
-// repeated feedback submissions cannot farm unbounded XP. This guard only
-// gates the XP award; it never blocks the feedback submission itself.
-const FEEDBACK_XP_DAY_KEY = 'asn_feedback_xp_day';
 
 // localStorage key used to record the last day Daily Challenge XP was awarded.
 // The Daily Challenge (issue #34) is deterministic, free, and replayable, so
 // without a guard a user could re-enter the same five questions and farm the
 // base `quiz` XP without limit (reason 'quiz' only caps the once-daily 2x
-// bonus, never the base award). This guard mirrors FEEDBACK_XP_DAY_KEY: it
-// gates only the XP award to once per local day; play stays unlimited.
+// bonus, never the base award). Like the feedback XP cap (planPulseXp in
+// js/pulse.js), it gates only the XP award to once per local day; play stays
+// unlimited.
 const DAILY_CHALLENGE_XP_DAY_KEY = 'asn_daily_challenge_xp_day';
 
 // localStorage key recording the last state of the lightweight feedback nudge
@@ -229,10 +241,6 @@ const DAILY_CHALLENGE_XP_DAY_KEY = 'asn_daily_challenge_xp_day';
 // again, so it stays gentle and non-repetitive. This only affects the optional
 // nudge; the feedback button/modal are always available regardless.
 const FEEDBACK_NUDGE_KEY = 'asn_feedback_nudge_v1';
-
-// How many questions a visitor must answer before the feedback nudge appears,
-// so it only surfaces after some genuine engagement (never on first load).
-const FEEDBACK_NUDGE_MIN_QUESTIONS = 5;
 
 /** Local YYYY-MM-DD day string, matching storage.js's getLocalDayString(). */
 function feedbackLocalDayString(d = new Date()) {
@@ -244,6 +252,9 @@ function feedbackLocalDayString(d = new Date()) {
 
 export function initApp({ exams, getExamById, defaultExamId }) {
   const els = getElements();
+
+  // Brand mascot (ナビ丸): fill the static [data-mascot] placeholders (toasts, XP walker).
+  hydrateMascots(document);
 
   /**
    * True only when `examId` maps to a real exam in the exams catalog. Guards
@@ -259,6 +270,11 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     } catch {
       return false;
     }
+  }
+
+  /** The open exam, or null on a page that is not an exam (the beginner's guide). */
+  function currentExam() {
+    return isRealExamId(state.examId) ? getExamById(state.examId) : null;
   }
 
   // Session id of the Daily Challenge session that first claimed today's XP
@@ -403,7 +419,9 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   async function persistSessionQuestion(session, index, question) {
     if (!session?.setId || !question) return;
     try {
-      const stored = await appendExamSetQuestion(session.setId, { ...question, slotIndex: index });
+      // Generated sets carry the blueprint slot the question was written for
+      // (questions arrive in completion order); otherwise the position is the slot.
+      const stored = await appendExamSetQuestion(session.setId, { ...question, slotIndex: Number.isInteger(question.slotIndex) ? question.slotIndex : index });
       if (stored) question.id = stored.id;
     } catch (err) {
       console.warn('[examSets] append failed:', err);
@@ -504,7 +522,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
           </div>
           <div class="flex items-center gap-2 flex-shrink-0">
             ${summary.startable ? `<button type="button" data-set-action="start" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition-colors flex items-center gap-1"><i class="fas fa-play"></i> ${escapeHtml(t(taken > 0 ? 'examSets.retry' : 'examSets.start'))}</button>` : ''}
-            <button type="button" data-set-action="delete" class="px-3 py-1.5 bg-white hover:bg-gray-50 text-gray-600 border border-gray-200 rounded-lg text-xs font-medium transition-colors"><i class="fas fa-trash"></i></button>
+            <button type="button" data-set-action="delete" class="px-3 py-1.5 bg-white hover:bg-gray-50 text-gray-600 border border-gray-200 rounded-lg text-xs font-medium transition-colors" aria-label="${escapeHtml(t('examSets.delete'))}: ${escapeHtml(set.title || '')}"><i class="fas fa-trash"></i></button>
           </div>
         </div>`;
     }).join('');
@@ -600,15 +618,22 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       return;
     }
 
-    // For pre-generated modes, show next cached question
-    if (quizSession.preGenerate && quizSession.questions[quizSession.currentIndex]) {
-      // Resume timer if paused (and not expired)
-      if (quizSession.timeLimitSec > 0 && !quizTimerExpired) {
-        resumeQuizTimer();
+    // Sessions with a question list (generated sets, saved sets, daily / offline / review)
+    if (quizSession.preGenerate) {
+      if (quizSession.questions[quizSession.currentIndex]) {
+        showSessionQuestion(quizSession);
+        return;
       }
-      renderInteractiveQuiz({ els, quiz: quizSession.questions[quizSession.currentIndex] });
-      updateQuizProgress();
-      return;
+      if (quizSession.generation?.running) {
+        // Ahead of the generator: wait for the next question to arrive.
+        showWaitingForNext(quizSession);
+        return;
+      }
+      if (quizSession.generation) {
+        // Generation ended short of the requested count and nothing more will come.
+        endSessionHere(quizSession);
+        return;
+      }
     }
 
     // Otherwise generate next question
@@ -617,6 +642,28 @@ export function initApp({ exams, getExamById, defaultExamId }) {
 
   // --- Quiz Mode Selection ---
   let selectedQuizMode = 'quick5';
+
+  // A practice exam can start right away (questions are generated while the
+  // learner answers) or be generated as a whole by the Gemini Batch API in the
+  // background. The choice is only offered when the Batch API is usable; the
+  // last choice is remembered.
+  const MOCK_START_MODE_KEY = 'asn_mock_start_mode';
+  const mockStartRadios = () => Array.from(els.quizMockStartOptions?.querySelectorAll('input[name="quizMockStart"]') || []);
+  function getMockStartMode() {
+    return mockStartRadios().find((r) => r.checked)?.value === 'batch' ? 'batch' : 'now';
+  }
+  function reflectMockStartOptions() {
+    if (!els.quizMockStartOptions) return;
+    els.quizMockStartOptions.classList.toggle('hidden', !(selectedQuizMode === 'mock' && isAiBatchEligible()));
+  }
+  {
+    let saved = 'now';
+    try { saved = localStorage.getItem(MOCK_START_MODE_KEY) === 'batch' ? 'batch' : 'now'; } catch { /* ignore */ }
+    mockStartRadios().forEach((r) => { r.checked = r.value === saved; });
+  }
+  els.quizMockStartOptions?.addEventListener('change', () => {
+    try { localStorage.setItem(MOCK_START_MODE_KEY, getMockStartMode()); } catch { /* ignore */ }
+  });
 
   // Mode card selection
   const modeCards = Array.from(els.quizModeCards?.querySelectorAll('.quiz-mode-card') || []);
@@ -632,6 +679,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     if (!card) return;
     selectedQuizMode = card.dataset.quizMode || 'quick5';
     syncModeCards();
+    reflectMockStartOptions();
   };
   syncModeCards();
 
@@ -707,16 +755,16 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     }
 
     // ── Background Batch path ──
-    // 「本番形式の模擬問題（mock）」かつ Gemini 3 系モデル利用時は、
-    // Batch API で非同期生成し、完了をトーストで通知する。
-    if (mode === 'mock' && isAiBatchEligible()) {
+    // 「本番模擬試験（mock）」で「バックグラウンドで生成する」を選んだとき
+    // （Gemini 3 系モデルで Batch API が使える場合のみ選択肢を出す）は、
+    // Batch API で全問を非同期生成し、完了をトーストで通知する。
+    // 既定は下の「すぐに始める」（解きながら生成）。
+    if (mode === 'mock' && isAiBatchEligible() && getMockStartMode() === 'batch') {
       // 進行中のバッチがあれば二重起動を防ぐ
       if (batchInProgress) {
         alert(t('batch.alreadyInProgress'));
         return;
       }
-      const ok = window.confirm(t('batch.confirmStart'));
-      if (!ok) return;
       closeModal(els.quizModeModal);
 
       // Create session (questions will be filled later)
@@ -729,13 +777,20 @@ export function initApp({ exams, getExamById, defaultExamId }) {
 
     closeModal(els.quizModeModal);
 
+    // Generated sessions need a key before anything is shown.
+    if (!getApiKey() && !getOpenAiApiKey()) {
+      openSettingsModal(els);
+      return;
+    }
+
     // Create session
+    quizSession?.generation?.controller?.abort();
     quizSession = createTrackedQuizSession({ examId: lastAiRequest.examId, mode });
     quizSession.sessionId = 'qs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
     quizSession.startedAt = Date.now();
 
     if (config.preGenerate) {
-      // Pre-generate all questions, then start
+      // Start on the first question; the rest is generated while answering
       await preGenerateQuestions({ els, session: quizSession, request: lastAiRequest, config });
     } else {
       // Generate first question immediately
@@ -765,6 +820,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
         ? t('quiz.smartReviewCount', { count: reviewQ.length })
         : t('quiz.smartReviewNone');
     }
+    reflectMockStartOptions();
     openModal(els.quizModeModal);
   }
 
@@ -837,13 +893,14 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     await loadContentOverlays(getLocale(), ['offline-exam-bank']).catch(() => false);
     // 実在の試験IDにフォールバック（'__beginner__' などの擬似モード対策）。
     const offlineExamId = isRealExamId(state.examId) ? state.examId : 'clf-c02';
-    const poolSize = getOfflineExamPoolSize(offlineExamId);
+    const plan = getOfflineExamPlan(offlineExamId);
     // mock セッションを作り、本番形式（時間制限・65問枠）の枠組みを適用する。
     quizSession = createTrackedQuizSession({ examId: offlineExamId, mode: 'mock' });
     quizSession.sessionId = 'qs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-    // 静的プールのサイズで出題数をクランプ（多くの試験で65、プールが小さい試験は最大数）。
-    const targetCount = Math.min(quizSession.questionCount || 65, poolSize);
-    const questions = getOfflineExamQuestions(offlineExamId, targetCount, { locale: getLocale() });
+    // 出題数と制限時間は、内蔵バンクの実際の問題数に合わせる（足りない試験では短い模試になる）。
+    // シードはセッションごとに変え、受けるたびに問題と選択肢の並びが変わるようにする。
+    quizSession.timeLimitSec = plan.timeLimitMin * 60;
+    const questions = getOfflineExamQuestions(offlineExamId, plan.questionCount, { locale: getLocale(), seed: quizSession.sessionId });
     if (!questions.length) return;
 
     quizSession.questionCount = questions.length;
@@ -860,7 +917,8 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     attachExamSet(quizSession, { source: 'offline', title: t('quiz.offlineExamTitle'), questions: quizSession.questions });
 
     const exam = getExamById(offlineExamId);
-    const offlineTitle = t('quiz.offlineExamModalTitle', { code: exam?.code || offlineExamId, count: questions.length });
+    const offlineLabel = t(plan.isFullLength ? 'dashboard.quizCarousel.offlineExamBtn' : 'dashboard.quizCarousel.offlineExamBtnMini');
+    const offlineTitle = t('quiz.offlineExamModalTitle', { label: offlineLabel, code: exam?.code || offlineExamId, count: questions.length });
 
     lastAiRequest = {
       type: 'quiz',
@@ -920,6 +978,14 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     }
   });
 
+  els.quizHistoryList?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (!e.target.matches('[data-session-id]')) return;
+    e.preventDefault();
+    e.target.click();
+    els.quizHistoryBreadcrumb?.querySelector('[data-action="back-to-sessions"]')?.focus();
+  });
+
   els.quizHistoryBreadcrumb?.addEventListener('click', (e) => {
     const backBtn = e.target.closest('[data-action="back-to-sessions"]');
     if (backBtn) {
@@ -934,17 +1000,8 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     if (!retryBtn) return;
 
     const examId = reviewState.selectedExamId || undefined;
-    const history = getQuizHistory(examId);
-    const wrongEntries = history.filter(h => h.question && !h.isCorrect);
-    if (wrongEntries.length === 0) return;
-
-    // Deduplicate by question text
-    const seen = new Set();
-    const unique = wrongEntries.filter(h => {
-      if (seen.has(h.question)) return false;
-      seen.add(h.question);
-      return true;
-    });
+    const unique = getOpenMistakes(examId);
+    if (unique.length === 0) return;
 
     // Close review modal, open AI modal with pre-loaded questions
     closeModal(els.quizHistoryModal);
@@ -959,6 +1016,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       correctIndex: h.correctIndex,
       explanation: h.explanation,
       domainId: h.domainId ?? null,
+      examId: h.examId,
     }));
     quizSession.preGenerate = true;
     quizSession.startedAt = Date.now();
@@ -1100,6 +1158,8 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   // (no auto-popup). Reuses the same intent-URL builder + window.open pattern as tweetBtn.
   els.shareScoreBtn?.addEventListener('click', () => {
     if (!quizSession) return;
+    // 画像カードつきのシェアダイアログを開く。Canvas が使えない環境だけ、下のテキスト投稿に切り替える。
+    if (openShareDialog({ type: 'result', source: 'quiz_summary' })) return;
     const summary = getSessionSummary(quizSession);
     const exam = getExamById(quizSession.examId);
     trackEvent('share_click', {
@@ -1107,7 +1167,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       exam_id: quizSession.examId,
       score_pct: Math.round(summary.accuracy * 100),
     });
-    const name = getUserName() || t('common.anonymous');
+    const name = getUserName() || t('daily.guestName');
     const text = buildTweetScoreText({
       userName: name,
       examCode: exam ? exam.code : quizSession.examId,
@@ -1123,11 +1183,16 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   // --- Timer ---
   let quizTimerInterval = null;
   let quizTimerRemaining = 0;
+  let quizTimerDeadline = 0; // the clock counts down to this, so throttled ticks don't add time
   let quizTimerPaused = false;
   let quizTimerExpired = false;
 
   function startQuizTimer(totalSec) {
+    // A session can take over from another one that is still timed (a ready
+    // set started from the toast): never leave two intervals counting down.
+    stopQuizTimer();
     quizTimerRemaining = totalSec;
+    quizTimerDeadline = Date.now() + totalSec * 1000;
     quizTimerPaused = false;
     quizTimerExpired = false;
     if (els.quizTimerDisplay) els.quizTimerDisplay.classList.remove('hidden');
@@ -1138,7 +1203,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
 
     quizTimerInterval = setInterval(() => {
       if (quizTimerPaused) return;
-      quizTimerRemaining -= 1;
+      quizTimerRemaining = Math.max(0, Math.ceil((quizTimerDeadline - Date.now()) / 1000));
       if (els.quizTimerValue) {
         els.quizTimerValue.textContent = formatTime(quizTimerRemaining);
         if (quizTimerRemaining <= 60 && quizTimerRemaining > 0) {
@@ -1153,11 +1218,15 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   }
 
   function pauseQuizTimer() {
+    if (quizTimerPaused) return;
     quizTimerPaused = true;
+    quizTimerRemaining = Math.max(0, (quizTimerDeadline - Date.now()) / 1000);
   }
 
   function resumeQuizTimer() {
+    if (!quizTimerPaused) return;
     quizTimerPaused = false;
+    quizTimerDeadline = Date.now() + quizTimerRemaining * 1000;
   }
 
   function stopQuizTimer() {
@@ -1199,32 +1268,208 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     }
   }
 
-  // --- Pre-generation ---
+  // --- Generation while answering (5 questions / speed run / mock exam) ---
+  // js/examGenerator.js writes several questions at a time and hands them over
+  // one by one. The session STARTS ON THE FIRST QUESTION and the rest is written
+  // while the learner answers; nobody waits for the whole set any more (a mock
+  // exam used to be ~200 model calls in a row behind a spinner).
+  // `session.generation` tracks it:
+  //   running     the generator has not finished yet
+  //   started     the first question has been shown
+  //   waiting     the learner asked for a question that does not exist yet
+  //   stage       what the generator reported last (for the status line)
+  //   controller  aborts the generation (closing the modal, starting another session)
+
+  function showGenerationOverlay(session, which) {
+    if (els.quizPregenTitle) els.quizPregenTitle.textContent = t(which === 'next' ? 'quiz.waitingNext' : 'quiz.preparingFirst');
+    if (els.quizPregenSubtext) els.quizPregenSubtext.textContent = t(which === 'next' ? 'quiz.waitingNextSubtext' : 'quiz.preparingFirstSubtext');
+    if (els.quizPregenOverlay) els.quizPregenOverlay.classList.remove('hidden');
+    renderGenerationStatus(session);
+  }
+
+  // Overlay status line + progress bar, and the "still generating" chip that
+  // sits in the quiz header once the session is under way.
+  function renderGenerationStatus(session) {
+    const gen = session?.generation;
+    if (!gen || quizSession !== session) return;
+    const done = session.questions.length;
+    const total = gen.requested;
+    // The provider rate-limited the key and every request is waiting: say so,
+    // otherwise the generator just looks stuck.
+    const pausedSec = gen.running ? Math.ceil((gen.pausedUntil - Date.now()) / 1000) : 0;
+    if (els.quizPregenStatus) {
+      const count = t('quiz.genCount', { done, total });
+      // Before the first question there is no count to watch; say what is happening.
+      const stageKey = done === 0 ? { planning: 'quiz.genPlanning', judging: 'quiz.genReviewing', fixing: 'quiz.genFixing' }[gen.stage] : null;
+      els.quizPregenStatus.textContent = pausedSec > 0
+        ? `${t('quiz.genRateLimited', { sec: pausedSec })} ${count}`
+        : (stageKey ? `${t(stageKey)} ${count}` : count);
+    }
+    if (els.quizPregenFill) els.quizPregenFill.style.width = `${total ? Math.min(100, (done / total) * 100) : 0}%`;
+    // While waiting, the overlay already shows the count.
+    const showChip = gen.running && gen.started && !gen.waiting;
+    els.quizGenStatus?.classList.toggle('hidden', !showChip);
+    if (showChip && els.quizGenStatusText) els.quizGenStatusText.textContent = t(pausedSec > 0 ? 'quiz.genStatusPaused' : 'quiz.genStatus', { done, total });
+  }
+
+  // While every request waits out a rate limit, the notice names the seconds
+  // left: count them down, and take the notice down when the pause is over.
+  function tickGenerationPause(session) {
+    const gen = session.generation;
+    if (!gen || gen.pauseTimer) return;
+    gen.pauseTimer = setInterval(() => {
+      if (!gen.running || quizSession !== session || Date.now() >= gen.pausedUntil) {
+        clearInterval(gen.pauseTimer);
+        gen.pauseTimer = null;
+      }
+      renderGenerationStatus(session);
+    }, 1000);
+  }
+
+  // The question at session.currentIndex exists: show it (the timer was paused
+  // while the previous explanation — or the wait — was on screen).
+  function showSessionQuestion(session) {
+    if (els.quizPregenOverlay) els.quizPregenOverlay.classList.add('hidden');
+    if (session.timeLimitSec > 0 && !quizTimerExpired) resumeQuizTimer();
+    renderInteractiveQuiz({ els, quiz: session.questions[session.currentIndex] });
+    updateQuizProgress();
+  }
+
+  // The learner is ahead of the generator: hold on the overlay until the next
+  // question arrives (onGeneratedQuestion) or generation ends (finishGeneration).
+  function showWaitingForNext(session) {
+    session.generation.waiting = true;
+    if (els.quizResult) els.quizResult.classList.add('hidden');
+    if (els.quizNextBtn) els.quizNextBtn.classList.add('hidden');
+    if (els.quizQuestion) els.quizQuestion.classList.add('hidden');
+    if (els.quizChoices) els.quizChoices.classList.add('hidden');
+    showGenerationOverlay(session, 'next');
+  }
+
+  function onGeneratedQuestion(session, index) {
+    const gen = session.generation;
+    // The modal was closed or another session took over: keep saving, show nothing.
+    if (!gen || quizSession !== session) return;
+    if (!gen.started) {
+      gen.started = true;
+      if (els.quizPregenOverlay) els.quizPregenOverlay.classList.add('hidden');
+      if (session.timeLimitSec > 0) startQuizTimer(session.timeLimitSec);
+      session.startedAt = Date.now();
+      renderInteractiveQuiz({ els, quiz: session.questions[0] });
+      updateQuizProgress();
+      if (els.quizComboBar) els.quizComboBar.classList.remove('hidden');
+      // The wait is seconds, not minutes: only worth a notification when the tab
+      // is in the background, and never worth asking for the permission.
+      if (document.hidden && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        notifyBrowser(t('quiz.firstQuestionReady'), '');
+      }
+    } else if (gen.waiting && index === session.currentIndex) {
+      gen.waiting = false;
+      showSessionQuestion(session);
+    }
+    renderGenerationStatus(session);
+  }
+
+  // Close the session when no further question will come.
+  function endSessionHere(session) {
+    session.questionCount = Math.min(session.questionCount, session.questions.length);
+    if (!session.finishedAt) session.finishedAt = Date.now();
+    stopQuizTimer();
+    if (els.quizPregenOverlay) els.quizPregenOverlay.classList.add('hidden');
+    showQuizSummary({ els, session });
+  }
+
+  function generationStopMessage(stopped) {
+    if (stopped?.reason === 'auth') return t('quiz.genStoppedAuth');
+    if (stopped?.reason === 'quota') return t('quiz.genStoppedQuota');
+    if (stopped?.reason === 'errors') return t('quiz.genStoppedErrors');
+    return '';
+  }
+
+  async function finishGeneration({ session, total, result }) {
+    const gen = session.generation;
+    gen.running = false;
+    const metrics = result?.metrics || {};
+    const stopped = metrics.stopped || null;
+    const count = session.questions.length;
+    // eslint-disable-next-line no-console
+    console.info('[pipeline] metrics', metrics);
+
+    if (count === 0 && stopped?.reason === 'aborted' && session.setId) {
+      // Closed before anything existed: an empty "failed" set would only clutter the library.
+      await deleteExamSet(session.setId).catch(() => {});
+    } else {
+      await finalizeSessionSet(session, metrics);
+    }
+    if (quizSession !== session) return;
+    renderGenerationStatus(session);
+
+    if (count === 0) {
+      // eslint-disable-next-line no-console
+      console.warn(`[pregen] generated 0/${total} questions`, stopped);
+      if (els.quizPregenOverlay) els.quizPregenOverlay.classList.add('hidden');
+      if (stopped?.reason === 'auth') openSettingsModal(els);
+      const detail = stopped?.reason === 'errors' && stopped.message ? `\n\n${stopped.message}` : '';
+      updateAiModalContent(els, `${generationStopMessage(stopped) || t('errors.cannotGenerate')}${detail}`);
+      return;
+    }
+
+    // Fewer questions than requested: the session is as long as what exists, and
+    // a banner in the quiz area says so (and why, when generation was cut short).
+    session.questionCount = count;
+    if (count < total && els.quizPartialNotice && els.quizPartialNoticeText) {
+      // eslint-disable-next-line no-console
+      console.warn(`[pregen] partial generation ${count}/${total}`, stopped);
+      els.quizPartialNoticeText.textContent = [t('errors.partialGenerate', { count, total }), generationStopMessage(stopped), t('quiz.startingWithGenerated')].filter(Boolean).join(getLocale() === 'ja' ? '' : ' ');
+      els.quizPartialNotice.classList.remove('hidden');
+    }
+
+    if (gen.waiting) {
+      // The learner was waiting for a question that will not come.
+      gen.waiting = false;
+      endSessionHere(session);
+      return;
+    }
+    if (getCurrentParsedQuiz()) {
+      updateQuizProgress(); // a question is on screen: refresh "n / total"
+    } else if (session.currentIndex >= session.questionCount) {
+      // The last existing question was just answered; its explanation is on screen.
+      if (!session.finishedAt) session.finishedAt = Date.now();
+      stopQuizTimer();
+      if (els.quizSessionProgress) els.quizSessionProgress.textContent = `${count} / ${count}`;
+      if (els.quizProgressFill) els.quizProgressFill.style.width = '100%';
+      if (els.quizNextBtn) els.quizNextBtn.innerHTML = `<i class="fas fa-chart-bar"></i> ${escapeHtml(t('quiz.viewResults'))}`;
+    } else {
+      if (els.quizSessionProgress) els.quizSessionProgress.textContent = `${session.currentIndex} / ${count}`;
+      if (els.quizProgressFill) els.quizProgressFill.style.width = `${(session.currentIndex / count) * 100}%`;
+    }
+  }
+
   async function preGenerateQuestions({ els, session, request, config }) {
     const exam = getExamById(request.examId);
     const total = session.questionCount;
 
-    // Open AI modal and show pre-generation overlay
+    // Open the AI modal on the overlay; the quiz appears with the first question.
     showAiModal(els, `${localizedModeLabel(config)}: ${request.taskTitle}`, true);
-    // Clear any previous content (e.g. old explanation)
     if (els.modalContent) els.modalContent.innerHTML = '';
     if (els.modalLoading) els.modalLoading.classList.add('hidden');
     resetQuizUi(els);
+    // "Retry" regenerates the single question on screen; it has no meaning in a generated set.
+    updateAiRetryButton({ visible: false });
     if (els.quizArea) els.quizArea.classList.remove('hidden');
-    if (els.quizPregenOverlay) els.quizPregenOverlay.classList.remove('hidden');
-    if (els.quizPregenStatus) els.quizPregenStatus.textContent = t('quiz.pregenProgress', { done: 0, total });
-    if (els.quizPregenFill) els.quizPregenFill.style.width = '0%';
-
-    // Hide other quiz elements during pre-gen
     if (els.quizComboBar) els.quizComboBar.classList.add('hidden');
     if (els.quizQuestion) els.quizQuestion.classList.add('hidden');
     if (els.quizChoices) els.quizChoices.classList.add('hidden');
+
+    const controller = new AbortController();
+    session.generation = { running: true, started: false, waiting: false, stage: 'writing', requested: total, pausedUntil: 0, controller };
+    showGenerationOverlay(session, 'first');
 
     const systemPrompt = session.mode === 'speed'
       ? buildSpeedQuizSystemPrompt(exam.code, exam.shortLabel)
       : session.mode === 'mock'
         ? buildMockQuizSystemPrompt(exam.code, exam.shortLabel, getExamLevel(request.examId))
-        : buildQuizSystemPrompt(exam.code, exam.shortLabel);
+        : buildQuizSystemPrompt(exam.code, exam.shortLabel, getExamLevel(request.examId));
 
     const requestTask = request.isDashboardQuiz ? null : findExamTask(exam, request.taskId);
 
@@ -1235,111 +1480,67 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     // Stages 0–4 (#225, design §5) run in js/examGenerator.js: blueprint →
     // planner → writer → deterministic checks → solver/judge → editor. The UI
     // only supplies prompts, resources, the model call and persistence hooks.
-    const statusText = ({ stage, done }) => {
-      switch (stage) {
-        case 'planning': return t('quiz.pipelinePlanning');
-        case 'judging': return t('quiz.pipelineJudging', { done, total });
-        case 'fixing': return t('quiz.pipelineFixing', { done, total });
-        default: return t('quiz.pregenProgress', { done, total });
-      }
-    };
-    const result = await generateExamQuestions({
-      exam,
-      count: total,
-      task: requestTask,
-      level: getExamLevel(request.examId),
-      unitsByTask: await loadUnitsByTask(request.examId),
-      systemPrompt,
-      baseUserPrompt: (slot) => (request.isDashboardQuiz
-        ? buildGeneralQuizUserPrompt(exam.code, slot.domain, slot.task)
-        : buildQuizUserPrompt(request.taskTitle, request.taskContext)),
-      resourcesFor: (slot, occurrence) => pickQuizResources(slot.task, occurrence),
-      callModel: ({ systemPrompt: sp, userPrompt, kind }) => callModelForPipeline({ els, systemPrompt: sp, userPrompt, kind }),
-      judge: { enabled: isJudgeEnabled(session.mode), dropRejected: true },
-      hooks: {
-        onPlan: async (planRows, blueprint) => {
-          if (!session.setId) return;
-          // Awaited inside the generator before any question is appended, so
-          // the blueprint/plan cannot be lost to a concurrent read-modify-write.
-          await updateExamSet(session.setId, { blueprint: compactBlueprint(blueprint), plan: planRows, pipeline: { stage: 'writing' } }).catch(() => {});
-        },
-        onQuestion: async (question, index) => {
-          session.questions[index] = question;
-          await persistSessionQuestion(session, index, question);
-        },
-        onProgress: (p) => {
-          if (p.stage === 'planning' && session.setId) updateExamSet(session.setId, { pipeline: { stage: 'planning' } }).catch(() => {});
-          if (els.quizPregenStatus) els.quizPregenStatus.textContent = statusText(p);
-          if (els.quizPregenFill) els.quizPregenFill.style.width = `${(p.done / total) * 100}%`;
-        },
+    // Every model call goes through ONE scheduler, which bounds how many are in
+    // flight and paces all of them when the provider rate-limits.
+    const concurrency = pipelineConcurrency();
+    const scheduler = createAiScheduler({
+      concurrency,
+      onEvent: (e) => {
+        if (e.type !== 'rate-limit') return;
+        // eslint-disable-next-line no-console
+        console.info(`[pipeline] rate limited: pausing ${Math.round(e.delayMs / 1000)}s, concurrency ${e.limit}`);
+        session.generation.pausedUntil = Math.max(session.generation.pausedUntil, Date.now() + e.delayMs);
+        renderGenerationStatus(session);
+        tickGenerationPause(session);
       },
     });
-    const generated = result.questions;
-    const { errors: errorCount, parseFailures: parseFailCount } = result.metrics;
-    // eslint-disable-next-line no-console
-    console.info('[pipeline] metrics', result.metrics);
-    await finalizeSessionSet(session, result.metrics);
-
-    // If we couldn't generate anything, surface the total-failure message.
-    if (generated.length === 0) {
-      // eslint-disable-next-line no-console
-      console.warn(`[pregen] generated 0/${total} questions (errors: ${errorCount}, parse failures: ${parseFailCount})`);
-      updateAiModalContent(els, t('errors.cannotGenerate'));
-      return;
-    }
-
-    // Partial success: fewer questions were produced than requested. Let the user
-    // know how many were generated while still starting the quiz.
-    const isPartial = generated.length < total;
-    if (isPartial) {
-      // eslint-disable-next-line no-console
-      console.warn(`[pregen] partial generation ${generated.length}/${total} (errors: ${errorCount}, parse failures: ${parseFailCount})`);
-    }
-    session.questionCount = generated.length;
-
-    // Hide pre-gen overlay, show quiz
-    if (els.quizPregenOverlay) els.quizPregenOverlay.classList.add('hidden');
-
-    // Surface the partial-generation notice on a durable banner that lives in the
-    // quiz area (not inside the pregen overlay, which is hidden above), so the user
-    // actually sees how many of the requested questions were produced.
-    if (isPartial && els.quizPartialNotice && els.quizPartialNoticeText) {
-      els.quizPartialNoticeText.textContent = t('errors.partialGenerateStarting', { partial: t('errors.partialGenerate', { count: generated.length, total }) });
-      els.quizPartialNotice.classList.remove('hidden');
-    } else if (els.quizPartialNotice) {
-      els.quizPartialNotice.classList.add('hidden');
-    }
-
-    // Browser notification
-    if (Notification.permission === 'granted') {
-      new Notification(
-        t('quiz.readyNotificationTitle'),
-        { body: t('quiz.readyNotificationBody', { count: generated.length }), icon: 'assets/og/favicon.ico' }
-      );
-    } else if (Notification.permission !== 'denied') {
-      Notification.requestPermission().then(p => {
-        if (p === 'granted') new Notification(
-          t('quiz.readyNotificationTitle'),
-          { body: t('quiz.readyNotificationBody', { count: generated.length }), icon: 'assets/og/favicon.ico' }
-        );
+    let result = null;
+    try {
+      result = await generateExamQuestions({
+        exam,
+        count: total,
+        task: requestTask,
+        level: getExamLevel(request.examId),
+        unitsByTask: await loadUnitsByTask(request.examId),
+        systemPrompt,
+        baseUserPrompt: (slot) => (request.isDashboardQuiz
+          ? buildGeneralQuizUserPrompt(exam.code, slot.domain, slot.task)
+          : buildQuizUserPrompt(request.taskTitle, request.taskContext)),
+        resourcesFor: (slot, occurrence) => pickQuizResources(slot.task, occurrence, slot.unit),
+        callModel: ({ systemPrompt: sp, userPrompt, json, signal }) => scheduler.run(
+          ({ signal: s }) => callAiOnce({ systemPrompt: sp, userPrompt, json, signal: s }).then((r) => r.text),
+          { signal },
+        ),
+        judge: { enabled: isJudgeEnabled(session.mode), dropRejected: true },
+        concurrency,
+        // A speed-run question is one or two sentences without a scenario.
+        scenario: session.mode !== 'speed',
+        formChecks: isFormCheckEnabled(session.mode),
+        signal: controller.signal,
+        hooks: {
+          onPlan: async (planRows, blueprint) => {
+            if (!session.setId) return;
+            await updateExamSet(session.setId, { blueprint: compactBlueprint(blueprint), plan: planRows, pipeline: { stage: 'writing' } }).catch(() => {});
+          },
+          onQuestion: async (question, index) => {
+            session.questions[index] = question;
+            await persistSessionQuestion(session, index, question);
+            onGeneratedQuestion(session, index);
+          },
+          onProgress: (p) => {
+            session.generation.stage = p.stage;
+            if (p.stage === 'planning' && session.setId) updateExamSet(session.setId, { pipeline: { stage: 'planning' } }).catch(() => {});
+            renderGenerationStatus(session);
+          },
+        },
       });
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.warn('[pregen] generation failed:', err);
     }
-
-    // Start timer
-    if (session.timeLimitSec > 0) {
-      startQuizTimer(session.timeLimitSec);
-    }
-
-    // Show first question
-    session.startedAt = Date.now();
-    renderInteractiveQuiz({ els, quiz: session.questions[0] });
-    updateQuizProgress();
-
-    // Show combo bar and question/choices areas
-    const comboBar = els.quizArea?.querySelector('#quizComboBar');
-    if (comboBar) comboBar.classList.remove('hidden');
-    if (els.quizQuestion) els.quizQuestion.classList.remove('hidden');
-    if (els.quizChoices) els.quizChoices.classList.remove('hidden');
+    // eslint-disable-next-line no-console
+    console.info('[pipeline] scheduler', scheduler.snapshot());
+    await finishGeneration({ session, total, result });
   }
 
   // --- Background Batch (Gemini 3 mock) ---
@@ -1519,7 +1720,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       } else if (resumed) {
         setBatchToastState('error', `${t('batch.resumeFailed')}: ${err?.message || ''}`);
       } else {
-        setBatchToastState('error', `${t('batch.batchFailed', { msg: err?.message || '' })}`);
+        setBatchToastState('error', `${t('batch.apiFailed')}: ${err?.message || ''}`);
       }
       notifyBrowser(t('batch.failed'), t('batch.batchFailedBody'));
       return;
@@ -1585,11 +1786,20 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     const slotResources = [];
 
     await attachExamSet(session, { source: 'batch', title: request.taskTitle });
+    // Stage 1 only plans slots without a card unit (js/examGenerator.js planBlueprint);
+    // with cards for every task it is skipped and the job is submitted at once.
     let planRows = Array(total).fill(null);
-    if (total >= PLANNER_MIN_QUESTIONS) {
-      setBatchToastState('running', t('quiz.pipelinePlanning'));
+    if (blueprint.filter((s) => !s.unit).length >= PLANNER_MIN_QUESTIONS) {
+      setBatchToastState('running', t('quiz.genPlanning'));
       if (session.setId) await updateExamSet(session.setId, { pipeline: { stage: 'planning' } }).catch(() => {});
-      planRows = (await planExam({ els, exam, blueprint })).rows;
+      const plan = await planBlueprint({
+        exam,
+        blueprint,
+        callModel: ({ systemPrompt: sp, userPrompt }) => callAi({ userPrompt, systemPrompt: sp, onRequireApiKey: () => openSettingsModal(els) }),
+      });
+      if (plan.failed) console.warn('[pipeline] planner failed; using blueprint only');
+      else if (plan.duplicates) console.info(`[pipeline] planner: dropped ${plan.duplicates} duplicate concept(s)`);
+      planRows = plan.rows;
     }
     // Per-slot metadata needed to interpret the results, saved with the set so a
     // resumed job (after a reload) can be parsed the same way.
@@ -1600,27 +1810,31 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       const slot = blueprint[i];
       const occurrence = taskOccurrences.get(slot.task) || 0;
       taskOccurrences.set(slot.task, occurrence + 1);
-      slotResources[i] = pickQuizResources(slot.task, occurrence);
+      slotResources[i] = pickQuizResources(slot.task, occurrence, slot.unit);
       const userPrompt = (request.isDashboardQuiz
         ? buildGeneralQuizUserPrompt(exam.code, slot.domain, slot.task)
         : buildQuizUserPrompt(request.taskTitle, request.taskContext))
-        + buildResourceGroundingHint(slotResources[i])
+        + buildResourceGroundingHint(slotResources[i], { supplementary: Boolean(slot.unit) })
         + buildSlotPromptSuffix({ slot, plan: planRows[i], banned: bannedConceptsFor({ planRows, generated: [], index: i, pinned: Boolean(planRows[i]) }) })
         + buildAnswerPositionHint(slot.answerLetter);
       batchRequests.push({ userPrompt, systemPrompt });
-      const resources = slotResources[i].map((r) => ({ title: r.title, url: r.url }));
+      // The links offered when an explanation cites none: the card's source, then the task's resources.
+      const resources = citableFor(slot, slotResources[i]);
       slots.push({
         domainId: slot.domain?.id ?? null,
         taskId: slot.task?.id ?? null,
         unitId: slot.unit?.id || slot.item || null,
         resources,
         // For the judging / fixing jobs of the chain (PR 6b), which may run on a
-        // later visit: everything the judge and editor need, as plain data.
+        // later visit: everything the judge and editor need, as plain data
+        // (built by the same helpers as the foreground generator).
         answerLetter: slot.answerLetter || null,
         level: getExamLevel(request.examId),
-        design: `${slot.item || ''}${slot.type ? ` / ${slot.type[getLocale() === 'en' ? 'en' : 'ja']}` : ''}`,
-        material: [slot.unit ? renderUnitForPrompt(slot.unit, { locale: getLocale() }) : '', buildResourceGroundingHint(slotResources[i]).trim()].filter(Boolean).join('\n\n'),
-        allowedUrls: resources.map((r) => r.url).concat(slot.unit?.card?.source?.url ? [slot.unit.card.source.url] : []),
+        typeId: slot.type?.id || null,
+        formChecks: isFormCheckEnabled('mock'),
+        design: designFor(slot),
+        material: materialFor(slot, slotResources[i]),
+        allowedUrls: allowedUrlsFor(slot, slotResources[i]),
       });
     }
     const judgeInBatch = isJudgeEnabled('mock');
@@ -1664,13 +1878,16 @@ export function initApp({ exams, getExamById, defaultExamId }) {
         // which already shows its own progress modal.
         hideBatchToast();
         try {
+          // The fallback takes over the quiz modal: a session started in the
+          // meantime must not keep generating unseen.
+          if (quizSession !== session) quizSession?.generation?.controller?.abort();
           quizSession = session;
           quizSession.startedAt = Date.now();
           await preGenerateQuestions({ els, session: quizSession, request, config });
         } catch (e2) {
           // eslint-disable-next-line no-console
           console.error('[batch->fallback] also failed:', e2);
-          setBatchToastState('error', t('batch.fallbackFailed', { msg: e2?.message || t('errors.unknown') }));
+          setBatchToastState('error', `${t('batch.fallbackFailed')}: ${e2?.message || t('errors.unknown')}`);
         }
         return;
       }
@@ -1678,13 +1895,13 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       await markBatchSetFailed(session);
       setBatchToastState(
         'error',
-        t('batch.batchFailed', { msg: msg || t('errors.unknown') })
+        `${t('batch.apiFailed')}: ${msg || t('errors.unknown')}`
       );
-      notifyBrowser(t('batch.failed'), t('batch.batchFailedBody'));
+      notifyBrowser(t('batch.failed'), t('batch.apiFailed'));
       return;
     }
 
-    setBatchToastState('running', `${t('batch.stateWaiting')}… 0 / ${total}`);
+    setBatchToastState('running', t('batch.progress', { state: t('batch.stateWaiting'), done: 0, total }));
     await runBatchChainForSession({
       session,
       request,
@@ -1706,6 +1923,8 @@ export function initApp({ exams, getExamById, defaultExamId }) {
 
   // Start a session whose questions already exist (batch result or saved set).
   function beginPreparedSession(session, request) {
+    // A session that is still generating must not keep spending API calls unseen.
+    if (quizSession !== session) quizSession?.generation?.controller?.abort();
     quizSession = session;
     lastAiRequest = request;
 
@@ -1741,18 +1960,20 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   });
   els.batchProgressCloseBtn?.addEventListener('click', () => {
     if (batchInProgress) {
-      const ok = window.confirm(t('batch.confirmClose'));
+      const ok = window.confirm(t('batch.confirmCloseToast'));
       if (!ok) return;
     }
     hideBatchToast();
   });
 
-  // Clean up timer when AI modal is closed
+  // Clean up when the AI modal is closed: stop the timer, and stop generating
+  // questions nobody will see (the ones that exist stay in the saved set).
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-close-modal="aiModal"]');
     if (!btn) return;
     stopQuizTimer();
     quizTimerExpired = false;
+    quizSession?.generation?.controller?.abort();
     quizSession = null;
   });
 
@@ -1772,7 +1993,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     if (!btn || btn.disabled) return;
     const answerIndex = parseInt(btn.dataset.choiceIndex, 10);
     if (Number.isNaN(answerIndex)) return;
-    handleQuizAnswer({ els, answerIndex, exam: getExamById(state.examId), state });
+    handleQuizAnswer({ els, answerIndex, exam: currentExam(), state });
   });
 
   function handleQuizAnswer({ els, answerIndex, exam, state: appState }) {
@@ -1869,7 +2090,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
 
     // Award XP. The Daily Challenge (issue #34) is deterministic, free, and
     // replayable, so its base `quiz` XP is gated to at most once per local day
-    // (mirroring the FEEDBACK_XP_DAY_KEY guard). Normal AI quizzes are never
+    // (the same idea as the feedback XP cap). Normal AI quizzes are never
     // affected — each session is unique and API-gated. Play stays unlimited;
     // only the XP award is capped.
     let awardDailyXp = true;
@@ -1919,15 +2140,14 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     // Store quiz result
     const elapsedMs = window.__questionShownAt ? Date.now() - window.__questionShownAt : null;
     window.__questionShownAt = 0;
-    // Determine domainId: from pre-generated question, or from current domain tab
+    // Domain: from the question itself. The open tab only tells the domain of a
+    // quiz started from a task card in that tab — cross-domain sessions (daily
+    // challenge, practice exam, saved sets) must not be booked under it.
     const quizDomainId = quiz.domainId
-      ?? (typeof appState.currentDomainId === 'number' ? appState.currentDomainId : null);
-    // Tag results to a real exam id. For the Daily Challenge the session already
-    // resolved a real exam id (falling back to clf-c02 for pseudo-modes like
-    // '__beginner__'), so prefer it over the possibly-pseudo appState.examId.
-    const resultExamId = (quizSession?._isDailyChallenge || quizSession?._isOfflineExam) && quizSession.examId
-      ? quizSession.examId
-      : appState.examId;
+      ?? (lastAiRequest?.taskId && typeof appState.currentDomainId === 'number' ? appState.currentDomainId : null);
+    // Exam: the one the question belongs to, not the one open on the page — a
+    // saved set or a retry can be started while another exam is selected.
+    const resultExamId = [quiz.examId, quizSession?.examId].find((id) => isRealExamId(id)) || appState.examId;
     addQuizResult({
       examId: resultExamId,
       domainId: quizDomainId,
@@ -1954,9 +2174,11 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     renderXpDashboard({ els, exam, state: appState });
     renderLearningStatus({ els, exam, state: appState });
 
-    // Once the user has answered enough questions, surface the gentle feedback
-    // nudge (issue #100). Shown at most once (storage-guarded).
-    maybeShowFeedbackNudge({ els });
+    // Feedback pulse: "report this question" next to the explanation.
+    pulseOnQuizExplanation({
+      session: quizSession, question: quiz, userAnswer: answerIndex,
+      examId: resultExamId, taskId: lastAiRequest?.taskId || quiz.taskId,
+    });
 
     // Advance session index for next question
     quizSession.currentIndex += 1;
@@ -1982,8 +2204,12 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       // Session complete — show summary after brief delay
       quizSession.finishedAt = Date.now();
       stopQuizTimer();
+      // Tell other features (e.g. the daily hub's routine, js/dailyHub.js) that a practice set ended.
+      window.dispatchEvent(new CustomEvent('asn:quiz-session-complete', {
+        detail: { mode: quizSession.mode, examId: quizSession.examId, total: quizSession.questionCount, daily: Boolean(quizSession._isDailyChallenge) },
+      }));
       if (els.quizNextBtn) {
-        els.quizNextBtn.innerHTML = `<i class="fas fa-chart-bar"></i> ${escapeHtml(t('quiz.viewResults'))}`;
+        els.quizNextBtn.innerHTML = `<i class="fas fa-chart-bar"></i> ${escapeHtml(t('quiz.seeResults'))}`;
         els.quizNextBtn.classList.remove('hidden');
       }
       if (els.aiRetryBtn) els.aiRetryBtn.classList.add('hidden');
@@ -2003,6 +2229,10 @@ export function initApp({ exams, getExamById, defaultExamId }) {
         els.quizNextBtn.classList.remove('hidden');
       }
       if (els.aiRetryBtn) els.aiRetryBtn.classList.add('hidden');
+    }
+    // The chosen button is disabled now and would drop focus to the page: hand it on.
+    if (els.quizNextBtn && !els.quizNextBtn.classList.contains('hidden')) {
+      els.quizNextBtn.focus({ preventScroll: true });
     }
   }
 
@@ -2058,6 +2288,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
 
   wireProfileHandlers({ els, state, getExamById });
   wireToastHandlers({ els });
+  wireStorageErrorNotice();
 
   // Initialize chat widget
   initChat({
@@ -2071,16 +2302,12 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   renderExamSidebar({ els, exams, state, onSelect: (id) => setExam(id) });
 
   // Sidebar toggle (mobile)
-  els.sidebarToggleBtn?.addEventListener('click', () => {
-    els.examSidebar?.classList.add('open');
-    els.sidebarBackdrop?.classList.remove('hidden');
-    els.sidebarToggleBtn?.setAttribute('aria-expanded', 'true');
+  setSidebarOpen(els, false);
+  els.sidebarToggleBtn?.addEventListener('click', () => setSidebarOpen(els, true));
+  const closeSidebar = () => setSidebarOpen(els, false);
+  els.examSidebar?.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeSidebar();
   });
-  const closeSidebar = () => {
-    els.examSidebar?.classList.remove('open');
-    els.sidebarBackdrop?.classList.add('hidden');
-    els.sidebarToggleBtn?.setAttribute('aria-expanded', 'false');
-  };
   els.sidebarCloseBtn?.addEventListener('click', closeSidebar);
   els.sidebarBackdrop?.addEventListener('click', closeSidebar);
 
@@ -2094,16 +2321,80 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   wireStudyReminder(els);
 
   // ── Global XP leaderboard (issue #32, opt-in) ──
+  // Registered before initLeaderboardUi() so the name check runs first (see the function).
+  wireLeaderboardNameGate(els);
   initLeaderboardUi();
+
+  // ── Architecture Dojo (docs/issues/architecture-dojo.md) ──
+  initDojo({
+    getExam: () => { try { return getExamById(state.examId); } catch { return null; } },
+    openModal,
+    closeModal,
+    onXp: (result) => {
+      if (result?.unlocked?.length) showMilestoneToast({ els, unlocked: result.unlocked });
+      renderXpDashboard({ els, exam: currentExam(), state });
+    },
+    celebrate: () => launchConfetti(els.confettiCanvas),
+  });
+
+  // ── Feedback pulse: one-tap reactions, question reports, feature vote and
+  //    the "improved thanks to your feedback" panel (docs/issues/feedback-pulse.md) ──
+  initPulseUi({
+    openModal,
+    closeModal,
+    openFeedbackModal: (opts) => openFeedbackModal(els, opts),
+    isQuizInProgress: () => els.aiModal?.style.display === 'block'
+      && !els.quizArea?.classList.contains('hidden')
+      && Boolean(els.quizSummary?.classList.contains('hidden')),
+    onXpAwarded: () => {
+      renderXpDashboard({ els, exam: currentExam(), state });
+    },
+    showMilestone: (unlocked) => showMilestoneToast({ els, unlocked }),
+  });
+
+  // ── シェアカード（X 投稿用の画像つきダイアログ。docs/issues/share-cards.md） ──
+  initShareUi({
+    getContext: () => ({
+      exam: isRealExamId(state.examId) ? getExamById(state.examId) : null,
+      session: quizSession,
+      getExamById,
+    }),
+    openModal,
+    onXpAwarded: (result) => {
+      if (result?.unlocked?.length) showMilestoneToast({ els, unlocked: result.unlocked });
+      if (isRealExamId(state.examId)) renderXpDashboard({ els, exam: getExamById(state.examId), state });
+    },
+  });
 
   // ── Dashboard: planned exam date countdown (issue #200) ──
   wireExamDateControls(els);
+
+  // ── Daily hub: greeting, streak, login stamp, question of the day, routine (js/dailyHub.js) ──
+  initDailyHub({
+    getExamId: () => state.examId,
+    getExamCode: (examId) => {
+      try { return getExamById(examId).code; } catch { return ''; }
+    },
+    onProgress: () => {
+      if (state.examId === '__beginner__') return;
+      const exam = getExamById(state.examId);
+      renderXpDashboard({ els, exam, state });
+      renderLearningStatus({ els, exam, state });
+    },
+    onMilestones: (unlocked) => showMilestoneToast({ els, unlocked }),
+    onMissionResult: (missionRes) => handleMissionCompletions({ els, missionRes }),
+    launchConfetti: () => launchConfetti(els.confettiCanvas),
+    openUserModal: () => openUserModal({ els, locked: false, returnToDashboard: false }),
+  });
 
   // 初期表示
   setExam(defaultExamId);
 
   // Boot marker for non-JS/module failure detection
   window.__APP_READY__ = true;
+  // The fallback notice in index.html may already be up after a very slow load: the app
+  // did start, so take it down.
+  document.getElementById('appBootError')?.classList.add('hidden');
 
   // Re-render dashboard when locale changes; also fetch the new locale's
   // content overlay for the current exam (re-rendering again once it lands).
@@ -2177,12 +2468,14 @@ export function initApp({ exams, getExamById, defaultExamId }) {
 
       // Update sidebar active state
       updateSidebarActiveState({ els, examId });
+      refreshDailyHub();
       return;
     }
 
     const exam = getExamById(examId);
 
     state.examId = examId;
+    setLastExamId(examId);
     trackEvent('exam_view', { exam_id: examId, locale: getLocale() });
     const hasExamSteps = Array.isArray(exam.steps) && exam.steps.length > 0;
     state.currentDomainId = hasExamSteps ? 'all' : (exam.domains?.[0]?.id ?? null);
@@ -2225,14 +2518,15 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     renderContent({ els, exam, state });
   }
 
-  // First visit: require username
-  enforceUserNameIfNeeded({ els });
+  // A username is not required on the first visit any more: new visitors start as a guest
+  // and are invited to set a name from the daily hub (docs/issues/daily-hub.md).
 
   // AI vote buttons are enabled only when an AI result exists
   reflectAiVoteUi();
 
   // Gentle feedback nudge (issue #100): only appears for returning users who
-  // have already answered enough questions, and only once (see storage guard).
+  // have already answered enough questions, and only once. When it may appear
+  // is decided by the feedback-pulse coordinator (never right at boot).
   maybeShowFeedbackNudge({ els });
 
   // Content actions (event delegation)
@@ -2363,8 +2657,43 @@ export function initApp({ exams, getExamById, defaultExamId }) {
 
   wireXpLinkHandlers({ els, state, getExamById });
 
+  // ケースで学ぶ (docs/issues/case-lessons.md): entry card, per-task buttons, lesson modal.
+  initCaseLessons({
+    getExam: (examId) => {
+      const id = examId || state.examId;
+      return isRealExamId(id) ? getExamById(id) : null;
+    },
+    openModal,
+    closeModal,
+    onXp: (result) => {
+      if (result?.unlocked?.length) showMilestoneToast({ els, unlocked: result.unlocked });
+      renderXpDashboard({ els, exam: currentExam(), state });
+    },
+    onMission: (missionRes) => handleMissionCompletions({ els, missionRes }),
+  });
+
   // Return public API for external callers (e.g. hashchange routing)
   return { setExam };
+}
+
+/**
+ * Open or close the exam list. While closed it is only moved off screen, so it is
+ * made inert: otherwise Tab would stop on controls nobody can see. Focus moves in
+ * on open and back to the button that opened it on close.
+ */
+function setSidebarOpen(els, open) {
+  const sidebar = els.examSidebar;
+  if (!sidebar) return;
+  const hadFocus = sidebar.contains(document.activeElement);
+  sidebar.classList.toggle('open', open);
+  sidebar.inert = !open;
+  els.sidebarBackdrop?.classList.toggle('hidden', !open);
+  els.sidebarToggleBtn?.setAttribute('aria-expanded', String(open));
+  if (open) {
+    (sidebar.querySelector('.exam-sidebar-item[aria-current="true"]') || els.sidebarCloseBtn)?.focus({ preventScroll: true });
+  } else if (hadFocus) {
+    els.sidebarToggleBtn?.focus({ preventScroll: true });
+  }
 }
 
 function renderExamSidebar({ els, exams, state, onSelect }) {
@@ -2374,14 +2703,14 @@ function renderExamSidebar({ els, exams, state, onSelect }) {
   container.innerHTML = '';
 
   // Special: Beginner guide item
-  const beginnerItem = document.createElement('div');
+  const beginnerItem = document.createElement('button');
+  beginnerItem.type = 'button';
   beginnerItem.className = 'exam-sidebar-item beginner-guide-item' + (state.examId === '__beginner__' ? ' active' : '');
   beginnerItem.dataset.examId = '__beginner__';
   beginnerItem.innerHTML = `<i class="fas fa-hand-holding-heart text-pink-500 text-sm"></i><span class="truncate">${t('sidebar.beginnerGuide')}</span>`;
   beginnerItem.addEventListener('click', () => {
     onSelect('__beginner__');
-    els.examSidebar?.classList.remove('open');
-    els.sidebarBackdrop?.classList.add('hidden');
+    setSidebarOpen(els, false);
   });
   container.appendChild(beginnerItem);
 
@@ -2405,7 +2734,8 @@ function renderExamSidebar({ els, exams, state, onSelect }) {
     section.appendChild(label);
 
     for (const exam of categoryExams) {
-      const item = document.createElement('div');
+      const item = document.createElement('button');
+      item.type = 'button';
       item.className = 'exam-sidebar-item' + (exam.id === state.examId ? ' active' : '');
       item.dataset.examId = exam.id;
       item.innerHTML = `<span class="exam-code">${exam.code}</span><span class="truncate">${exam.shortLabel}</span>`;
@@ -2420,22 +2750,24 @@ function renderExamSidebar({ els, exams, state, onSelect }) {
       }
       item.addEventListener('click', () => {
         onSelect(exam.id);
-        // Close sidebar
-        els.examSidebar?.classList.remove('open');
-        els.sidebarBackdrop?.classList.add('hidden');
+        setSidebarOpen(els, false);
       });
       section.appendChild(item);
     }
 
     container.appendChild(section);
   }
+  updateSidebarActiveState({ els, examId: state.examId });
 }
 
 function updateSidebarActiveState({ els, examId }) {
   const container = els.examSidebarContent;
   if (!container) return;
   container.querySelectorAll('.exam-sidebar-item').forEach(item => {
-    item.classList.toggle('active', item.dataset.examId === examId);
+    const active = item.dataset.examId === examId;
+    item.classList.toggle('active', active);
+    if (active) item.setAttribute('aria-current', 'true');
+    else item.removeAttribute('aria-current');
   });
 }
 
@@ -2546,6 +2878,11 @@ function wireXpLinkHandlers({ els, state, getExamById }) {
     if (result?.applied) {
       const missionRes = recordMissionEvent('link');
       handleMissionCompletions({ els, missionRes });
+    }
+    // The beginner guide is not an exam (getExamById would throw); only the daily hub shows XP there.
+    if (state.examId === '__beginner__') {
+      refreshDailyHub();
+      return;
     }
     renderXpDashboard({ els, exam: getExamById(state.examId), state });
   };
@@ -2735,6 +3072,7 @@ function getElements() {
     quizModeCards: document.getElementById('quizModeCards'),
     quizModeStartBtn: document.getElementById('quizModeStartBtn'),
     quizModeSetsBtn: document.getElementById('quizModeSetsBtn'),
+    quizMockStartOptions: document.getElementById('quizMockStartOptions'),
     dashboardExamSetsBtn: document.getElementById('dashboardExamSetsBtn'),
     examSetsModal: document.getElementById('examSetsModal'),
     examSetsList: document.getElementById('examSetsList'),
@@ -2748,8 +3086,12 @@ function getElements() {
     quizProgressBar: document.getElementById('quizProgressBar'),
     quizProgressFill: document.getElementById('quizProgressFill'),
     quizPregenOverlay: document.getElementById('quizPregenOverlay'),
+    quizPregenTitle: document.getElementById('quizPregenTitle'),
+    quizPregenSubtext: document.getElementById('quizPregenSubtext'),
     quizPregenStatus: document.getElementById('quizPregenStatus'),
     quizPregenFill: document.getElementById('quizPregenFill'),
+    quizGenStatus: document.getElementById('quizGenStatus'),
+    quizGenStatusText: document.getElementById('quizGenStatusText'),
     quizPartialNotice: document.getElementById('quizPartialNotice'),
     quizPartialNoticeText: document.getElementById('quizPartialNoticeText'),
     quizSummary: document.getElementById('quizSummary'),
@@ -2784,6 +3126,8 @@ function getElements() {
     dashboardReviewBtn: document.getElementById('dashboardReviewBtn'),
     dailyChallengeBtn: document.getElementById('dailyChallengeBtn'),
     offlineExamBtn: document.getElementById('offlineExamBtn'),
+    offlineExamLabel: document.getElementById('offlineExamLabel'),
+    offlineExamHint: document.getElementById('offlineExamHint'),
 
     // Quiz history review modal
     quizHistoryModal: document.getElementById('quizHistoryModal'),
@@ -2825,7 +3169,7 @@ function getElements() {
 
     // Daily Highlight (narrative)
     dailyHighlight: document.getElementById('dailyHighlight'),
-    highlightEmoji: document.getElementById('highlightEmoji'),
+    highlightMascot: document.getElementById('highlightMascot'),
     highlightText: document.getElementById('highlightText'),
     confettiCanvas: document.getElementById('confettiCanvas'),
 
@@ -2985,10 +3329,12 @@ function wireGlobalUiHandlers({ els, exams }) {
     const ok = window.confirm(t('settings.resetConfirm'));
     if (!ok) return;
     resetAppStorage();
-    clearExamSetStorage().catch(() => {});
     closeModal(els.settingsModal);
-    // Ensure UI + in-memory state is consistent
-    window.location.reload();
+    // Reload once the databases are emptied (a reload cuts a running delete short),
+    // but don't hang on a blocked one. The reload keeps UI + in-memory state consistent.
+    const databases = Promise.allSettled([clearExamSetStorage(), clearLearningEvents()]);
+    const timeout = new Promise((resolve) => { setTimeout(resolve, 3000); });
+    Promise.race([databases, timeout]).then(() => window.location.reload());
   });
 
   // Close modal buttons
@@ -3031,10 +3377,17 @@ function wireProfileHandlers({ els, state, getExamById }) {
   if (!els.userModal || !els.userNameInput || !els.userNameSaveBtn) return;
 
   const afterProfileSaved = () => {
+    const { onSaved, returnToDashboard } = userModalRequest;
+    userModalRequest = { onSaved: null, returnToDashboard: true };
     els.userModal.setAttribute('data-locked', 'false');
     closeModal(els.userModal);
-    renderXpDashboard({ els, exam: getExamById(state.examId), state });
-    smoothReturnToDashboard({ els });
+    if (state.examId === '__beginner__') {
+      refreshDailyHub();
+    } else {
+      renderXpDashboard({ els, exam: getExamById(state.examId), state });
+    }
+    if (returnToDashboard) smoothReturnToDashboard({ els });
+    if (typeof onSaved === 'function') onSaved();
   };
 
   const saveFromModal = () => {
@@ -3067,9 +3420,11 @@ function wireProfileHandlers({ els, state, getExamById }) {
   });
 
   els.tweetBtn?.addEventListener('click', () => {
+    // 画像カードつきのシェアダイアログを開く。Canvas が使えない環境だけ、下のテキスト投稿に切り替える。
+    if (openShareDialog({ type: 'today', source: 'dashboard' })) return;
     const exam = getExamById(state.examId);
     const summary = getXpSummary();
-    const name = getUserName() || t('common.anonymous');
+    const name = getUserName() || t('daily.guestName');
     trackEvent('share_click', { method: 'x', exam_id: state.examId });
     const text = buildTweetText({
       userName: name,
@@ -3084,6 +3439,20 @@ function wireProfileHandlers({ els, state, getExamById }) {
     const intentUrl = buildTweetIntentUrl({ text, url: siteUrl });
     window.open(intentUrl, '_blank', 'noopener,noreferrer');
   });
+}
+
+/** Tell the learner once per visit that the browser is not keeping the record (storage full or blocked). */
+function wireStorageErrorNotice() {
+  window.addEventListener('asn:storage-error', () => {
+    const notice = document.createElement('div');
+    notice.id = 'storageErrorNotice';
+    notice.setAttribute('role', 'alert');
+    notice.className = 'fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-sm z-[1100] flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800 shadow-lg';
+    notice.innerHTML = `<p class="flex-1">${escapeHtml(t('storage.saveFailed'))}</p>
+      <button type="button" class="text-red-700 hover:text-red-900" aria-label="${escapeHtml(t('common.close'))}"><i class="fas fa-times"></i></button>`;
+    notice.querySelector('button').addEventListener('click', () => notice.remove());
+    document.body.appendChild(notice);
+  }, { once: true });
 }
 
 function wireToastHandlers({ els }) {
@@ -3108,15 +3477,6 @@ function wireToastHandlers({ els }) {
   });
 }
 
-// Read the persisted feedback-nudge state ('opened' | 'dismissed' | '').
-function getFeedbackNudgeState() {
-  try {
-    return localStorage.getItem(FEEDBACK_NUDGE_KEY) || '';
-  } catch {
-    return '';
-  }
-}
-
 // Persist the feedback-nudge outcome so it is not shown again. Best-effort:
 // a storage write failure must never break the UI.
 function markFeedbackNudge(state) {
@@ -3130,40 +3490,68 @@ function markFeedbackNudge(state) {
 // Show the gentle feedback nudge once, only after real engagement and only if
 // the user has neither dismissed nor acted on it before. Never auto-opens the
 // modal; the feedback button/modal remain available independently.
+//
+// The decision itself belongs to the feedback-pulse coordinator
+// (shouldAskNow() in js/pulse.js), which applies the same rules to every
+// unsolicited prompt: enough answered questions, once ever for this nudge,
+// never during a quiz or in the first minutes of a visit, and at most one
+// prompt of any kind per day. It reveals #feedbackNudge when the time is right.
 function maybeShowFeedbackNudge({ els }) {
   if (!els.feedbackNudge) return;
-  if (getFeedbackNudgeState()) return; // already opened or dismissed
-
-  let answered = 0;
-  try {
-    answered = getQuizHistory().length;
-  } catch {
-    answered = 0;
-  }
-  if (answered < FEEDBACK_NUDGE_MIN_QUESTIONS) return;
-
-  els.feedbackNudge.classList.remove('hidden');
+  pulseMaybeAsk();
 }
 
 function hideFeedbackNudge({ els }) {
   els.feedbackNudge?.classList?.add('hidden');
 }
 
-function enforceUserNameIfNeeded({ els }) {
-  const current = getUserName();
-  if (current) return;
-  openUserModal({ els, locked: true });
+// What to do once the name in the user modal is saved. Reset on every open, so an action
+// requested by one open (e.g. "join the leaderboard") never runs after an unrelated later save.
+let userModalRequest = { onSaved: null, returnToDashboard: true };
+
+/**
+ * A display name is optional (guests are shown as t('daily.guestName')). Joining the public
+ * leaderboard is the one moment that needs one: when a guest turns the opt-in on, hold the
+ * change, ask for a name, and continue the opt-in only after the name is saved. Closing the
+ * modal without saving leaves the toggle off. Must be wired before initLeaderboardUi() so
+ * this listener runs first.
+ */
+function wireLeaderboardNameGate(els) {
+  for (const id of ['leaderboardOptInToggle', 'leaderboardModalOptInToggle']) {
+    const toggle = document.getElementById(id);
+    if (!toggle) continue;
+    toggle.addEventListener('change', (event) => {
+      if (!toggle.checked || getUserName()) return;
+      event.stopImmediatePropagation();
+      toggle.checked = false;
+      openUserModal({
+        els,
+        locked: false,
+        returnToDashboard: false,
+        message: t('daily.nameRequired.leaderboard'),
+        onSaved: () => {
+          toggle.checked = true;
+          toggle.dispatchEvent(new Event('change', { bubbles: true }));
+        },
+      });
+    });
+  }
 }
 
-function openUserModal({ els, locked }) {
+function openUserModal({ els, locked, message = '', onSaved = null, returnToDashboard = true }) {
   if (!els.userModal) return;
+  userModalRequest = { onSaved, returnToDashboard };
 
   const current = getUserName();
   if (els.userNameInput) {
     els.userNameInput.value = current || '';
     setTimeout(() => els.userNameInput.focus(), 0);
   }
-  els.userMessage?.classList?.add('hidden');
+  if (message) {
+    showInlineMessage(els.userMessage, message, 'text-gray-700');
+  } else {
+    els.userMessage?.classList?.add('hidden');
+  }
   els.userModal.setAttribute('data-locked', locked ? 'true' : 'false');
   if (els.userModalCloseBtn) {
     els.userModalCloseBtn.classList.toggle('hidden', Boolean(locked));
@@ -3179,7 +3567,7 @@ function showInlineMessage(messageEl, text, colorClass) {
 }
 
 function buildTweetText({ userName, examCode, totalXp, weekXp, title }) {
-  const name = String(userName || t('common.anonymous'));
+  const name = String(userName || t('daily.guestName'));
   const code = String(examCode || '');
   const total = Number(totalXp || 0);
   const week = Number(weekXp || 0);
@@ -3192,7 +3580,7 @@ function buildTweetText({ userName, examCode, totalXp, weekXp, title }) {
 // user-uploadable avatars/character icons are intentionally NOT handled here —
 // they require a backend/DB and are 要人間対応 (out of scope for this static client).
 function buildTweetScoreText({ userName, examCode, accuracy, correct, total }) {
-  const name = String(userName || t('common.anonymous'));
+  const name = String(userName || t('daily.guestName'));
   const code = String(examCode || '');
   const pct = Math.round(Number(accuracy || 0) * 100);
   const tpl = t('tweet.scoreTemplate', {
@@ -3221,6 +3609,7 @@ function showMilestoneToast({ els, unlocked }) {
   const localTitle = t(`milestones.${latest.id}`) !== `milestones.${latest.id}` ? t(`milestones.${latest.id}`) : latest.title;
   els.milestoneToastText.textContent = t('milestones.toastText', { title: localTitle, xp: latest.xp });
   els.milestoneToast.classList.remove('hidden');
+  notifyShareMoment('title', { unlocked });
 
   // Launch confetti celebration!
   launchConfetti(els.confettiCanvas);
@@ -3283,7 +3672,7 @@ function computeNextAction({ exam, analytics, streakInfo }) {
 }
 
 function renderLearningStatus({ els, exam, state }) {
-  if (!els.learningStatusPanel) return;
+  if (!els.learningStatusPanel || !exam) return;
 
   const analytics = getQuizAnalytics(exam.id);
   const streakInfo = getStreakInfo();
@@ -3407,6 +3796,8 @@ function handleMissionCompletions({ els, missionRes }) {
   if (Array.isArray(missionRes.completed) && missionRes.completed.length) {
     const first = missionRes.completed[0];
     showMissionToast({ els, mission: first, xpAwarded: missionRes.xpAwarded });
+    // 今日のクイズ目標（デイリーミッション）を達成したら、「今日の積み上げ」のシェアを提案する候補にする。
+    if (missionRes.completed.some((m) => m?.period === 'daily' && m?.metric === 'quiz')) notifyShareMoment('today');
   }
   renderMissionsPanel(els);
 }
@@ -3430,8 +3821,30 @@ function showMissionToast({ els, mission, xpAwarded }) {
   }, 4000);
 }
 
+/** 内蔵バンクの模擬試験ボタンに、選択中の試験で実際に出る問題数と時間を表示する。 */
+function renderOfflineExamEntry({ els, exam }) {
+  if (!exam?.id) return;
+  const plan = getOfflineExamPlan(exam.id);
+  if (els.offlineExamLabel) {
+    els.offlineExamLabel.textContent = t(plan.isFullLength ? 'dashboard.quizCarousel.offlineExamBtn' : 'dashboard.quizCarousel.offlineExamBtnMini');
+  }
+  if (els.offlineExamHint) {
+    els.offlineExamHint.textContent = t(
+      plan.isFullLength ? 'dashboard.quizCarousel.offlineExamHintFull' : 'dashboard.quizCarousel.offlineExamHintMini',
+      { count: plan.questionCount, minutes: plan.timeLimitMin },
+    );
+  }
+}
+
 function renderXpDashboard({ els, exam, state }) {
+  renderOfflineExamEntry({ els, exam });
   if (!els.xpDashboard) return;
+  // The beginner's guide has no dashboard of its own, but quizzes, lessons and the dojo
+  // can be started there: the daily hub at the top still has to follow.
+  if (!exam) {
+    refreshDailyHub();
+    return;
+  }
 
   const name = getUserName();
   const summary = getXpSummary();
@@ -3485,6 +3898,9 @@ function renderXpDashboard({ els, exam, state }) {
 
   // Render daily highlight (narrative)
   renderDailyHighlight({ els, exam, state });
+
+  // Keep the daily hub (js/dailyHub.js) in step with XP / streak / name changes.
+  refreshDailyHub();
 }
 
 let carouselInitialized = false;
@@ -3519,45 +3935,63 @@ function initDashboardCarousel(els) {
     const pct = (100 / visibleCount) * currentIndex;
     track.style.transform = `translateX(-${pct}%)`;
 
-    // Update dots
+    // Slides outside the viewport stay in the DOM; keep Tab out of them.
+    slides.forEach((slide, i) => { slide.inert = i < currentIndex || i >= currentIndex + visibleCount; });
+
+    // Update dots in place: rebuilding them would drop keyboard focus on every move.
     const maxIdx = getMaxIndex();
-    dotsContainer.innerHTML = '';
-    for (let i = 0; i <= maxIdx; i++) {
+    while (dotsContainer.children.length > maxIdx + 1) dotsContainer.lastElementChild.remove();
+    while (dotsContainer.children.length <= maxIdx) {
+      const index = dotsContainer.children.length;
       const dot = document.createElement('button');
-      dot.className = 'dashboard-carousel-dot' + (i === currentIndex ? ' active' : '');
-      dot.setAttribute('aria-label', t('dashboard.slideLabel', { n: i + 1 }));
-      dot.addEventListener('click', () => { currentIndex = i; update(); resetAutoSlide(); });
+      dot.type = 'button';
+      dot.addEventListener('click', () => { currentIndex = index; update(); });
       dotsContainer.appendChild(dot);
     }
+    [...dotsContainer.children].forEach((dot, i) => {
+      dot.className = 'dashboard-carousel-dot' + (i === currentIndex ? ' active' : '');
+      dot.setAttribute('aria-label', t('dashboard.carousel.goTo', { number: i + 1, total: maxIdx + 1 }));
+      if (i === currentIndex) dot.setAttribute('aria-current', 'true');
+      else dot.removeAttribute('aria-current');
+    });
 
     // Show/hide nav buttons
     if (prevBtn) prevBtn.style.display = currentIndex <= 0 ? 'none' : '';
     if (nextBtn) nextBtn.style.display = currentIndex >= maxIdx ? 'none' : '';
   }
 
-  prevBtn?.addEventListener('click', () => { if (currentIndex > 0) { currentIndex--; update(); resetAutoSlide(); } });
-  nextBtn?.addEventListener('click', () => { if (currentIndex < getMaxIndex()) { currentIndex++; update(); resetAutoSlide(); } });
+  prevBtn?.addEventListener('click', () => { if (currentIndex > 0) { currentIndex--; update(); } });
+  nextBtn?.addEventListener('click', () => { if (currentIndex < getMaxIndex()) { currentIndex++; update(); } });
 
   // Auto-slide every 5 seconds, but hold the first slide (the quiz launcher)
   // noticeably longer right after the page opens so it can actually be read (#168).
   const AUTO_SLIDE_MS = 5000;
   const FIRST_SLIDE_MS = 12000;
 
-  let autoSlideTimer = setTimeout(() => {
-    advance();
-    autoSlideTimer = setInterval(advance, AUTO_SLIDE_MS);
-  }, FIRST_SLIDE_MS);
+  let autoSlideTimer = null;
+  if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    autoSlideTimer = setTimeout(() => {
+      advance();
+      autoSlideTimer = setInterval(advance, AUTO_SLIDE_MS);
+    }, FIRST_SLIDE_MS);
+  }
 
   function advance() {
     currentIndex = currentIndex < getMaxIndex() ? currentIndex + 1 : 0;
     update();
   }
-  function resetAutoSlide() {
+  function stopAutoSlide() {
     // Timeout and interval ids share one namespace, so clearing both is safe and
     // covers the initial "hold the first slide" timer as well as the loop.
     clearTimeout(autoSlideTimer);
     clearInterval(autoSlideTimer);
-    autoSlideTimer = setInterval(advance, AUTO_SLIDE_MS);
+  }
+  // Moving content needs a way to stop it (WCAG 2.2.2), and a slide must not leave
+  // while it is being used: touching, pointing at or focusing the carousel ends the
+  // rotation for this visit.
+  const carousel = track.parentElement;
+  for (const type of ['pointerdown', 'pointerenter', 'focusin']) {
+    carousel?.addEventListener(type, stopAutoSlide, { once: true });
   }
 
   // Re-calculate on resize
@@ -3566,6 +4000,7 @@ function initDashboardCarousel(els) {
     update();
   });
 
+  onLocaleChange(() => update()); // the dots are named in the display language
   update();
 }
 
@@ -3618,9 +4053,13 @@ function renderStreakDisplay(els) {
     els.streakWeekDots.innerHTML = dayLabels.map((label, i) => {
       // For now, show today as active if hadActivityToday, and fill based on streak
       const daysAgo = 6 - i;
-      const isActive = streak.hadActivityToday
-        ? daysAgo < streak.current || (daysAgo === 0)
-        : daysAgo > 0 && daysAgo <= streak.current;
+      // streak.week (oldest → today) is the real per-day record; rest-ticket days are not "studied".
+      const dayInfo = Array.isArray(streak.week) ? streak.week[i] : null;
+      const isActive = dayInfo
+        ? dayInfo.status === 'done'
+        : streak.hadActivityToday
+          ? daysAgo < streak.current || (daysAgo === 0)
+          : daysAgo > 0 && daysAgo <= streak.current;
       return `
         <div class="flex flex-col items-center gap-0.5">
           <div class="w-5 h-5 rounded-full ${isActive ? 'bg-orange-400' : 'bg-gray-200'} flex items-center justify-center">
@@ -3655,6 +4094,7 @@ function showStreakMilestoneToast({ els, days }) {
   if (!els.streakMilestoneToast || !els.streakMilestoneToastText) return;
   els.streakMilestoneToastText.textContent = t('dashboard.streak.milestoneToast', { days });
   els.streakMilestoneToast.classList.remove('hidden');
+  notifyShareMoment('streak', { days });
   launchConfetti(els.confettiCanvas);
   window.clearTimeout?.(els.__streakMilestoneToastTimer);
   els.__streakMilestoneToastTimer = window.setTimeout(() => {
@@ -3732,6 +4172,7 @@ function showExamPassToast({ els, exam }) {
   if (!els.examPassToast || !els.examPassToastText) return;
   els.examPassToastText.textContent = t('examDate.passToast', { exam: exam?.code || '' });
   els.examPassToast.classList.remove('hidden');
+  notifyShareMoment('passed', { exam });
   launchConfetti(els.confettiCanvas);
   window.clearTimeout?.(els.__examPassToastTimer);
   els.__examPassToastTimer = window.setTimeout(() => {
@@ -3803,7 +4244,7 @@ function maybeFireStudyReminder(els) {
   // Raster PNG: some platforms ignore SVG notification icons.
   try {
     if (typeof Notification === 'undefined') return;
-    if (Notification.permission === 'granted') {
+    if (Notification.permission === 'granted' && claimStudyReminderToday()) {
       new Notification(title, { body, icon: 'assets/icon-192.png' });
     }
   } catch { /* ignore: notifications are optional */ }
@@ -3944,7 +4385,8 @@ function renderDailyHighlight({ els, exam, state }) {
 
   if (highlight) {
     els.dailyHighlight.classList.remove('hidden');
-    if (els.highlightEmoji) els.highlightEmoji.textContent = highlight.emoji;
+    // The mascot's expression follows the kind of highlight (the emoji is kept as the mood key).
+    renderMascot(els.highlightMascot, mascotMoodForEmoji(highlight.emoji), { animate: true });
     if (els.highlightText) els.highlightText.textContent = highlight.text;
   }
 }
@@ -4053,7 +4495,7 @@ function renderSkillRadarChart({ els, exam, state }) {
     labels,
     datasets: [
       {
-        label: t('dashboard.skillRadar.accuracyLabel'),
+        label: `${t('quiz.accuracy')} (%)`,
         data: dataValues,
         backgroundColor: 'rgba(99, 102, 241, 0.15)',
         borderColor: '#6366f1',
@@ -4081,7 +4523,7 @@ function renderSkillRadarChart({ els, exam, state }) {
           label: (ctx) => {
             const idx = ctx.dataIndex;
             const count = totalCounts[idx] || 0;
-            return t('dashboard.skillRadar.tooltip', { pct: ctx.raw, count });
+            return t('dashboard.skillRadar.tooltip', { accuracy: ctx.raw, count });
           },
         },
       },
@@ -4155,7 +4597,15 @@ function renderRecentXpActionsHtml(actions) {
               ? t('xpActions.quiz')
               : reason === 'mission'
                 ? t('xpActions.mission')
-                : reason || t('xpActions.xp');
+                : reason === 'dojo'
+                  ? t('dojo.xpReason')
+                : reason === 'feedback'
+                  ? t('pulse.xp.action')
+                : reason === 'lesson'
+                  ? t('lessons.xpAction')
+                : reason === 'share'
+                  ? t('share.xpAction')
+                  : dailyXpReasonLabel(reason) || reason || t('xpActions.xp');
 
       let timeText = '';
       try {
@@ -4169,7 +4619,7 @@ function renderRecentXpActionsHtml(actions) {
         // ignore
       }
 
-      const bonusBadge = bonus > 0 ? `<span class="ml-1 text-[11px] font-bold text-orange-700">${escapeHtml(t('xpActions.firstBonus', { bonus }))}</span>` : '';
+      const bonusBadge = bonus > 0 ? `<span class="ml-1 text-[11px] font-bold text-orange-700">${escapeHtml(t('xpActions.firstTime', { xp: bonus }))}</span>` : '';
 
       return `
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2">
@@ -4205,6 +4655,9 @@ function stablePick(list, seedText) {
 
 function buildDashboardHeadline({ userName }) {
   const name = String(userName || '').trim();
+  // The daily hub (js/dailyHub.js) greets by name at the top of the page; keep only the
+  // one-liner here so the same greeting is not shown twice.
+  if (document.getElementById('dailyHub')) return buildDashboardOneLiner({ userName: name });
 
   const now = new Date();
   const hour = now.getHours();
@@ -4317,6 +4770,7 @@ const LIFECYCLE_ICONS = {
   superseded: 'fa-circle-exclamation',
   retiring: 'fa-hourglass-half',
   retired: 'fa-ban',
+  upcoming: 'fa-calendar-plus',
 };
 
 /**
@@ -4346,7 +4800,19 @@ function renderExamLifecycleNotice({ els, exam }) {
       successor: notice.successorCode || '',
     });
   }
-  if (els.examLifecycleNoticeText) els.examLifecycleNoticeText.textContent = notice.message;
+  if (els.examLifecycleNoticeText) {
+    els.examLifecycleNoticeText.textContent = notice.message;
+    // Both versions have a study page (MLA-C01 ⇄ MLA-C02): link to the other one.
+    // A plain hash link, so the normal exam routing handles the switch.
+    if (notice.relatedExam) {
+      const link = document.createElement('a');
+      link.id = 'examLifecycleNoticeRelated';
+      link.href = `#${EXAM_ID_TO_HASH[notice.relatedExam.id] || notice.relatedExam.id}`;
+      link.className = 'ml-1 font-bold underline hover:no-underline whitespace-nowrap';
+      link.textContent = t('examLifecycle.openRelated', { exam: notice.relatedExam.code });
+      els.examLifecycleNoticeText.append(' ', link);
+    }
+  }
   if (els.examLifecycleNoticeSources) {
     const label = document.createElement('span');
     label.className = 'font-bold';
@@ -4507,7 +4973,7 @@ function renderTabs({ els, exam, state, onDomainSelect }) {
     ].join(' ');
     if (isAllActive) {
       allBtn.style.borderColor = '#f97316';
-      allBtn.style.color = '#f97316';
+      allBtn.setAttribute('aria-current', 'true');
     }
     // The tab shows the exam-wide learning flow, so label it
     // "ラーニングパス / Learning Path" (via roadmap.examWide) rather than
@@ -4531,8 +4997,8 @@ function renderTabs({ els, exam, state, onDomainSelect }) {
     ].join(' ');
 
     if (isActive) {
-      btn.style.borderColor = domain.color;
-      btn.style.color = domain.color;
+      btn.style.borderColor = domain.color; // colour on the underline only: as text it is about 2:1 on white
+      btn.setAttribute('aria-current', 'true');
     }
 
     btn.textContent = `Domain ${domain.id}`;
@@ -4633,7 +5099,8 @@ function renderContent({ els, exam, state }) {
             ${showOfficialEnglishTitle(task) ? `<p class="text-sm text-gray-500 mt-1">${escapeHtml(task.title)}</p>` : ''}
             ${descriptionHtml}
           </div>
-          <div class="flex justify-end">
+          <div class="flex flex-wrap items-center justify-end gap-2">
+            <button type="button" class="lsn-task-btn" data-lessons-task="${escapeHtml(task.id)}" hidden></button>
             <button
               type="button"
               data-action="quiz"
@@ -4975,7 +5442,7 @@ function renderKnowledgeRow({ knowledge, term, taskContext }) {
         data-task-context="${escapeHtml(taskContext || '')}"
         class="text-xs text-purple-600 border border-purple-200 bg-purple-50 hover:bg-purple-100 px-2 py-1 rounded flex items-center gap-1 whitespace-nowrap transition"
       >
-        <i class="fas fa-sparkles"></i> ${t('quiz.explainBtn')}
+        <i class="fas fa-wand-magic-sparkles"></i> ${t('quiz.explainBtn')}
       </button>
     </li>
   `;
@@ -4995,9 +5462,13 @@ function findExamTask(exam, taskId) {
 
 // Recommended resources for the `occurrence`-th question on `task`, localized
 // to { title, url, note } for the prompt and explanation (#225 Step B).
-function pickQuizResources(task, occurrence) {
+// A question written from a card unit gets the resources that are about the
+// same thing as the unit; without a unit (or when none matches) the window
+// rotates over the task's list.
+function pickQuizResources(task, occurrence, unit = null) {
   if (!task) return [];
-  return selectTaskResources(task, occurrence).map((item) => ({
+  const matched = unit ? selectResourcesForUnit(task, unit) : [];
+  return (matched.length ? matched : selectTaskResources(task, occurrence)).map((item) => ({
     title: localizedResourceTitle(item),
     url: getLocalizedUrl(item.url, item.urlEn),
     note: localizedResourceNote(item),
@@ -5022,21 +5493,14 @@ async function loadUnitsByTask(examId) {
   return unitsByExam.get(id);
 }
 
-// Model call used by the sequential pipeline: stream silently with the
-// non-streaming fallback the quiz paths always had.
-async function callModelForPipeline({ els, systemPrompt, userPrompt, kind }) {
-  const onRequireApiKey = () => openSettingsModal(els);
-  // Planner / solver / judge / editor return one JSON object: no streaming.
-  if (kind && kind !== 'writer') return callAi({ userPrompt, systemPrompt, onRequireApiKey });
-  try {
-    const response = await callAiStream({ userPrompt, systemPrompt, onRequireApiKey, onTextDelta: () => {} });
-    if (isStreamingUnsupported(response)) {
-      return callAi({ userPrompt, systemPrompt, onRequireApiKey });
-    }
-    return response;
-  } catch {
-    return callAi({ userPrompt, systemPrompt, onRequireApiKey });
-  }
+// How many questions the foreground generator works on at the same time (and
+// how many requests its scheduler lets out at once). The scheduler lowers this
+// by itself when the provider rate-limits, so the default suits free and paid
+// keys alike. localStorage `asn_pipeline_concurrency` = 1–8 overrides it.
+export function pipelineConcurrency() {
+  let pref = NaN;
+  try { pref = Number(localStorage.getItem('asn_pipeline_concurrency')); } catch { /* ignore */ }
+  return Number.isInteger(pref) && pref >= 1 && pref <= 8 ? pref : DEFAULT_SLOT_CONCURRENCY;
 }
 
 // Judging (solver + judge [+ editor]) doubles the model calls per question, so
@@ -5050,26 +5514,16 @@ export function isJudgeEnabled(mode) {
   return mode === 'mock' && getActiveProvider() === 'gemini';
 }
 
-// Stage 1 of the exam pipeline (#225, design §5): one planner call designs the
-// whole exam before any question is written. Never blocks generation — on any
-// failure the writer runs on the blueprint alone.
-async function planExam({ els, exam, blueprint }) {
-  const empty = { rows: Array(blueprint.length).fill(null), duplicates: 0, failed: true };
-  const { systemPrompt, userPrompt } = buildPlannerPrompt({ exam, blueprint });
-  try {
-    const text = await callAi({ userPrompt, systemPrompt, onRequireApiKey: () => openSettingsModal(els) });
-    const parsed = parsePlan(text, blueprint.length);
-    if (!parsed) {
-      console.warn('[pipeline] planner response not parseable; using blueprint only');
-      return empty;
-    }
-    const validated = validatePlan(parsed);
-    if (validated.duplicates) console.info(`[pipeline] planner: dropped ${validated.duplicates} duplicate concept(s)`);
-    return { ...validated, failed: false };
-  } catch (err) {
-    console.warn('[pipeline] planner failed; using blueprint only:', err);
-    return empty;
-  }
+// Comparing each question with the form of the real exam (js/examStyle.js) and
+// having the editor repair what is off costs up to two more calls for such a
+// question. It applies to every scenario mode; a speed run is short by design.
+// localStorage `asn_pipeline_form` = 'off' switches it off (the writer is still
+// given the form in its prompt).
+export function isFormCheckEnabled(mode) {
+  let pref = null;
+  try { pref = localStorage.getItem('asn_pipeline_form'); } catch { /* ignore */ }
+  if (pref === 'off') return false;
+  return mode !== 'speed';
 }
 
 // Concepts the writer must not use as the correct answer of slot `index`:
@@ -5296,6 +5750,16 @@ let feedbackOpenedAt = 0;
 // Guards against double submission while a direct-send request is in flight.
 let feedbackSending = false;
 
+// Optional context the form was opened with (e.g. from "report this question"):
+// { via, preview, buildText(note), pageExtra, maxLength, onSent }. The context
+// is shown above the text box and sent together with what the visitor writes.
+let feedbackContext = null;
+
+function feedbackMaxLength() {
+  const max = Number(feedbackContext?.maxLength);
+  return Number.isFinite(max) && max > 0 ? Math.min(max, FEEDBACK_MAX_LENGTH) : FEEDBACK_MAX_LENGTH;
+}
+
 function wireFeedbackHandlers({ els }) {
   if (!els.feedbackBtn || !els.feedbackModal) return;
 
@@ -5425,10 +5889,21 @@ function renderFeedbackImagePreviews(els) {
   });
 }
 
-function openFeedbackModal(els) {
+// `opts` (all optional): { category, draft, context } — a caller such as the
+// question report pre-selects the category and attaches its context.
+function openFeedbackModal(els, opts = {}) {
   if (!els.feedbackModal) return;
-  if (els.feedbackTextarea) els.feedbackTextarea.value = '';
-  if (els.feedbackCategorySelect) els.feedbackCategorySelect.value = 'general';
+  feedbackContext = opts?.context || null;
+  if (els.feedbackTextarea) {
+    els.feedbackTextarea.maxLength = feedbackMaxLength();
+    els.feedbackTextarea.value = String(opts?.draft || '').slice(0, feedbackMaxLength());
+  }
+  if (els.feedbackCategorySelect) {
+    els.feedbackCategorySelect.value = 'general';
+    if (opts?.category) els.feedbackCategorySelect.value = opts.category;
+    if (!els.feedbackCategorySelect.value) els.feedbackCategorySelect.value = 'general';
+  }
+  pulseOnFeedbackOpen({ context: feedbackContext });
   els.feedbackMessage?.classList?.add('hidden');
   els.feedbackCopyBtn?.classList.add('hidden');
   if (els.feedbackWebsite) els.feedbackWebsite.value = '';
@@ -5443,9 +5918,10 @@ function openFeedbackModal(els) {
 function updateFeedbackCharCount(els) {
   if (!els.feedbackCharCount || !els.feedbackTextarea) return;
   const len = (els.feedbackTextarea.value || '').length;
-  els.feedbackCharCount.textContent = `${len} / ${FEEDBACK_MAX_LENGTH}`;
-  els.feedbackCharCount.classList.toggle('text-orange-500', len > FEEDBACK_MAX_LENGTH * 0.95);
-  els.feedbackCharCount.classList.toggle('text-gray-400', len <= FEEDBACK_MAX_LENGTH * 0.95);
+  const max = feedbackMaxLength();
+  els.feedbackCharCount.textContent = `${len} / ${max}`;
+  els.feedbackCharCount.classList.toggle('text-orange-500', len > max * 0.95);
+  els.feedbackCharCount.classList.toggle('text-gray-400', len <= max * 0.95);
 }
 
 // Compose the plain-text copy of the draft (category + text) for the copy
@@ -5484,7 +5960,7 @@ function readFeedbackDraft(els) {
     showInlineMessage(els.feedbackMessage, t('feedbackModal.validationEmpty'), 'text-red-600');
     return null;
   }
-  if (text.length > FEEDBACK_MAX_LENGTH) {
+  if (text.length > feedbackMaxLength()) {
     showInlineMessage(els.feedbackMessage, t('feedbackModal.validationLength'), 'text-red-600');
     return null;
   }
@@ -5519,11 +5995,14 @@ async function submitFeedback(els) {
   const images = encoded.filter(Boolean);
   const skippedImages = feedbackImages.length - images.length;
 
+  // With a context (question report) the visitor's words come first and the
+  // context follows as a quoted block; a plain submission is sent unchanged.
+  const context = feedbackContext;
   const result = await sendFeedback({
     category,
-    text,
+    text: typeof context?.buildText === 'function' ? context.buildText(text) : text,
     lang: getLocale(),
-    page: String(location.hash || '').slice(0, 200),
+    page: pulseFeedbackPage({ context }),
     elapsedMs: feedbackOpenedAt ? Date.now() - feedbackOpenedAt : 0,
     website: String(els.feedbackWebsite?.value || ''),
     images,
@@ -5542,7 +6021,7 @@ async function submitFeedback(els) {
     t(skippedImages > 0 ? 'feedbackModal.sentImagesSkipped' : 'feedbackModal.sent', { count: skippedImages }),
     'text-teal-600',
   );
-  finishFeedbackSubmission(els, 2000);
+  finishFeedbackSubmission(els, { result, category, context });
 }
 
 // Show why sending failed and reveal the copy fallback. The draft is kept so
@@ -5555,45 +6034,24 @@ function showFeedbackSendError(els, error) {
   els.feedbackCopyBtn?.classList.remove('hidden');
 }
 
-// Shared tail of a successful submission: reset the draft, award the daily XP
-// bonus and auto-close the modal.
-function finishFeedbackSubmission(els, closeDelayMs) {
+// Shared tail of a successful submission: reset the draft and replace the form
+// with a specific thank-you (what happens next, the capped XP, and the way to
+// the "improved thanks to your feedback" panel). The dialog is no longer closed
+// automatically, so the confirmation can be read at the visitor's own pace.
+function finishFeedbackSubmission(els, { result, category, context } = {}) {
   if (els.feedbackTextarea) els.feedbackTextarea.value = '';
   clearFeedbackImages(els);
   updateFeedbackCharCount(els);
+  els.feedbackCopyBtn?.classList.add('hidden');
+  feedbackContext = null;
 
-  // Award a modest XP bonus for submitting feedback, capped to once per day so
-  // it cannot be farmed by repeated submissions. The XP award is best-effort;
-  // any failure here must never block the feedback UX above.
+  // The thank-you XP (capped per week, see planPulseXp in js/pulse.js) is
+  // best-effort; a failure here must never hide the confirmation above.
   try {
-    const today = feedbackLocalDayString();
-    let lastAwardedDay = '';
-    try {
-      lastAwardedDay = localStorage.getItem(FEEDBACK_XP_DAY_KEY) || '';
-    } catch {
-      lastAwardedDay = '';
-    }
-    if (lastAwardedDay !== today) {
-      const result = addXp({ amount: XP_RULES.feedback, reason: 'feedback' });
-      try {
-        localStorage.setItem(FEEDBACK_XP_DAY_KEY, today);
-      } catch {
-        // ignore storage write failures
-      }
-      if (result?.unlocked?.length) {
-        showMilestoneToast({ els, unlocked: result.unlocked });
-      }
-    }
+    pulseOnFeedbackSent({ result, category, context });
   } catch {
-    // ignore XP award failures — feedback submission already succeeded
+    // ignore — the feedback itself was already sent
   }
-
-  // Auto-close after a short delay
-  setTimeout(() => {
-    closeModal(els.feedbackModal);
-    els.feedbackMessage?.classList?.add('hidden');
-    els.feedbackCopyBtn?.classList.add('hidden');
-  }, closeDelayMs);
 }
 
 // Map a feedback category <option> value to its i18n category label key under
@@ -5981,7 +6439,7 @@ function wireResourceSearchHandlers({ els, exams }) {
         onRequireApiKey: () => { setStatus(t('search.aiNeedsKey')); },
         onTextDelta: () => {},
       });
-      if (isStreamingUnsupported(answer)) {
+      if (includesMessage(answer, 'errors.streamingUnsupported')) {
         answer = await callAi({
           userPrompt,
           systemPrompt,
@@ -6075,10 +6533,7 @@ function initAccessibility() {
   }
 
   const sidebarToggle = document.getElementById('sidebarToggleBtn');
-  if (sidebarToggle) {
-    sidebarToggle.setAttribute('aria-controls', 'examSidebar');
-    sidebarToggle.setAttribute('aria-expanded', 'false');
-  }
+  if (sidebarToggle) sidebarToggle.setAttribute('aria-controls', 'examSidebar');
 
   document.addEventListener('keydown', (event) => {
     const openModals = Array.from(document.querySelectorAll('.modal'))
@@ -6089,7 +6544,11 @@ function initAccessibility() {
     if (event.key === 'Escape') {
       if (modal.getAttribute('data-locked') === 'true') return;
       event.preventDefault();
-      closeModal(modal);
+      // Go through the dialog's own close button so Escape runs the same cleanup
+      // as a click (the quiz dialog stops its timer and session there).
+      const closeButton = modal.querySelector(`[data-close-modal="${modal.id}"]`);
+      if (closeButton) closeButton.click();
+      else closeModal(modal);
       return;
     }
 
@@ -6427,7 +6886,7 @@ async function explainTerm({ els, exam, term, taskContext }) {
     });
 
     // Fallback to non-streaming when the runtime doesn't support streams/SSE.
-    if (isStreamingUnsupported(response)) {
+    if (includesMessage(response, 'errors.streamingUnsupported')) {
       response = await callAi({
         userPrompt,
         systemPrompt: systemPrompt + contextPrompt,
@@ -6465,7 +6924,7 @@ async function explainTerm({ els, exam, term, taskContext }) {
   });
 
   // Fallback to non-streaming when the runtime doesn't support streams/SSE.
-  if (isStreamingUnsupported(response)) {
+  if (includesMessage(response, 'errors.streamingUnsupported')) {
     response = await callAi({
       userPrompt,
       systemPrompt: systemPrompt + contextPrompt,
@@ -6495,18 +6954,18 @@ async function generateQuiz({ els, exam, taskTitle, taskId, taskContext, session
 
   const systemPrompt = (session && session.mode === 'mock')
     ? buildMockQuizSystemPrompt(exam.code, exam.shortLabel, getExamLevel(session.examId))
-    : buildQuizSystemPrompt(exam.code, exam.shortLabel);
+    : buildQuizSystemPrompt(exam.code, exam.shortLabel, getExamLevel(session?.examId || exam.id));
   // One blueprint slot (#225): question type / perspective / industry vary per
   // call, and answers already given in this session must not recur.
   const task = isDashboardQuiz ? null : findExamTask(exam, taskId);
   const slot = buildExamBlueprint({ exam, count: 1, task, level: getExamLevel(session?.examId || exam.id), unitsByTask: await loadUnitsByTask(exam.id) })[0];
   // Rotate resources across the questions of a multi-question session.
-  const resources = pickQuizResources(slot.task, session?.currentIndex || 0);
+  const resources = pickQuizResources(slot.task, session?.currentIndex || 0, slot.unit);
   const banned = (session?.questions || []).filter(Boolean).map(correctChoiceText);
   const userPrompt = (isDashboardQuiz
     ? buildGeneralQuizUserPrompt(exam.code, slot.domain, slot.task)
     : buildQuizUserPrompt(taskTitle, taskContext))
-    + buildResourceGroundingHint(resources)
+    + buildResourceGroundingHint(resources, { supplementary: Boolean(slot.unit) })
     + buildSlotPromptSuffix({ slot, banned })
     + buildAnswerPositionHint(slot.answerLetter);
 
@@ -6523,7 +6982,7 @@ async function generateQuiz({ els, exam, taskTitle, taskId, taskContext, session
       },
     });
 
-    if (isStreamingUnsupported(response)) {
+    if (includesMessage(response, 'errors.streamingUnsupported')) {
       response = await callAi({
         userPrompt,
         systemPrompt,
@@ -6554,7 +7013,10 @@ async function generateQuiz({ els, exam, taskTitle, taskId, taskContext, session
     parsed.domainId = domainId ?? slot.domain?.id ?? null;
     parsed.taskId = slot.task?.id ?? null;
     parsed.unitId = slot.unit?.id || slot.item || null;
-    parsed.explanation = appendMissingResourceRefs(parsed.explanation, resources);
+    // A link from outside the resources the writer was given cannot be checked
+    // here (models invent plausible documentation paths): it is removed, and the
+    // curated links are appended when none of them was cited.
+    parsed.explanation = withCuratedLinks(sanitizeExplanationUrls(parsed.explanation, allowedUrlsFor(slot, resources)).text, slot, resources);
     if (onQuestionGenerated) await onQuestionGenerated(parsed);
     // Render interactive quiz UI
     renderInteractiveQuiz({ els, quiz: parsed });
@@ -6628,7 +7090,12 @@ function showQuizSummary({ els, session }) {
     if (els.quizSumTimeValue) els.quizSumTimeValue.textContent = formatTime(elapsed);
   }
 
-  if (els.quizSummary) els.quizSummary.classList.remove('hidden');
+  if (els.quizSummary) {
+    els.quizSummary.classList.remove('hidden');
+    // "Next" just disappeared with the focus on it: carry on from the result.
+    els.quizSummary.tabIndex = -1;
+    els.quizSummary.focus({ preventScroll: true });
+  }
 
   // Explanation review: render all Q/A pairs
   if (els.quizSumExplanations && session.questions.length > 1) {
@@ -6668,14 +7135,18 @@ function showQuizSummary({ els, session }) {
     if (els.scheduleReviewMsg) els.scheduleReviewMsg.classList.add('hidden');
   }
 
-  // Offer a share affordance after a strong practice (mock) exam result (issue #33).
-  // Threshold: mock mode + accuracy >= 80% (a good, shareable score). The button
-  // itself opens the X intent URL on click, never as an auto popup.
-  const SCORE_SHARE_THRESHOLD = 0.8;
+  // Offer a share affordance after a finished session (issue #33; result cards:
+  // docs/issues/share-cards.md). Any session of 5+ answers can be shared as a
+  // result card. The button opens the share dialog on click, never as an auto popup.
+  const SCORE_SHARE_MIN_ANSWERS = 5;
   if (els.quizSumShareScore) {
-    const shareable = session.mode === 'mock' && acc >= SCORE_SHARE_THRESHOLD;
+    const shareable = summary.total >= SCORE_SHARE_MIN_ANSWERS;
     els.quizSumShareScore.classList.toggle('hidden', !shareable);
   }
+
+  // Feedback pulse: one-tap reaction to this set + "report this question" flags.
+  pulseOnQuizSummary({ session });
+  notifyShareMoment('result', { session });
 }
 
 function resetQuizUi(els) {
@@ -6689,6 +7160,7 @@ function resetQuizUi(els) {
 
   // Reset mode-specific elements
   if (els.quizPregenOverlay) els.quizPregenOverlay.classList.add('hidden');
+  if (els.quizGenStatus) els.quizGenStatus.classList.add('hidden');
   if (els.quizPartialNotice) els.quizPartialNotice.classList.add('hidden');
   if (els.quizPartialNoticeText) els.quizPartialNoticeText.textContent = '';
   if (els.quizTimerDisplay) els.quizTimerDisplay.classList.add('hidden');
@@ -6706,6 +7178,15 @@ function resetQuizUi(els) {
 
   // Reset share-score affordance (issue #33)
   if (els.quizSumShareScore) els.quizSumShareScore.classList.add('hidden');
+
+  // Reset "review tomorrow": the previous session may have left it in its done state.
+  if (els.quizSumScheduleReview) els.quizSumScheduleReview.classList.add('hidden');
+  if (els.scheduleReviewMsg) els.scheduleReviewMsg.classList.add('hidden');
+  if (els.scheduleReviewBtn) {
+    els.scheduleReviewBtn.disabled = false;
+    els.scheduleReviewBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+    els.scheduleReviewBtn.innerHTML = `<i class="fas fa-calendar-plus"></i> ${escapeHtml(t('quiz.scheduleReview'))}`;
+  }
 }
 
 function renderInteractiveQuiz({ els, quiz }) {
@@ -6736,6 +7217,9 @@ function renderInteractiveQuiz({ els, quiz }) {
   // Render question
   if (els.quizQuestion) {
     els.quizQuestion.textContent = quiz.question;
+    // Move focus to the new question so it is read out and Tab goes on to its choices.
+    els.quizQuestion.tabIndex = -1;
+    els.quizQuestion.focus({ preventScroll: true });
   }
 
   // Render choices as buttons
@@ -6780,18 +7264,27 @@ function isSuccessfulAiResponse(response) {
 
 // ─── Quiz History Review ────────────────────────────────────
 
-// Resolved at call time (not module load) so labels follow the current locale.
+// 呼び出し時に訳す。モジュールの読み込み時は辞書がまだ無く、t() はキーをそのまま返す。
 function reviewModeLabel(modeKey) {
-  if (!['single', 'quick5', 'speed', 'mock'].includes(modeKey)) return modeKey || t('quizHistory.reviewModeLabels.single');
-  return t(`quizHistory.reviewModeLabels.${modeKey}`);
+  switch (modeKey) {
+    case 'quick5': return t('quizHistory.reviewModeLabels.quick5');
+    case 'speed': return t('quizHistory.reviewModeLabels.speed');
+    case 'mock': return t('quizHistory.reviewModeLabels.mock');
+    default: return t('quizHistory.reviewModeLabels.single');
+  }
 }
 const REVIEW_MODE_ICONS = { single: '📝', quick5: '⚡', speed: '⏱️', mock: '📋' };
 
 function formatElapsedMs(ms) {
   if (ms == null) return '';
   const sec = Math.round(ms / 1000);
-  if (sec < 60) return t('quizHistory.elapsedSec', { s: sec });
-  return t('quizHistory.elapsedMinSec', { m: Math.floor(sec / 60), s: sec % 60 });
+  if (sec < 60) return t('quizHistory.seconds', { s: sec });
+  return t('quizHistory.minutesSeconds', { m: Math.floor(sec / 60), s: sec % 60 });
+}
+
+function formatHistoryDate(iso) {
+  if (!iso) return '';
+  return formatDate(iso, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
 function groupHistoryBySessions(history) {
@@ -6877,7 +7370,7 @@ function renderQuizHistoryContent({ els, exams, getExamById }) {
     if (els.quizHistoryActions) els.quizHistoryActions.innerHTML = '';
     if (els.quizHistoryBreadcrumb) {
       els.quizHistoryBreadcrumb.classList.remove('hidden');
-      const dateStr = session.date ? formatDate(session.date, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+      const dateStr = formatHistoryDate(session.date);
       els.quizHistoryBreadcrumb.innerHTML = `
         <button data-action="back-to-sessions" class="text-indigo-600 hover:text-indigo-800 font-bold flex items-center gap-1"><i class="fas fa-arrow-left text-xs"></i> ${escapeHtml(t('common.back'))}</button>
         <span class="text-gray-400">/</span>
@@ -6930,13 +7423,15 @@ function renderQuizHistoryContent({ els, exams, getExamById }) {
         </details>
       `.trim();
     }).join('');
+    // Feedback pulse: "report this question" inside each opened entry.
+    pulseDecorateHistoryList(els.quizHistoryList, session.entries);
 
   } else {
     // Session list view
     if (els.quizHistoryBreadcrumb) els.quizHistoryBreadcrumb.classList.add('hidden');
 
     // Show action buttons
-    const wrongCount = reviewable.filter(h => !h.isCorrect).length;
+    const wrongCount = getOpenMistakes(examId || undefined).length;
     if (els.quizHistoryActions) {
       els.quizHistoryActions.innerHTML = wrongCount > 0
         ? `<button data-action="retry-wrong" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-lg text-xs font-bold transition flex items-center gap-1.5"><i class="fas fa-redo"></i> ${escapeHtml(t('quizHistory.retryWrong', { count: wrongCount }))}</button>`
@@ -6944,14 +7439,14 @@ function renderQuizHistoryContent({ els, exams, getExamById }) {
     }
 
     els.quizHistoryList.innerHTML = sessions.map(s => {
-      const dateStr = s.date ? formatDate(s.date, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+      const dateStr = formatHistoryDate(s.date);
       let examLabel = '';
       try { examLabel = getExamById(s.examId).code; } catch { examLabel = s.examId; }
 
       const accuracyColor = s.accuracy >= 80 ? 'text-green-600' : s.accuracy >= 50 ? 'text-yellow-600' : 'text-red-600';
 
       return `
-        <div data-session-id="${escapeHtml(s.sessionId)}" class="rounded-lg border border-gray-200 p-3 cursor-pointer hover:bg-gray-50 hover:border-indigo-200 transition-all group">
+        <div data-session-id="${escapeHtml(s.sessionId)}" role="button" tabindex="0" class="rounded-lg border border-gray-200 p-3 cursor-pointer hover:bg-gray-50 hover:border-indigo-200 transition-all group">
           <div class="flex items-center gap-3">
             <span class="text-xl flex-shrink-0">${s.modeIcon}</span>
             <div class="flex-1 min-w-0">
@@ -6964,7 +7459,7 @@ function renderQuizHistoryContent({ els, exams, getExamById }) {
             <div class="flex items-center gap-3 flex-shrink-0">
               <div class="text-right">
                 <div class="text-sm font-bold ${accuracyColor}">${s.accuracy}%</div>
-                <div class="text-[10px] text-gray-400">${escapeHtml(t('quizHistory.sessionScore', { correct: s.correct, total: s.total }))}</div>
+                <div class="text-[10px] text-gray-400">${s.correct}/${s.total} ${escapeHtml(t('quizHistory.correct'))}</div>
               </div>
               <i class="fas fa-chevron-right text-gray-300 group-hover:text-indigo-400 transition text-xs"></i>
             </div>

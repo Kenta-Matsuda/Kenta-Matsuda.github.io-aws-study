@@ -24,7 +24,7 @@ Issue #124 のメンテナー確認（issue #124 コメント + PR #130）で、
 - **全問の解説に AWS 公式ドキュメント（`https://docs.aws.amazon.com/...`）の出典 URL を付与**（`buildMockQuizSystemPrompt` の信頼性ルールに整合）。実在しないサービス／URL は使用していない。
 - 公開アクセサ `getOfflineExamQuestions(examId, count, { locale, seed })` が、決定的にシャッフルした
   正規化オブジェクト `{ question, choices[], correctIndex, explanation }` を返す。`count` はプールサイズでクランプ。
-- 補助: `getOfflineExamPoolSize(examId)`（UI で実際の出題数を正直に表示するため）、`getPoolForLevel(level)`。
+- 補助: `getOfflineExamPoolSize(examId)`、`getOfflineExamPlan(examId)`（実際の出題数・制限時間・本番と同じ問題数かどうか。UI の表示と出題はこれに従う）、`getPoolForLevel(level)`。
 
 ### 2. 本番形式（APIキー不要）の出題導線 (`js/ui.js`)
 - ダッシュボードの Quiz カルーセルに `offlineExamBtn` ハンドラを追加。
@@ -57,7 +57,8 @@ Issue #124 のメンテナー確認（issue #124 コメント + PR #130）で、
 3. **mulberry32 PRNG** に投入し、**Fisher-Yates シャッフル**でプールを並べ替え。
 4. 先頭から `count`（プールサイズでクランプ）件を採用し、`locale` に応じて正規化。
 
-同一 `examId` では毎回同じ順序になるため、リロードや再挑戦でも安定した本番形式セットが得られる。
+選択肢も同じ乱数で並べ替え、`A.`〜`D.` を振り直す（バンク上の正解位置は A に大きく偏っているため）。
+画面からは受験ごとに違うシードを渡すので、受けるたびに問題と選択肢の並びが変わる。開始した問題セットは保存されるので、中断しても並びは変わらない。
 外部サービスへの問い合わせや永続ストレージへの状態保存を必要としない。
 
 ### mock セッション機構の再利用
@@ -70,7 +71,8 @@ Issue #124 のメンテナー確認（issue #124 コメント + PR #130）で、
   - Associate: `saa-c03` ほか同レベル試験（`dva-c02`, `soa-c03`, `mla-c01`, `dea-c01`）。Associate プールは 65 問超。
 - **「取得可能な最大数」を組む試験（65 問に満たない場合あり）**:
   - Professional（`sap-c02`, `dop-c02`, `aip-c01`）、Specialty（`ans-c01`, `scs-c03`）、Business（`aib-c01`）は、
-    共有レベルプールの現状の問題数（65 問未満）を出題する。UI ラベルには実際の出題数を表示する。
+    共有レベルプールの現状の問題数（65 問未満）を「ミニ模試」として出題する。ボタンの下に実際の問題数を表示し、
+    制限時間は 1 問あたりの時間が本番と同じになるように縮める。
 - **完全な AI 生成模擬試験は引き続き API キーが必要**。本バンクはあくまで補完であり、置き換えではない。
 - プールは後から問題を追加して拡張できる（同じバイリンガル規約 + AWS 公式出典 URL 必須）。
 

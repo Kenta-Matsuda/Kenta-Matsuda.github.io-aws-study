@@ -1,5 +1,8 @@
 {
   "common": {
+    "delete": "Supprimer",
+    "installApp": "Ajouter l'application",
+    "installAppAria": "Ajouter à l'écran d'accueil",
     "save": "Enregistrer",
     "cancel": "Annuler",
     "close": "Fermer",
@@ -21,9 +24,7 @@
     "exportMarkdown": "Exporter en Markdown",
     "exportCsv": "Exporter en CSV",
     "send": "Envoyer",
-    "loading": "Chargement...",
-    "anonymous": "Anonyme",
-    "delete": "Supprimer"
+    "loading": "Chargement..."
   },
   "studyPack": {
     "resourceLinksMd": "Liens des ressources (Markdown)",
@@ -48,6 +49,9 @@
     "title": "Tableau de bord d'étude",
     "dailyHighlight": "Le point du jour",
     "domainRatio": "Répartition des questions par domaine",
+    "carousel": {
+      "goTo": "Afficher la diapositive {{number}} sur {{total}}"
+    },
     "feedback": "Envoyer un avis",
     "defaultGreeting": "Faisons progresser votre apprentissage.",
     "changeUsername": "Changer de nom d'utilisateur",
@@ -57,12 +61,6 @@
       "resume": "Reprendre l'étude du jour"
     },
     "searchCta": "Rechercher des ressources d'étude dans tous les examens",
-    "bookPromo": {
-      "onSale": "En vente",
-      "title": "Certifications AWS",
-      "subtitle": "Guide de toutes les certifications (édition japonaise)",
-      "description": "Tout le savoir-faire pour obtenir toutes les certifications AWS réuni en un seul livre (en japonais) !"
-    },
     "quizCarousel": {
       "title": "Défi quiz",
       "subtitle": "Testez vos compétences dans tous les domaines",
@@ -73,7 +71,10 @@
       "dailyChallengeHint": "Répondez à des questions sans clé API · 5 par jour, sans configuration",
       "offlineExamBtn": "Examen blanc (sans clé API)",
       "offlineExamBadge": "Sans clé API",
-      "offlineExamHint": "Examen complet au format réel (jusqu'à 65 questions chronométrées) issu d'une banque de questions intégrée · sans clé API"
+      "offlineExamHint": "Examen complet au format réel (jusqu'à 65 questions chronométrées) issu d'une banque de questions intégrée · sans clé API",
+      "offlineExamBtnMini": "Mini-examen (sans clé API)",
+      "offlineExamHintFull": "{{count}} questions en {{minutes}} minutes, issues d'une banque intégrée commune aux examens de ce niveau",
+      "offlineExamHintMini": "La banque intégrée ne compte pour l'instant que {{count}} questions à ce niveau ({{minutes}} minutes). Pour un examen complet, utilisez « Lancer le défi » (clé API requise)"
     },
     "xpCarousel": {
       "totalXp": "XP total",
@@ -106,10 +107,9 @@
       "zeroXp": "0 XP"
     },
     "skillRadar": {
+      "tooltip": "Taux de réussite : {{accuracy}} % ({{count}} réponses)",
       "title": "Compétences par domaine",
-      "placeholder": "Répondez à des quiz pour voir votre graphique de compétences",
-      "accuracyLabel": "Taux de réussite (%)",
-      "tooltip": "Taux de réussite : {{pct}} % ({{count}} réponses)"
+      "placeholder": "Répondez à des quiz pour voir votre graphique de compétences"
     },
     "missions": {
       "title": "Missions",
@@ -117,30 +117,29 @@
       "subtitle": "Accomplissez des missions pour gagner des XP",
       "toastTitle": "Mission accomplie !"
     },
-    "examDate": {
-      "titleShort": "Date d'examen",
-      "title": "Date de l'examen {{exam}}",
-      "empty": "Enregistrez la date prévue de votre examen pour afficher un compte à rebours et des encouragements.",
-      "inputLabel": "Date d'examen prévue",
-      "save": "Enregistrer",
-      "clear": "Effacer",
-      "markPassed": "J'ai réussi ! 🎉",
-      "daysShort": "J-{{days}}",
-      "todayShort": "Aujourd'hui",
-      "pastShort": "Terminé",
-      "passedStatus": "Félicitations pour votre réussite ! 🎉",
-      "passToastTitle": "Félicitations !",
-      "passToast": "🏆 Félicitations pour votre réussite à {{exam}} ! Vos efforts ont payé.",
-      "stage": {
-        "far": "{{days}} jours avant votre examen. Prenez le temps de bâtir des bases solides.",
-        "soon": "{{days}} jours avant votre examen. C'est le moment d'attaquer les révisions finales !",
-        "imminent": "Plus que {{days}} jours ! Faites une dernière vérification de vos points faibles 🔥",
-        "today": "C'est le jour de l'examen. Restez calme et donnez le meilleur de vous-même ! 💪",
-        "past": "La date de votre examen est passée. Enregistrez votre résultat ou fixez une nouvelle date."
-      }
-    },
-    "bootError": "Échec du chargement des données de la page. Veuillez recharger la page. Si vous l'ouvrez en local, vous devez passer par un serveur local.",
-    "slideLabel": "Diapositive {{n}}"
+    "bootError": "Échec du chargement des données de la page. Veuillez recharger la page. Si vous l'ouvrez en local, vous devez passer par un serveur local."
+  },
+  "examDate": {
+    "titleShort": "Date d'examen",
+    "title": "Date de l'examen {{exam}}",
+    "empty": "Enregistrez la date prévue de votre examen pour afficher un compte à rebours et des encouragements.",
+    "inputLabel": "Date d'examen prévue",
+    "save": "Enregistrer",
+    "clear": "Effacer",
+    "markPassed": "J'ai réussi ! 🎉",
+    "daysShort": "J-{{days}}",
+    "todayShort": "Aujourd'hui",
+    "pastShort": "Terminé",
+    "passedStatus": "Félicitations pour votre réussite ! 🎉",
+    "passToastTitle": "Félicitations !",
+    "passToast": "🏆 Félicitations pour votre réussite à {{exam}} ! Vos efforts ont payé.",
+    "stage": {
+      "far": "{{days}} jours avant votre examen. Prenez le temps de bâtir des bases solides.",
+      "soon": "{{days}} jours avant votre examen. C'est le moment d'attaquer les révisions finales !",
+      "imminent": "Plus que {{days}} jours ! Faites une dernière vérification de vos points faibles 🔥",
+      "today": "C'est le jour de l'examen. Restez calme et donnez le meilleur de vous-même ! 💪",
+      "past": "La date de votre examen est passée. Enregistrez votre résultat ou fixez une nouvelle date."
+    }
   },
   "quiz": {
     "modeSelect": "Choisir le mode de quiz",
@@ -164,7 +163,29 @@
     "generating": "Génération des questions...",
     "generatingProgress": "Génération des questions... ({{chars}} caractères reçus)",
     "generateFailed": "Impossible de créer la question : la réponse de l'IA n'était pas au format attendu. Veuillez réessayer.",
-    "generatingSubtext": "Le quiz commencera une fois toutes les questions générées",
+    "preparingFirst": "Préparation de la première question...",
+    "preparingFirstSubtext": "Vous pouvez commencer dès que la première question est prête. Les autres sont générées pendant que vous répondez.",
+    "waitingNext": "Génération de la question suivante...",
+    "waitingNextSubtext": "Elle s'affichera dès qu'elle sera prête. Le chronomètre est arrêté pendant l'attente.",
+    "genPlanning": "Conception du plan d'examen…",
+    "genReviewing": "Relecture des questions déjà rédigées…",
+    "genFixing": "Révision des questions signalées…",
+    "genCount": "{{done}} / {{total}}",
+    "genStatus": "Génération {{done}} / {{total}}",
+    "genStatusPaused": "En pause (limite de débit de l'API) {{done}} / {{total}}",
+    "genRateLimited": "La limite de débit de l'API est atteinte ; la génération reprendra automatiquement dans environ {{sec}} s.",
+    "genStoppedAuth": "La clé API n'est pas valide ou ne dispose pas des autorisations nécessaires. Vérifiez les paramètres.",
+    "genStoppedQuota": "La génération s'est arrêtée car la limite d'utilisation de l'API est atteinte. Réessayez plus tard.",
+    "genStoppedErrors": "La génération s'est arrêtée après plusieurs erreurs de connexion.",
+    "startingWithGenerated": "Vous pouvez continuer avec les questions déjà créées.",
+    "viewResults": "Voir les résultats",
+    "mockStart": {
+      "title": "Mode de génération de l'examen blanc",
+      "now": "Commencer tout de suite",
+      "nowDesc": "Commence dès que la première question est prête ; les autres sont générées pendant que vous répondez. Gardez cet onglet ouvert.",
+      "batch": "Générer en arrière-plan",
+      "batchDesc": "Toutes les questions sont générées avec l'API Batch de Gemini (coût d'API réduit). Cela prend de quelques minutes à quelques dizaines de minutes, se poursuit même si vous fermez l'onglet, et vous êtes averti dès que c'est prêt."
+    },
     "thinking": "Gemini réfléchit...",
     "combo": "Combo",
     "complete": "Quiz terminé !",
@@ -177,6 +198,8 @@
     "elapsed": "Temps écoulé",
     "explanationList": "Explications",
     "nextQuestion": "Question suivante",
+    "seeResults": "Voir les résultats",
+    "oneMore": "Encore une",
     "sourcesLabel": "Sources (documentation officielle AWS)",
     "correctFeedback": "Correct ! {{combo}}",
     "incorrectFeedback": "Incorrect — La réponse est {{letter}}",
@@ -188,6 +211,7 @@
     "timerOvertime": " de dépassement",
     "generateBtn": "Générer un quiz",
     "explainBtn": "Expliquer",
+    "scheduleReview": "Réviser les questions ratées demain",
     "smartReview": "Révision intelligente",
     "smartReviewDesc": "Générée automatiquement à partir de vos points faibles et de vos erreurs passées. Surmontez vos faiblesses efficacement !",
     "smartReviewEmpty": "Aucune question à réviser pour l'instant. Essayez d'abord un quiz !",
@@ -198,11 +222,7 @@
     "smartReviewCount": "📊 {{count}} questions à réviser",
     "smartReviewNone": "📊 Aucune question à réviser (essayez d'abord un quiz !)",
     "offlineExamTitle": "Examen blanc (sans clé API)",
-    "offlineExamModalTitle": "Examen blanc (sans clé API) : {{code}} ({{count}} questions)",
-    "pregenProgress": "{{done}} / {{total}}",
-    "pipelinePlanning": "Conception du plan d'examen…",
-    "pipelineJudging": "Relecture… {{done}} / {{total}}",
-    "pipelineFixing": "Correction… {{done}} / {{total}}",
+    "offlineExamModalTitle": "{{label}} : {{code}} ({{count}} questions)",
     "readyNotificationTitle": "Les questions sont prêtes !",
     "readyNotificationBody": "{{count}} questions de quiz prêtes à commencer",
     "dailyChallengeTitle": "Défi du jour",
@@ -213,12 +233,21 @@
     "reviewScheduledCount": "{{count}} questions programmées pour la révision de demain",
     "quizTitlePrefix": "Quiz",
     "readyNotificationPartial": "{{count}} questions de quiz sur {{total}} prêtes à commencer",
-    "viewResults": "Voir les résultats",
-    "oneMore": "Encore une",
-    "recommendedResources": "Ressources recommandées",
-    "scheduleReview": "Réviser les questions ratées demain"
+    "firstQuestionReady": "La première question est prête"
   },
   "quizHistory": {
+    "seconds": "{{s}} s",
+    "minutesSeconds": "{{m}} min {{s}} s",
+    "export": {
+      "title": "Historique d'étude des certifications AWS",
+      "exportedAt": "Exporté le",
+      "exam": "Examen",
+      "totals": "Questions : {{total}} / Correctes : {{correct}} / Taux de réussite : {{accuracy}} %",
+      "session": "Session",
+      "result": "Résultat",
+      "question": "Question",
+      "explanation": "Explication"
+    },
     "title": "Revoir les questions passées",
     "empty": "Aucun historique de réponses pour l'instant.",
     "emptyHint": "Essayez un quiz : vos questions et réponses seront enregistrées ici.",
@@ -232,10 +261,7 @@
     "yourAnswer": "Votre réponse :",
     "correctAnswer": "Bonne réponse :",
     "retryWrong": "Refaire les questions ratées ({{count}})",
-    "correct": "Correct",
-    "elapsedSec": "{{s}} s",
-    "elapsedMinSec": "{{m}} min {{s}} s",
-    "sessionScore": "{{correct}}/{{total}} correctes"
+    "correct": "Correct"
   },
   "settings": {
     "title": "Paramètres",
@@ -265,7 +291,7 @@
   },
   "userModal": {
     "title": "Enregistrer un nom d'utilisateur",
-    "description": "Veuillez enregistrer un nom d'utilisateur pour sauvegarder votre progression. Ce nom sera affiché sur le tableau de bord et dans les publications.",
+    "description": "Ce nom apparaît sur votre tableau de bord, dans vos publications partagées et dans le classement. Vous pouvez continuer à étudier sans en définir un.",
     "placeholder": "ex. matsu",
     "note": "Vous pourrez le modifier à tout moment.",
     "label": "Nom d'utilisateur",
@@ -274,8 +300,8 @@
   },
   "feedbackModal": {
     "title": "Avis",
-    "description": "Partagez vos opinions et suggestions pour améliorer cette application. Les envois (images comprises) sont rendus publics, veuillez donc ne pas y inclure d'informations personnelles ni de clés API.",
-    "categoryLabel": "Catégorie",
+    "description": "Même une seule ligne est la bienvenue. Vos avis servent à améliorer le site, et ce que nous avons pris en compte figure sous « Amélioré grâce à vos avis ».",
+    "categoryLabel": "Catégorie (facultatif)",
     "categories": {
       "general": "Général",
       "resources": "Ajouter des ressources d'étude (Black Belt, documentation officielle, etc.)",
@@ -311,7 +337,113 @@
     "open": "Donner mon avis",
     "dismiss": "Plus tard"
   },
+  "pulse": {
+    "session": {
+      "title": "Qu'avez-vous pensé de ces questions ?",
+      "hint": "Un appui suffit pour envoyer. Anonyme.",
+      "faces": {
+        "poor": "Médiocre",
+        "meh": "Correct",
+        "good": "Bien",
+        "great": "Très bien"
+      },
+      "thanks": "Votre note est enregistrée. Merci !",
+      "chipsLow": "Que pourrait-on améliorer ? (facultatif, plusieurs choix possibles)",
+      "chipsHigh": "Qu'est-ce qui vous a plu ? (facultatif, plusieurs choix possibles)",
+      "chips": {
+        "tooEasy": "Trop facile",
+        "tooHard": "Trop difficile",
+        "thinExplanation": "Explications trop succinctes",
+        "unlikeExam": "Différent du véritable examen",
+        "hasError": "Contenait une erreur",
+        "goodExplanation": "Bonnes explications",
+        "likeExam": "Proche du véritable examen",
+        "rightLevel": "Bon niveau de difficulté"
+      },
+      "errorHint": "Pour faire corriger une question erronée, indiquez-nous laquelle avec « Signaler cette question » dans la liste des explications.",
+      "commentLabel": "Un mot (facultatif)",
+      "commentPlaceholder": "Ex. : les choix étaient trop longs à lire"
+    },
+    "written": {
+      "publicNote": "Ce que vous écrivez et envoyez devient public. N'indiquez ni informations personnelles ni clés API.",
+      "send": "Envoyer",
+      "sending": "Envoi…",
+      "sent": "Envoyé. Merci !",
+      "queued": "L'envoi est impossible pour le moment. Votre message est enregistré sur cet appareil et sera envoyé automatiquement à votre prochaine visite.",
+      "failed": "L'envoi a échoué. Vérifiez le texte et réessayez.",
+      "unavailable": "Les avis écrits ne peuvent pas être envoyés pour le moment.",
+      "tooManyLinks": "Veuillez inclure 3 liens au maximum."
+    },
+    "xp": {
+      "tap": "+{{xp}} XP (merci pour la note, une fois par jour)",
+      "written": "+{{xp}} XP (merci pour votre avis écrit, une fois par semaine)",
+      "action": "Merci pour votre avis"
+    },
+    "report": {
+      "open": "Signaler cette question",
+      "reported": "Signalée",
+      "title": "Signaler cette question",
+      "questionLabel": "Question",
+      "lead": "Quel est le problème ? Un appui envoie le signalement.",
+      "reasons": {
+        "wrongAnswer": "La réponse semble fausse",
+        "ambiguous": "Choix ambigus",
+        "outdated": "Informations obsolètes",
+        "typo": "Faute ou formulation",
+        "other": "Autre chose"
+      },
+      "includes": "Le signalement contient le texte de la question, les choix et la réponse indiquée, ainsi que l'examen et le mode. Votre nom n'est pas envoyé.",
+      "thanks": "Signalement reçu. Merci !",
+      "withdrawn": "Signalement retiré.",
+      "noteLabel": "Dites-nous-en plus si possible (facultatif)",
+      "notePlaceholder": "Ex. : B répond aussi aux exigences, il n'y a donc pas une seule meilleure réponse",
+      "noteSent": "Détails envoyés. Les corrections figurent sous « Amélioré grâce à vos avis ».",
+      "withImage": "En dire plus et joindre une capture d'écran"
+    },
+    "nps": {
+      "title": "Dans quelle mesure recommanderiez-vous ce site à un ami ou à un collègue ?",
+      "hint": "Choisissez un nombre de 0 à 10. Anonyme.",
+      "low": "0 : pas du tout",
+      "high": "10 : tout à fait",
+      "scoreLabel": "{{score}} sur 10",
+      "thanks": "Note enregistrée : {{score}}. Merci !",
+      "reasonLabel": "En quelques mots, pourquoi cette note ? (facultatif)",
+      "reasonPlaceholder": "Ex. : des examens blancs gratuits sans clé API"
+    },
+    "poll": {
+      "title": "Que devrions-nous créer ensuite ?",
+      "hint": "Un appui pour voter. Vous pourrez changer d'avis plus tard.",
+      "voted": "Vote enregistré. Merci !",
+      "withdrawn": "Vote retiré.",
+      "other": "Autre chose (à préciser)",
+      "otherLabel": "Décrivez la fonctionnalité en quelques mots",
+      "otherPlaceholder": "Ex. : des cartes mémoire pour les noms de services",
+      "otherSent": "Idée envoyée. Merci !"
+    },
+    "prompt": {
+      "later": "Plus tard"
+    },
+    "hub": {
+      "button": "Amélioré grâce à vos avis",
+      "newBadge": "Nouveau",
+      "title": "Amélioré grâce à vos avis",
+      "lead": "Vos avis font réellement évoluer ce site. Voici les améliorations récentes.",
+      "fromFeedback": "Issu de vos avis",
+      "showMore": "Afficher {{count}} améliorations précédentes",
+      "ctaLead": "Vous avez remarqué quelque chose ? Même une ligne nous aide."
+    },
+    "form": {
+      "publicNote": "Ce que vous envoyez (images comprises) devient public. N'indiquez ni informations personnelles ni clés API.",
+      "moodLabel": "Que pensez-vous du site actuellement ? (facultatif, un appui)",
+      "contextLabel": "Envoyé avec votre message",
+      "contextReport": "Signalement « {{reason}} » avec la question, ses choix et la réponse indiquée :",
+      "thanksPublic": "Votre message a été ajouté à la liste publique des tickets. Nous ne pouvons pas répondre individuellement, mais ce que nous prenons en compte figure sous « Amélioré grâce à vos avis ».",
+      "thanksStored": "Votre message a bien été reçu. Nous ne pouvons pas répondre individuellement, mais ce que nous prenons en compte figure sous « Amélioré grâce à vos avis ».",
+      "seeChanges": "Voir ce qui a changé jusqu'ici"
+    }
+  },
   "chat": {
+    "clear": "Effacer la conversation",
     "title": "Tuteur IA",
     "greeting": "Bonjour ! Posez-moi toutes vos questions sur l'étude d'AWS. Je réponds aux questions sur l'examen sélectionné 💡",
     "suggestions": {
@@ -325,8 +457,7 @@
     "inputPlaceholder": "Saisissez une question...",
     "fabTitle": "Demander au tuteur IA",
     "noResponse": "Impossible de générer une réponse.",
-    "thinking": "Réflexion...",
-    "clear": "Effacer la conversation"
+    "thinking": "Réflexion..."
   },
   "milestones": {
     "beginner": "Débutant",
@@ -342,13 +473,13 @@
     "toastText": "« {{title}} » débloqué ({{xp}} XP)"
   },
   "xpActions": {
+    "firstTime": "Première fois +{{xp}}",
     "link": "Visite de lien",
     "explain": "Explication IA",
     "quiz": "Quiz IA",
     "mission": "Mission accomplie",
     "xp": "XP",
-    "noHistory": "Aucun historique d'XP pour l'instant",
-    "firstBonus": "Première fois +{{bonus}}"
+    "noHistory": "Aucun historique d'XP pour l'instant"
   },
   "missions": {
     "period": {
@@ -373,6 +504,147 @@
       "monthly_xp_500": "Gagner 500 XP ce mois-ci"
     }
   },
+  "daily": {
+    "guestName": "Invité",
+    "eyebrow": "Aujourd'hui",
+    "xpGain": "+{{xp}} XP",
+    "nameInvite": "Définir votre nom (facultatif)",
+    "greeting": {
+      "morning": "Bonjour, {{name}}",
+      "afternoon": "Bon après-midi, {{name}}",
+      "evening": "Bonsoir, {{name}}",
+      "night": "Encore debout, {{name}} ?",
+      "comeback": "Bon retour, {{name}}"
+    },
+    "subline": {
+      "firstEver": "Commencez par la question du jour. Sans inscription ni clé API.",
+      "start": "La routine du jour compte trois étapes et prend 2 à 3 minutes.",
+      "progress": "Encore {{count}} pour terminer la routine du jour.",
+      "complete": "La routine du jour est terminée. À demain.",
+      "atRisk": "Répondez à la question du jour pour prolonger votre série de {{count}} jours.",
+      "comeback": "C'est un plaisir de vous revoir. Reprenez avec la question du jour.",
+      "comebackDays": "Cela fait {{days}} jours. Reprenez en douceur avec la question du jour."
+    },
+    "streak": {
+      "unit": "jours d'affilée",
+      "aria": "Série d'étude : {{count}} jours",
+      "statusStart": "Répondez à la question du jour pour commencer une série.",
+      "statusStarted": "Votre série commence aujourd'hui.",
+      "statusDone": "La journée est comptabilisée.",
+      "statusAtRisk": "Étudiez aujourd'hui pour atteindre {{next}} jours.",
+      "statusProtected": "Un ticket de repos a protégé votre série hier.",
+      "statusEarned": "Vous avez gagné un ticket de repos."
+    },
+    "freeze": {
+      "name": "Tickets de repos",
+      "count": "Tickets de repos : {{count}} sur {{max}}. Appuyez pour en savoir plus",
+      "hint": "Vous gagnez un ticket de repos tous les 7 jours consécutifs (jusqu'à {{max}}). Si vous manquez un jour, un ticket le couvre automatiquement et préserve votre série.",
+      "next": "Jours avant le prochain : {{days}}."
+    },
+    "week": {
+      "label": "7 derniers jours",
+      "done": "{{day}} : étudié",
+      "frozen": "{{day}} : couvert par un ticket de repos",
+      "missed": "{{day}} : pas d'étude",
+      "today": "{{day}} : aujourd'hui, pas encore"
+    },
+    "stamp": {
+      "title": "Tampons de connexion",
+      "claim": "Tamponner la carte du jour",
+      "hint": "Un tampon par jour. Le 7e jour rapporte +{{xp}} XP.",
+      "restarted": "Un jour a été manqué : voici une nouvelle carte qui commence au jour 1.",
+      "tomorrow": "Demain, c'est le jour {{day}} (+{{xp}} XP).",
+      "cycleDone": "Les 7 sont réunis. Une nouvelle carte commence demain.",
+      "slotDone": "Jour {{day}} : tamponné",
+      "slotNext": "Jour {{day}} : à tamponner aujourd'hui (+{{xp}} XP)",
+      "slotOpen": "Jour {{day}} : +{{xp}} XP"
+    },
+    "question": {
+      "title": "Question du jour",
+      "levelLabel": "Question de niveau {{level}}",
+      "countdownLabel": "Prochaine question dans",
+      "correct": "Correct !",
+      "wrong": "Pas tout à fait. La réponse est {{letter}}.",
+      "correctAnswer": "Bonne réponse",
+      "yourAnswer": "Votre réponse",
+      "explanation": "Explication",
+      "source": "Source : documentation AWS",
+      "next": "Continuer : Défi du jour (5 questions)",
+      "answeredNote": "Vous avez répondu à la question du jour. Une nouvelle arrive demain.",
+      "comebackBonus": "Bonus de retour +{{xp}} XP",
+      "unavailable": "La question du jour n'a pas pu être chargée. Rechargez la page dans un instant."
+    },
+    "quick": {
+      "label": "Façons d'étudier",
+      "lessons": "Apprendre par cas",
+      "lessonsNote": "Lire et résoudre le cas du jour",
+      "dojo": "Dojo d'architecture",
+      "dojoNote": "Concevez, puis testez face aux pannes"
+    },
+    "ritual": {
+      "title": "Routine du jour",
+      "bonusHint": "+{{xp}} XP pour les trois",
+      "progressAria": "Routine du jour : {{done}} sur {{total}} terminées",
+      "done": "terminé",
+      "steps": {
+        "question": "Répondre à la question du jour",
+        "practice": "Terminer une série d'exercices",
+        "explore": "Réviser, ou ouvrir une ressource d'étude"
+      },
+      "actions": {
+        "question": "Répondre",
+        "practice": "Commencer",
+        "explore": "Parcourir"
+      },
+      "completeTitle": "Journée complète !",
+      "completeBody": "Vous avez terminé les trois étapes du jour. À demain."
+    },
+    "share": {
+      "today": "Partager le journal d'étude du jour"
+    },
+    "waiting": {
+      "label": "En attente",
+      "reviews": "À réviser : {{count}}",
+      "missions": "Missions du jour restantes : {{count}}",
+      "exam": "Jours avant votre examen {{exam}} : {{days}}",
+      "examToday": "Votre examen {{exam}} a lieu aujourd'hui"
+    },
+    "calendar": {
+      "open": "Ajouter un rappel quotidien à votre agenda",
+      "timeLabel": "Heure du rappel",
+      "ics": "Télécharger le .ics",
+      "google": "Ouvrir dans Google Agenda",
+      "hint": "Un événement répété chaque jour est ajouté. C'est votre application d'agenda qui envoie la notification : elle fonctionne donc même quand ce site est fermé.",
+      "done": "Fichier enregistré. Ouvrez-le pour ajouter l'événement à votre agenda.",
+      "googleOpened": "Google Agenda s'est ouvert dans un nouvel onglet. Appuyez sur Enregistrer pour ajouter l'événement.",
+      "eventTitle": "C'est l'heure d'étudier AWS (question du jour)",
+      "eventDescription": "Répondez à la question du jour et prolongez votre série d'étude."
+    },
+    "recap": {
+      "title": "Bilan de la semaine dernière",
+      "range": "{{from}} – {{to}}",
+      "xp": "XP gagnés",
+      "questions": "Questions traitées",
+      "accuracy": "Taux de réussite",
+      "activeDays": "Jours d'étude",
+      "daysValue": "{{count}}",
+      "message": "Continuons sur cette lancée cette semaine.",
+      "share": "Partager la semaine dernière",
+      "dismiss": "Fermer le bilan de la semaine dernière"
+    },
+    "live": {
+      "stamp": "Jour {{day}} tamponné. +{{xp}} XP"
+    },
+    "xpReasons": {
+      "stamp": "Tampon de connexion",
+      "question": "Question du jour",
+      "ritual": "Journée complète",
+      "comeback": "Bonus de retour"
+    },
+    "nameRequired": {
+      "leaderboard": "Définissez un nom d'affichage pour rejoindre le classement."
+    }
+  },
   "greeting": {
     "morning": "Bonjour.",
     "afternoon": "Bon après-midi.",
@@ -393,6 +665,19 @@
     "withName": "{{greeting}}, {{name}} !",
     "you": "cher apprenant"
   },
+  "mascot": {
+    "name": "Navimaru",
+    "alt": "Navimaru, la mascotte de Study Navigator",
+    "intro": "Navimaru : un daruma porte-bonheur dont la boussole ventrale vous guide jusqu'à la réussite.",
+    "mood": {
+      "idle": "Navimaru",
+      "happy": "Navimaru content",
+      "cheer": "Navimaru qui fait la fête",
+      "think": "Navimaru qui réfléchit",
+      "sleepy": "Navimaru qui a sommeil",
+      "wave": "Navimaru qui fait signe de la main"
+    }
+  },
   "days": {
     "mon": "Lun",
     "tue": "Mar",
@@ -407,11 +692,184 @@
     "scoreTemplate": "{{name}} a obtenu {{accuracy}} % ({{correct}}/{{total}} correctes) à l'examen blanc {{code}} ! 🎉",
     "hashtag": "#AWS #AWSStudyNavigator",
     "cta": "Étudiez efficacement avec « AWS Study Navigator », gratuit !",
-    "shareScore": "Partager ce score sur X"
+    "shareScore": "Partager ce résultat sous forme de carte"
+  },
+  "share": {
+    "dialog": {
+      "title": "Share your progress",
+      "tabsLabel": "Card type",
+      "previewLoading": "Creating your card…",
+      "textLabel": "Post text (edit freely)",
+      "resetText": "Reset text",
+      "counter": "{{count}} / {{limit}}",
+      "overLimit": "This is {{over}} over X's character limit. Shorten it before posting.",
+      "hintWebShare": "Opens the share sheet. Choose X to post with the image attached.",
+      "hintClipboard": "Copies the image and opens X's post screen. Press {{keys}} there to paste the image.",
+      "hintClipboardMobile": "Copies the image and opens X's post screen. Long-press the text box there and choose Paste to add the image.",
+      "hintDownload": "Saves the image and opens X's post screen. Add the saved image to your post there.",
+      "privacy": "The card image is created in your browser and is never sent to this site's servers. It shows only your display name and your own study stats."
+    },
+    "tabs": {
+      "today": "Today",
+      "weekly": "7 days",
+      "result": "Result",
+      "title": "Title",
+      "streak": "Streak",
+      "passed": "Passed"
+    },
+    "actions": {
+      "post": "Post on X",
+      "save": "Save image",
+      "copyImage": "Copy image",
+      "copyText": "Copy text",
+      "native": "Share via another app",
+      "textOnly": "Open X without the image",
+      "openX": "Open X's post screen"
+    },
+    "status": {
+      "renderFailed": "Couldn't create the card image. You can still post the text.",
+      "shared": "Shared.",
+      "shareCancelled": "Sharing was cancelled.",
+      "shareFailed": "Couldn't open the share sheet, so we switched to another way.",
+      "nativeFailed": "Couldn't open the share sheet. Use “Save image” or “Copy image” instead.",
+      "copiedDesktop": "Image copied. Paste it on the post screen ({{keys}}).",
+      "copiedMobile": "Image copied. Long-press the text box on the post screen and choose Paste.",
+      "savedThenAttach": "Couldn't copy the image, so it was saved instead ({{file}}). Add it from the image button on the post screen.",
+      "popupHint": "If the post screen didn't open, open it here.",
+      "imageSaved": "Image saved ({{file}}).",
+      "saveFailed": "Couldn't save the image. Right-click (or long-press) the preview to save it.",
+      "imageCopied": "Image copied. Paste it into X or anywhere else.",
+      "imageCopyFailed": "Couldn't copy the image in this browser. Use “Save image” instead.",
+      "textCopied": "Text copied.",
+      "textCopyFailed": "Couldn't copy automatically. The text is selected — press {{keys}} to copy.",
+      "textOnlyOpened": "Opened X's post screen (without the image).",
+      "unexpected": "Something went wrong. You can still use “Save image” and the button below to post."
+    },
+    "bonus": {
+      "available": "Share to earn +{{xp}} XP (once a day)",
+      "claimedNow": "Share bonus: +{{xp}} XP earned!",
+      "claimedToday": "Today's share bonus is already claimed",
+      "monthCount": "Shares this month: {{count}}",
+      "streak": "{{days}}-day sharing streak",
+      "pill": "+{{xp}} XP"
+    },
+    "prompt": {
+      "label": "Share suggestion",
+      "title": "You unlocked the title “{{title}}” 🏅",
+      "streak": "You're on a {{days}}-day study streak 🔥",
+      "passed": "Congratulations on passing {{code}} 🎉",
+      "result": "New personal best on a practice exam: {{pct}}% 🎯",
+      "today": "You completed today's daily mission ✅",
+      "subBonus": "Share it as a card for +{{xp}} XP (once a day)",
+      "sub": "You can share it as a card",
+      "go": "Share",
+      "dismiss": "Dismiss suggestion"
+    },
+    "toast": {
+      "share": "Share as a card"
+    },
+    "personalBest": {
+      "first": "🎉 {{pct}}% on your first practice exam",
+      "improved": "🎉 New personal best ({{prev}}% → {{pct}}%)"
+    },
+    "xpAction": "Share",
+    "mode": {
+      "mock": "Practice Exam",
+      "daily": "Daily Challenge",
+      "quick5": "5 Questions",
+      "speed": "Speed Run",
+      "quiz": "Quiz"
+    },
+    "card": {
+      "site": "AWS Study Navigator",
+      "tagline": "AWS certification prep, one day at a time.",
+      "hashtag": "#AWSStudyNavigator",
+      "anonymous": "AWS learner",
+      "totalXp": "{{total}} XP total",
+      "statAnswered": "Answered",
+      "statAccuracy": "Accuracy",
+      "statStreak": "Streak",
+      "statActiveDays": "Active days",
+      "statMaxCombo": "Best combo",
+      "statXpEarned": "XP earned",
+      "statTime": "Time",
+      "statTotalXp": "Total XP",
+      "valueQuestions": "{{n}}",
+      "valuePercent": "{{n}}%",
+      "valueNone": "—",
+      "valueDay": "{{n}} day",
+      "valueDays": "{{n}} days",
+      "valueActiveDays": "{{n}}/7",
+      "valueXp": "+{{n}} XP",
+      "todayKicker": "Today's progress",
+      "todayNotYet": "Just getting started",
+      "todaySub": "Title: {{title}} · {{total}} XP total",
+      "todayAlt": "{{name}}'s study card for {{date}}: {{xp}} XP earned, {{answered}} questions answered, {{accuracy}} accuracy, {{streak}}-day streak.",
+      "weeklyKicker": "Last 7 days",
+      "weeklyBest": "Best day: {{date}} (+{{xp}} XP)",
+      "weeklyEmpty": "No activity in the last 7 days yet",
+      "weeklyAlt": "{{name}}'s study card for the last 7 days ({{range}}): {{xp}} XP earned, {{answered}} questions answered, {{accuracy}} accuracy, {{days}} of 7 days active.",
+      "resultKicker": "{{mode}} result",
+      "resultHeadline": "{{correct}} of {{total}} correct",
+      "resultScore": "Score",
+      "resultPassLine": "Pass mark guide: {{pct}}%",
+      "resultDomains": "Accuracy by domain",
+      "resultAlt": "{{name}}'s {{exam}} {{mode}} result card: {{score}}% ({{correct}} of {{total}} correct).",
+      "titleFallback": "Title",
+      "titleKickerFresh": "New title unlocked",
+      "titleKickerCurrent": "Current title",
+      "titleReached": "Reached {{xp}} XP",
+      "titleNext": "{{remaining}} XP to “{{next}}”",
+      "titleMax": "Top title reached",
+      "titleAlt": "{{name}}'s title card: “{{title}}”, {{total}} XP total.",
+      "streakKickerFresh": "Streak milestone",
+      "streakKicker": "Study streak",
+      "streakUnitOne": "day",
+      "streakUnit": "days",
+      "streakSub": "Showing up for AWS study every day",
+      "streakDots": "Last 7 days",
+      "streakAlt": "{{name}}'s study streak card: {{days}} days in a row.",
+      "passedKicker": "Exam passed",
+      "passedHeadline": "I passed!",
+      "passedAlt": "{{name}}'s exam pass card: passed {{code}} ({{exam}}).",
+      "dojoKicker": "Architecture Dojo",
+      "dojoFallback": "Design scenario",
+      "dojoStars": "{{stars}} of 3 stars",
+      "dojoSubClear": "Built a design that meets every requirement",
+      "dojoSubRetry": "Took on the failure and load simulation",
+      "dojoAlt": "Architecture Dojo result card for {{name}}. Scenario \"{{scenario}}\", {{stars}} of 3 stars."
+    },
+    "post": {
+      "todayHead": "Today's AWS study log 📚 {{code}}",
+      "todayStart": "Starting today's AWS study session 📚 {{code}}",
+      "lineXp": "• XP earned: +{{xp}}",
+      "lineAnswered": "• Answered: {{answered}} ({{accuracy}}% correct)",
+      "lineStreak": "• Streak: day {{streak}} 🔥",
+      "weeklyHead": "My last 7 days of AWS study 📊 {{code}}",
+      "lineActiveDays": "• Active days: {{days}}/7",
+      "result": "{{code}} {{mode}}: {{accuracy}}% ({{correct}}/{{total}} correct) 🎯",
+      "resultNoCode": "{{mode}}: {{accuracy}}% ({{correct}}/{{total}} correct) 🎯",
+      "titleFresh": "Unlocked a new AWS study title: “{{title}}” 🏅 ({{xp}} XP total)",
+      "titleCurrent": "My AWS study title: “{{title}}” 🏅 ({{xp}} XP total)",
+      "streakFresh": "Hit a {{days}}-day AWS study streak 🔥",
+      "streakOngoing": "On a {{days}}-day AWS study streak 🔥",
+      "passed": "I passed {{code}} ({{exam}})! 🎉",
+      "passedCodeOnly": "I passed {{code}}! 🎉",
+      "dojo": "Cleared the Architecture Dojo scenario \"{{scenario}}\" with {{stars}} 🏯"
+    }
   },
   "batch": {
+    "errorNoKey": "Aucune clé API n'est définie.",
+    "errorNoRequests": "Il n'y a aucune requête à inclure dans le lot.",
+    "errorCreate": "Échec de la création du lot : {{status}}",
+    "errorNoJobName": "Impossible d'obtenir le nom de ressource de la tâche par lot.",
+    "errorCancelled": "Le lot a été annulé.",
+    "errorStatus": "Échec de la récupération de l'état du lot : {{status}}",
+    "errorEnded": "Le lot s'est terminé avec l'état {{state}}.",
+    "apiFailed": "La génération avec l'API Batch a échoué",
+    "fallbackFailed": "La génération en mode normal a également échoué",
+    "confirmCloseToast": "Une génération par lot est en cours. La fermeture la laisse se poursuivre mais masque cette notification.\nFermer quand même ?",
     "alreadyInProgress": "Une génération par lot est déjà en cours. Veuillez attendre qu'elle se termine.",
-    "confirmStart": "Générer un examen blanc avec l'API Batch de Gemini.\n\nCela peut prendre de quelques minutes à plusieurs dizaines de minutes. Vous pouvez fermer cet onglet ou le navigateur ; les résultats seront récupérés à la prochaine ouverture de l'application.\n\nContinuer ?",
     "ready": "L'examen blanc est prêt !",
     "failed": "Échec de la génération",
     "generating": "Génération de l'examen blanc",
@@ -422,33 +880,20 @@
     "stateWaiting": "En attente",
     "stateGenerating": "Génération",
     "stateComplete": "Terminé",
+    "stateJudging": "Relecture qualité (Solver / Judge)",
+    "stateFixing": "Révision des questions signalées",
     "stateRunning": "En cours",
     "progress": "{{state}}… {{done}} / {{total}}",
     "progressFailed": " (échec : {{failed}})",
     "resumeFailed": "Échec de la génération",
-    "noResults": "Échec de la génération",
     "modelSuffix": " (modèle : {{model}})",
     "questionsReady": "{{count}} questions prêtes",
     "requestingProgress": "Envoi de la requête à l'API Batch… (0 / {{total}})",
     "parseFailed": "Impossible d'analyser les questions générées",
-    "parseFailedBody": "Impossible d'analyser la réponse de l'examen blanc",
-    "fallbackFailed": "La génération en mode normal a également échoué : {{msg}}",
-    "batchFailed": "La génération avec l'API Batch a échoué : {{msg}}",
-    "batchFailedBody": "Une erreur s'est produite lors de la génération par lot de l'examen blanc",
-    "confirmClose": "Une génération par lot est en cours. La fermeture la laisse se poursuivre mais masque cette notification.\nFermer quand même ?",
-    "errors": {
-      "createFailed": "Échec de la création du lot : {{status}}",
-      "noJobName": "Impossible d'obtenir le nom de ressource de la tâche par lot.",
-      "noApiKey": "Aucune clé API n'est définie.",
-      "noBatchName": "Aucun nom de tâche par lot n'a été fourni.",
-      "cancelled": "Le lot a été annulé.",
-      "statusFailed": "Échec de la récupération de l'état du lot : {{status}}",
-      "endedWith": "Le lot s'est terminé avec l'état {{state}}."
-    },
-    "stateJudging": "Relecture qualité (Solver / Judge)",
-    "stateFixing": "Révision des questions signalées"
+    "batchFailedBody": "Une erreur s'est produite lors de la génération par lot de l'examen blanc"
   },
   "errors": {
+    "unknown": "Erreur inconnue",
     "cannotGenerate": "Erreur : impossible de générer les questions. Veuillez réessayer.",
     "partialGenerate": "{{count}} questions générées sur {{total}}.",
     "noResponse": "Impossible de générer une réponse.",
@@ -460,13 +905,13 @@
     "aborted": "La requête a été annulée. Veuillez réessayer.",
     "streamingUnsupported": "Le streaming n'est pas pris en charge dans cet environnement.",
     "chartLoadFailed": "Impossible de charger la bibliothèque de graphiques (Chart.js).",
+    "apiKeyMissing": "Aucune clé API n'est définie.",
     "examDataNotFound": "Les données de cet examen ne sont pas encore enregistrées.",
     "domainTaskNotFound": "Aucune tâche trouvée pour ce domaine.",
-    "stepsNotFound": "Les étapes d'étude de cet examen ne sont pas encore enregistrées.",
-    "partialGenerateStarting": "{{partial}} Le quiz démarre avec les questions créées.",
-    "unknown": "Erreur inconnue"
+    "stepsNotFound": "Les étapes d'étude de cet examen ne sont pas encore enregistrées."
   },
   "storage": {
+    "saveFailed": "Vos données d'étude n'ont pas pu être enregistrées : le stockage du navigateur est plein ou bloqué. Vous pouvez poursuivre les questions.",
     "apiKeyEmpty": "Veuillez saisir une clé API.",
     "apiKeySaved": "Clé API enregistrée.",
     "apiKeyDeleted": "Clé API supprimée.",
@@ -491,6 +936,127 @@
     "keyPoints": "Points clés",
     "recommend": "Recommandé",
     "level": "Niveau technique"
+  },
+  "lessons": {
+    "title": "Learn by Case",
+    "pitch": "Build real-world judgment from the decision points of actual AWS architectures",
+    "pitchCards": "Nail down easily confused terms and ideas, one short question at a time",
+    "noKeyBadge": "No API key",
+    "loading": "Loading…",
+    "empty": "Study cards for this exam are not available yet.",
+    "notice": "These study cards were organized with AI assistance from AWS official blogs and documentation, and each one links to its source. For exact details, check the AWS source linked on each card.",
+    "jaOnlyNotice": "Case content is currently available in Japanese only.",
+    "xpAction": "Case lesson",
+    "taskButton": "Learn this task by case ({{count}})",
+    "taskLabel": "Task {{id}}",
+    "domainLabel": "Domain {{id}}",
+    "entry": {
+      "progress": "Mastered {{mastered}} / {{total}}",
+      "progressAria": "{{mastered}} of {{total}} cards mastered",
+      "openHome": "Choose from the list",
+      "startToday": "Solve today's case",
+      "reviewToday": "Replay today's case",
+      "startTodayCard": "Answer today's question",
+      "reviewTodayCard": "Replay today's question"
+    },
+    "today": {
+      "label": "Today's case",
+      "labelCard": "Today's question",
+      "decisions": "{{count}} decision points",
+      "done": "Done",
+      "start": "Solve this case",
+      "startCard": "Answer this question"
+    },
+    "home": {
+      "masteryLabel": "Mastery",
+      "masteryAria": "Mastery {{pct}}% ({{mastered}} of {{total}} cards)",
+      "statTotal": "All cards",
+      "statSeen": "Studied",
+      "statMastered": "Mastered",
+      "statReview": "To review",
+      "quickStart": "Just 5 questions",
+      "quickHint": "Cards come up in this order: not yet studied, answered wrong, then not seen for a while.",
+      "review": "Review cards you missed ({{count}})",
+      "tasksHeading": "Pick a domain or task",
+      "taskCount": "Mastered {{mastered}} / {{total}}",
+      "taskStartAria": "Study the cards for task {{id}} ({{total}} cards)",
+      "otherTasks": "Other"
+    },
+    "kind": {
+      "case": "Case study",
+      "concept": "Term",
+      "framework": "Principle"
+    },
+    "player": {
+      "back": "Back to list",
+      "progress": "{{current}} / {{total}}",
+      "progressAria": "Question {{current}} of {{total}}",
+      "situation": "Situation",
+      "constraints": "Givens and constraints",
+      "decision": "Decision point",
+      "askIdentify": "Which one does this description fit?",
+      "askStatement": "Which statement fits this term?",
+      "askPrinciple": "Which statement fits this principle?",
+      "askRecall": "Can you explain this in your own words? Think first, then check the answer.",
+      "askRevealDecision": "Think about what you would decide, then check the answer.",
+      "maskHint": "{{mask}} stands for the term you are looking for.",
+      "keyHint": "Press a number key to answer and Enter to continue.",
+      "showAnswer": "Show the answer",
+      "selfRate": "How well did you know it before looking?",
+      "knew": "I knew it",
+      "unsure": "I was unsure",
+      "next": "Next",
+      "finish": "See results"
+    },
+    "feedback": {
+      "correct": "Correct",
+      "wrong": "Not quite",
+      "knew": "Recorded as mastered",
+      "unsure": "Added to your review list",
+      "xp": "+{{xp}} XP",
+      "tagChosen": "Decision in this case",
+      "tagCorrect": "Fitting statement",
+      "tagAnswer": "Answer",
+      "tagYours": "Your answer",
+      "rejectedWhy": "Why it was passed over",
+      "confusableWhy": "How it differs",
+      "misconception": "A common misconception",
+      "whyCase": "Why this decision",
+      "whyConcept": "Explanation",
+      "whyFramework": "Key point",
+      "answerLabel": "Answer",
+      "notesMisconception": "Misconceptions worth knowing",
+      "notesConfusable": "Easily confused with",
+      "pitfalls": "Pitfalls",
+      "pitfallsMore": "More pitfalls from this case ({{count}})",
+      "pitfallsAll": "Show the pitfalls of this case again ({{count}})",
+      "services": "Related services"
+    },
+    "source": {
+      "label": "Source",
+      "accessed": "Accessed {{date}}",
+      "published": "Published {{date}}",
+      "archived": "Archived article",
+      "note": "Note on the source",
+      "ja": "Japanese version",
+      "en": "English version",
+      "newTab": "Opens in a new tab"
+    },
+    "summary": {
+      "title": "Nice work",
+      "score": "{{correct}} of {{total}} correct",
+      "correctLabel": "correct",
+      "allCorrect": "All correct. Keep it going.",
+      "someWrong": "The cards you missed are on your review list. Use \"Retry the cards you missed\" below to go over them right away.",
+      "xp": "XP earned",
+      "mastery": "Mastery",
+      "reviewHeading": "Cards worth reviewing",
+      "answerPrefix": "Answer",
+      "retryWrong": "Retry the cards you missed",
+      "more": "5 more",
+      "home": "Back to the list",
+      "roadmap": "Review in the roadmap (task {{id}})"
+    }
   },
   "learningStatus": {
     "selected": "Sélectionné",
@@ -521,6 +1087,7 @@
     "copyright": "© 2024 AWS Study Navigator. Propulsé par Gemini / OpenAI."
   },
   "examSets": {
+    "delete": "Supprimer",
     "metrics": {
       "judge": "Relecture : {{passed}}/{{judged}} validées",
       "cluster": "Plus grand chevauchement de réponses : {{n}}"
@@ -544,63 +1111,131 @@
       "failed": "Échec"
     }
   },
-  "beginner": {
-    "title": "Première certification AWS",
-    "subtitle": "Informations de base et ressources d'apprentissage communes pour les certifications AWS"
-  },
-  "nextAction": {
-    "start": "Commençons à préparer {{code}}",
-    "onARoll": "Vous êtes sur une bonne lancée ! Essayez un nouveau domaine",
-    "focusWeak": "Concentrez-vous sur votre point faible : « {{name}} »",
-    "startToday": "Commencez la session d'étude du jour !",
-    "aim20": "Visez 20 questions pour poser des bases",
-    "deepen": "Approfondissez votre compréhension de « {{name}} »",
-    "allDomains": "Mettez-vous au défi sur tous les domaines"
-  },
-  "highlight": {
-    "streak7": "Série d'étude de {{days}} jours ! Votre régularité vous mène vers la réussite.",
-    "streak3": "{{days}} jours d'affilée ! Vous développez vos compétences avec constance.",
-    "bestDomain": "{{pct}} % de réussite en « {{name}} » : excellente compréhension !",
-    "worstDomain": "Concentrez-vous sur « {{name}} » pour augmenter vos chances de réussite. Vous y êtes presque !",
-    "accuracy80": "{{pct}} % de réussite globale ! Vous êtes dans la zone de réussite. Ayez confiance !",
-    "accuracy60": "Vous avez atteint {{pct}} % de réussite. Encore un effort pour atteindre le seuil de réussite !",
-    "total100": "{{count}} questions répondues ! Cet entraînement renforcera votre confiance le jour de l'examen.",
-    "total50": "Vous avez terminé {{count}} questions. Vos connaissances s'accumulent régulièrement.",
-    "xp500": "{{xp}} XP gagnés ! Vos progrès se voient dans les chiffres.",
-    "activeToday": "Merci d'être là aujourd'hui. Continuez d'avancer, pas à pas !",
-    "default": "Investissez dans votre avenir avec l'étude du jour. Les petits pas mènent à de grands résultats."
-  },
-  "ai": {
-    "explainTitle": "Expliquer"
-  },
-  "historyExport": {
-    "title": "Historique d'étude des certifications AWS",
-    "exportedAt": "Exporté le : {{date}}",
-    "exam": "Examen : {{exam}}",
-    "totals": "Questions : {{total}} / Correctes : {{correct}} / Taux de réussite : {{pct}} %",
-    "modes": {
-      "single": "Quiz",
-      "quick5": "5 questions",
-      "speed": "Course contre la montre",
-      "mock": "Examen blanc"
+  "dojo": {
+    "title": "Architecture Dojo",
+    "subtitle": "Pick a design, then watch outages and surges hit it",
+    "back": "Back to scenarios",
+    "close": "Close the dojo",
+    "xpReason": "Architecture Dojo",
+    "entry": {
+      "title": "Architecture Dojo",
+      "badge": "No API key needed",
+      "pitch": "Assemble an architecture, press Start, and see whether your design survives an AZ outage or a traffic surge.",
+      "cta": "Enter the dojo",
+      "today": "Today's dojo: {{title}}",
+      "progress": "Stars earned {{stars}} / {{max}}"
     },
-    "session": "Session {{n}} : {{mode}} ({{date}})",
-    "result": "Résultat : {{correct}}/{{total}} correctes",
-    "question": "Question {{n}}",
-    "answerLine": "Votre réponse : {{user}} / Bonne réponse : {{correct}} / {{verdict}}",
-    "verdictCorrect": "✅ Correct",
-    "verdictIncorrect": "❌ Incorrect",
-    "elapsed": "Temps écoulé : {{s}} s",
-    "explanation": "Explication : {{text}}"
-  },
-  "pwa": {
-    "install": "Ajouter l'application"
-  },
-  "i18nNotice": {
-    "machineTranslated": "Cette langue a été traduite par IA et peut contenir des erreurs.",
-    "report": "Signaler un problème de traduction",
-    "settingsNote": "Les langues autres que le japonais et l'anglais (textes de l'interface et contenu d'étude) sont traduites automatiquement par IA. Veuillez signaler les erreurs via le formulaire d'avis.",
-    "feedbackPrefix": "[Problème de traduction] "
+    "level": {
+      "foundational": "Foundational",
+      "associate": "Associate",
+      "professional": "Professional",
+      "specialty": "Specialty"
+    },
+    "pillar": {
+      "reliability": "Reliability",
+      "performance": "Performance efficiency",
+      "cost": "Cost optimization",
+      "security": "Security",
+      "operations": "Operational excellence"
+    },
+    "picker": {
+      "lead": "Pick a scenario, fill the \"?\" boxes of the diagram and start the simulation. Watch how your design reacts to events such as an AZ outage, a traffic surge or an attack, then read why in the debrief.",
+      "progress": "Stars earned {{stars}} / {{max}} (three stars on {{mastered}} of {{total}} scenarios)",
+      "today": "Today's dojo",
+      "todayBonus": "Clear it today for a +{{xp}} XP bonus",
+      "todayDone": "Today's bonus is already yours",
+      "new": "New",
+      "play": "Play",
+      "replay": "Play again",
+      "slots": "Choices: {{count}}",
+      "events": "Events: {{count}}",
+      "related": "Related to your exam",
+      "note": "This is a simplified teaching model. It does not reproduce the real behaviour, performance or pricing of AWS."
+    },
+    "play": {
+      "brief": "Mission",
+      "requirements": "Requirements",
+      "yourDesign": "Your design",
+      "unset": "Not chosen (tap to choose)",
+      "remaining": "Tap a \"?\" box to choose its design (left to choose: {{count}})",
+      "ready": "Ready. Start the simulation.",
+      "start": "Start simulation",
+      "reset": "Clear choices",
+      "cost": "Cost index",
+      "ops": "Operations index",
+      "idleCost": "Fixed-cost index",
+      "diagramAria": "Architecture diagram. Select a \"?\" box to choose the design for that place.",
+      "slotAria": "{{slot}}: {{option}} (press Enter to change)",
+      "slotAriaUnset": "{{slot}}: not chosen (press Enter to choose)"
+    },
+    "sheet": {
+      "close": "Close options",
+      "selected": "Selected",
+      "cost": "Cost",
+      "ops": "Operations",
+      "pipsAria": "{{value}} of {{max}}"
+    },
+    "sim": {
+      "served": "Served",
+      "failed": "Failed",
+      "blocked": "Blocked",
+      "breached": "Got through",
+      "latency": "Response time",
+      "latency0": "Fast",
+      "latency1": "Slower",
+      "latency2": "Slow",
+      "latency3": "Very slow",
+      "pause": "Pause",
+      "resume": "Resume",
+      "skip": "Show result",
+      "speed": "Playback speed",
+      "speedValue": "{{value}}x speed",
+      "timeline": "Simulation progress",
+      "baseline": "Simulation started. Normal operation.",
+      "calmTitle": "Normal operation",
+      "calmDesc": "Requests are flowing through the diagram. An event is about to happen.",
+      "eventAnnounce": "Event: {{title}}",
+      "stepImpact": "Right after",
+      "stepSettled": "Afterwards",
+      "pass": "Met",
+      "fail": "Not met",
+      "reqPass": "Requirement met: {{text}}",
+      "reqFail": "Requirement not met: {{text}}"
+    },
+    "debrief": {
+      "stars": "{{stars}} of 3 stars",
+      "head3": "Well done! Every requirement is met",
+      "head2": "So close! One requirement is not met",
+      "head1": "Requirements not met: {{count}}. Read the debrief and try again",
+      "newBest": "New best",
+      "xp": "+{{xp}} XP",
+      "xpFirst": "First clear",
+      "xpStars": "New stars: {{count}}",
+      "xpDaily": "Today's dojo bonus",
+      "xpReplay": "Review",
+      "xpNone": "No XP this time (review XP is limited to {{count}} runs a day)",
+      "transient": "The {{failed}} requests that failed while the design was switching over or scaling out are within what the requirements allow.",
+      "pillars": "Score by Well-Architected pillar",
+      "requirements": "Requirements",
+      "events": "What happened in each event",
+      "components": "Why, component by component",
+      "verdictGood": "Good",
+      "verdictWarn": "Caution",
+      "verdictBad": "Problem",
+      "metric": "({{label}} {{value}} / target {{max}})",
+      "model": "Model answer",
+      "showModel": "Show the model answer",
+      "hideModel": "Hide the model answer",
+      "applyModel": "Try the model answer",
+      "modelNote": "One design that earns three stars. Run the simulation again to see why it works.",
+      "modelSame": "Your design is the same as the model answer.",
+      "modelOther": "Your design earns three stars too. The model answer is another example.",
+      "retry": "Try again",
+      "next": "Next scenario",
+      "list": "All scenarios",
+      "share": "Share result",
+      "learnMore": "Check it in the AWS documentation"
+    }
   },
   "leaderboard": {
     "title": "Classement",
@@ -638,14 +1273,52 @@
       "updating": "{{exam}} va être remplacé par {{successor}}",
       "superseded": "{{exam}} a été remplacé par {{successor}}",
       "retiring": "{{exam}} va être retiré",
-      "retired": "{{exam}} a été retiré"
+      "retired": "{{exam}} a été retiré",
+      "upcoming": "{{exam}} est la prochaine version"
     },
     "badge": {
       "updating": "Mise à jour",
       "superseded": "Ancienne version",
       "retiring": "Retrait prévu",
-      "retired": "Retiré"
+      "retired": "Retiré",
+      "upcoming": "Nouveau"
     },
-    "sources": "Sources (AWS) :"
+    "sources": "Sources (AWS) :",
+    "openRelated": "Ouvrir la page d'étude {{exam}}"
+  },
+  "beginner": {
+    "title": "Première certification AWS",
+    "subtitle": "Informations de base et ressources d'apprentissage communes pour les certifications AWS"
+  },
+  "nextAction": {
+    "start": "Commençons à préparer {{code}}",
+    "onARoll": "Vous êtes sur une bonne lancée ! Essayez un nouveau domaine",
+    "focusWeak": "Concentrez-vous sur votre point faible : « {{name}} »",
+    "startToday": "Commencez la session d'étude du jour !",
+    "aim20": "Visez 20 questions pour poser des bases",
+    "deepen": "Approfondissez votre compréhension de « {{name}} »",
+    "allDomains": "Mettez-vous au défi sur tous les domaines"
+  },
+  "highlight": {
+    "streak7": "Série d'étude de {{days}} jours ! Votre régularité vous mène vers la réussite.",
+    "streak3": "{{days}} jours d'affilée ! Vous développez vos compétences avec constance.",
+    "bestDomain": "{{pct}} % de réussite en « {{name}} » : excellente compréhension !",
+    "worstDomain": "Concentrez-vous sur « {{name}} » pour augmenter vos chances de réussite. Vous y êtes presque !",
+    "accuracy80": "{{pct}} % de réussite globale ! Vous êtes dans la zone de réussite. Ayez confiance !",
+    "accuracy60": "Vous avez atteint {{pct}} % de réussite. Encore un effort pour atteindre le seuil de réussite !",
+    "total100": "{{count}} questions répondues ! Cet entraînement renforcera votre confiance le jour de l'examen.",
+    "total50": "Vous avez terminé {{count}} questions. Vos connaissances s'accumulent régulièrement.",
+    "xp500": "{{xp}} XP gagnés ! Vos progrès se voient dans les chiffres.",
+    "activeToday": "Merci d'être là aujourd'hui. Continuez d'avancer, pas à pas !",
+    "default": "Investissez dans votre avenir avec l'étude du jour. Les petits pas mènent à de grands résultats."
+  },
+  "ai": {
+    "explainTitle": "Expliquer"
+  },
+  "i18nNotice": {
+    "machineTranslated": "Cette langue a été traduite par IA et peut contenir des erreurs.",
+    "report": "Signaler un problème de traduction",
+    "settingsNote": "Les langues autres que le japonais et l'anglais (textes de l'interface et contenu d'étude) sont traduites automatiquement par IA. Veuillez signaler les erreurs via le formulaire d'avis.",
+    "feedbackPrefix": "[Problème de traduction] "
   }
 }

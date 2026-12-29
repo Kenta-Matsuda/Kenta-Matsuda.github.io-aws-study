@@ -15,6 +15,7 @@
  */
 
 import { localizedField } from '../localeContent.js';
+import { shuffleChoices } from '../utils.js';
 
 export const DAILY_CHALLENGE_QUESTIONS = [
   {
@@ -230,7 +231,7 @@ export const DAILY_CHALLENGE_QUESTIONS = [
     question: 'AWSのグローバルサービス（特定のリージョンに属さない）はどれですか？',
     choices: [
       'A. Amazon EC2',
-      'B. Amazon IAM',
+      'B. AWS IAM',
       'C. Amazon RDS',
       'D. Amazon VPC',
     ],
@@ -239,7 +240,7 @@ export const DAILY_CHALLENGE_QUESTIONS = [
     questionEn: 'Which AWS service is a global service (not tied to a specific Region)?',
     choicesEn: [
       'A. Amazon EC2',
-      'B. Amazon IAM',
+      'B. AWS IAM',
       'C. Amazon RDS',
       'D. Amazon VPC',
     ],
@@ -268,18 +269,18 @@ export const DAILY_CHALLENGE_QUESTIONS = [
     question: 'AWSのサポートプランのうち、追加費用なしですべてのお客様が利用できるのはどれですか？',
     choices: [
       'A. ベーシックサポート',
-      'B. ビジネスサポート',
-      'C. エンタープライズサポート',
-      'D. デベロッパーサポート',
+      'B. AWS Business Support+',
+      'C. AWS Enterprise Support',
+      'D. AWS Unified Operations',
     ],
     correctIndex: 0,
     explanation: 'ベーシックサポートは、追加費用なしですべてのAWSアカウントに提供されます。ドキュメント、ホワイトペーパー、AWS Trusted Advisor のコアチェックなどが含まれます。',
     questionEn: 'Which AWS Support plan is available to all customers at no additional cost?',
     choicesEn: [
       'A. Basic Support',
-      'B. Business Support',
-      'C. Enterprise Support',
-      'D. Developer Support',
+      'B. AWS Business Support+',
+      'C. AWS Enterprise Support',
+      'D. AWS Unified Operations',
     ],
     explanationEn: 'Basic Support is provided to all AWS accounts at no additional cost. It includes documentation, whitepapers, and the core checks of AWS Trusted Advisor.',
   },
@@ -306,20 +307,20 @@ export const DAILY_CHALLENGE_QUESTIONS = [
     question: 'AWSアカウントのルートユーザーについての推奨事項として正しいものはどれですか？',
     choices: [
       'A. 日常的な作業はルートユーザーで行うべきである',
-      'B. 多要素認証(MFA)を有効にし、日常作業にはIAMユーザーを使うべきである',
+      'B. 多要素認証(MFA)を有効にし、日常作業にはIAM Identity CenterやIAMロールによる一時的な認証情報を使うべきである',
       'C. ルートユーザーのアクセスキーを広く共有すべきである',
       'D. パスワードは設定しない方がよい',
     ],
     correctIndex: 1,
-    explanation: 'ルートユーザーは強力な権限を持つため、MFAを有効化し、日常的な操作には権限を絞ったIAMユーザーやロールを使うのがベストプラクティスです。',
+    explanation: 'ルートユーザーは強力な権限を持つため、MFAを有効化し、普段は使いません。人間のユーザーの日常作業には、IAM Identity Center などのフェデレーションとIAMロールによる一時的な認証情報を、最小権限で使うのがベストプラクティスです。',
     questionEn: 'Which is a recommended best practice for the AWS account root user?',
     choicesEn: [
       'A. You should perform daily tasks as the root user',
-      'B. Enable multi-factor authentication (MFA) and use IAM users for daily tasks',
+      'B. Enable multi-factor authentication (MFA) and use temporary credentials (IAM Identity Center or IAM roles) for daily tasks',
       'C. Share the root user access keys widely',
       'D. It is better not to set a password',
     ],
-    explanationEn: 'Because the root user has powerful permissions, the best practice is to enable MFA and use least-privilege IAM users or roles for everyday operations.',
+    explanationEn: 'Because the root user has powerful permissions, enable MFA and avoid using it day to day. For human users, the best practice is least-privilege temporary credentials through federation, such as IAM Identity Center, and IAM roles.',
   },
   {
     question: 'Amazon DynamoDB はどのようなデータベースですか？',
@@ -524,14 +525,16 @@ function mulberry32(seed) {
  * en フィールドが欠落している場合は ja フィールドにフォールバックする。
  * @param {object} q
  * @param {string} locale
+ * @param {() => number} rand 選択肢の並べ替えに使う乱数（バンク上の正解位置は A に偏っているため）
  * @returns {{ question: string, choices: string[], correctIndex: number, explanation: string }}
  */
-function localizeQuestion(q, locale) {
+function localizeQuestion(q, locale, rand) {
   // ja: 日本語 / en: 英語 / その他: コンテンツ・オーバーレイ翻訳 → 英語（js/localeContent.js）
+  const { choices, correctIndex } = shuffleChoices(localizedField(q, 'choices', locale) || [], q.correctIndex, rand);
   return {
     question: localizedField(q, 'question', locale),
-    choices: (localizedField(q, 'choices', locale) || []).slice(),
-    correctIndex: q.correctIndex,
+    choices,
+    correctIndex,
     explanation: localizedField(q, 'explanation', locale),
   };
 }
@@ -566,5 +569,5 @@ export function getDailyChallengeQuestions(count = 5, date = new Date(), locale 
     indices[j] = tmp;
   }
 
-  return indices.slice(0, n).map((idx) => localizeQuestion(pool[idx], locale));
+  return indices.slice(0, n).map((idx) => localizeQuestion(pool[idx], locale, rand));
 }

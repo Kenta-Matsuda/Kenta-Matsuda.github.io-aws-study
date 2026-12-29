@@ -1,6 +1,8 @@
 // 公開（UIで選択可能）にする試験IDをここで制御します。
 // まずは ANS と CLF を公開（切り替え動作確認用）。
-export const PUBLIC_EXAM_IDS = ['clf-c02', 'aif-c01', 'saa-c03', 'sap-c02', 'ans-c01', 'dva-c02', 'mla-c01', 'dea-c01', 'soa-c03', 'dop-c02', 'aip-c01', 'scs-c03', 'aib-c01'];
+// 13 certifications. MLA is listed twice while both versions can be studied for:
+// MLA-C02 (generally available from 2027-01-14) and MLA-C01 (last exam day 2027-01-13).
+export const PUBLIC_EXAM_IDS = ['clf-c02', 'aif-c01', 'saa-c03', 'sap-c03', 'ans-c01', 'dva-c03', 'mla-c02', 'mla-c01', 'dea-c01', 'soa-c03', 'dop-c02', 'aip-c01', 'scs-c03', 'aib-c01'];
 
 export const DEFAULT_EXAM_ID = 'clf-c02';
 
@@ -20,7 +22,7 @@ export const GEMINI_MODEL_CANDIDATES = [
 // X(Twitter) のカード画像は、URL先のHTMLにあるOG metaを読みます。
 // milestoneごとのOG画像(assets/og/*.png)を用意したIDだけ、/share/{id}.html を用意してください。
 // ここに入っていないIDは share URL を使わず、通常のページURLを投稿します。
-export const MILESTONE_SHARE_PAGE_IDS = ['rookie', 'beginner', 'architect', 'solution_architect', 'senior_architect'];
+export const MILESTONE_SHARE_PAGE_IDS = ['rookie', 'beginner', 'architect', 'solution_architect', 'senior_architect', 'specialist', 'master', 'king', 'sage'];
 
 // OpenAI models – tried in order, similar to Gemini candidates.
 // GPT-5 mini is affordable and suitable for 13–17 users who cannot use Google AI Studio.

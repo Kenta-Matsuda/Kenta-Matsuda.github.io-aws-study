@@ -18,6 +18,9 @@
  * for now (history modal, CSV export, smart review depend on it).
  */
 
+import { EXAM_SUCCESSIONS } from './data/exam-successions.js';
+import { migrateExamSetRecord, migrateAttemptRecord, resolveCurrentExamId } from './examMigration.js';
+
 const DB_NAME = 'asn-exam-sets';
 const DB_VERSION = 1;
 const SETS = 'examSets';
@@ -101,6 +104,35 @@ async function idbBackend() {
 
 let backendPromise = null;
 
+/**
+ * Sets and attempts saved under a replaced exam version (sap-c02, dva-c02) move to
+ * its successor, once, right after the store opens and before anything reads it.
+ * A failure leaves the records as they were; the next page load tries again.
+ */
+async function migrateReplacedExamIds(b) {
+  try {
+    const isReplaced = (r) => r && resolveCurrentExamId(r.examId, EXAM_SUCCESSIONS) !== String(r.examId || '');
+    const sets = (await b.all(SETS)).filter(isReplaced);
+    const attempts = (await b.all(ATTEMPTS)).filter(isReplaced);
+    if (!sets.length && !attempts.length) return b;
+    // The exam data is only needed to put a moved question into its new domain,
+    // so it is loaded only when there is something to move.
+    const { getDomainIdOfTask } = await import('./exams.js');
+    for (const set of sets) {
+      const out = migrateExamSetRecord(set, EXAM_SUCCESSIONS, { domainOfTask: getDomainIdOfTask });
+      if (out.changed) await b.put(SETS, out.value);
+    }
+    for (const attempt of attempts) {
+      const out = migrateAttemptRecord(attempt, EXAM_SUCCESSIONS);
+      if (out.changed) await b.put(ATTEMPTS, out.value);
+    }
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.warn('[examSets] could not move records of a replaced exam version:', err);
+  }
+  return b;
+}
+
 function backend() {
   if (!backendPromise) {
     backendPromise = (hasIndexedDb() ? idbBackend() : Promise.resolve(memoryBackend()))
@@ -108,7 +140,8 @@ function backend() {
         // eslint-disable-next-line no-console
         console.warn('[examSets] IndexedDB unavailable, using in-memory store:', err);
         return memoryBackend();
-      });
+      })
+      .then(migrateReplacedExamIds);
   }
   return backendPromise;
 }
@@ -116,6 +149,21 @@ function backend() {
 /** Which backend is active ('indexeddb' | 'memory'); mainly for diagnostics/tests. */
 export async function getExamSetStorageKind() {
   return (await backend()).kind;
+}
+
+// ─── Write serialization ────────────────────────────────────
+// Every mutation of a set is a read-modify-write of the whole record (one
+// transaction to read, one to write). The generator now finishes several
+// questions at nearly the same time, and status / plan updates are sent without
+// waiting for them — two such updates could interleave, and the later write
+// would silently drop the question the earlier one had appended. All mutations
+// made by this tab therefore run strictly one after another.
+let writeChain = Promise.resolve();
+
+function serialized(fn) {
+  const run = writeChain.then(fn, fn);
+  writeChain = run.then(() => {}, () => {});
+  return run;
 }
 
 // ─── Exam sets ──────────────────────────────────────────────
@@ -190,15 +238,17 @@ export async function getExamSet(setId) {
  * Append one generated question. Returns the stored question (with id).
  * @returns {Promise<object|null>}
  */
-export async function appendExamSetQuestion(setId, question) {
-  const b = await backend();
-  const set = await b.get(SETS, setId);
-  if (!set) return null;
-  const stored = normalizeQuestion(question, set.questions.length);
-  set.questions.push(stored);
-  set.updatedAt = nowIso();
-  await b.put(SETS, set);
-  return stored;
+export function appendExamSetQuestion(setId, question) {
+  return serialized(async () => {
+    const b = await backend();
+    const set = await b.get(SETS, setId);
+    if (!set) return null;
+    const stored = normalizeQuestion(question, set.questions.length);
+    set.questions.push(stored);
+    set.updatedAt = nowIso();
+    await b.put(SETS, set);
+    return stored;
+  });
 }
 
 /**
@@ -206,25 +256,24 @@ export async function appendExamSetQuestion(setId, question) {
  * stage: judged, edited, rejected ones dropped). Existing ids are kept.
  * @returns {Promise<ExamSet|null>}
  */
-export async function replaceExamSetQuestions(setId, questions) {
-  const b = await backend();
-  const set = await b.get(SETS, setId);
-  if (!set) return null;
-  set.questions = (questions || []).map((q, i) => normalizeQuestion(q, i));
-  set.updatedAt = nowIso();
-  await b.put(SETS, set);
-  return set;
+export function replaceExamSetQuestions(setId, questions) {
+  return serialized(async () => {
+    const b = await backend();
+    const set = await b.get(SETS, setId);
+    if (!set) return null;
+    set.questions = (questions || []).map((q, i) => normalizeQuestion(q, i));
+    set.updatedAt = nowIso();
+    await b.put(SETS, set);
+    return set;
+  });
 }
 
-/**
- * Shallow-merge a patch (status / pipeline / metrics / title …).
- * `pipeline` and `metrics` are merged one level deep.
- * @returns {Promise<ExamSet|null>}
- */
-export async function updateExamSet(setId, patch) {
+// Read-modify-write of one set; callers hold the write queue.
+async function patchExamSet(setId, patchOf) {
   const b = await backend();
   const set = await b.get(SETS, setId);
   if (!set) return null;
+  const patch = patchOf(set);
   const next = { ...set, ...patch, updatedAt: nowIso() };
   if (patch.pipeline) next.pipeline = { ...set.pipeline, ...patch.pipeline };
   if (patch.metrics) next.metrics = { ...set.metrics, ...patch.metrics };
@@ -233,13 +282,21 @@ export async function updateExamSet(setId, patch) {
 }
 
 /**
- * Mark a set finished: READY when all requested questions exist, PARTIAL when
- * some do, FAILED when none.
+ * Shallow-merge a patch (status / pipeline / metrics / title …).
+ * `pipeline` and `metrics` are merged one level deep.
+ * @returns {Promise<ExamSet|null>}
  */
-export async function finalizeExamSet(setId, extra = {}) {
-  const set = await getExamSet(setId);
-  if (!set) return null;
-  return updateExamSet(setId, { status: finishedStatusFor(set), pipeline: { stage: 'ready' }, ...extra });
+export function updateExamSet(setId, patch) {
+  return serialized(() => patchExamSet(setId, () => patch));
+}
+
+/**
+ * Mark a set finished: READY when all requested questions exist, PARTIAL when
+ * some do, FAILED when none. The status is decided from the set as it is when
+ * this write runs, i.e. after every question appended before the call.
+ */
+export function finalizeExamSet(setId, extra = {}) {
+  return serialized(() => patchExamSet(setId, (set) => ({ status: finishedStatusFor(set), pipeline: { stage: 'ready' }, ...extra })));
 }
 
 /**
@@ -267,11 +324,14 @@ export async function listExamSets(filter = {}) {
 }
 
 /** Delete a set and its attempts. */
-export async function deleteExamSet(setId) {
-  const b = await backend();
-  const attempts = (await b.all(ATTEMPTS)).filter((a) => a.setId === setId);
-  for (const a of attempts) await b.delete(ATTEMPTS, a.id);
-  await b.delete(SETS, setId);
+export function deleteExamSet(setId) {
+  // Queued behind pending writes, so an append in flight cannot re-create the set.
+  return serialized(async () => {
+    const b = await backend();
+    const attempts = (await b.all(ATTEMPTS)).filter((a) => a.setId === setId);
+    for (const a of attempts) await b.delete(ATTEMPTS, a.id);
+    await b.delete(SETS, setId);
+  });
 }
 
 // Mirrors isResumableChain in js/examBatchChain.js (kept import-free here): a

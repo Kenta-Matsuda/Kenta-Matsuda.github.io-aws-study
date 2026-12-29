@@ -2999,7 +2999,7 @@ export const CARDS_SCS_C03 = {
         {
           id: 'd1',
           question: '高帯域で一貫した性能の専用線接続を暗号化するにはどうするか',
-          chosen: 'Direct Connect の専用接続（10 / 100 Gbps の対応ロケーション）で MACsec を使い、より端から端に近い保護のために L3 / L4 / L7 の暗号化を重ねる',
+          chosen: 'Direct Connect の専用接続（10 / 100 / 400 Gbps の対応ロケーション）で MACsec を使い、より端から端に近い保護のために L3 / L4 / L7 の暗号化を重ねる',
           why: 'MACsec はオンプレミスの機器から Direct Connect ロケーションまでのリンクを暗号化するが、それ以遠はカバーしない',
           rejected: [
             { option: 'MACsec だけでアプリケーションまでエンドツーエンドに暗号化されると考える', why: 'MACsec は 1 ホップの保護' },
@@ -3015,7 +3015,7 @@ export const CARDS_SCS_C03 = {
           chosen: 'Direct Connect 上で Site-to-Site VPN（IPsec）を張り、VPC または Transit Gateway まで暗号化する',
           why: 'IPsec による暗号化と Direct Connect の低レイテンシー・一貫した性能を組み合わせられる',
           rejected: [
-            { option: 'Site-to-Site VPN の 1 トンネルで大容量の帯域を賄う', why: '各トンネルは最大 1.25 Gbps でスループットに上限がある' },
+            { option: 'Site-to-Site VPN の 1 トンネルで大容量の帯域を賄う', why: '標準トンネルは最大 1.25 Gbps、大容量トンネルでも最大 5 Gbps で、スループットに上限がある' },
           ],
           services: ['AWS Site-to-Site VPN', 'AWS Direct Connect', 'AWS Transit Gateway'],
           tasks: ['5.1'],
@@ -3059,7 +3059,7 @@ export const CARDS_SCS_C03 = {
         note: '2023-01-12 に暗号スイートの対応（100 Gbps で GCM-AES-XPN-256、10 Gbps で GCM-AES-XPN-256 と GCM-AES-256）を更新、2024-02-06 に綴りを修正。',
       },
       context: '金融・医療などの規制業種や、メディア制作・自動運転開発など高帯域のワークロードで、自社ネットワークから AWS までを高速なリンク速度で暗号化したい。',
-      constraints: ['MACsec は一部ロケーションの専用 10 / 100 Gbps 接続のみ', '顧客機器は Direct Connect の機器と L2 で直接隣接している必要がある（ラストマイル事業者は L2 透過）', 'ホスト型接続は対象外'],
+      constraints: ['MACsec は一部ロケーションの専用 10 / 100 / 400 Gbps 接続のみ', '顧客機器は Direct Connect の機器と L2 で直接隣接している必要がある（ラストマイル事業者は L2 透過）', 'ホスト型接続は対象外'],
       tasks: ['5.1', '3.3'],
       pitfalls: [
         'キーは関連付け後に編集できない（関連付けを解除して新しいキーを関連付ける）',

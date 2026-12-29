@@ -65,6 +65,29 @@ test.describe('locale registry – pure logic (#197)', () => {
     }
   });
 
+  /**
+   * Key prefixes whose values in the 9 machine-translated dictionaries are still
+   * the English text (docs/action-required/issue-197-multilanguage-support.md,
+   * 残作業 6). Remove a prefix once its keys are translated.
+   */
+  const AWAITING_UI_TRANSLATION = ['share.', 'dojo.', 'lessons.'];
+
+  test('UI strings awaiting translation are exactly the listed prefixes', () => {
+    const read = (code) => flatEntries(JSON.parse(readFileSync(`js/locales/${code}.json`, 'utf8')));
+    const en = read('en');
+    const awaiting = (key) => AWAITING_UI_TRANSLATION.some((p) => key.startsWith(p));
+    // Long enough to be a sentence rather than a name or a number that stays the same
+    // (the copyright line is one, too).
+    const isSentence = (v) => typeof v === 'string' && !v.startsWith('©') && v.replace(/\{\{\w+\}\}/g, '').split(/\s+/).length >= 5;
+    for (const { code } of LOCALE_REGISTRY.filter((l) => isMachineTranslatedLocale(l.code))) {
+      const dict = Object.fromEntries(read(code));
+      for (const [key, value] of en) {
+        if (awaiting(key)) expect(dict[key], `${code}:${key} is translated: update AWAITING_UI_TRANSLATION`).toEqual(value);
+        else if (isSentence(value)) expect(dict[key], `${code}:${key} is still English`).not.toBe(value);
+      }
+    }
+  });
+
   test('every registered dictionary is precached by the service worker', () => {
     const sw = readFileSync('sw.js', 'utf8');
     expect(sw).toContain("'./js/localeRegistry.js'");

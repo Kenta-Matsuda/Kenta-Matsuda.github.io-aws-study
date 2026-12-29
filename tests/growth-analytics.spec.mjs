@@ -19,8 +19,19 @@ test.describe('growth analytics contract', () => {
 
   test('allows only documented events and primitive, non-PII parameters', () => {
     expect(Object.keys(ANALYTICS_EVENTS).sort()).toEqual([
-      'exam_view', 'question_answered', 'quiz_complete', 'quiz_start', 'resource_open', 'share_click',
+      'calendar_reminder_add', 'daily_bonus_claim', 'daily_question_answered',
+      'daily_ritual_complete', 'dojo_complete', 'dojo_open', 'dojo_run', 'exam_view',
+      'feature_vote', 'feedback_sent', 'lesson_item_answered', 'lesson_open',
+      'lesson_session_complete', 'nps_submit', 'pulse_prompt', 'pulse_rating',
+      'question_answered', 'question_report', 'quiz_complete', 'quiz_start', 'resource_open',
+      'share_click', 'share_complete', 'share_open', 'share_prompt',
     ]);
+    // Feedback pulse events carry ids and buckets only — never what a visitor wrote.
+    expect(sanitizeEventParams('question_report', {
+      reason: 'wrong_answer', exam_id: 'saa-c03', context: 'explanation', note: 'free text', question: 'secret text',
+    })).toEqual({ reason: 'wrong_answer', exam_id: 'saa-c03', context: 'explanation' });
+    expect(sanitizeEventParams('nps_submit', { score_bucket: 'promoter', reason: 'free text' }))
+      .toEqual({ score_bucket: 'promoter' });
     expect(sanitizeEventParams('question_answered', {
       exam_id: 'clf-c02', mode: 'single', is_correct: true, question: 'secret text', user_answer: 2,
     })).toEqual({ exam_id: 'clf-c02', mode: 'single', is_correct: true });

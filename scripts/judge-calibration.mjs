@@ -138,7 +138,9 @@ async function cmdJudge() {
     if (judge[it.id] && !force) continue;
     const q = { question: it.question, choices: it.choices, correctIndex: it.correctIndex, explanation: it.explanation };
     const solver = J.parseSolverResponse(await callGemini({ ...J.buildSolverPrompt(q), onRequireApiKey: () => {} }));
-    const res = J.parseJudgeResponse(await callGemini({ ...J.buildJudgePrompt({ question: q, level: it.level || '', solver: { letter: solver.letter } }), onRequireApiKey: () => {} }));
+    // As in the app (foreground and Batch alike): the judge is NOT shown the
+    // solver's answer; decideVerdict combines the two afterwards.
+    const res = J.parseJudgeResponse(await callGemini({ ...J.buildJudgePrompt({ question: q, level: it.level || '' }), onRequireApiKey: () => {} }));
     if (!res) { console.warn(`${it.id}: judge response not parseable; skipped`); continue; }
     const v = J.decideVerdict({ flags: J.runDeterministicChecks(q), judge: res, solverLetter: solver.letter, correctLetter: 'ABCD'[q.correctIndex] });
     judge[it.id] = { scores: res.scores, verdict: res.verdict, outcome: v.outcome, score: res.total };

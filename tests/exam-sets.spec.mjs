@@ -89,20 +89,17 @@ function stubGemini(page, { delayMs = 0 } = {}) {
   let n = 0;
   const WORDS = ['Amazon S3', 'DynamoDB', 'Lambda', 'CloudFront', 'Route 53', 'Kinesis', 'Aurora', 'EventBridge', 'Step Functions', 'Transit Gateway', 'Cognito', 'Glue', 'Athena', 'Redshift', 'SQS', 'SNS', 'ECS', 'EKS', 'Fargate', 'Bedrock'];
   return page.route('**generativelanguage.googleapis.com/**', async (route) => {
-    // The planner (stage 1) is a non-streaming call; answer it with an empty plan.
-    if (!route.request().url().includes('streamGenerateContent')) {
-      await route.fulfill({ json: { candidates: [{ content: { parts: [{ text: '[]' }] } }] } });
-      return;
-    }
     n += 1;
     if (delayMs) await new Promise((r) => setTimeout(r, delayMs));
     const w = WORDS[n % WORDS.length];
     const quiz = JSON.stringify({ question: `Generated question ${n}: ${w}?`, choices: [`A. ${w}`, 'B. beta', 'C. gamma', 'D. delta'], correct: 'A', explanation: `Explanation ${n}` });
-    await route.fulfill({
-      status: 200,
-      headers: { 'content-type': 'text/event-stream; charset=utf-8' },
-      body: `data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text: quiz }] } }] })}\n\n`,
-    });
+    const payload = { candidates: [{ content: { parts: [{ text: quiz }] } }] };
+    // The task-card quiz streams its single question; generated sets use plain requests.
+    if (route.request().url().includes('streamGenerateContent')) {
+      await route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream; charset=utf-8' }, body: `data: ${JSON.stringify(payload)}\n\n` });
+    } else {
+      await route.fulfill({ json: payload });
+    }
   });
 }
 
@@ -132,6 +129,8 @@ test.describe('exam sets – browser (#225)', () => {
   });
 
   test('a speed run interrupted by a reload keeps its questions and can be started', async ({ page }) => {
+    // One slot at a time, so the reload reliably lands in the middle of the set.
+    await page.addInitScript(() => localStorage.setItem('asn_pipeline_concurrency', '1'));
     await stubGemini(page, { delayMs: 250 });
     await page.goto('/#saa');
     await page.waitForSelector('#siteTitle');
@@ -182,6 +181,34 @@ test.describe('exam sets – browser (#225)', () => {
 
     await page.locator('#quizChoices button').first().click();
     await expect.poll(async () => (await readSets(page)).attempts, { timeout: 5000 }).toEqual([1]);
+  });
+
+  test('questions finishing at the same time are all stored (writes are serialized)', async ({ page }) => {
+    await page.goto('/#saa');
+    await page.waitForSelector('#siteTitle');
+    const stored = await page.evaluate(async () => {
+      const m = await import('/js/examSets.js');
+      const set = await m.createExamSet({ examId: 'saa-c03', mode: 'mock', requested: 40 });
+      const q = (i) => ({ question: `Q${i}?`, choices: ['A. a', 'B. b', 'C. c', 'D. d'], correctIndex: 0, explanation: 'e', slotIndex: i });
+      // The generator finishes several questions together, while status / plan
+      // updates are sent without waiting. Each of these is a read-modify-write
+      // of the whole set in IndexedDB; unserialized, later writes drop earlier ones.
+      const writes = [];
+      for (let i = 0; i < 40; i++) {
+        writes.push(m.appendExamSetQuestion(set.id, q(i)));
+        if (i % 8 === 0) writes.push(m.updateExamSet(set.id, { pipeline: { stage: 'writing', tick: i } }));
+      }
+      const done = m.finalizeExamSet(set.id, { metrics: { generated: 40 } });
+      await Promise.all(writes);
+      const final = await done;
+      const read = await m.getExamSet(set.id);
+      return { n: read.questions.length, slots: read.questions.map((x) => x.slotIndex), status: final.status, tick: read.pipeline.tick, generated: read.metrics.generated };
+    });
+    expect(stored.n).toBe(40);
+    expect(stored.slots).toEqual([...Array(40).keys()]);
+    // finalize ran after every append queued before it, so it saw the full set.
+    expect(stored.status).toBe('ready');
+    expect(stored).toMatchObject({ tick: 32, generated: 40 });
   });
 
   test('the daily challenge is stored as an imported, ready set', async ({ page }) => {

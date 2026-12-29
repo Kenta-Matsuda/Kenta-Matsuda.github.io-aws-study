@@ -833,8 +833,8 @@ export const CARDS_SOA_C03 = {
       },
       context: 'AWS 上のネットワークを、コスト・性能・信頼性・運用効率のバランスを取りながら設計・運用したい。答えはワークロード次第（"it depends"）という前提に立つ。',
       constraints: [
-        'Site-to-Site VPN はトンネルあたり最大 1.25 Gbps',
-        'Direct Connect の専用接続は 1 / 10 / 100 Gbps で、既存接続の帯域は直接変更できない',
+        'Site-to-Site VPN は標準トンネルあたり最大 1.25 Gbps（大容量トンネルは最大 5 Gbps）',
+        'Direct Connect の専用接続は 1 / 10 / 100 / 400 Gbps で、既存接続の帯域は直接変更できない',
         'サブネットの AZ は作成後に変更できない',
       ],
       tasks: ['1.3'],
@@ -872,10 +872,10 @@ export const CARDS_SOA_C03 = {
           id: 'd3',
           question: '1 Gbps を超える Direct Connect のバックアップを低コストで用意するには',
           chosen: '複数の Site-to-Site VPN を Transit Gateway で終端し、ECMP で束ねる（最大 50 Gbps）',
-          why: 'VPN は Direct Connect の低コストなバックアップになるが、トンネルあたり 1.25 Gbps が上限のため複数 VPN を ECMP で束ねる',
+          why: 'VPN は Direct Connect の低コストなバックアップになるが、標準トンネルは 1.25 Gbps が上限のため複数 VPN を ECMP で束ねる',
           rejected: [
             { option: '複数の VPN を仮想プライベートゲートウェイで終端する', why: '仮想プライベートゲートウェイでは ECMP がサポートされない' },
-            { option: '1 本の VPN トンネルだけでバックアップする', why: 'トンネルあたり 1.25 Gbps が上限' },
+            { option: '1 本の VPN トンネルだけでバックアップする', why: '標準トンネルは 1.25 Gbps が上限' },
           ],
           services: ['AWS Site-to-Site VPN', 'AWS Transit Gateway', 'AWS Direct Connect'],
           tasks: ['5.1', '2.2'],
@@ -2854,7 +2854,7 @@ export const CARDS_SOA_C03 = {
         {
           id: 'd4',
           question: '削除がスケジュールされたキーが実はまだ使われていた場合に気付いて止めるにはどうするか',
-          chosen: '待機期間（既定の最小 7 日、最大 30 日）を設定し、Pending Deletion 状態のキーの使用試行が CloudTrail に記録されることを利用して CloudWatch アラームを設定する。アラームを受けたら削除をキャンセルする',
+          chosen: '待機期間（最短 7 日、既定と最長は 30 日）を設定し、Pending Deletion 状態のキーの使用試行が CloudTrail に記録されることを利用して CloudWatch アラームを設定する。アラームを受けたら削除をキャンセルする',
           why: '待機期間中はキーを Disabled または Enabled に戻せ、使用試行はログに残るため',
           rejected: [
             { option: '待機期間中もキーは暗号化・復号に使えるので影響は出ないと考える', why: 'Pending Deletion 状態のキーは暗号化・復号に使えない' },

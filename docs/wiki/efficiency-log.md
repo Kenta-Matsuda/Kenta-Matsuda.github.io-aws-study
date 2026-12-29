@@ -1,7 +1,7 @@
 # 効率化・自己拡張ログ
 
 
-- 最終更新日: 2026-09-25
+- 最終更新日: 2026-12-25
 - 対象範囲: 作業の効率化・低コスト化（繰り返し作業のスクリプト化によるトークン削減）の検討ログと、自己拡張（プロンプト・skill の改善）提案ログ
 - 出典/参照: issue #69 #184 / `.kiro/agents/exam-content-maintainer.md` / `.kiro/agents/github-issue-resolver.md` / `scripts/issue-triage.mjs` / `scripts/check-resource-links.mjs` / `scripts/list-aws-doc-pages.mjs` / `scripts/list-action-required.mjs` / `scripts/list-open-prs.mjs`
 
@@ -393,8 +393,68 @@
 - **想定リスク**: 権限緩和・既存制約の削除は無し。ACTIONABLE=0 時の chore PR 禁止という制約の追加のみ。
 - **状態**: 実装済み（本 PR: `chore/prevent-duplicate-chore-prs`）。
 
+### 2026-12-25: `list-open-prs.mjs` / `issue-triage.mjs` が Windows では何もせずに終了していた不具合を修正
+
+- **日付**: 2026-12-25
+- **症状**: Windows（Git Bash / PowerShell）で `node scripts/list-open-prs.mjs --write` を実行しても、出力もエラーも無く終了コード 0 で終わり、`docs/wiki/open-prs-review-queue.md` が更新されなかった。`scripts/issue-triage.mjs` も同じ。
+- **原因**: 「直接実行されたときだけ main() を走らせる」判定が `import.meta.url === `file://${process.argv[1]}`` だった。Windows では `import.meta.url` が `file:///C:/…`、`process.argv[1]` が `C:\…` になるため一致しない。Linux の実行環境でしか動かしていなかったので気づかなかった。
+- **対策**: `pathToFileURL(process.argv[1]).href` と比較するように変更（空白を含むパスも正しく扱える）。`scripts/list-action-required.mjs` はこの判定を持たないため影響なし。
+- **あわせて行ったこと**: 滞留していた docs / chore の PR 3 本（#266 / #267 / #268）は、いずれも `docs/action-required/CHECKLIST.md` の同じ行を書き換えていて互いに衝突するため、1 本にまとめた。機械生成の 2 ファイル（`CHECKLIST.md` / `open-prs-review-queue.md`）は衝突を手で解かず、元ファイルを直してからスクリプトで再生成している。リーダーボードの実装状況は、PR #242 がマージされて main 側に詳しい記述が入ったため、そちらを残した。
+- **次回以降の注意**: 機械生成の索引を含む PR を複数並行で開くと必ず衝突する。索引の再生成は 1 本の PR にまとめる（A-16 と同じ趣旨）。
+- **想定リスク**: 権限緩和・既存制約の削除は無し。スクリプトの起動判定と docs の更新のみ。
+
+### 2026-12-01: 2026-12 バッチ retrospective — ACTIONABLE=0 / open-prs-review-queue 再生成
+
+- **日付**: 2026-12-01
+- **今回の landscape**:
+  - open issue 4 件（#241 / #240 / #197 / #32）。
+    - #241 / #240: SKIP 済み（AWS 操作 / 実 API キー必須）。再スキップコメント禁止（A-15）。
+    - #197: PR #243（feat/i18n-aws-docs-locales-197）がフェーズ 1 実装済み・mergeable=true・mergeable_state=blocked（レビュー待ち）。
+    - #32: PR #242（feat/global-leaderboard-32）が実装済み・mergeable=true・mergeable_state=blocked（レビュー待ち）。
+  - open PR 5 件（#242 / #243 / #266 / #267 / #268）。全件 mergeable=true・0 behind main・dirty なし。
+  - `ACTIONABLE=0`。新規実装・コンフリクト解消・追随が必要な issue/PR はゼロ。
+- **今回の作業（機能 2〜4 のみ）**:
+  - `docs/wiki/open-prs-review-queue.md` を `scripts/list-open-prs.mjs --write` で再生成（5 件に更新）。
+  - `docs/action-required/CHECKLIST.md` を `scripts/list-action-required.mjs --write` で再生成（13 件、内訳不変）。
+  - 本エントリを `docs/wiki/efficiency-log.md` に追記。
+- **retrospective（なぜ issue が残り続けているか）**:
+  - **#32 / #197**: 実装 PR が完成しているが単独メンテナのレビュー時間不足でマージ待ち。エージェントが能動的に解決できる部分は既に完了しており、ブロッカーは純粋にレビューリソース。`open-prs-review-queue.md` が存在し滞留を可視化している（`scripts/list-open-prs.mjs --write` を毎回実行することで鮮度を維持）。
+  - **#240 / #241**: 残作業が全て AWS API キー / SAM デプロイ / QuickSight 連携などの人間操作必須の作業。クライアント側でできることはゼロであり、agent:skipped マーカー済みで正しい状態。
+- **自己改善の判断（機能 4）**:
+  - 既存の `open-prs-review-queue.md` 生成の仕組みは有効に機能している。`scripts/list-open-prs.mjs` と `scripts/list-action-required.mjs` のツールキットも正常に動作。
+  - 新たな恒久的な仕組みの追加は不要。現状の仕組み（ACTIONABLE=0 → efficiency-log 追記 + スクリプト再生成 + 既存 chore PR へのコメントまたは追記で記録）が適切に機能しており、A-16（chore PR 乱立防止）の原則を守っている。
+  - 追加で認識した改善余地: なし（既存スクリプトのツールキット、playbook、プロンプトで十分にカバーされている）。
+- **想定リスク**: 権限緩和・既存制約の削除は無し。docs 更新のみ。
+
+### 2026-11-07: open-prs-review-queue.md を 5 件（PR #268 自身を含む）に更新し、今回バッチの retrospective を記録
+
+- **日付**: 2026-11-07
+- **今回の landscape**: open issue（真の Issue）は 4 件（#241 / #240 / #197 / #32）。うち #241 / #240 は SKIP 済み（AWS 操作 / 実 API キー必須）。#197 は PR #243（feat/i18n-aws-docs-locales-197）・#32 は PR #242（feat/global-leaderboard-32）でそれぞれ対応中（マージ待ち）。コード追加・変更で前進できる新規 issue は 0 件（`ACTIONABLE=0`）。
+- **今回の作業**: `docs/wiki/open-prs-review-queue.md` を `scripts/list-open-prs.mjs --write` で再生成（前回の chore/issue-triage-2026-11 ブランチ上の内容が 4 件だったが、PR #268 自身がオープンになったことで 5 件に更新）。
+- **retrospective（なぜ真の open issue がゼロだったか）**:
+  - GitHub の `issues?state=open` API は PR も返す（`pull_request` フィールドが null でないものが PR）。本バッチでは 9 件「取得」したが内訳は Issue 4 件・PR 5 件だった。`scripts/issue-triage.mjs` は `select(.pull_request == null)` でフィルタしているが、本バッチでは同スクリプトを使わず直接 API を呼んだため PR が混入して一覧が見かけ上 9 件に膨らんだ。結果として調査コストが増え、「真の issue は 4 件」という結論到達までに余分なターンを消費した。
+  - 対策: 手動で `issues?state=open` を呼ぶ際は `select(.pull_request == null)` フィルタを必ず付けるか、`scripts/issue-triage.mjs` を使う。playbook の 232 行目にすでに `select(.pull_request == null)` の記載があるが、バッチの実行フローに組み込まれていないため見落とされやすい。次回以降は issue 一覧取得の第一手順として `scripts/issue-triage.mjs` を実行し、その出力を起点にすること（生 API は補完用）。
+- **想定リスク**: 権限緩和・既存制約の削除は無し。docs 更新のみ。
+
+### 2026-11-06: issue #240 / #241 に agent:skipped マーカーを付与、open-prs-review-queue.md を更新
+
+- **日付**: 2026-11-06
+- **今回の landscape**: open issue 4 件（ACTIONABLE=3: TRIAGE 3 件）。#197 は PR #243（feat/i18n-aws-docs-locales-197、オープン）が実装をカバー、#240 / #241 は AWS 操作・実 API キー必須の残作業のみ残っている。#32 は SKIP 継続（再コメント禁止）。
+- **実施したこと**:
+  1. issue #240 に agent:skipped ラベルとコメントを付与（残作業: SAM 再デプロイ / QuickSight 連携）
+  2. issue #241 に agent:skipped ラベルとコメントを付与（残作業: 実 API キーが必要な Judge 較正・ベースライン計測・Batch 実機確認、人間レビュー要のカード確認）
+  3. issue #197 に現状整理コメントを追加（PR #243 がマージされれば実質完了）
+  4. docs/wiki/open-prs-review-queue.md を再生成（`env -u NODE_OPTIONS node scripts/list-open-prs.mjs --write`）
+  5. docs/action-required/CHECKLIST.md を再生成（`env -u NODE_OPTIONS node scripts/list-action-required.mjs --write`）
+- **次回以降の注意**: issue #240 / #241 は SKIP 判定済みになる。スキップコメント再投稿禁止（A-15）。PR #243 がマージされたら issue #197 をクローズする。
+- **想定リスク**: 権限緩和・既存制約の削除は無し。ラベル付与と docs 更新のみ。
+
 ## 更新履歴
 
+- 2026-12-25: `list-open-prs.mjs` / `issue-triage.mjs` が Windows で何もせずに終了する不具合（起動判定のパス比較）を修正。滞留していた docs / chore PR 3 本（#266 / #267 / #268）を 1 本に統合し、`CHECKLIST.md` と `open-prs-review-queue.md` を再生成。権限緩和は無し。
+- 2026-12-01: 2026-12 バッチ retrospective を追記（ACTIONABLE=0 / landscape 分析 / 自己改善の判断）。`docs/wiki/open-prs-review-queue.md` と `docs/action-required/CHECKLIST.md` を再生成。権限緩和は無し。
+- 2026-11-07: open-prs-review-queue.md を 5 件（PR #268 自身を含む）に再生成。今回バッチの retrospective を追記（`issues?state=open` に PR が混入し真の issue 4 件の把握に余分なターンを要した経緯と、`scripts/issue-triage.mjs` を第一手順とするルールの再確認）。権限緩和は無し。
+- 2026-11-06: issue #240 / #241 に agent:skipped マーカーを付与（残作業: AWS 操作 / 実 API キー必須）。issue #197 に現状整理コメント追加（PR #243 マージ待ち）。docs/wiki/open-prs-review-queue.md と docs/action-required/CHECKLIST.md を再生成。権限緩和は無し。
 - 2026-09-25: chore PR 乱立問題（A-16）の恒久対策エントリを追記。ACTIONABLE=0 の実行のたびに新規 chore PR を量産するループに陥った根本原因と対策（プロンプトへの「chore PR 乱立防止」節追加・#218/#219 クローズ・playbook への A-16 追記）を記録。権限緩和は無し。
 - 2026-09-17: トリアージに**今回の着手可否サマリ（`ACTIONABLE=N`）**を追加。純関数 `computeActionability(results, prAudit)` を新設・エクスポートし（着手対象 = issue 側 `PR_FOLLOWUP` / `RECHECK` / `TRIAGE` + PR 監査側 `PR_CONFLICT` / `PR_FOLLOWUP` / `PR_BEHIND` / `PR_UNKNOWN`、`OPEN_PR` / `SKIP` / `PR_OK` は除外）、`renderMarkdown` に要約ブロック・`--json` に `actionability` フィールドを追加（既存 verdict ロジックと `results` / `openPrAudit` の形は不変・読み取り専用も維持）。純ロジック spec `tests/issue-triage-actionability.spec.mjs` を追加（実装を壊すと落ちることを確認）。あわせて今回の landscape（OPEN_PR 5 件・SKIP 3 件・オープン PR 監査 10 件すべて PR_OK＝`ACTIONABLE=0`）と、目視集計を単一判定へ置換した効率化を記録。権限緩和は無し。
 - 2026-09-15: 完成済みオープン PR のレビュー / マージ滞留を可視化する `scripts/list-open-prs.mjs`（読み取り専用）と機械生成索引 `docs/wiki/open-prs-review-queue.md` を制度化。根本原因は「完成済みだが `mergeable_state: blocked` で滞留する open PR を一覧で俯瞰できる恒久成果物が無かった」こと。ツールキット表・プロンプトの主要機能 3 / 検証節・README / `docs/index.md` の索引も同 PR で更新。既存の `blocked-issues-index.md`（issue の索引）とは別物で重複しない。権限緩和・既存制約の削除は無し（スクリプトの読み取り専用も維持）。

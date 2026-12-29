@@ -19,7 +19,7 @@
     "name": "Privacy and learning data",
     "url": "https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/en/privacy/",
     "inLanguage": "en",
-    "dateModified": "2026-12-13"
+    "dateModified": "2026-12-25"
   }
   </script>
 </head>
@@ -63,7 +63,7 @@
     <section>
       <h2>Google Analytics</h2>
       <p>The production site uses Google Analytics 4 (measurement ID: <code>G-HGYPRYH7Q1</code>) for aggregate usage reports. Google may receive page views, acquisition data, device and browser information, and events such as learning starts and quiz completions.</p>
-      <p>Our custom events do not include question text, answer text, display names, API keys, or free-form input. They use allowlisted fields such as exam ID, mode, correctness, question count, and campaign parameters.</p>
+      <p>Our custom events do not include question text, answer text, display names, API keys, or free-form input. They use allowlisted fields such as exam ID, mode, correctness, question count, campaign parameters, and the value or kind of a one-tap rating (for example the report reason, the ID of the feature you voted for, or the recommendation bucket).</p>
       <p>Google Analytics may use cookies. See <a href="https://policies.google.com/privacy" rel="noopener noreferrer">Google's privacy policy</a>. You can control cookies in your browser or use the <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener noreferrer">Google Analytics opt-out add-on</a>.</p>
     </section>
 
@@ -74,7 +74,9 @@
         <li>Anything posted as a GitHub Issue is public. Do not include personal data, secrets, or API keys.</li>
         <li>Attached images are resized on your device and location metadata is removed before submission.</li>
         <li>Learning events use identifiers such as question ID, exam ID, and correctness, not question or answer text.</li>
-        <li>Good / Bad votes are stored locally by default.</li>
+        <li>Good / Bad votes and one-tap ratings (question-set ratings, the reasons you pick, question reports, the recommendation score, feature votes, and the mood on the feedback form) are stored on your device and also sent to the site's feedback backend for aggregate analysis. They are not published. What is sent is the rating itself plus identifiers such as exam ID, mode, and where the questions came from (the provider and model name for AI-generated questions). Your display name is not sent.</li>
+        <li>A question report includes that question's text, its choices, the marked answer, and the letter of the choice you picked, so the question can be identified. If you add written details to a report or a rating and send them, your text and the question content are published as a GitHub Issue.</li>
+        <li>The feedback backend records a salted hash of the sender's IP address for rate limiting and abuse prevention. Stored records are deleted automatically after about 800 days (votes and ratings) or about 400 days (written feedback); anything published as a GitHub Issue remains.</li>
       </ul>
     </section>
 
@@ -82,7 +84,7 @@
       <h2>Delete data and contact us</h2>
       <p>You can clear site data in your browser, use the app's local-data controls, or export quiz history first. Clearing browser data also removes local study records.</p>
       <p>For deletion of published feedback or privacy questions, use GitHub Issues or the contact route in <a href="https://github.com/Kenta-Matsuda/Kenta-Matsuda.github.io-aws-study/security/policy">SECURITY.md</a>.</p>
-      <p class="muted">Last updated: 2026-12-13. Changes to data handling should update this page and the implementation in the same PR.</p>
+      <p class="muted">Last updated: 2026-12-25. Changes to data handling should update this page and the implementation in the same PR.</p>
     </section>
   </main>
   <footer>

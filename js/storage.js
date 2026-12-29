@@ -5,29 +5,48 @@ import {
   recordMissionMetric,
   claimMissions,
 } from './missions.js';
+import { DAILY_STORAGE_KEY, resolveStreak } from './dailyStore.js';
 
 const API_KEY_STORAGE_KEY = 'gemini_api_key';
 const OPENAI_KEY_STORAGE_KEY = 'openai_api_key';
 const AI_PROVIDER_STORAGE_KEY = 'ai_provider'; // 'gemini' | 'openai'
 const THEME_STORAGE_KEY = 'asn_theme'; // 'light' | 'dark' | 'system'
 const STUDY_REMINDER_STORAGE_KEY = 'asn_study_reminder'; // 'on' | 'off'
+const STUDY_REMINDER_DAY_STORAGE_KEY = 'asn_study_reminder_day'; // local day of the last OS notification
+const LAST_EXAM_STORAGE_KEY = 'asn_last_exam';
 const STREAK_CELEBRATION_STORAGE_KEY = 'asn_streak_celebrated_v1'; // last celebrated milestone (number)
 const EXAM_DATE_STORAGE_KEY = 'asn_exam_date_v1'; // map examId -> { date: 'YYYY-MM-DD', passed: bool, celebrated: bool }
 
 const STUDY_STATE_STORAGE_KEY = 'asn_study_state_v1';
 const MISSIONS_STORAGE_KEY = 'asn_missions_v1'; // local daily/weekly/monthly mission progress (issue #193)
+const LESSONS_STORAGE_KEY = 'asn_lessons_v1'; // ケースで学ぶ progress (js/caseLessons.js LESSON_STORAGE_KEY)
 
 export function resetAppStorage() {
   // Avoid localStorage.clear() to not wipe unrelated data.
+  localStorage.removeItem(QUIZ_HISTORY_STORAGE_KEY);
+  localStorage.removeItem(REVIEW_SCHEDULE_KEY);
+  localStorage.removeItem('asn_votes_v1'); // Good/Bad votes (js/votes.js)
+  localStorage.removeItem('asn_daily_challenge_xp_day'); // once-a-day XP claim (js/ui.js)
+  // The leaderboard entry (asn_leaderboard_v1) stays: it holds the only token that
+  // can remove this learner's row from the server, and leaving is a separate switch.
   localStorage.removeItem(API_KEY_STORAGE_KEY);
   localStorage.removeItem(OPENAI_KEY_STORAGE_KEY);
   localStorage.removeItem(AI_PROVIDER_STORAGE_KEY);
   localStorage.removeItem(THEME_STORAGE_KEY);
   localStorage.removeItem(STUDY_REMINDER_STORAGE_KEY);
   localStorage.removeItem(STREAK_CELEBRATION_STORAGE_KEY);
+  // Feedback pulse (js/pulse.js): reactions, reports, votes, prompt caps and the
+  // unsent queue; plus the two older feedback flags it took over.
+  localStorage.removeItem('asn_pulse_v1');
+  localStorage.removeItem('asn_feedback_nudge_v1');
+  localStorage.removeItem('asn_feedback_xp_day');
   localStorage.removeItem(EXAM_DATE_STORAGE_KEY);
   localStorage.removeItem(STUDY_STATE_STORAGE_KEY);
   localStorage.removeItem(MISSIONS_STORAGE_KEY);
+  localStorage.removeItem(LESSONS_STORAGE_KEY);
+  localStorage.removeItem('asn_share_v1'); // share counts / daily share bonus (js/shareLogic.js)
+  localStorage.removeItem(DAILY_STORAGE_KEY);
+  localStorage.removeItem('asn_dojo_v1'); // Architecture Dojo progress (js/dojoProgress.js)
   try { localStorage.removeItem('gemini_batch_unavailable'); } catch { /* ignore */ }
 }
 
@@ -111,7 +130,8 @@ function dayDiff(fromDayString, toDayString) {
   const from = new Date(fy, fm - 1, fd);
   const to = new Date(ty, tm - 1, td);
   const ms = to.getTime() - from.getTime();
-  return Math.floor(ms / 86400000);
+  // round, not floor: a local day is 23 or 25 hours long when daylight saving changes.
+  return Math.round(ms / 86400000);
 }
 
 function ensureWeekRing(week, todayDay) {
@@ -267,9 +287,28 @@ export function loadStudyState() {
   }
 }
 
+/**
+ * Write to localStorage without throwing: when storage is full or blocked, a quiz
+ * must go on (the answer handler saves before it shows the next button). The page
+ * is told through an event, so the learner knows that the record is not kept.
+ * @returns {boolean} whether the value was saved
+ */
+function persist(key, value, { report = true } = {}) {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch (err) {
+    if (report) {
+      console.warn('[storage] could not save', key, err);
+      globalThis.dispatchEvent?.(new CustomEvent('asn:storage-error', { detail: { key } }));
+    }
+    return false;
+  }
+}
+
 export function saveStudyState(state) {
   const safe = state && typeof state === 'object' ? state : defaultStudyState();
-  localStorage.setItem(STUDY_STATE_STORAGE_KEY, JSON.stringify(safe));
+  persist(STUDY_STATE_STORAGE_KEY, JSON.stringify(safe));
 }
 
 export function getUserName() {
@@ -480,7 +519,7 @@ function loadMissionsProgress() {
 
 function saveMissionsProgress(progress) {
   const safe = progress && typeof progress === 'object' ? progress : {};
-  localStorage.setItem(MISSIONS_STORAGE_KEY, JSON.stringify(safe));
+  persist(MISSIONS_STORAGE_KEY, JSON.stringify(safe));
 }
 
 /**
@@ -558,8 +597,11 @@ function loadQuizHistory() {
 
 function saveQuizHistory(history) {
   // Keep only the most recent entries
-  const trimmed = Array.isArray(history) ? history.slice(0, MAX_QUIZ_HISTORY) : [];
-  localStorage.setItem(QUIZ_HISTORY_STORAGE_KEY, JSON.stringify(trimmed));
+  let trimmed = Array.isArray(history) ? history.slice(0, MAX_QUIZ_HISTORY) : [];
+  // When the browser's storage is full, give up the oldest answers rather than the new one.
+  while (!persist(QUIZ_HISTORY_STORAGE_KEY, JSON.stringify(trimmed), { report: trimmed.length <= 1 }) && trimmed.length > 1) {
+    trimmed = trimmed.slice(0, Math.ceil(trimmed.length / 2));
+  }
 }
 
 /**
@@ -599,6 +641,25 @@ export function getQuizHistory(examId) {
 }
 
 /**
+ * Questions whose latest answer is wrong, newest first, one entry per question.
+ * Answering a question correctly again takes it off this list.
+ * @param {string} [examId] - Optional filter by exam ID.
+ */
+export function getOpenMistakes(examId) {
+  return openMistakesIn(getQuizHistory(examId));
+}
+
+function openMistakesIn(history) {
+  // History is stored newest first, so the first entry of a question is the latest answer.
+  const latest = new Map();
+  for (const h of history) {
+    const key = String(h.question || '').trim();
+    if (key && !latest.has(`${h.examId}|${key}`)) latest.set(`${h.examId}|${key}`, h);
+  }
+  return [...latest.values()].filter(h => !h.isCorrect);
+}
+
+/**
  * Export quiz history as markdown text for external tools (NotebookLM etc.).
  * @param {string} [examId] - Optional filter by exam ID.
  * @returns {string}
@@ -609,11 +670,15 @@ export function exportQuizHistory(examId) {
   if (reviewable.length === 0) return '';
 
   const lines = [];
-  lines.push(`# ${t('historyExport.title')}\n`);
-  lines.push(t('historyExport.exportedAt', { date: formatDate(new Date()) }));
-  if (examId) lines.push(t('historyExport.exam', { exam: examId }));
+  lines.push(`# ${t('quizHistory.export.title')}\n`);
+  lines.push(`${t('quizHistory.export.exportedAt')}: ${formatDate(new Date())}`);
+  if (examId) lines.push(`${t('quizHistory.export.exam')}: ${examId}`);
   const correctCount = reviewable.filter(h => h.isCorrect).length;
-  lines.push(`${t('historyExport.totals', { total: reviewable.length, correct: correctCount, pct: reviewable.length > 0 ? Math.round(correctCount / reviewable.length * 100) : 0 })}\n`);
+  lines.push(`${t('quizHistory.export.totals', {
+    total: reviewable.length,
+    correct: correctCount,
+    accuracy: Math.round((correctCount / reviewable.length) * 100),
+  })}\n`);
 
   // Group by sessionId (legacy entries without sessionId: group by date)
   const sessions = new Map();
@@ -628,29 +693,30 @@ export function exportQuizHistory(examId) {
     sessionNum++;
     const sorted = [...questions].sort((a, b) => (a.answeredAt || '').localeCompare(b.answeredAt || ''));
     const first = sorted[0];
-    const modeKey = ['single', 'quick5', 'speed', 'mock'].includes(first.mode) ? first.mode : 'single';
-    const modeLabel = (first.mode && modeKey !== first.mode) ? first.mode : t(`historyExport.modes.${modeKey}`);
+    const modeKey = ['quick5', 'speed', 'mock'].includes(first.mode) ? first.mode : 'single';
+    const modeLabel = t(`quizHistory.reviewModeLabels.${modeKey}`);
     const dateStr = first.answeredAt ? formatDate(first.answeredAt) : '';
     const correct = sorted.filter(q => q.isCorrect).length;
 
     lines.push('---\n');
-    lines.push(`## ${t('historyExport.session', { n: sessionNum, mode: modeLabel, date: dateStr })}`);
-    lines.push(`${t('historyExport.result', { correct, total: sorted.length })}\n`);
+    lines.push(`## ${t('quizHistory.export.session')} ${sessionNum}: ${modeLabel} (${dateStr})`);
+    lines.push(`${t('quizHistory.export.result')}: ${correct}/${sorted.length} ${t('quizHistory.correct')}\n`);
 
     sorted.forEach((q, qi) => {
-      lines.push(`### ${t('historyExport.question', { n: qi + 1 })}`);
+      lines.push(`### ${t('quizHistory.export.question')} ${qi + 1}`);
       lines.push(q.question);
       if (Array.isArray(q.choices)) {
         q.choices.forEach((c, ci) => {
           const letter = String.fromCharCode(65 + ci);
-          lines.push(`${letter}. ${c}`);
+          // Most choices already carry their letter ("A. ..."): don't print it twice.
+          lines.push(String(c).startsWith(`${letter}.`) ? String(c) : `${letter}. ${c}`);
         });
       }
       const userLetter = q.userAnswer != null ? String.fromCharCode(65 + q.userAnswer) : t('quizHistory.unanswered');
       const correctLetter = q.correctIndex != null ? String.fromCharCode(65 + q.correctIndex) : '?';
-      lines.push(`\n${t('historyExport.answerLine', { user: userLetter, correct: correctLetter, verdict: q.isCorrect ? t('historyExport.verdictCorrect') : t('historyExport.verdictIncorrect') })}`);
-      if (q.elapsedMs != null) lines.push(t('historyExport.elapsed', { s: Math.round(q.elapsedMs / 1000) }));
-      if (q.explanation) lines.push(`\n${t('historyExport.explanation', { text: q.explanation })}`);
+      lines.push(`\n${t('quizHistory.yourAnswer')} ${userLetter} / ${t('quizHistory.correctAnswer')} ${correctLetter} / ${q.isCorrect ? `✅ ${t('quiz.correct')}` : `❌ ${t('quiz.incorrect')}`}`);
+      if (q.elapsedMs != null) lines.push(`${t('quiz.elapsed')}: ${t('quizHistory.seconds', { s: Math.round(q.elapsedMs / 1000) })}`);
+      if (q.explanation) lines.push(`\n${t('quizHistory.export.explanation')}: ${q.explanation}`);
       lines.push('');
     });
   }
@@ -696,33 +762,34 @@ export function getQuizAnalytics(examId) {
 // ─── Streak Tracking ────────────────────────────────────────
 
 /**
- * Calculate the current learning streak (consecutive days with XP activity).
- * Uses the week ring buffer which already tracks daily XP.
- * @returns {{ current: number, hadActivityToday: boolean }}
+ * Recent daily XP from the week ring buffer (offsets[0] = today, [1] = yesterday, ...).
+ * Read-only helper for the daily hub (js/dailyHub.js).
+ * @returns {{ today: string, offsets: number[] }}
  */
-export function getStreakInfo() {
+export function getRecentDailyXp() {
   const today = getLocalDayString();
   const state = loadStudyState();
   const ex = ensureXpState(state, today);
-  const offsets = weekRingToOffsets(ex.week, today);
+  return { today, offsets: weekRingToOffsets(ex.week, today) };
+}
 
-  // offsets[0] = today, offsets[1] = yesterday, ...
-  let current = 0;
-  // If today has XP, start counting from today
-  // If not, streak is "at risk" — check from yesterday
-  const startFrom = offsets[0] > 0 ? 0 : 1;
-  for (let i = startFrom; i < 7; i += 1) {
-    if (offsets[i] > 0) {
-      current += 1;
-    } else {
-      break;
-    }
-  }
-
-  return {
-    current,
-    hadActivityToday: offsets[0] > 0,
-  };
+/**
+ * Calculate the current learning streak (consecutive days with study activity).
+ *
+ * The week ring buffer only remembers 7 days, so on its own a streak could never
+ * exceed 7. The ring is therefore folded into a persisted record (`asn_daily_v1`,
+ * see js/dailyStore.js / js/dailyRitual.js): days the ring reports as studied are
+ * appended once, so the count keeps growing past a week and never counts a day
+ * that was not studied. A "rest ticket" (streak freeze) earned every 7 days
+ * bridges one missed day automatically. XP from the login stamp alone does not
+ * count as a study day.
+ *
+ * `current` / `hadActivityToday` keep their previous meaning.
+ * @returns {{ current: number, hadActivityToday: boolean, atRisk: boolean, freezes: number, maxFreezes: number, best: number, frozenDays: string[], protectedYesterday: boolean, earnedFreezeToday: boolean, nextFreezeIn: number, lastActive: string, week: Array<{ day: string, weekday: number, status: string, isToday: boolean }> }}
+ */
+export function getStreakInfo() {
+  const { today, offsets } = getRecentDailyXp();
+  return resolveStreak({ today, offsets });
 }
 
 // ─── Study Reminder (opt-in local notification) ─────────────
@@ -745,6 +812,32 @@ export function setStudyReminderEnabled(enabled) {
   const on = Boolean(enabled);
   localStorage.setItem(STUDY_REMINDER_STORAGE_KEY, on ? 'on' : 'off');
   return on;
+}
+
+/**
+ * Claim today's OS notification of the study reminder: true for the first call of
+ * the day only. The dashboard is rendered many times a day; the learner should be
+ * notified once.
+ * @returns {boolean}
+ */
+export function claimStudyReminderToday() {
+  const today = getLocalDayString();
+  try {
+    if (localStorage.getItem(STUDY_REMINDER_DAY_STORAGE_KEY) === today) return false;
+    localStorage.setItem(STUDY_REMINDER_DAY_STORAGE_KEY, today);
+    return true;
+  } catch {
+    return false; // cannot tell whether it was already sent: stay quiet
+  }
+}
+
+/** The exam opened last, or '' (js/app.js opens it again when the URL names none). */
+export function getLastExamId() {
+  try { return localStorage.getItem(LAST_EXAM_STORAGE_KEY) || ''; } catch { return ''; }
+}
+
+export function setLastExamId(examId) {
+  try { localStorage.setItem(LAST_EXAM_STORAGE_KEY, String(examId || '')); } catch { /* a convenience only */ }
 }
 
 /**
@@ -939,18 +1032,11 @@ export function getSmartReviewQuestions(examId) {
   const now = Date.now();
   const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
-  // All wrong answers
-  const wrongEntries = history.filter(h => !h.isCorrect);
-
-  // Deduplicate by question text, keeping most recent attempt
-  const questionMap = new Map();
-  for (const h of wrongEntries) {
-    const key = h.question.trim();
-    if (!questionMap.has(key) || new Date(h.answeredAt) > new Date(questionMap.get(key).answeredAt)) {
-      questionMap.set(key, h);
-    }
-  }
-  const uniqueWrong = [...questionMap.values()];
+  // Questions still open: the latest answer is wrong
+  const uniqueWrong = openMistakesIn(history);
+  const openKeys = new Set(uniqueWrong.map(h => h.question.trim()));
+  // Every wrong answer to those questions (for "most frequently wrong" below)
+  const wrongEntries = history.filter(h => !h.isCorrect && openKeys.has(h.question.trim()));
 
   // 1. Old mistakes: questions answered wrong 7+ days ago (spaced repetition)
   const oldMistakes = uniqueWrong.filter(h => {
@@ -982,10 +1068,9 @@ export function getSmartReviewQuestions(examId) {
     const key = h.question.trim();
     wrongCounts[key] = (wrongCounts[key] || 0) + 1;
   }
-  const weakServices = [...questionMap.entries()]
-    .sort((a, b) => (wrongCounts[b[0]] || 0) - (wrongCounts[a[0]] || 0))
-    .slice(0, 10)
-    .map(([, h]) => h);
+  const weakServices = [...uniqueWrong]
+    .sort((a, b) => (wrongCounts[b.question.trim()] || 0) - (wrongCounts[a.question.trim()] || 0))
+    .slice(0, 10);
 
   return { weakServices, oldMistakes, weakDomainQuestions };
 }

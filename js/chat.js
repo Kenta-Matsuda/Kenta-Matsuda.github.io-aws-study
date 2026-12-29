@@ -6,14 +6,11 @@
 import { callAiStream, callAi, getActiveProviderLabel } from './ai.js';
 import { getApiKey, getOpenAiApiKey } from './storage.js';
 import { escapeHtml } from './utils.js';
-import { t } from './i18n.js';
+import { includesMessage, t } from './i18n.js';
 import { usesJapanesePrompt, promptLanguageName } from './localeContent.js';
 import { getExamCategoryLabel, getExamOfficialRefs, getExamServiceKeywords } from './exams.js';
 import { getExamLifecycleNotice } from './examLifecycle.js';
 import { renderMarkdownToSafeHtml } from './markdown.js';
-import { isStreamingUnsupportedResponse } from './aiErrors.js';
-
-const isStreamingUnsupported = (response) => isStreamingUnsupportedResponse(response, t('errors.streamingUnsupported'));
 
 /**
  * Gemini built-in grounding tools used by the chat.
@@ -77,7 +74,7 @@ export function initChat({ els, getExamById, getState, openSettingsModal }) {
   els.chatSuggestions?.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-chat-suggest]');
     if (!btn) return;
-    const text = btn.dataset.chatSuggest;
+    const text = t(`chat.suggestions.${btn.dataset.chatSuggest}`);
     if (els.chatInput) els.chatInput.value = text;
     sendMessage({ els, getExamById, getState, openSettingsModal });
   });
@@ -149,7 +146,7 @@ async function sendMessage({ els, getExamById, getState, openSettingsModal }) {
       },
     });
 
-    if (isStreamingUnsupported(response)) {
+    if (includesMessage(response, 'errors.streamingUnsupported')) {
       updateBubbleContent(aiBubble, t('chat.thinking'));
       response = await callAi({
         userPrompt: text,

@@ -3,7 +3,8 @@
  *
  * 戦略:
  *  - App Shell (HTML / JS モジュール / manifest / ローカル vendor / アイコン) を
- *    インストール時にプリキャッシュする。
+ *    インストール時にプリキャッシュする。js/app.js から静的に import されるモジュールは
+ *    すべて APP_SHELL に入れる（tests/first-run.spec.mjs が確認する）。
  *  - fetch は same-origin の GET のみ stale-while-revalidate で処理する。
  *    キャッシュがあれば即返しつつ裏でネットワーク更新するため、オフラインでも動作し、
  *    オンライン時は次回アクセスで最新化される。
@@ -13,26 +14,51 @@
  *  - CACHE_VERSION を上げると activate で旧キャッシュが削除され、更新が反映される。
  */
 
-const CACHE_VERSION = 'v15';
+const CACHE_VERSION = 'v17';
 const CACHE_NAME = `aws-study-nav-${CACHE_VERSION}`;
 
 // スコープ (登録元ディレクトリ) を基準にした相対パス。
 // GitHub Pages のサブディレクトリ配信でも動作するよう "./" 起点にする。
 //
-// 大きなラスター画像 (assets/og/*.png は各 ~8-9MB) は install 時の
-// プリキャッシュから意図的に除外している。install 完了前に約8MBの
-// ダウンロードを強制すると PWA インストールが遅くなるため (refs #80)。
-// 実行時に要求された画像は fetch の stale-while-revalidate で都度キャッシュされる。
+// OG 画像 (assets/og/*.png、各 ~100-130KB) は install 時のプリキャッシュから
+// 意図的に除外している。SNS のクローラーが読むための画像で、アプリの画面では
+// 使わないため (refs #80)。実行時に要求された画像は fetch の
+// stale-while-revalidate で都度キャッシュされる。
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
   './js/app.js',
   './js/ai.js',
+  './js/aiErrors.js',
+  './js/aiScheduler.js',
+  './js/analytics.js',
+  './js/caseLessons.js',
+  './js/caseLessonsUi.js',
   './js/chat.js',
   './js/config.js',
   './js/exams.js',
   './js/cards.js',
+  // 試験データ: js/exams.js が起動時にすべて読み込む（オフラインでの起動に必要）。
+  './js/data/aib-c01.js',
+  './js/data/aif-c01.js',
+  './js/data/aip-c01.js',
+  './js/data/ans-c01.js',
+  './js/data/clf-c02.js',
+  './js/data/dea-c01.js',
+  './js/data/dop-c02.js',
+  './js/data/dva-c03.js',
+  './js/data/mla-c01.js',
+  './js/data/mla-c02.js',
+  './js/data/saa-c03.js',
+  './js/data/sap-c03.js',
+  './js/data/scs-c03.js',
+  './js/data/soa-c03.js',
+  './js/data/common-defaults.js',
+  './js/data/common-steps.js',
+  './js/data/daily-challenge.js',
+  './js/data/offline-exam-bank.js',
+  // ケースカード: 試験ごとに、必要になったときに読み込む。
   './js/data/cards/aib-c01.js',
   './js/data/cards/aif-c01.js',
   './js/data/cards/aip-c01.js',
@@ -40,18 +66,34 @@ const APP_SHELL = [
   './js/data/cards/clf-c02.js',
   './js/data/cards/dea-c01.js',
   './js/data/cards/dop-c02.js',
-  './js/data/cards/dva-c02.js',
+  './js/data/cards/dva-c03.js',
   './js/data/cards/mla-c01.js',
+  './js/data/cards/mla-c02.js',
   './js/data/cards/saa-c03.js',
-  './js/data/cards/sap-c02.js',
+  './js/data/cards/sap-c03.js',
   './js/data/cards/scs-c03.js',
   './js/data/cards/soa-c03.js',
+  './js/dailyHub.js',
+  './js/dailyQuestion.js',
+  './js/dailyRitual.js',
+  './js/dailyStore.js',
+  './js/data/changelog.js',
+  './js/data/dojo-scenarios.js',
   './js/data/exam-lifecycle.js',
+  './js/data/exam-successions.js',
+  './js/data/migrations/dva-c02-to-dva-c03.js',
+  './js/data/migrations/sap-c02-to-sap-c03.js',
+  './js/data/feature-poll.js',
+  './js/dojoEngine.js',
+  './js/dojoProgress.js',
+  './js/dojoUi.js',
   './js/examBatchChain.js',
   './js/examGenerator.js',
   './js/examJudge.js',
   './js/examLifecycle.js',
+  './js/examMigration.js',
   './js/examPipeline.js',
+  './js/examStyle.js',
   './js/examSets.js',
   './js/examSchedule.js',
   './js/feedbackApi.js',
@@ -63,12 +105,23 @@ const APP_SHELL = [
   './js/learningEvents.js',
   './js/localeContent.js',
   './js/localeRegistry.js',
+  './js/markdown.js',
+  './js/mascot.js',
   './js/milestones.js',
   './js/missions.js',
   './js/openai.js',
+  './js/promptGate.js',
+  './js/pulse.js',
+  './js/pulseUi.js',
   './js/quiz.js',
+  './js/quizCsv.js',
   './js/resourceSearch.js',
+  './js/roadmapTaskStatement.js',
+  './js/shareCard.js',
+  './js/shareLogic.js',
+  './js/shareUi.js',
   './js/storage.js',
+  './js/studyPack.js',
   './js/ui.js',
   './js/utils.js',
   './js/votes.js',
@@ -87,6 +140,12 @@ const APP_SHELL = [
   // Content-overlay manifest (#197). The overlay files themselves are cached on
   // first use by stale-while-revalidate (only the active locale's are fetched).
   './js/data/i18n/index.json',
+  './assets/a11y.css',
+  './assets/lessons.css',
+  './assets/share.css',
+  './assets/daily.css',
+  './assets/pulse.css',
+  './assets/dojo.css',
   './assets/vendor/marked.min.js',
   './assets/vendor/purify.min.js',
   './assets/icon.svg',
@@ -95,6 +154,15 @@ const APP_SHELL = [
   './assets/icon-512.png',
   './assets/icon-maskable-512.png',
   './assets/apple-touch-icon.png',
+  './assets/favicon.svg',
+  './assets/favicon-32.png',
+  './assets/mascot.css',
+  './assets/mascot/mascot-idle.svg',
+  './assets/mascot/mascot-happy.svg',
+  './assets/mascot/mascot-cheer.svg',
+  './assets/mascot/mascot-think.svg',
+  './assets/mascot/mascot-sleepy.svg',
+  './assets/mascot/mascot-wave.svg',
 ];
 
 self.addEventListener('install', (event) => {
@@ -137,25 +205,29 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  event.respondWith(staleWhileRevalidate(request));
+  event.respondWith(staleWhileRevalidate(event));
 });
 
-async function staleWhileRevalidate(request) {
+async function staleWhileRevalidate(event) {
+  const { request } = event;
   const cache = await caches.open(CACHE_NAME);
   const cached = await cache.match(request);
 
-  const networkFetch = fetch(request)
+  // no-cache: 更新の確認でブラウザの HTTP キャッシュ（GitHub Pages は 10 分）を使わない。
+  // 使うと、公開の直後に新旧のモジュールが混ざって保存され、次の起動に失敗することがある。
+  const networkFetch = fetch(request, { cache: 'no-cache' })
     .then((response) => {
       // 正常なレスポンスのみキャッシュを更新する。
       if (response && response.ok && response.type === 'basic') {
-        cache.put(request, response.clone()).catch(() => {});
+        event.waitUntil(cache.put(request, response.clone()).catch(() => {}));
       }
       return response;
     })
     .catch(() => null);
 
   if (cached) {
-    // 裏で更新しつつキャッシュを即返す。
+    // 裏で更新しつつキャッシュを即返す。更新が終わるまで SW を止めさせない。
+    event.waitUntil(networkFetch);
     return cached;
   }
 

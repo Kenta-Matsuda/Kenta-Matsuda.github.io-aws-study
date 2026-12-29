@@ -64,12 +64,17 @@ issue #197（フィードバックフォームからの要望）:
 - **パイロット翻訳**: `soa-c03`（276 文字列）と `common`（51 文字列）を 9 言語すべてで翻訳済み。
 - **フェーズ 2（2026-10-13 完了）**: 残り 14 ソース（約 6,054 文字列）も 9 言語すべてで翻訳し、全 144 ファイルが `validate --strict` を通過（未翻訳・stale・プレースホルダ欠落ゼロ、訳文に日本語の仮名なし）。
 - **その後の原文改訂による差分（2026-12-25 時点）**: main で全 13 試験の学習リソース・試験ガイドの記述が改訂された（#246）ため、試験 13 ソース分のオーバーレイ（9 言語 × 13 = 117 ファイル）は原文と一致していない。1 言語あたり、試験の原文 7,379 文字列のうち 4,592 が未翻訳（英語で表示される）、旧原文のキー 2,627 が stale（未使用）。`common` / `daily-challenge` / `offline-exam-bank` の 27 ファイルは同期済みで `validate --strict` を通る。形式エラー（URL・プレースホルダ・番号の欠落）は全 144 ファイルでゼロ。再翻訳の手順は「残作業」の 5。
+- **2026-12-29 の main 取り込み時の対応**:
+  - 試験の版の入れ替え（SAP-C02 → SAP-C03、DVA-C02 → DVA-C03）に合わせ、`sap-c02.json` / `dva-c02.json` を `sap-c03.json` / `dva-c03.json` に改名した。原文が同じ文字列だけ訳が効く（1 言語あたり SAP-C03 は 1,092 文字列中 106、DVA-C03 は 643 文字列中 145）。残りは英語で表示される。
+  - 新しい試験 `mla-c02` にはオーバーレイが無く、すべて英語で表示される。
+  - `daily-challenge` / `offline-exam-bank` は、main で直された問題（#303）の訳も 9 言語で更新し、`validate --strict` を通る。
 
 ### 3. UI 辞書・切替 UI・注記
 
 - `js/locales/<code>.json` を 9 言語分追加（`en.json` の完全なキーミラー、LLM 翻訳）。`LOCALE_REGISTRY` に登録し、`sw.js` でプリキャッシュ（`CACHE_VERSION` を v12 に）。
 - 設定モーダルの言語切替はボタン列から `<select>` に変更（11 言語でもスマホ幅で使える。各 option はネイティブ名で `lang` 属性つき）。
 - 機械翻訳ロケールでは、ヘッダー下に控えめな注記（「AI による機械翻訳です」＋「翻訳の問題を報告」ボタン → フィードバックフォームを `[翻訳の問題] (ko)` 付きで開く）を表示。閉じるとロケールごとに記憶。設定モーダルの言語欄にも同じ趣旨の注記。
+- `share.*` / `dojo.*` / `lessons.*`（シェアカード・アーキテクチャ道場・ケースで学ぶ、1 言語あたり 351 キー）は未翻訳で、9 言語の辞書には英語の値が入っている。対象は `tests/locale-registry.spec.mjs` の `AWAITING_UI_TRANSLATION` に列挙してある。
 
 ### 4. テスト
 
@@ -77,10 +82,10 @@ issue #197（フィードバックフォームからの要望）:
 - `tests/locale-registry.spec.mjs`: 全辞書のキーミラー・プレースホルダ・配列長、SW プリキャッシュ、言語検出、docs URL 変換、言語メニュー。
 - `tests/i18n-locales-e2e.spec.mjs`: 韓国語で UI・注記・オーバーレイが表示され主要画面に日本語が漏れないこと、言語切替、注記からのフィードバック導線、`zh-HK` / `pt-PT` ブラウザの検出。
 
-## 残作業（5 以外は任意の改善）
+## 残作業（5・6 以外は任意の改善）
 
 1. **原文データの修正**。翻訳中に見つかった原文側の問題（訳文は原文どおりに訳しているため、原文を直したら該当ソースを `extract --prune` → 再翻訳）:
-   - 英語の対訳が無く日本語のみの項目（aip-c01 ドメイン 4–5 / clf-c02 タスク 3.2–4.3 / dea-c01 ドメイン 3–4、計約 300 件）。英語表示でも日本語のまま出ている。`titleEn` / `noteEn` 等を足すと en も改善する。
+   - 英語の対訳が無く日本語のみの項目は、main の改訂でほぼ解消した（2026-12-29 時点で残りは dva-c03 の「Serverlessモニタリング」1 件）。
    - サービス名の誤り: ans-c01「Amazon Transit Gateway」→ AWS Transit Gateway、「AWS Route 53」→ Amazon Route 53／aip-c01「AWS Transcribe」→ Amazon Transcribe／daily-challenge「Amazon IAM」→ AWS IAM／offline-exam-bank「Amazon Snowball」→ AWS Snowball。
    - 表記: ans-c01 の Task 1.4 先頭の余分な空白、「Youtube」/「YouTube」の混在、dea-c01「Amazon Athena Athena SQL 編」の重複、「AWS CloudFormation#1」の空白欠落、clf-c02 の「6Rs」（sap-c02 は 7Rs）、offline-exam-bank の「Egress-Only Internet Gateway (IPv4)」（IPv6 専用）。
 2. **学習パック（studyPack.js）の固定見出し**は ja 以外で英語（データ部分はオーバーレイで翻訳される）。必要なら辞書キー化する。
@@ -90,6 +95,8 @@ issue #197（フィードバックフォームからの要望）:
    1. 全言語で `node scripts/content-overlay.mjs extract --locale <code> --source <id> --prune`（stale キーを落とし、未翻訳を `""` で追記）。旧訳を下訳に使う場合は `--prune` の前に stale キーを控えておく（未翻訳のうち約 3 割は、既訳の文字列と同一か小さな書き換え）。
    2. `""` の値を翻訳する（上の「翻訳の約束」に従う）。
    3. `node scripts/content-overlay.mjs validate --source <id> --strict` と `node scripts/content-overlay.mjs index`。
+
+6. **UI 辞書の未翻訳分**（`share.*` / `dojo.*` / `lessons.*`）。訳したら `tests/locale-registry.spec.mjs` の `AWAITING_UI_TRANSLATION` から該当の接頭辞を消す。道場のシナリオと更新履歴・機能投票の選択肢（`js/data/dojo-scenarios.js` / `changelog.js` / `feature-poll.js`）は ja / en のみで、9 言語では英語になる。「ケースで学ぶ」の本文は日本語のみ（画面に注記が出る）。
 
 ## 要人間対応事項
 

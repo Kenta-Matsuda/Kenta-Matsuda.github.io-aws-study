@@ -296,7 +296,7 @@ test.describe('content overlay script (#197)', () => {
   // entry cannot outlive the drift it excuses.
   const AWAITING_RETRANSLATION = new Set([
     'aib-c01', 'aif-c01', 'aip-c01', 'ans-c01', 'clf-c02', 'dea-c01', 'dop-c02',
-    'dva-c02', 'mla-c01', 'saa-c03', 'sap-c02', 'scs-c03', 'soa-c03',
+    'dva-c03', 'mla-c01', 'saa-c03', 'sap-c03', 'scs-c03', 'soa-c03',
   ]);
 
   test('every committed overlay validates against the current data and the manifest is current', async () => {
