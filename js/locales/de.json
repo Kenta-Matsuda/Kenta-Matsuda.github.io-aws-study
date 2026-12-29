@@ -45,12 +45,38 @@
     "title": "Prüfung auswählen",
     "beginnerGuide": "Erste AWS-Zertifizierung"
   },
+  "home": {
+    "docTitle": "AWS Study Navigator | Lernen für die AWS-Zertifizierung",
+    "navLabel": "Alle Prüfungen",
+    "skip": "Zum Inhalt springen",
+    "title": "Alle AWS-Zertifizierungsprüfungen",
+    "lead": "Für jede Prüfung kostenlos: Lernpläne nach dem Prüfungsleitfaden und Übungsfragen.",
+    "continueTitle": "Weiterlernen",
+    "firstTitle": "Neu hier?",
+    "firstText": "Wenn Sie nicht wissen, wo Sie anfangen sollen, probieren Sie eine dieser Prüfungen. Mit Vorerfahrung können Sie das überspringen und direkt die gewünschte Prüfung auswählen.",
+    "firstExam": {
+      "clf-c02": "Die AWS-Grundlagen in der ganzen Breite lernen",
+      "aif-c01": "Mit den Grundlagen der KI beginnen"
+    },
+    "beginnerGuide": "Ihre erste AWS-Zertifizierungsprüfung? So melden Sie sich an und lernen",
+    "progress": "{{percent}} % geschafft",
+    "examInDays": "Noch {{days}} Tage bis zu Ihrer Prüfung",
+    "examTomorrow": "Ihre Prüfung ist morgen",
+    "examToday": "Ihre Prüfung ist heute",
+    "statusWithDate": "{{status}} ({{detail}})",
+    "lastDay": "letzter Prüfungstag: {{date}}",
+    "availableFrom": "allgemein verfügbar ab {{date}}",
+    "replacedOn": "ab {{date}} durch {{successor}} ersetzt"
+  },
   "dashboard": {
     "title": "Lern-Dashboard",
     "dailyHighlight": "Highlight des Tages",
     "domainRatio": "Fragenanteil pro Domäne",
-    "carousel": {
-      "goTo": "Folie {{number}} von {{total}} anzeigen"
+    "cards": {
+      "recordTitle": "Lernverlauf",
+      "titleProgress": "Fortschritt bis zum nächsten Titel",
+      "setExamDate": "Prüfungstermin festlegen",
+      "beginnerShort": "Erste Prüfung"
     },
     "feedback": "Feedback senden",
     "defaultGreeting": "Bauen wir Ihren Lernfortschritt weiter aus.",
@@ -70,7 +96,6 @@
       "dailyChallengeBadge": "Ohne API-Schlüssel",
       "dailyChallengeHint": "Fragen ohne API-Schlüssel lösen · 5 pro Tag, keine Einrichtung",
       "offlineExamBtn": "Übungsprüfung (ohne API-Schlüssel)",
-      "offlineExamBadge": "Ohne API-Schlüssel",
       "offlineExamHint": "Vollständige Prüfung im Originalformat (bis zu 65 Fragen mit Zeitlimit) aus einem integrierten Fragenkatalog · ohne API-Schlüssel",
       "offlineExamBtnMini": "Mini-Prüfung (ohne API-Schlüssel)",
       "offlineExamHintFull": "{{count}} Fragen in {{minutes}} Minuten aus einem integrierten Fragenpool, den alle Prüfungen dieser Stufe gemeinsam nutzen",
@@ -82,14 +107,6 @@
       "recent": "Neueste"
     },
     "streak": {
-      "title": "Lernserie",
-      "days": "Tage in Folge",
-      "keepGoing": "Lernen Sie heute weiter, um Ihre Serie zu verlängern!",
-      "weekAchieved": "Großartig! 1 Woche Serie geschafft 🎉",
-      "ongoing": "{{count}} Tage in Folge! Weiter so 💪",
-      "todayActive": "Toll, dass Sie heute gelernt haben!",
-      "atRisk": "Lernen Sie heute, um Ihre Serie zu halten!",
-      "startNew": "Starten Sie heute eine neue Lernserie!",
       "milestoneToast": "🔥 {{days}}-Tage-Serie erreicht! Weiter so!",
       "milestoneToastTitle": "Serien-Meilenstein erreicht!",
       "reminderTitle": "AWS Study Navigator",
@@ -114,7 +131,6 @@
     "missions": {
       "title": "Missionen",
       "badge": "Ohne API-Schlüssel",
-      "subtitle": "Schließen Sie Missionen ab, um XP zu verdienen",
       "toastTitle": "Mission abgeschlossen!"
     },
     "bootError": "Seitendaten konnten nicht geladen werden. Bitte laden Sie die Seite neu. Beim lokalen Öffnen muss die Seite über einen lokalen Server aufgerufen werden."
@@ -272,7 +288,7 @@
     "themeSystem": "System",
     "reminderLabel": "Lernerinnerung",
     "reminderToggle": "An meine Lernserie erinnern",
-    "reminderNote": "Dies ist eine lokale Erinnerung, die bei geöffneter App angezeigt wird. Push-Benachrichtigungen bei geschlossener App erfordern einen Server und sind auf dieser statischen Website nicht verfügbar.",
+    "reminderNote": "Diese Erinnerung wird angezeigt, solange die App geöffnet ist.",
     "aiProvider": "KI-Anbieter",
     "gemini": "Gemini",
     "openai": "OpenAI",
@@ -645,6 +661,30 @@
       "leaderboard": "Legen Sie einen Anzeigenamen fest, um an der Bestenliste teilzunehmen."
     }
   },
+  "push": {
+    "label": "Auf diesem Smartphone benachrichtigen",
+    "labelDesktop": "Auf diesem Gerät benachrichtigen",
+    "timeLabel": "Uhrzeit der Benachrichtigung",
+    "statusOff": "Aus. Wenn eingeschaltet, erhalten Sie einmal täglich zur gewählten Uhrzeit eine Lernerinnerung.",
+    "statusOn": "An. Sie kommt jeden Tag gegen {{time}}, außer an Tagen, an denen Sie bereits gelernt haben.",
+    "statusBusy": "Wird eingerichtet…",
+    "statusPending": "Noch nicht beim Server registriert. Sobald Sie online sind, wird es automatisch erneut versucht.",
+    "statusPaused": "Der Versand von Benachrichtigungen ist derzeit pausiert. Sobald er wieder aufgenommen wird, gilt diese Einstellung weiter.",
+    "statusOffLater": "Ausgeschaltet. Der Server war nicht erreichbar, daher werden die registrierten Daten gelöscht, wenn Sie das nächste Mal online sind.",
+    "failed": "Benachrichtigungen konnten nicht eingerichtet werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "dismissed": "Benachrichtigungen wurden nicht erlaubt, daher bleibt die Funktion aus.",
+    "denied": "Benachrichtigungen sind blockiert. Öffnen Sie die Website-Informationen in der Adressleiste (Schloss- oder Reglersymbol), erlauben Sie Benachrichtigungen und schalten Sie sie dann hier ein.",
+    "deniedIos": "Benachrichtigungen sind aus. Öffnen Sie auf Ihrem iPhone oder iPad „Einstellungen“ → „Mitteilungen“, erlauben Sie sie für diese App und schalten Sie sie dann hier ein.",
+    "unsupported": "Dieser Browser unterstützt keine Push-Benachrichtigungen. Sie können stattdessen die Kalendererinnerung verwenden.",
+    "retry": "Erneut versuchen",
+    "iosTitle": "So erhalten Sie Benachrichtigungen auf iPhone und iPad",
+    "iosStep1": "Tippen Sie auf die Teilen-Taste des Browsers (Quadrat mit Pfeil nach oben).",
+    "iosStep2": "Wählen Sie „Zum Home-Bildschirm“.",
+    "iosStep3": "Öffnen Sie die App über das neue Symbol und schalten Sie die Benachrichtigungen in den Einstellungen ein.",
+    "iosNote": "Erfordert iOS / iPadOS 16.4 oder neuer. Die App auf dem Home-Bildschirm speichert Ihren Lernverlauf möglicherweise getrennt vom Browser.",
+    "note": "Die Benachrichtigung kann bis zu etwa 15 Minuten später kommen. Wenn Sie die Website zwei Wochen lang nicht öffnen, werden die Erinnerungen pausiert und beim nächsten Besuch fortgesetzt. Beim Ausschalten werden die auf dem Server registrierten Daten gelöscht.",
+    "privacyLink": "Was gespeichert wird"
+  },
   "greeting": {
     "morning": "Guten Morgen.",
     "afternoon": "Guten Tag.",
@@ -666,26 +706,21 @@
     "you": "liebe Lernende"
   },
   "mascot": {
-    "name": "Navimaru",
-    "alt": "Navimaru, das Maskottchen des Study Navigator",
-    "intro": "Navimaru: ein Daruma-Glücksbringer, dessen Bauchkompass Sie zum Bestehen führt.",
+    "name": "Navisuke",
+    "alt": "Navisuke, das Maskottchen des Study Navigator",
+    "intro": "Navisuke: Die Kompassnadel auf dem Kopf bewegt sich je nach Stimmung. Navisuke begleitet Sie Schritt für Schritt bis zum Bestehen.",
     "mood": {
-      "idle": "Navimaru",
-      "happy": "Navimaru freut sich",
-      "cheer": "Navimaru feiert",
-      "think": "Navimaru denkt nach",
-      "sleepy": "Navimaru ist müde",
-      "wave": "Navimaru winkt"
+      "idle": "Navisuke",
+      "happy": "Navisuke freut sich",
+      "cheer": "Navisuke feiert",
+      "think": "Navisuke denkt nach",
+      "sleepy": "Navisuke ist müde",
+      "wave": "Navisuke winkt",
+      "surprise": "Navisuke ist überrascht",
+      "oops": "Navisuke verzieht das Gesicht",
+      "proud": "Navisuke ist stolz",
+      "sage": "Navisuke als großer Weiser verkleidet"
     }
-  },
-  "days": {
-    "mon": "Mo",
-    "tue": "Di",
-    "wed": "Mi",
-    "thu": "Do",
-    "fri": "Fr",
-    "sat": "Sa",
-    "sun": "So"
   },
   "tweet": {
     "template": "AWS-Lernprotokoll von {{name}} (lernt für {{code}})\nTitel: {{title}}\nXP gesamt: {{total}} (diese Woche +{{week}})",

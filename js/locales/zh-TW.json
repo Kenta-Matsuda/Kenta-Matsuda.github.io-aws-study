@@ -45,12 +45,38 @@
     "title": "選擇考試",
     "beginnerGuide": "第一次報考 AWS 認證"
   },
+  "home": {
+    "docTitle": "AWS Study Navigator | AWS 認證學習",
+    "navLabel": "所有考試",
+    "skip": "跳至本文",
+    "title": "所有 AWS 認證考試",
+    "lead": "每項考試都有依考試指南編排的學習步驟與練習題，可免費使用。",
+    "continueTitle": "繼續學習",
+    "firstTitle": "第一次來嗎？",
+    "firstText": "不知道從哪裡開始的話，可以先試試下面其中一項。已有經驗的話可以略過，直接選擇目標考試。",
+    "firstExam": {
+      "clf-c02": "想廣泛學習 AWS 的基礎",
+      "aif-c01": "想從 AI 的基礎學起"
+    },
+    "beginnerGuide": "第一次報考 AWS 認證嗎？了解報名與學習方法",
+    "progress": "已完成 {{percent}}%",
+    "examInDays": "距離預定考試日期還有 {{days}} 天",
+    "examTomorrow": "預定考試日期是明天",
+    "examToday": "今天是預定考試日期",
+    "statusWithDate": "{{status}}（{{detail}}）",
+    "lastDay": "最後考試日 {{date}}",
+    "availableFrom": "{{date}} 起正式開放",
+    "replacedOn": "{{date}} 起由 {{successor}} 取代"
+  },
   "dashboard": {
     "title": "學習儀表板",
     "dailyHighlight": "今日重點",
     "domainRatio": "各領域出題比例",
-    "carousel": {
-      "goTo": "顯示第 {{number}} 張，共 {{total}} 張"
+    "cards": {
+      "recordTitle": "學習紀錄",
+      "titleProgress": "距離下一個稱號的進度",
+      "setExamDate": "設定考試日期",
+      "beginnerShort": "首次考試"
     },
     "feedback": "傳送意見回饋",
     "defaultGreeting": "一起累積學習進度吧。",
@@ -70,7 +96,6 @@
       "dailyChallengeBadge": "免 API 金鑰",
       "dailyChallengeHint": "不需 API 金鑰即可作答 · 每天 5 題，免設定",
       "offlineExamBtn": "模擬考試（免 API 金鑰）",
-      "offlineExamBadge": "免 API 金鑰",
       "offlineExamHint": "從內建題庫出題的完整正式格式考試（最多 65 題、限時）· 免 API 金鑰",
       "offlineExamBtnMini": "迷你模擬考試（免 API 金鑰）",
       "offlineExamHintFull": "從內建題庫出 {{count}} 題，限時 {{minutes}} 分鐘。同等級的考試共用這些題目",
@@ -82,14 +107,6 @@
       "recent": "最近"
     },
     "streak": {
-      "title": "連續學習",
-      "days": "天連續",
-      "keepGoing": "今天也來學習，延續你的連續紀錄吧！",
-      "weekAchieved": "太棒了！達成連續 1 週 🎉",
-      "ongoing": "已連續 {{count}} 天！繼續加油 💪",
-      "todayActive": "今天學得很好！",
-      "atRisk": "今天學習一下，保住你的連續紀錄！",
-      "startNew": "今天就開始新的連續學習紀錄吧！",
       "milestoneToast": "🔥 達成連續 {{days}} 天！繼續保持！",
       "milestoneToastTitle": "達成連續學習里程碑！",
       "reminderTitle": "AWS Study Navigator",
@@ -114,7 +131,6 @@
     "missions": {
       "title": "任務",
       "badge": "免 API 金鑰",
-      "subtitle": "完成任務即可獲得 XP",
       "toastTitle": "任務完成！"
     },
     "bootError": "無法載入頁面資料。請重新整理頁面。若在本機開啟，需要透過本機伺服器開啟。"
@@ -272,7 +288,7 @@
     "themeSystem": "跟隨系統",
     "reminderLabel": "學習提醒",
     "reminderToggle": "提醒我維持連續學習紀錄",
-    "reminderNote": "這是應用程式開啟時顯示的本機提醒。在應用程式關閉時推播通知需要伺服器，本靜態網站無法提供。",
+    "reminderNote": "此提醒會在應用程式開啟期間顯示。",
     "aiProvider": "AI 供應商",
     "gemini": "Gemini",
     "openai": "OpenAI",
@@ -645,6 +661,30 @@
       "leaderboard": "如要加入排行榜，請先設定顯示名稱。"
     }
   },
+  "push": {
+    "label": "在這支手機上通知我",
+    "labelDesktop": "在這部裝置上通知我",
+    "timeLabel": "通知時間",
+    "statusOff": "已關閉。開啟後，每天會在您選擇的時間收到一次學習提醒。",
+    "statusOn": "已開啟。每天 {{time}} 左右送達（當天已經學習過則不傳送）。",
+    "statusBusy": "正在設定…",
+    "statusPending": "尚未在伺服器上完成註冊。連上網路後會自動重試。",
+    "statusPaused": "目前暫停傳送通知。恢復後會依此設定繼續送達。",
+    "statusOffLater": "已關閉。由於無法連線至伺服器，已註冊的資訊將在您下次連上網路時刪除。",
+    "failed": "無法設定通知。請檢查網路連線後再試一次。",
+    "dismissed": "由於未允許通知，將維持關閉。",
+    "denied": "通知已被封鎖。請開啟網址列中的網站資訊（鎖頭或滑桿圖示）並允許通知，然後在這裡開啟。",
+    "deniedIos": "通知已關閉。請在 iPhone 或 iPad 的「設定」→「通知」中允許此應用程式傳送通知，然後在這裡開啟。",
+    "unsupported": "此瀏覽器不支援推播通知。您可以改用行事曆提醒。",
+    "retry": "再試一次",
+    "iosTitle": "如何在 iPhone 和 iPad 上接收通知",
+    "iosStep1": "點一下瀏覽器的分享按鈕（帶有向上箭頭的方框）。",
+    "iosStep2": "選擇「加入主畫面」。",
+    "iosStep3": "從新的圖示開啟應用程式，然後在「設定」中開啟通知。",
+    "iosNote": "需要 iOS / iPadOS 16.4 或以上版本。主畫面應用程式的學習紀錄可能會與瀏覽器分開儲存。",
+    "note": "通知最多可能延遲約 15 分鐘。如果兩週沒有開啟本網站，提醒會自動暫停，下次造訪時恢復。關閉後，伺服器上註冊的資訊會被刪除。",
+    "privacyLink": "會儲存哪些資訊"
+  },
   "greeting": {
     "morning": "早安。",
     "afternoon": "午安。",
@@ -666,26 +706,21 @@
     "you": "你"
   },
   "mascot": {
-    "name": "Navimaru",
-    "alt": "學習導航的吉祥物 Navimaru",
-    "intro": "Navimaru：祈求考試合格的達摩不倒翁，用肚子上的指南針帶您邁向合格。",
+    "name": "Navisuke",
+    "alt": "學習導航的吉祥物 Navisuke",
+    "intro": "Navisuke：頭上的指南針指針會隨心情轉動。它會陪您一步一步走到合格。",
     "mood": {
-      "idle": "Navimaru",
-      "happy": "開心的 Navimaru",
-      "cheer": "慶祝中的 Navimaru",
-      "think": "思考中的 Navimaru",
-      "sleepy": "想睡的 Navimaru",
-      "wave": "揮手的 Navimaru"
+      "idle": "Navisuke",
+      "happy": "開心的 Navisuke",
+      "cheer": "慶祝中的 Navisuke",
+      "think": "思考中的 Navisuke",
+      "sleepy": "想睡的 Navisuke",
+      "wave": "揮手的 Navisuke",
+      "surprise": "吃驚的 Navisuke",
+      "oops": "一臉「糟了」的 Navisuke",
+      "proud": "得意的 Navisuke",
+      "sage": "扮成大賢者的 Navisuke"
     }
-  },
-  "days": {
-    "mon": "一",
-    "tue": "二",
-    "wed": "三",
-    "thu": "四",
-    "fri": "五",
-    "sat": "六",
-    "sun": "日"
   },
   "tweet": {
     "template": "{{name}} 的 AWS 學習紀錄（正在準備 {{code}}）\n稱號：{{title}}\n總 XP：{{total}}（本週 +{{week}}）",

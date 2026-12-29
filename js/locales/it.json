@@ -45,12 +45,38 @@
     "title": "Seleziona esame",
     "beginnerGuide": "Prima certificazione AWS"
   },
+  "home": {
+    "docTitle": "AWS Study Navigator | Studia per le certificazioni AWS",
+    "navLabel": "Tutti gli esami",
+    "skip": "Vai al contenuto",
+    "title": "Tutti gli esami di certificazione AWS",
+    "lead": "Per ogni esame, percorsi di studio basati sulla guida all'esame e domande di esercitazione, gratis.",
+    "continueTitle": "Continua",
+    "firstTitle": "Prima volta qui?",
+    "firstText": "Se non sai da dove iniziare, prova uno di questi. Se hai già esperienza, salta questo passaggio e scegli l'esame che ti interessa.",
+    "firstExam": {
+      "clf-c02": "Imparare le basi di AWS a tutto campo",
+      "aif-c01": "Iniziare dalle basi dell'IA"
+    },
+    "beginnerGuide": "Primo esame di certificazione AWS? Come iscriversi e studiare",
+    "progress": "Completato al {{percent}}%",
+    "examInDays": "Mancano {{days}} giorni al tuo esame",
+    "examTomorrow": "Il tuo esame è domani",
+    "examToday": "Il tuo esame è oggi",
+    "statusWithDate": "{{status}} ({{detail}})",
+    "lastDay": "ultimo giorno d'esame: {{date}}",
+    "availableFrom": "disponibile per tutti dal {{date}}",
+    "replacedOn": "sostituito da {{successor}} il {{date}}"
+  },
   "dashboard": {
     "title": "Dashboard di studio",
     "dailyHighlight": "In evidenza oggi",
     "domainRatio": "Percentuale di domande per dominio",
-    "carousel": {
-      "goTo": "Mostra la diapositiva {{number}} di {{total}}"
+    "cards": {
+      "recordTitle": "Registro di studio",
+      "titleProgress": "Progressi verso il prossimo titolo",
+      "setExamDate": "Imposta la data dell'esame",
+      "beginnerShort": "Primo esame"
     },
     "feedback": "Invia feedback",
     "defaultGreeting": "Facciamo crescere i tuoi progressi di studio.",
@@ -70,7 +96,6 @@
       "dailyChallengeBadge": "Senza chiave API",
       "dailyChallengeHint": "Risolvi domande senza chiave API · 5 al giorno, nessuna configurazione",
       "offlineExamBtn": "Esame di prova (senza chiave API)",
-      "offlineExamBadge": "Senza chiave API",
       "offlineExamHint": "Esame completo in formato reale (fino a 65 domande a tempo) da una banca di domande integrata · senza chiave API",
       "offlineExamBtnMini": "Mini esame (senza chiave API)",
       "offlineExamHintFull": "{{count}} domande in {{minutes}} minuti da una raccolta integrata condivisa dagli esami di questo livello",
@@ -82,14 +107,6 @@
       "recent": "Recenti"
     },
     "streak": {
-      "title": "Serie di studio",
-      "days": "giorni di fila",
-      "keepGoing": "Studia anche oggi per allungare la tua serie!",
-      "weekAchieved": "Fantastico! Serie di 1 settimana raggiunta 🎉",
-      "ongoing": "{{count}} giorni di fila! Continua così 💪",
-      "todayActive": "Ottimo lavoro oggi!",
-      "atRisk": "Studia oggi per mantenere la tua serie!",
-      "startNew": "Inizia oggi una nuova serie di studio!",
       "milestoneToast": "🔥 Serie di {{days}} giorni raggiunta! Continua così!",
       "milestoneToastTitle": "Traguardo della serie raggiunto!",
       "reminderTitle": "AWS Study Navigator",
@@ -114,7 +131,6 @@
     "missions": {
       "title": "Missioni",
       "badge": "Senza chiave API",
-      "subtitle": "Completa le missioni per guadagnare XP",
       "toastTitle": "Missione completata!"
     },
     "bootError": "Impossibile caricare i dati della pagina. Ricarica la pagina. Se la apri in locale, devi aprirla tramite un server locale."
@@ -272,7 +288,7 @@
     "themeSystem": "Sistema",
     "reminderLabel": "Promemoria di studio",
     "reminderToggle": "Ricordami di mantenere la mia serie",
-    "reminderNote": "Questo è un promemoria locale mostrato mentre l'app è aperta. Le notifiche push ad app chiusa richiedono un server e non sono disponibili su questo sito statico.",
+    "reminderNote": "Questo promemoria viene mostrato mentre l'app è aperta.",
     "aiProvider": "Provider IA",
     "gemini": "Gemini",
     "openai": "OpenAI",
@@ -645,6 +661,30 @@
       "leaderboard": "Imposta un nome visualizzato per partecipare alla classifica."
     }
   },
+  "push": {
+    "label": "Avvisami su questo telefono",
+    "labelDesktop": "Avvisami su questo dispositivo",
+    "timeLabel": "Orario della notifica",
+    "statusOff": "Disattivato. Se lo attivi, ricevi un promemoria di studio al giorno all'orario che scegli.",
+    "statusOn": "Attivo. Arriva ogni giorno verso le {{time}}, tranne nei giorni in cui hai già studiato.",
+    "statusBusy": "Configurazione in corso…",
+    "statusPending": "Non ancora registrato sul server. Il tentativo verrà ripetuto automaticamente quando sarai online.",
+    "statusPaused": "L'invio delle notifiche è al momento sospeso. Quando riprenderà, continuerà con questa impostazione.",
+    "statusOffLater": "Disattivato. Non è stato possibile raggiungere il server, quindi i dati registrati verranno eliminati la prossima volta che sarai online.",
+    "failed": "Impossibile configurare le notifiche. Controlla la connessione e riprova.",
+    "dismissed": "Le notifiche non sono state consentite, quindi l'opzione resta disattivata.",
+    "denied": "Le notifiche sono bloccate. Apri le informazioni sul sito nella barra degli indirizzi (icona del lucchetto o dei cursori), consenti le notifiche e poi attivale qui.",
+    "deniedIos": "Le notifiche sono disattivate. Su iPhone o iPad, apri Impostazioni → Notifiche e consentile per questa app, poi attivale qui.",
+    "unsupported": "Questo browser non supporta le notifiche push. In alternativa puoi usare il promemoria nel calendario.",
+    "retry": "Riprova",
+    "iosTitle": "Come ricevere le notifiche su iPhone e iPad",
+    "iosStep1": "Tocca il pulsante Condividi del browser (un quadrato con una freccia verso l'alto).",
+    "iosStep2": "Scegli \"Aggiungi alla schermata Home\".",
+    "iosStep3": "Apri l'app dalla nuova icona e attiva le notifiche nelle Impostazioni.",
+    "iosNote": "Richiede iOS / iPadOS 16.4 o versioni successive. L'app nella schermata Home può conservare il registro di studio separatamente dal browser.",
+    "note": "Può arrivare con un ritardo massimo di circa 15 minuti. Se non apri il sito per due settimane, i promemoria si sospendono e riprendono alla visita successiva. La disattivazione elimina i dati registrati sul server.",
+    "privacyLink": "Quali dati vengono conservati"
+  },
   "greeting": {
     "morning": "Buongiorno.",
     "afternoon": "Buon pomeriggio.",
@@ -666,26 +706,21 @@
     "you": "amico"
   },
   "mascot": {
-    "name": "Navimaru",
-    "alt": "Navimaru, la mascotte di Study Navigator",
-    "intro": "Navimaru: un daruma portafortuna con una bussola sulla pancia che ti guida alla promozione.",
+    "name": "Navisuke",
+    "alt": "Navisuke, la mascotte di Study Navigator",
+    "intro": "Navisuke: l'ago della bussola che ha in testa si muove in base all'umore. Ti accompagna passo dopo passo fino alla promozione.",
     "mood": {
-      "idle": "Navimaru",
-      "happy": "Navimaru felice",
-      "cheer": "Navimaru che festeggia",
-      "think": "Navimaru che pensa",
-      "sleepy": "Navimaru assonnato",
-      "wave": "Navimaru che saluta"
+      "idle": "Navisuke",
+      "happy": "Navisuke felice",
+      "cheer": "Navisuke che festeggia",
+      "think": "Navisuke che pensa",
+      "sleepy": "Navisuke assonnato",
+      "wave": "Navisuke che saluta",
+      "surprise": "Navisuke sorpreso",
+      "oops": "Navisuke che fa una smorfia",
+      "proud": "Navisuke orgoglioso",
+      "sage": "Navisuke travestito da grande saggio"
     }
-  },
-  "days": {
-    "mon": "Lun",
-    "tue": "Mar",
-    "wed": "Mer",
-    "thu": "Gio",
-    "fri": "Ven",
-    "sat": "Sab",
-    "sun": "Dom"
   },
   "tweet": {
     "template": "Diario di studio AWS di {{name}} (in preparazione per {{code}})\nTitolo: {{title}}\nXP totali: {{total}} (questa settimana +{{week}})",

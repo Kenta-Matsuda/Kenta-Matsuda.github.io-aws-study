@@ -77,6 +77,29 @@ test.describe('LLM-translated locales (#197)', () => {
     expect(text.match(KANA)).toBeNull();
   });
 
+  test('Korean home view: all exams, notice, no Japanese; an exam opened from it uses its overlay', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await seedState(page, 'ko');
+    await page.goto('/');
+    await page.waitForFunction(() => window.__APP_READY__ === true);
+    await expect(page.locator('#homeTitle')).toHaveText(ko.home.title);
+    await expect(page.locator('#homeStart h2')).toHaveText(ko.home.firstTitle);
+    await expect(page.locator('#homeMore a')).toHaveText(ko.home.beginnerGuide);
+    await expect(page.locator('#mtNotice')).toBeVisible();
+    await expect(page).toHaveTitle(ko.home.docTitle);
+    const home = await page.locator('#homeMain').innerText();
+    expect(home.match(KANA), 'no kana on the home view').toBeNull();
+    expect(home).not.toMatch(/home\.|examLifecycle\.|\{\{/);
+
+    await page.locator('#homeExams a[data-home-exam="soa-c03"]').click();
+    await expect(page).toHaveURL(/#soa$/);
+    await expect(page.locator('#mtNotice')).toBeVisible();
+    await expect(page.locator('#contentArea')).toContainText(koSoa['Practice with sample questions']);
+    expect((await mainScreenText(page)).match(KANA)).toBeNull();
+    expect(errors).toHaveLength(0);
+  });
+
   test('switching languages from the settings menu updates lang, text and the notice', async ({ page }) => {
     await seedState(page, 'en');
     await page.goto('/#soa');

@@ -45,12 +45,38 @@
     "title": "Choisir un examen",
     "beginnerGuide": "Première certification AWS"
   },
+  "home": {
+    "docTitle": "AWS Study Navigator | Préparer les certifications AWS",
+    "navLabel": "Tous les examens",
+    "skip": "Aller au contenu",
+    "title": "Tous les examens de certification AWS",
+    "lead": "Pour chaque examen, un parcours d'étude fondé sur le guide de l'examen et des questions d'entraînement, gratuitement.",
+    "continueTitle": "Continuer",
+    "firstTitle": "Vous débutez ?",
+    "firstText": "Si vous ne savez pas par où commencer, essayez l'un de ces examens. Si vous avez déjà de l'expérience, passez cette étape et choisissez l'examen visé.",
+    "firstExam": {
+      "clf-c02": "Découvrir l'ensemble des bases d'AWS",
+      "aif-c01": "Commencer par les bases de l'IA"
+    },
+    "beginnerGuide": "Premier examen de certification AWS ? Comment s'inscrire et étudier",
+    "progress": "{{percent}} % effectués",
+    "examInDays": "{{days}} jours avant votre examen",
+    "examTomorrow": "Votre examen est demain",
+    "examToday": "Votre examen est aujourd'hui",
+    "statusWithDate": "{{status}} ({{detail}})",
+    "lastDay": "dernier jour d'examen : {{date}}",
+    "availableFrom": "disponible pour tous à partir du {{date}}",
+    "replacedOn": "remplacé par {{successor}} le {{date}}"
+  },
   "dashboard": {
     "title": "Tableau de bord d'étude",
     "dailyHighlight": "Le point du jour",
     "domainRatio": "Répartition des questions par domaine",
-    "carousel": {
-      "goTo": "Afficher la diapositive {{number}} sur {{total}}"
+    "cards": {
+      "recordTitle": "Historique d'étude",
+      "titleProgress": "Progression vers le prochain titre",
+      "setExamDate": "Définir la date d'examen",
+      "beginnerShort": "Premier examen"
     },
     "feedback": "Envoyer un avis",
     "defaultGreeting": "Faisons progresser votre apprentissage.",
@@ -70,7 +96,6 @@
       "dailyChallengeBadge": "Sans clé API",
       "dailyChallengeHint": "Répondez à des questions sans clé API · 5 par jour, sans configuration",
       "offlineExamBtn": "Examen blanc (sans clé API)",
-      "offlineExamBadge": "Sans clé API",
       "offlineExamHint": "Examen complet au format réel (jusqu'à 65 questions chronométrées) issu d'une banque de questions intégrée · sans clé API",
       "offlineExamBtnMini": "Mini-examen (sans clé API)",
       "offlineExamHintFull": "{{count}} questions en {{minutes}} minutes, issues d'une banque intégrée commune aux examens de ce niveau",
@@ -82,14 +107,6 @@
       "recent": "Récent"
     },
     "streak": {
-      "title": "Série d'étude",
-      "days": "jours d'affilée",
-      "keepGoing": "Étudiez aujourd'hui pour prolonger votre série !",
-      "weekAchieved": "Bravo ! Série d'une semaine atteinte 🎉",
-      "ongoing": "{{count}} jours d'affilée ! Continuez 💪",
-      "todayActive": "Bravo pour votre étude d'aujourd'hui !",
-      "atRisk": "Étudiez aujourd'hui pour conserver votre série !",
-      "startNew": "Commencez une nouvelle série d'étude aujourd'hui !",
       "milestoneToast": "🔥 Série de {{days}} jours atteinte ! Continuez comme ça !",
       "milestoneToastTitle": "Palier de série atteint !",
       "reminderTitle": "AWS Study Navigator",
@@ -114,7 +131,6 @@
     "missions": {
       "title": "Missions",
       "badge": "Sans clé API",
-      "subtitle": "Accomplissez des missions pour gagner des XP",
       "toastTitle": "Mission accomplie !"
     },
     "bootError": "Échec du chargement des données de la page. Veuillez recharger la page. Si vous l'ouvrez en local, vous devez passer par un serveur local."
@@ -272,7 +288,7 @@
     "themeSystem": "Système",
     "reminderLabel": "Rappel d'étude",
     "reminderToggle": "Me rappeler de maintenir ma série",
-    "reminderNote": "Il s'agit d'un rappel local affiché lorsque l'application est ouverte. Les notifications push lorsque l'application est fermée nécessitent un serveur et ne sont pas disponibles sur ce site statique.",
+    "reminderNote": "Ce rappel s'affiche lorsque l'application est ouverte.",
     "aiProvider": "Fournisseur d'IA",
     "gemini": "Gemini",
     "openai": "OpenAI",
@@ -645,6 +661,30 @@
       "leaderboard": "Définissez un nom d'affichage pour rejoindre le classement."
     }
   },
+  "push": {
+    "label": "M'envoyer des notifications sur ce téléphone",
+    "labelDesktop": "M'envoyer des notifications sur cet appareil",
+    "timeLabel": "Heure de la notification",
+    "statusOff": "Désactivé. Une fois activé, vous recevez un rappel d'étude par jour à l'heure choisie.",
+    "statusOn": "Activé. Le rappel arrive chaque jour vers {{time}}, sauf les jours où vous avez déjà étudié.",
+    "statusBusy": "Configuration en cours…",
+    "statusPending": "Pas encore enregistré auprès du serveur. Une nouvelle tentative aura lieu automatiquement dès que vous serez en ligne.",
+    "statusPaused": "L'envoi des notifications est actuellement suspendu. Il reprendra avec ce réglage.",
+    "statusOffLater": "Désactivé. Le serveur est injoignable : les données enregistrées seront supprimées la prochaine fois que vous serez en ligne.",
+    "failed": "Impossible de configurer les notifications. Vérifiez votre connexion et réessayez.",
+    "dismissed": "Les notifications n'ont pas été autorisées : le rappel reste désactivé.",
+    "denied": "Les notifications sont bloquées. Ouvrez les informations du site dans la barre d'adresse (icône de cadenas ou de curseurs), autorisez les notifications, puis activez-les ici.",
+    "deniedIos": "Les notifications sont désactivées. Sur votre iPhone ou iPad, ouvrez Réglages → Notifications et autorisez-les pour cette application, puis activez-les ici.",
+    "unsupported": "Ce navigateur ne prend pas en charge les notifications push. Vous pouvez utiliser le rappel dans l'agenda à la place.",
+    "retry": "Réessayer",
+    "iosTitle": "Recevoir les notifications sur iPhone et iPad",
+    "iosStep1": "Touchez le bouton Partager du navigateur (un carré avec une flèche vers le haut).",
+    "iosStep2": "Choisissez « Sur l'écran d'accueil ».",
+    "iosStep3": "Ouvrez l'application depuis la nouvelle icône, puis activez les notifications dans les paramètres.",
+    "iosNote": "Nécessite iOS / iPadOS 16.4 ou version ultérieure. L'application de l'écran d'accueil peut conserver son historique d'étude séparément du navigateur.",
+    "note": "La notification peut arriver avec jusqu'à 15 minutes de retard environ. Si vous n'ouvrez pas le site pendant deux semaines, les rappels sont suspendus et reprennent à votre prochaine visite. La désactivation supprime les données enregistrées sur le serveur.",
+    "privacyLink": "Données conservées"
+  },
   "greeting": {
     "morning": "Bonjour.",
     "afternoon": "Bon après-midi.",
@@ -666,26 +706,21 @@
     "you": "cher apprenant"
   },
   "mascot": {
-    "name": "Navimaru",
-    "alt": "Navimaru, la mascotte de Study Navigator",
-    "intro": "Navimaru : un daruma porte-bonheur dont la boussole ventrale vous guide jusqu'à la réussite.",
+    "name": "Navisuke",
+    "alt": "Navisuke, la mascotte de Study Navigator",
+    "intro": "Navisuke : l'aiguille de boussole sur sa tête bouge selon son humeur. Il vous accompagne pas à pas jusqu'à la réussite.",
     "mood": {
-      "idle": "Navimaru",
-      "happy": "Navimaru content",
-      "cheer": "Navimaru qui fait la fête",
-      "think": "Navimaru qui réfléchit",
-      "sleepy": "Navimaru qui a sommeil",
-      "wave": "Navimaru qui fait signe de la main"
+      "idle": "Navisuke",
+      "happy": "Navisuke content",
+      "cheer": "Navisuke qui fait la fête",
+      "think": "Navisuke qui réfléchit",
+      "sleepy": "Navisuke qui a sommeil",
+      "wave": "Navisuke qui fait signe de la main",
+      "surprise": "Navisuke surpris",
+      "oops": "Navisuke qui grimace",
+      "proud": "Navisuke tout fier",
+      "sage": "Navisuke déguisé en grand sage"
     }
-  },
-  "days": {
-    "mon": "Lun",
-    "tue": "Mar",
-    "wed": "Mer",
-    "thu": "Jeu",
-    "fri": "Ven",
-    "sat": "Sam",
-    "sun": "Dim"
   },
   "tweet": {
     "template": "Journal d'étude AWS de {{name}} (préparation de {{code}})\nTitre : {{title}}\nXP total : {{total}} (cette semaine +{{week}})",

@@ -45,12 +45,38 @@
     "title": "시험 선택",
     "beginnerGuide": "처음 AWS 자격증에 도전하는 분께"
   },
+  "home": {
+    "docTitle": "AWS Study Navigator | AWS 자격증 학습",
+    "navLabel": "모든 시험",
+    "skip": "본문으로 이동",
+    "title": "AWS 자격증 전체 시험",
+    "lead": "시험 가이드에 맞춘 학습 순서와 연습 문제를 시험별로 무료로 이용할 수 있습니다.",
+    "continueTitle": "이어서 학습",
+    "firstTitle": "처음이신가요?",
+    "firstText": "어디서 시작할지 망설여진다면 다음 중 하나로 시작해 보세요. 이미 경험이 있다면 건너뛰고 원하는 시험을 선택해도 됩니다.",
+    "firstExam": {
+      "clf-c02": "AWS의 기본을 폭넓게 배우고 싶을 때",
+      "aif-c01": "AI의 기본부터 배우고 싶을 때"
+    },
+    "beginnerGuide": "AWS 자격증 시험이 처음이신가요? 신청 방법과 공부 방법",
+    "progress": "진행률 {{percent}}%",
+    "examInDays": "응시 예정일까지 {{days}}일 남음",
+    "examTomorrow": "응시 예정일이 내일입니다",
+    "examToday": "오늘이 응시 예정일입니다",
+    "statusWithDate": "{{status}}({{detail}})",
+    "lastDay": "{{date}}까지 응시 가능",
+    "availableFrom": "{{date}}부터 정식 제공",
+    "replacedOn": "{{date}}에 {{successor}}(으)로 전환"
+  },
   "dashboard": {
     "title": "학습 대시보드",
     "dailyHighlight": "오늘의 하이라이트",
     "domainRatio": "도메인별 출제 비율",
-    "carousel": {
-      "goTo": "총 {{total}}개 중 {{number}}번째 슬라이드 보기"
+    "cards": {
+      "recordTitle": "학습 기록",
+      "titleProgress": "다음 칭호까지의 진행률",
+      "setExamDate": "시험일 설정",
+      "beginnerShort": "첫 시험"
     },
     "feedback": "피드백 보내기",
     "defaultGreeting": "학습 진도를 차곡차곡 쌓아 봅시다.",
@@ -70,7 +96,6 @@
       "dailyChallengeBadge": "API 키 불필요",
       "dailyChallengeHint": "API 키 없이 문제 풀기 · 하루 5문제, 설정 불필요",
       "offlineExamBtn": "모의시험(API 키 불필요)",
-      "offlineExamBadge": "API 키 불필요",
       "offlineExamHint": "내장 문제 은행으로 실전 형식의 전체 모의시험(시간 제한, 최대 65문제) · API 키 불필요",
       "offlineExamBtnMini": "미니 모의시험(API 키 불필요)",
       "offlineExamHintFull": "내장 문제 은행에서 {{count}}문제, {{minutes}}분. 같은 레벨의 시험이 함께 사용하는 문제입니다",
@@ -82,14 +107,6 @@
       "recent": "최근 기록"
     },
     "streak": {
-      "title": "연속 학습",
-      "days": "일 연속",
-      "keepGoing": "오늘도 학습해서 연속 기록을 늘려 보세요!",
-      "weekAchieved": "대단해요! 1주 연속 학습 달성 🎉",
-      "ongoing": "{{count}}일 연속! 계속 힘내세요 💪",
-      "todayActive": "오늘도 학습하셨네요. 잘하셨습니다!",
-      "atRisk": "오늘 학습해서 연속 기록을 지키세요!",
-      "startNew": "오늘부터 새로운 연속 학습을 시작해 보세요!",
       "milestoneToast": "🔥 {{days}}일 연속 학습 달성! 이대로 계속하세요!",
       "milestoneToastTitle": "연속 학습 마일스톤 달성!",
       "reminderTitle": "AWS Study Navigator",
@@ -114,7 +131,6 @@
     "missions": {
       "title": "미션",
       "badge": "API 키 불필요",
-      "subtitle": "미션을 완료하고 XP를 획득하세요",
       "toastTitle": "미션 완료!"
     },
     "bootError": "페이지 데이터를 불러오지 못했습니다. 페이지를 새로 고치세요. 로컬에서 여는 경우 로컬 서버를 통해 열어야 합니다."
@@ -272,7 +288,7 @@
     "themeSystem": "시스템",
     "reminderLabel": "학습 리마인더",
     "reminderToggle": "연속 학습 유지 알림 받기",
-    "reminderNote": "앱이 열려 있는 동안 표시되는 로컬 리마인더입니다. 앱이 닫혀 있을 때의 푸시 알림은 서버가 필요하므로 이 정적 사이트에서는 사용할 수 없습니다.",
+    "reminderNote": "앱이 열려 있는 동안 표시되는 리마인더입니다.",
     "aiProvider": "AI 제공자",
     "gemini": "Gemini",
     "openai": "OpenAI",
@@ -645,6 +661,30 @@
       "leaderboard": "리더보드에 참여하려면 표시할 이름을 설정하세요."
     }
   },
+  "push": {
+    "label": "이 휴대폰으로 알림 받기",
+    "labelDesktop": "이 기기로 알림 받기",
+    "timeLabel": "알림 시각",
+    "statusOff": "꺼져 있습니다. 켜면 선택한 시각에 하루 한 번 학습 알림이 도착합니다.",
+    "statusOn": "켜져 있습니다. 매일 {{time}}쯤 도착합니다(그날 이미 학습했다면 보내지 않습니다).",
+    "statusBusy": "설정하는 중…",
+    "statusPending": "아직 서버에 등록되지 않았습니다. 온라인 상태가 되면 자동으로 다시 시도합니다.",
+    "statusPaused": "현재 알림 발송이 일시 중지되어 있습니다. 재개되면 이 설정 그대로 도착합니다.",
+    "statusOffLater": "껐습니다. 서버에 연결할 수 없어, 등록된 정보는 다음에 온라인 상태가 되었을 때 삭제합니다.",
+    "failed": "알림을 설정하지 못했습니다. 연결 상태를 확인하고 다시 시도하세요.",
+    "dismissed": "알림이 허용되지 않아 꺼진 상태로 유지됩니다.",
+    "denied": "알림이 차단되어 있습니다. 주소창의 사이트 정보(자물쇠 또는 조정 아이콘)에서 알림을 허용한 다음 여기에서 켜세요.",
+    "deniedIos": "알림이 꺼져 있습니다. iPhone·iPad의 설정 → 알림에서 이 앱의 알림을 허용한 다음 여기에서 켜세요.",
+    "unsupported": "이 브라우저는 푸시 알림을 지원하지 않습니다. 대신 캘린더 알림을 이용하세요.",
+    "retry": "다시 시도",
+    "iosTitle": "iPhone·iPad에서 알림을 받는 방법",
+    "iosStep1": "브라우저의 공유 버튼(위쪽 화살표가 있는 사각형)을 탭합니다.",
+    "iosStep2": "\"홈 화면에 추가\"를 선택합니다.",
+    "iosStep3": "새로 생긴 아이콘으로 앱을 열고 설정에서 알림을 켭니다.",
+    "iosNote": "iOS / iPadOS 16.4 이상이 필요합니다. 홈 화면 앱의 학습 기록은 브라우저와 별도로 저장될 수 있습니다.",
+    "note": "최대 15분 정도 늦게 도착할 수 있습니다. 2주 동안 사이트를 열지 않으면 알림이 자동으로 중지되고, 다음에 방문하면 재개됩니다. 끄면 서버에 등록된 정보가 삭제됩니다.",
+    "privacyLink": "저장되는 정보"
+  },
   "greeting": {
     "morning": "좋은 아침입니다.",
     "afternoon": "안녕하세요.",
@@ -666,26 +706,21 @@
     "you": "학습자"
   },
   "mascot": {
-    "name": "나비마루",
-    "alt": "학습 내비게이터의 마스코트 \"나비마루\"",
-    "intro": "나비마루: 합격을 기원하는 다루마 인형. 배에 있는 나침반으로 합격까지 안내합니다.",
+    "name": "나비스케",
+    "alt": "학습 내비게이터의 마스코트 \"나비스케\"",
+    "intro": "나비스케: 머리 위 나침반 바늘이 기분에 따라 움직입니다. 합격할 때까지 함께 뚜벅뚜벅 걸어갑니다.",
     "mood": {
-      "idle": "나비마루",
-      "happy": "기뻐하는 나비마루",
-      "cheer": "축하하는 나비마루",
-      "think": "생각하는 나비마루",
-      "sleepy": "졸린 나비마루",
-      "wave": "손을 흔드는 나비마루"
+      "idle": "나비스케",
+      "happy": "기뻐하는 나비스케",
+      "cheer": "축하하는 나비스케",
+      "think": "생각하는 나비스케",
+      "sleepy": "졸린 나비스케",
+      "wave": "손을 흔드는 나비스케",
+      "surprise": "깜짝 놀란 나비스케",
+      "oops": "아차 하는 표정의 나비스케",
+      "proud": "우쭐해하는 나비스케",
+      "sage": "대현자처럼 차려입은 나비스케"
     }
-  },
-  "days": {
-    "mon": "월",
-    "tue": "화",
-    "wed": "수",
-    "thu": "목",
-    "fri": "금",
-    "sat": "토",
-    "sun": "일"
   },
   "tweet": {
     "template": "{{name}}님의 AWS 학습 기록({{code}} 학습 중)\n칭호: {{title}}\n총 XP: {{total}}(이번 주 +{{week}})",

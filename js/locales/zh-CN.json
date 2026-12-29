@@ -45,12 +45,38 @@
     "title": "选择考试",
     "beginnerGuide": "首次参加 AWS 认证"
   },
+  "home": {
+    "docTitle": "AWS Study Navigator | AWS 认证学习",
+    "navLabel": "所有考试",
+    "skip": "跳至正文",
+    "title": "所有 AWS 认证考试",
+    "lead": "每门考试都有依据考试指南编排的学习步骤和练习题，可免费使用。",
+    "continueTitle": "继续学习",
+    "firstTitle": "第一次来？",
+    "firstText": "如果不知道从哪里开始，可以先试试下面其中一门。已有经验的话可以跳过，直接选择目标考试。",
+    "firstExam": {
+      "clf-c02": "想广泛学习 AWS 基础知识",
+      "aif-c01": "想从 AI 基础知识学起"
+    },
+    "beginnerGuide": "第一次参加 AWS 认证考试？了解报名和学习方法",
+    "progress": "已完成 {{percent}}%",
+    "examInDays": "距离计划考试日期还有 {{days}} 天",
+    "examTomorrow": "计划考试日期是明天",
+    "examToday": "今天是计划考试日期",
+    "statusWithDate": "{{status}}（{{detail}}）",
+    "lastDay": "最后考试日 {{date}}",
+    "availableFrom": "{{date}} 起正式开放",
+    "replacedOn": "{{date}} 起由 {{successor}} 取代"
+  },
   "dashboard": {
     "title": "学习仪表板",
     "dailyHighlight": "今日亮点",
     "domainRatio": "各领域出题比例",
-    "carousel": {
-      "goTo": "显示第 {{number}} 张，共 {{total}} 张"
+    "cards": {
+      "recordTitle": "学习记录",
+      "titleProgress": "距离下一个称号的进度",
+      "setExamDate": "设置考试日期",
+      "beginnerShort": "首次考试"
     },
     "feedback": "发送反馈",
     "defaultGreeting": "一起积累学习进度吧。",
@@ -70,7 +96,6 @@
       "dailyChallengeBadge": "无需 API 密钥",
       "dailyChallengeHint": "无需 API 密钥即可答题 · 每天 5 题，无需设置",
       "offlineExamBtn": "模拟考试（无需 API 密钥）",
-      "offlineExamBadge": "无需 API 密钥",
       "offlineExamHint": "基于内置题库的完整正式格式考试（最多 65 道计时题目）· 无需 API 密钥",
       "offlineExamBtnMini": "迷你模拟考试（无需 API 密钥）",
       "offlineExamHintFull": "从内置题库出 {{count}} 道题，限时 {{minutes}} 分钟。同级别的考试共用这些题目",
@@ -82,14 +107,6 @@
       "recent": "最近"
     },
     "streak": {
-      "title": "连续学习",
-      "days": "天连续",
-      "keepGoing": "今天继续学习，延长你的连续记录！",
-      "weekAchieved": "太棒了！已连续学习 1 周 🎉",
-      "ongoing": "已连续 {{count}} 天！继续加油 💪",
-      "todayActive": "今天学得很棒！",
-      "atRisk": "今天学习一下，保持连续记录！",
-      "startNew": "今天开始新的连续学习吧！",
       "milestoneToast": "🔥 已达成连续 {{days}} 天！继续保持！",
       "milestoneToastTitle": "达成连续学习里程碑！",
       "reminderTitle": "AWS Study Navigator",
@@ -114,7 +131,6 @@
     "missions": {
       "title": "任务",
       "badge": "无需 API 密钥",
-      "subtitle": "完成任务以获得 XP",
       "toastTitle": "任务完成！"
     },
     "bootError": "页面数据加载失败。请重新加载页面。如果在本地打开，需要通过本地服务器访问。"
@@ -272,7 +288,7 @@
     "themeSystem": "跟随系统",
     "reminderLabel": "学习提醒",
     "reminderToggle": "提醒我保持连续学习",
-    "reminderNote": "这是应用打开时显示的本地提醒。应用关闭时的推送通知需要服务器支持，本静态网站无法提供。",
+    "reminderNote": "此提醒在应用打开期间显示。",
     "aiProvider": "AI 提供商",
     "gemini": "Gemini",
     "openai": "OpenAI",
@@ -645,6 +661,30 @@
       "leaderboard": "如需加入排行榜，请先设置显示名称。"
     }
   },
+  "push": {
+    "label": "在这部手机上通知我",
+    "labelDesktop": "在这台设备上通知我",
+    "timeLabel": "通知时间",
+    "statusOff": "已关闭。开启后，每天会在您选择的时间收到一次学习提醒。",
+    "statusOn": "已开启。每天 {{time}} 左右送达（当天已经学习过则不发送）。",
+    "statusBusy": "正在设置…",
+    "statusPending": "尚未在服务器上完成注册。联网后会自动重试。",
+    "statusPaused": "目前已暂停发送通知。恢复后会按此设置继续送达。",
+    "statusOffLater": "已关闭。由于无法连接服务器，已注册的信息将在您下次联网时删除。",
+    "failed": "无法设置通知。请检查网络连接后重试。",
+    "dismissed": "由于未允许通知，将保持关闭状态。",
+    "denied": "通知已被阻止。请打开地址栏中的网站信息（锁形或滑块图标）并允许通知，然后在此处开启。",
+    "deniedIos": "通知已关闭。请在 iPhone 或 iPad 的“设置”→“通知”中允许此应用发送通知，然后在此处开启。",
+    "unsupported": "此浏览器不支持推送通知。您可以改用日历提醒。",
+    "retry": "重试",
+    "iosTitle": "如何在 iPhone 和 iPad 上接收通知",
+    "iosStep1": "点按浏览器的共享按钮（带向上箭头的方框）。",
+    "iosStep2": "选择“添加到主屏幕”。",
+    "iosStep3": "从新图标打开应用，然后在“设置”中开启通知。",
+    "iosNote": "需要 iOS / iPadOS 16.4 或更高版本。主屏幕应用的学习记录可能与浏览器分开保存。",
+    "note": "通知最多可能延迟约 15 分钟。如果两周没有打开本网站，提醒会自动暂停，下次访问时恢复。关闭后，服务器上注册的信息会被删除。",
+    "privacyLink": "保存哪些信息"
+  },
   "greeting": {
     "morning": "早上好。",
     "afternoon": "下午好。",
@@ -666,26 +706,21 @@
     "you": "你"
   },
   "mascot": {
-    "name": "Navimaru",
-    "alt": "学习导航的吉祥物 Navimaru",
-    "intro": "Navimaru：祈愿通过考试的达摩不倒翁，用肚子上的指南针带您走向合格。",
+    "name": "Navisuke",
+    "alt": "学习导航的吉祥物 Navisuke",
+    "intro": "Navisuke：头上的指南针指针会随心情转动。它会陪您一步一步走到合格。",
     "mood": {
-      "idle": "Navimaru",
-      "happy": "高兴的 Navimaru",
-      "cheer": "庆祝的 Navimaru",
-      "think": "思考中的 Navimaru",
-      "sleepy": "犯困的 Navimaru",
-      "wave": "挥手的 Navimaru"
+      "idle": "Navisuke",
+      "happy": "高兴的 Navisuke",
+      "cheer": "庆祝的 Navisuke",
+      "think": "思考中的 Navisuke",
+      "sleepy": "犯困的 Navisuke",
+      "wave": "挥手的 Navisuke",
+      "surprise": "吃惊的 Navisuke",
+      "oops": "一脸“糟糕”的 Navisuke",
+      "proud": "得意的 Navisuke",
+      "sage": "扮成大贤者的 Navisuke"
     }
-  },
-  "days": {
-    "mon": "周一",
-    "tue": "周二",
-    "wed": "周三",
-    "thu": "周四",
-    "fri": "周五",
-    "sat": "周六",
-    "sun": "周日"
   },
   "tweet": {
     "template": "{{name}} 的 AWS 学习记录（正在备考 {{code}}）\n称号：{{title}}\n总 XP：{{total}}（本周 +{{week}}）",

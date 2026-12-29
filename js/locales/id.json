@@ -45,12 +45,38 @@
     "title": "Pilih Ujian",
     "beginnerGuide": "Pertama Kali Ikut Sertifikasi AWS"
   },
+  "home": {
+    "docTitle": "AWS Study Navigator | Belajar untuk Sertifikasi AWS",
+    "navLabel": "Semua ujian",
+    "skip": "Langsung ke konten",
+    "title": "Semua ujian Sertifikasi AWS",
+    "lead": "Rencana belajar berdasarkan panduan ujian dan soal latihan untuk setiap ujian, gratis.",
+    "continueTitle": "Lanjutkan",
+    "firstTitle": "Baru pertama kali di sini?",
+    "firstText": "Jika bingung harus mulai dari mana, coba salah satu ujian ini. Jika sudah berpengalaman, lewati saja dan pilih ujian yang Anda inginkan.",
+    "firstExam": {
+      "clf-c02": "Mempelajari dasar-dasar AWS secara luas",
+      "aif-c01": "Mulai dari dasar-dasar AI"
+    },
+    "beginnerGuide": "Baru pertama kali ikut ujian Sertifikasi AWS? Cara mendaftar dan belajar",
+    "progress": "{{percent}}% selesai",
+    "examInDays": "{{days}} hari lagi menuju ujian Anda",
+    "examTomorrow": "Ujian Anda besok",
+    "examToday": "Ujian Anda hari ini",
+    "statusWithDate": "{{status}} ({{detail}})",
+    "lastDay": "hari ujian terakhir {{date}}",
+    "availableFrom": "tersedia untuk umum mulai {{date}}",
+    "replacedOn": "digantikan oleh {{successor}} pada {{date}}"
+  },
   "dashboard": {
     "title": "Dasbor Belajar",
     "dailyHighlight": "Sorotan Hari Ini",
     "domainRatio": "Rasio Soal per Domain",
-    "carousel": {
-      "goTo": "Tampilkan slide {{number}} dari {{total}}"
+    "cards": {
+      "recordTitle": "Catatan Belajar",
+      "titleProgress": "Kemajuan menuju gelar berikutnya",
+      "setExamDate": "Atur tanggal ujian",
+      "beginnerShort": "Ujian pertama"
     },
     "feedback": "Kirim Masukan",
     "defaultGreeting": "Mari tingkatkan kemajuan belajar Anda.",
@@ -70,7 +96,6 @@
       "dailyChallengeBadge": "Tanpa kunci API",
       "dailyChallengeHint": "Kerjakan soal tanpa kunci API · 5 soal per hari, tanpa pengaturan",
       "offlineExamBtn": "Ujian Latihan (tanpa kunci API)",
-      "offlineExamBadge": "Tanpa kunci API",
       "offlineExamHint": "Ujian lengkap berformat ujian sebenarnya (hingga 65 soal berbatas waktu) dari bank soal bawaan · tanpa kunci API",
       "offlineExamBtnMini": "Ujian Mini (tanpa kunci API)",
       "offlineExamHintFull": "{{count}} soal dalam {{minutes}} menit dari bank soal bawaan yang dipakai bersama oleh ujian di tingkat ini",
@@ -82,14 +107,6 @@
       "recent": "Terbaru"
     },
     "streak": {
-      "title": "Rangkaian Belajar",
-      "days": "hari berturut-turut",
-      "keepGoing": "Belajar hari ini untuk memperpanjang rangkaian Anda!",
-      "weekAchieved": "Luar biasa! Rangkaian 1 minggu tercapai 🎉",
-      "ongoing": "{{count}} hari berturut-turut! Terus semangat 💪",
-      "todayActive": "Kerja bagus sudah belajar hari ini!",
-      "atRisk": "Belajar hari ini agar rangkaian Anda tidak terputus!",
-      "startNew": "Mulai rangkaian belajar baru hari ini!",
       "milestoneToast": "🔥 Rangkaian {{days}} hari tercapai! Pertahankan!",
       "milestoneToastTitle": "Pencapaian Rangkaian Tercapai!",
       "reminderTitle": "AWS Study Navigator",
@@ -114,7 +131,6 @@
     "missions": {
       "title": "Misi",
       "badge": "Tanpa kunci API",
-      "subtitle": "Selesaikan misi untuk mendapatkan XP",
       "toastTitle": "Misi Selesai!"
     },
     "bootError": "Gagal memuat data halaman. Muat ulang halaman. Jika membuka secara lokal, Anda perlu membukanya melalui server lokal."
@@ -272,7 +288,7 @@
     "themeSystem": "Sistem",
     "reminderLabel": "Pengingat Belajar",
     "reminderToggle": "Ingatkan saya untuk menjaga rangkaian belajar",
-    "reminderNote": "Ini adalah pengingat lokal yang muncul saat aplikasi terbuka. Notifikasi push saat aplikasi tertutup memerlukan server dan tidak tersedia di situs statis ini.",
+    "reminderNote": "Pengingat ini muncul selama aplikasi terbuka.",
     "aiProvider": "Penyedia AI",
     "gemini": "Gemini",
     "openai": "OpenAI",
@@ -645,6 +661,30 @@
       "leaderboard": "Atur nama tampilan untuk bergabung ke papan peringkat."
     }
   },
+  "push": {
+    "label": "Beri tahu saya di ponsel ini",
+    "labelDesktop": "Beri tahu saya di perangkat ini",
+    "timeLabel": "Waktu notifikasi",
+    "statusOff": "Nonaktif. Jika diaktifkan, Anda menerima satu pengingat belajar per hari pada waktu yang dipilih.",
+    "statusOn": "Aktif. Notifikasi tiba setiap hari sekitar pukul {{time}}, kecuali pada hari ketika Anda sudah belajar.",
+    "statusBusy": "Menyiapkan…",
+    "statusPending": "Belum terdaftar di server. Proses ini akan dicoba lagi secara otomatis setelah Anda online.",
+    "statusPaused": "Pengiriman notifikasi sedang dijeda. Setelah dilanjutkan, notifikasi akan tiba dengan pengaturan ini.",
+    "statusOffLater": "Dinonaktifkan. Server tidak dapat dihubungi, jadi data yang terdaftar akan dihapus saat Anda online berikutnya.",
+    "failed": "Notifikasi tidak dapat disiapkan. Periksa koneksi Anda, lalu coba lagi.",
+    "dismissed": "Notifikasi tidak diizinkan, jadi fitur ini tetap nonaktif.",
+    "denied": "Notifikasi diblokir. Buka informasi situs di bilah alamat (ikon gembok atau penggeser), izinkan notifikasi, lalu aktifkan di sini.",
+    "deniedIos": "Notifikasi nonaktif. Di iPhone atau iPad, buka Pengaturan → Notifikasi dan izinkan notifikasi untuk aplikasi ini, lalu aktifkan di sini.",
+    "unsupported": "Browser ini tidak mendukung notifikasi push. Anda dapat menggunakan pengingat kalender sebagai gantinya.",
+    "retry": "Coba lagi",
+    "iosTitle": "Cara menerima notifikasi di iPhone dan iPad",
+    "iosStep1": "Ketuk tombol Bagikan di browser (kotak dengan panah ke atas).",
+    "iosStep2": "Pilih \"Tambah ke Layar Utama\".",
+    "iosStep3": "Buka aplikasi dari ikon baru, lalu aktifkan notifikasi di Pengaturan.",
+    "iosNote": "Memerlukan iOS / iPadOS 16.4 atau yang lebih baru. Aplikasi di Layar Utama mungkin menyimpan catatan belajar secara terpisah dari browser.",
+    "note": "Notifikasi dapat terlambat hingga sekitar 15 menit. Jika Anda tidak membuka situs selama dua minggu, pengingat akan dijeda dan dilanjutkan pada kunjungan berikutnya. Menonaktifkannya akan menghapus data yang terdaftar di server.",
+    "privacyLink": "Data yang disimpan"
+  },
   "greeting": {
     "morning": "Selamat pagi.",
     "afternoon": "Selamat siang.",
@@ -666,26 +706,21 @@
     "you": "semuanya"
   },
   "mascot": {
-    "name": "Navimaru",
-    "alt": "Navimaru, maskot Study Navigator",
-    "intro": "Navimaru: boneka daruma pembawa keberuntungan dengan kompas di perut yang memandu Anda hingga lulus.",
+    "name": "Navisuke",
+    "alt": "Navisuke, maskot Study Navigator",
+    "intro": "Navisuke: jarum kompas di kepalanya bergerak mengikuti suasana hatinya. Navisuke menemani Anda selangkah demi selangkah hingga lulus.",
     "mood": {
-      "idle": "Navimaru",
-      "happy": "Navimaru gembira",
-      "cheer": "Navimaru merayakan",
-      "think": "Navimaru berpikir",
-      "sleepy": "Navimaru mengantuk",
-      "wave": "Navimaru melambaikan tangan"
+      "idle": "Navisuke",
+      "happy": "Navisuke gembira",
+      "cheer": "Navisuke merayakan",
+      "think": "Navisuke berpikir",
+      "sleepy": "Navisuke mengantuk",
+      "wave": "Navisuke melambaikan tangan",
+      "surprise": "Navisuke terkejut",
+      "oops": "Navisuke meringis",
+      "proud": "Navisuke bangga",
+      "sage": "Navisuke berdandan sebagai orang bijak agung"
     }
-  },
-  "days": {
-    "mon": "Sen",
-    "tue": "Sel",
-    "wed": "Rab",
-    "thu": "Kam",
-    "fri": "Jum",
-    "sat": "Sab",
-    "sun": "Min"
   },
   "tweet": {
     "template": "Catatan Belajar AWS {{name}} (sedang belajar {{code}})\nGelar: {{title}}\nTotal XP: {{total}} (minggu ini +{{week}})",

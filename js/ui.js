@@ -2409,15 +2409,9 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
   // did start, so take it down.
   document.getElementById('appBootError')?.classList.add('hidden');
 
-  // Re-render dashboard when locale changes; also fetch the new locale's
-  // content overlay for the current exam (re-rendering again once it lands).
-  onLocaleChange(() => {
-    rerenderForLocale();
-    refreshContentOverlays(state.examId);
-  });
-
   // Load content-overlay translations (js/localeContent.js) for the active
-  // locale and exam; ja / en and locales without overlay files are no-ops.
+  // locale and exam, and render again once they land; ja / en and locales
+  // without overlay files are no-ops.
   function refreshContentOverlays(examId) {
     const ids = ['common'];
     if (examId && examId !== '__beginner__') ids.push(examId);
@@ -2425,6 +2419,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
       .then((changed) => { if (changed) rerenderForLocale(); })
       .catch(() => { /* content stays English */ });
   }
+  onLocaleChange(() => refreshContentOverlays(state.examId));
 
   // The beginner guide's title and subtitle in every shipped locale (the two-language
   // text set by the callers is the ja / en wording of the same keys).
@@ -2433,7 +2428,9 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
     if (els.siteSubtitle) els.siteSubtitle.textContent = t('beginner.subtitle');
   }
 
-  function rerenderForLocale() {
+  // Re-render dashboard when locale changes
+  let rerenderForLocale;
+  onLocaleChange(rerenderForLocale = () => {
     translateStaticElements();
 
     // Home: the exam page is rendered again when an exam is opened.
@@ -2465,7 +2462,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
     renderChart({ els, exam, onDomainSelect: (domainId) => switchDomain(domainId) });
     renderTabs({ els, exam, state, onDomainSelect: (domainId) => switchDomain(domainId) });
     renderContent({ els, exam, state });
-  }
+  });
 
   /** All exams (`#home` or no hash). The URL is left as it is. */
   function showHome({ focus = false } = {}) {
@@ -3838,7 +3835,9 @@ function renderMissionsPanel(els) {
       </div>`);
   }
 
-  container.innerHTML = sections.join('');
+  // "・" is a Japanese mark; the languages added in #197 get the plain middle dot.
+  const html = sections.join('');
+  container.innerHTML = isMachineTranslatedLocale(getLocale()) ? html.replaceAll(' ・ ', ' · ') : html;
 }
 
 /**

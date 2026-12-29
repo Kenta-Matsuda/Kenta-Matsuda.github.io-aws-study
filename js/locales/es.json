@@ -45,12 +45,38 @@
     "title": "Seleccionar examen",
     "beginnerGuide": "Primera certificación de AWS"
   },
+  "home": {
+    "docTitle": "AWS Study Navigator | Estudie para las certificaciones de AWS",
+    "navLabel": "Todos los exámenes",
+    "skip": "Ir al contenido",
+    "title": "Todos los exámenes de certificación de AWS",
+    "lead": "Planes de estudio basados en las guías de examen y preguntas de práctica, gratis para cada examen.",
+    "continueTitle": "Continuar",
+    "firstTitle": "¿Es su primera vez aquí?",
+    "firstText": "Si no sabe por dónde empezar, pruebe con uno de estos. Si ya tiene experiencia, omita este paso y elija el examen que desee.",
+    "firstExam": {
+      "clf-c02": "Aprender los conceptos básicos de AWS en general",
+      "aif-c01": "Empezar por los conceptos básicos de la IA"
+    },
+    "beginnerGuide": "¿Su primer examen de certificación de AWS? Cómo inscribirse y estudiar",
+    "progress": "{{percent}} % completado",
+    "examInDays": "Faltan {{days}} días para su examen",
+    "examTomorrow": "Su examen es mañana",
+    "examToday": "Su examen es hoy",
+    "statusWithDate": "{{status}} ({{detail}})",
+    "lastDay": "último día de examen: {{date}}",
+    "availableFrom": "disponible para todos a partir del {{date}}",
+    "replacedOn": "{{successor}} lo reemplaza el {{date}}"
+  },
   "dashboard": {
     "title": "Panel de estudio",
     "dailyHighlight": "Lo destacado de hoy",
     "domainRatio": "Proporción de preguntas por dominio",
-    "carousel": {
-      "goTo": "Mostrar la diapositiva {{number}} de {{total}}"
+    "cards": {
+      "recordTitle": "Registro de estudio",
+      "titleProgress": "Progreso hacia el próximo título",
+      "setExamDate": "Definir la fecha del examen",
+      "beginnerShort": "Primer examen"
     },
     "feedback": "Enviar comentarios",
     "defaultGreeting": "Sigamos avanzando en su aprendizaje.",
@@ -70,7 +96,6 @@
       "dailyChallengeBadge": "Sin clave de API",
       "dailyChallengeHint": "Resuelva preguntas sin clave de API · 5 al día, sin configuración",
       "offlineExamBtn": "Examen de práctica (sin clave de API)",
-      "offlineExamBadge": "Sin clave de API",
       "offlineExamHint": "Examen completo con el formato real (hasta 65 preguntas con tiempo) a partir de un banco de preguntas integrado · sin clave de API",
       "offlineExamBtnMini": "Miniexamen (sin clave de API)",
       "offlineExamHintFull": "{{count}} preguntas en {{minutes}} minutos de un banco integrado que comparten los exámenes de este nivel",
@@ -82,14 +107,6 @@
       "recent": "Reciente"
     },
     "streak": {
-      "title": "Racha de estudio",
-      "days": "días seguidos",
-      "keepGoing": "¡Estudie hoy para ampliar su racha!",
-      "weekAchieved": "¡Increíble! Racha de 1 semana conseguida 🎉",
-      "ongoing": "¡{{count}} días seguidos! Siga así 💪",
-      "todayActive": "¡Buen trabajo estudiando hoy!",
-      "atRisk": "¡Estudie hoy para mantener su racha!",
-      "startNew": "¡Comience hoy una nueva racha de estudio!",
       "milestoneToast": "🔥 ¡Racha de {{days}} días alcanzada! ¡Siga así!",
       "milestoneToastTitle": "¡Hito de racha alcanzado!",
       "reminderTitle": "AWS Study Navigator",
@@ -114,7 +131,6 @@
     "missions": {
       "title": "Misiones",
       "badge": "Sin clave de API",
-      "subtitle": "Complete misiones para ganar XP",
       "toastTitle": "¡Misión completada!"
     },
     "bootError": "No se pudieron cargar los datos de la página. Vuelva a cargar la página. Si la abre localmente, debe hacerlo a través de un servidor local."
@@ -272,7 +288,7 @@
     "themeSystem": "Sistema",
     "reminderLabel": "Recordatorio de estudio",
     "reminderToggle": "Recordarme mantener la racha",
-    "reminderNote": "Este es un recordatorio local que se muestra mientras la aplicación está abierta. Las notificaciones push con la aplicación cerrada requieren un servidor y no están disponibles en este sitio estático.",
+    "reminderNote": "Este recordatorio se muestra mientras la aplicación está abierta.",
     "aiProvider": "Proveedor de IA",
     "gemini": "Gemini",
     "openai": "OpenAI",
@@ -645,6 +661,30 @@
       "leaderboard": "Defina un nombre visible para unirse a la clasificación."
     }
   },
+  "push": {
+    "label": "Notificarme en este teléfono",
+    "labelDesktop": "Notificarme en este dispositivo",
+    "timeLabel": "Hora de la notificación",
+    "statusOff": "Desactivado. Al activarlo, recibirá un recordatorio de estudio al día a la hora que elija.",
+    "statusOn": "Activado. Llega todos los días alrededor de las {{time}}, excepto los días en que ya haya estudiado.",
+    "statusBusy": "Configurando…",
+    "statusPending": "Aún no se ha registrado en el servidor. Se volverá a intentar automáticamente cuando tenga conexión.",
+    "statusPaused": "El envío de notificaciones está en pausa en este momento. Cuando se reanude, continuará con esta configuración.",
+    "statusOffLater": "Desactivado. No se pudo conectar con el servidor, por lo que los datos registrados se eliminarán la próxima vez que tenga conexión.",
+    "failed": "No se pudieron configurar las notificaciones. Compruebe su conexión e inténtelo de nuevo.",
+    "dismissed": "No se permitieron las notificaciones, por lo que esta opción sigue desactivada.",
+    "denied": "Las notificaciones están bloqueadas. Abra la información del sitio en la barra de direcciones (icono de candado o de controles), permita las notificaciones y luego actívelas aquí.",
+    "deniedIos": "Las notificaciones están desactivadas. En su iPhone o iPad, abra Configuración → Notificaciones, permítalas para esta aplicación y luego actívelas aquí.",
+    "unsupported": "Este navegador no admite notificaciones push. Puede usar el recordatorio del calendario en su lugar.",
+    "retry": "Intentar de nuevo",
+    "iosTitle": "Cómo recibir notificaciones en iPhone y iPad",
+    "iosStep1": "Toque el botón Compartir del navegador (un cuadrado con una flecha hacia arriba).",
+    "iosStep2": "Elija \"Agregar a inicio\" (o \"Añadir a pantalla de inicio\").",
+    "iosStep3": "Abra la aplicación desde el nuevo icono y active las notificaciones en Configuración.",
+    "iosNote": "Requiere iOS / iPadOS 16.4 o posterior. La aplicación de la pantalla de inicio puede guardar su registro de estudio por separado del navegador.",
+    "note": "Puede llegar con hasta unos 15 minutos de retraso. Si no abre el sitio durante dos semanas, los recordatorios se pausan y se reanudan en su próxima visita. Al desactivarlo, se eliminan los datos registrados en el servidor.",
+    "privacyLink": "Qué datos se guardan"
+  },
   "greeting": {
     "morning": "Buenos días.",
     "afternoon": "Buenas tardes.",
@@ -666,26 +706,21 @@
     "you": "estudiante"
   },
   "mascot": {
-    "name": "Navimaru",
-    "alt": "Navimaru, la mascota de Study Navigator",
-    "intro": "Navimaru: un daruma de la suerte cuya brújula en la barriga lo guía hasta aprobar.",
+    "name": "Navisuke",
+    "alt": "Navisuke, la mascota de Study Navigator",
+    "intro": "Navisuke: la aguja de brújula que lleva en la cabeza se mueve según su estado de ánimo. Lo acompaña paso a paso hasta aprobar.",
     "mood": {
-      "idle": "Navimaru",
-      "happy": "Navimaru contento",
-      "cheer": "Navimaru celebrando",
-      "think": "Navimaru pensando",
-      "sleepy": "Navimaru con sueño",
-      "wave": "Navimaru saludando"
+      "idle": "Navisuke",
+      "happy": "Navisuke contento",
+      "cheer": "Navisuke celebrando",
+      "think": "Navisuke pensando",
+      "sleepy": "Navisuke con sueño",
+      "wave": "Navisuke saludando",
+      "surprise": "Navisuke sorprendido",
+      "oops": "Navisuke con cara de apuro",
+      "proud": "Navisuke orgulloso",
+      "sage": "Navisuke disfrazado de gran sabio"
     }
-  },
-  "days": {
-    "mon": "lun",
-    "tue": "mar",
-    "wed": "mié",
-    "thu": "jue",
-    "fri": "vie",
-    "sat": "sáb",
-    "sun": "dom"
   },
   "tweet": {
     "template": "Registro de estudio de AWS de {{name}} (estudiando {{code}})\nTítulo: {{title}}\nXP total: {{total}} (esta semana +{{week}})",
