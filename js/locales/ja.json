@@ -49,8 +49,11 @@
     "title": "学習ダッシュボード",
     "dailyHighlight": "今日のハイライト",
     "domainRatio": "ドメイン別出題比率",
-    "carousel": {
-      "goTo": "{{total}} 枚中 {{number}} 枚目を表示"
+    "cards": {
+      "recordTitle": "学習の記録",
+      "titleProgress": "次の称号までの進み具合",
+      "setExamDate": "受験日を設定",
+      "beginnerShort": "はじめての受験"
     },
     "feedback": "フィードバックを送る",
     "defaultGreeting": "学習の総量を積み上げていきましょう。",
@@ -70,7 +73,6 @@
       "dailyChallengeBadge": "APIキー不要",
       "dailyChallengeHint": "APIキーなしで解ける問題はこちら・設定不要で1日5問",
       "offlineExamBtn": "本番形式（APIキー不要）",
-      "offlineExamBadge": "APIキー不要",
       "offlineExamHint": "内蔵の問題バンクから本番形式（最大65問・時間制限あり）を出題・APIキー不要",
       "offlineExamBtnMini": "ミニ模試（APIキー不要）",
       "offlineExamHintFull": "内蔵の問題バンクから {{count}} 問・{{minutes}} 分。同じレベルの試験で共通の問題です",
@@ -82,14 +84,6 @@
       "recent": "直近の獲得"
     },
     "streak": {
-      "title": "学習ストリーク",
-      "days": "日連続",
-      "keepGoing": "今日も学習してストリークを伸ばそう！",
-      "weekAchieved": "素晴らしい！1週間連続学習達成 🎉",
-      "ongoing": "{{count}}日連続！この調子で続けよう 💪",
-      "todayActive": "今日もがんばってるね！",
-      "atRisk": "今日もアクセスしてストリークを守ろう！",
-      "startNew": "今日から連続学習をスタートしよう！",
       "milestoneToast": "🔥 {{days}}日連続達成！この調子で続けよう！",
       "milestoneToastTitle": "ストリークのマイルストーン達成！",
       "reminderTitle": "AWS Study Navigator",
@@ -114,7 +108,6 @@
     "missions": {
       "title": "ミッション",
       "badge": "APIキー不要",
-      "subtitle": "ミッションをクリアしてXPを獲得しよう",
       "toastTitle": "ミッション達成！"
     },
     "bootError": "画面データの読み込みに失敗しました。ページを再読み込みしてください。ローカルで直接開いている場合は、簡易サーバー経由で開く必要があります。"
@@ -655,15 +648,6 @@
       "sleepy": "眠そうなナビ丸",
       "wave": "手を振るナビ丸"
     }
-  },
-  "days": {
-    "mon": "月",
-    "tue": "火",
-    "wed": "水",
-    "thu": "木",
-    "fri": "金",
-    "sat": "土",
-    "sun": "日"
   },
   "tweet": {
     "template": "{{name}} のAWS学習ログ（{{code}}を勉強中）\n称号：{{title}}\n累積XP：{{total}}（今週+{{week}}）",

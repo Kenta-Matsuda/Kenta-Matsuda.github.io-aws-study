@@ -1220,12 +1220,9 @@ function runStepAction(step) {
 }
 
 function goToMissions() {
-  const dashboard = document.getElementById('xpDashboard');
-  scrollToElement(dashboard);
-  const slides = Array.from(document.querySelectorAll('#carouselTrack .dashboard-carousel-slide'));
-  const index = slides.findIndex((s) => s.getAttribute('data-carousel-slide') === 'missions');
-  const dots = document.querySelectorAll('#carouselDots .dashboard-carousel-dot');
-  if (index >= 0 && dots.length) dots[Math.min(index, dots.length - 1)]?.click();
+  const title = document.getElementById('missionsTitle');
+  scrollToElement(title?.closest('[data-dash-card]') || document.getElementById('xpDashboard'));
+  title?.focus({ preventScroll: true });
 }
 
 /**
@@ -1453,31 +1450,6 @@ function onCalendarChange(event) {
 // ─── 初期化 ──────────────────────────────────────────────────
 
 /**
- * スマホ幅（1 カラム表示）では、ハブを試験の出題比率グラフ（左カラム）より上に出す。
- * index.html ではハブは右カラムの先頭にあるため、1 カラムのときだけ <main> 直下のグラフの
- * 前へ移し、PC 幅に戻ったら右カラムの先頭へ戻す。初回の移動は index.html 側の小さな
- * インラインスクリプトが描画前に済ませている（ここは幅が変わったときの追従）。
- */
-function placeForViewport() {
-  if (!root) return;
-  const main = root.closest('main');
-  const aside = main?.querySelector(':scope > aside');
-  const column = main?.querySelector(':scope > section:not(#dailyHub)');
-  if (!main || !aside || !column) return;
-  let wide = true;
-  try {
-    wide = window.matchMedia('(min-width: 1024px)').matches;
-  } catch {
-    wide = true;
-  }
-  if (wide) {
-    if (root.parentElement !== column) column.prepend(root);
-  } else if (root.parentElement !== main) {
-    main.insertBefore(root, aside);
-  }
-}
-
-/**
  * デイリーハブを初期化する。`#dailyHub` が無ければ何もしない。2 回目以降の呼び出しは無視する。
  *
  * @param {object} [options]
@@ -1495,13 +1467,6 @@ export function initDailyHub(options = {}) {
   if (!root) return;
   hooks = options && typeof options === 'object' ? options : {};
   initialised = true;
-
-  placeForViewport();
-  try {
-    window.matchMedia('(min-width: 1024px)').addEventListener('change', placeForViewport);
-  } catch {
-    /* 古いブラウザでは配置の切り替えを行わない */
-  }
 
   build();
   root.addEventListener('click', onRootClick);

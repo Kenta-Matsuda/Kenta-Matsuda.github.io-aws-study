@@ -81,7 +81,7 @@ html.dark .dh {
   --dh-ink-2: #b4b4b4;
   --dh-ink-3: #9a9a9a;
   --dh-primary: #5b54e8;
-  --dh-primary-hover: #6d66f0;
+  --dh-primary-hover: #655eec;
   --dh-primary-ink: #ffffff;
   --dh-primary-soft: #33334a;
   --dh-primary-text: #b4b8ff;
@@ -154,7 +154,7 @@ html.dark .dh[data-daypart='night'] {
   padding: 0;
 }
 
-.dh button {
+:where(.dh) button { /* 詳細度を要素だけにして、下の .dh-btn-primary などの文字色・太さを打ち消さない */
   font: inherit;
   color: inherit;
   margin: 0;
@@ -1040,7 +1040,7 @@ html.dark .dh[data-daypart='night'] {
 .dh-btn-xp {
   padding: 1px 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(0, 0, 0, 0.2); /* 暗くする側に重ねて、白い文字とのコントラストを保つ */
   font-size: 12px;
   white-space: nowrap;
 }
@@ -1505,6 +1505,13 @@ button.dh-pill:hover {
 }
 
 /* ── レスポンシブ ───────────────────────────────────────────── */
+
+@media (max-width: 379px) {
+  /* 日数の横に 7 日分を並べると丸どうしが重なるので、次の行に出す */
+  .dh-week {
+    grid-column: 1 / -1;
+  }
+}
 
 @media (min-width: 420px) {
   .dh-stamps {

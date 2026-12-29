@@ -67,3 +67,7 @@
 - `js/locales/ja.json` / `en.json` を `JSON.parse` し、キー集合が完全な相互ミラーであることを確認。
 - `js/missions.js` のピュア関数を `env -u NODE_OPTIONS node` で直接実行し、期間キー算出・メトリクス加算・完了判定・claim・期間ロールオーバー（日/週/月境界）を確認。
 - `tests/missions.spec.mjs` を追加（同一ロジックを回帰テスト化）。
+
+## 追記（2026-12-29）
+
+カルーセルの廃止にともない、ミッションは常に開いているカード（`data-dash-card="missions"`）になった。[スマホを先に考えたトップページ](mobile-first-dashboard.md) を参照。
