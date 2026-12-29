@@ -44,7 +44,7 @@
 - [SAP-C03 への移行（Solutions Architect - Professional の試験データ・カード・移行マップ）](issues/sap-c03-migration.md)
 - [DVA-C02 から DVA-C03 への移行: 試験データ・カード・タスク対応表（2026-12）](issues/dva-c03-migration.md)
 - [MLA-C02 の教材を追加（MLA-C01 と併載）](issues/mla-c02-migration.md)
-- [ブランドの刷新: マスコット「ナビ丸」・アプリアイコン・OG 画像](issues/brand-mascot.md)
+- [ブランドの刷新: マスコット「ナビ助」・アプリアイコン・OG 画像](issues/brand-mascot.md)
 - [ケースで学ぶ: カードをそのまま読んで解ける学習コンテンツにする（APIキー不要）](issues/case-lessons.md)
 - [画像つきで X にシェアできる「シェアカード」](issues/share-cards.md)
 - [デイリーハブ: 毎日 2〜3 分で終わる「今日」のエリアと、初回の名前入力の廃止](issues/daily-hub.md)

@@ -603,21 +603,21 @@
             pointer-events: none;
             z-index: 1; /* sits in front of the bar */
         }
-        /* the walker is the brand mascot (ナビ丸, js/mascot.js); it rocks like a roly-poly on top of the bar */
+        /* the walker is the brand mascot (ナビ助, js/mascot.js); it walks on top of the bar (steps: assets/mascot.css) */
         .xp-walker .xp-walker__mascot {
             display: block;
             margin-top: -3px;
             filter: drop-shadow(0 2px 3px rgba(35, 47, 62, 0.35));
         }
         .xp-walker .mascot--animate .mascot-figure {
-            animation: xpWalkRoll 1.1s ease-in-out infinite;
+            animation: xpWalkRoll 0.7s ease-in-out infinite;
         }
         .xp-walker .mascot-shadow {
             display: none;
         }
         @keyframes xpWalkRoll {
-            0%, 100% { transform: rotate(-7deg); }
-            50% { transform: rotate(7deg); }
+            0%, 100% { transform: rotate(-4deg); }
+            50% { transform: rotate(4deg); }
         }
         @media (prefers-reduced-motion: reduce) {
             .xp-rpg-fill::after { animation: none; }

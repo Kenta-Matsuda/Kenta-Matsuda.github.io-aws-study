@@ -10,6 +10,7 @@ import {
   mascotParts,
   mascotMarkup,
   mascotMoodForEmoji,
+  mascotMoodForMilestone,
   normalizeMascotMood,
   scopeSvgIds,
 } from '../js/mascot.js';
@@ -19,7 +20,7 @@ import { iconSvg, faviconSvg } from '../scripts/lib/brand-icon.mjs';
 import { OG_WIDTH, OG_HEIGHT, OG_MAX_BYTES, getOgCards, ogCardHtml, ogImageFileName } from '../scripts/lib/og-cards.mjs';
 
 /**
- * Brand assets guard (mascot「ナビ丸」, app icon, OG / share images).
+ * Brand assets guard (mascot「ナビ助」, app icon, OG / share images).
  *
  * Everything except the last describe block is a pure file check: no browser, no server.
  * The contract these tests pin down is documented in docs/issues/brand-mascot.md:
@@ -37,7 +38,7 @@ const exists = (rel) => existsSync(join(ROOT, rel));
 const SITE = 'https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/';
 
 const MASCOT_MAX_BYTES = 8 * 1024;
-const REQUIRED_MOODS = ['idle', 'happy', 'cheer', 'think', 'sleepy', 'wave'];
+const REQUIRED_MOODS = ['idle', 'happy', 'cheer', 'think', 'sleepy', 'wave', 'surprise', 'oops', 'proud', 'sage'];
 
 /** Width/height from a PNG's IHDR chunk (throws if the file is not a PNG). */
 function pngSize(rel) {
@@ -78,7 +79,7 @@ function sitePath(url) {
 }
 
 test.describe('mascot SVG files', () => {
-  test('all six moods are defined', () => {
+  test('all moods are defined', () => {
     for (const mood of REQUIRED_MOODS) expect(MASCOT_MOODS).toContain(mood);
     expect(new Set(MASCOT_MOODS).size).toBe(MASCOT_MOODS.length);
   });
@@ -131,7 +132,11 @@ test.describe('mascot SVG files', () => {
         'class="mascot-pose"',
         'class="mascot-body" id="mascot-body"',
         'class="mascot-face"',
-        'class="mascot-brows"',
+        'class="mascot-leg mascot-leg--l" id="mascot-leg-l"',
+        'class="mascot-leg mascot-leg--r" id="mascot-leg-r"',
+        'class="mascot-arm mascot-arm--l" id="mascot-arm-l"',
+        'class="mascot-arm mascot-arm--r" id="mascot-arm-r"',
+        'class="mascot-cheeks"',
         'class="mascot-eyes" id="mascot-eyes"',
         'class="mascot-mouth"',
       ]) {
@@ -139,12 +144,16 @@ test.describe('mascot SVG files', () => {
       }
       expect(svg.match(/class="mascot-eyes"/g)).toHaveLength(1);
     }
-    for (const mood of ['cheer', 'think', 'wave']) {
-      expect(mascotSvg(mood), mood).toContain('class="mascot-arm mascot-arm--r" id="mascot-arm-r"');
+    // 大賢者 wears a hat instead of the compass needle.
+    for (const mood of MASCOT_MOODS) {
+      expect(mascotSvg(mood).includes('class="mascot-needle"'), mood).toBe(mood !== 'sage');
+      expect(mascotSvg(mood).includes('class="mascot-prop"'), mood).toBe(mood === 'sage');
+      // ... and its brim covers the brows.
+      expect(mascotSvg(mood).includes('class="mascot-brows"'), mood).toBe(mood !== 'sage');
     }
     // CSS transforms replace SVG transform attributes, so the animated wrapper must not carry one.
     for (const mood of MASCOT_MOODS) {
-      expect(mascotSvg(mood)).not.toMatch(/<g class="mascot-(?:arm[^"]*|figure|eyes)"[^>]*\stransform=/);
+      expect(mascotSvg(mood)).not.toMatch(/<g class="mascot-(?:arm[^"]*|leg[^"]*|needle|figure|eyes)"[^>]*\stransform=/);
     }
   });
 
@@ -210,10 +219,10 @@ test.describe('mascot helpers (pure)', () => {
     expect(decorative).not.toContain('role="img"');
     expect(decorative).not.toMatch(/^<svg [^>]*\swidth=/);
 
-    const labelled = mascotMarkup('wave', { size: 64, animate: true, label: 'ナビ丸 "<hi>" & co', uid: 'a1' });
+    const labelled = mascotMarkup('wave', { size: 64, animate: true, label: 'ナビ助 "<hi>" & co', uid: 'a1' });
     expect(labelled).toMatch(/^<svg [^>]*class="mascot mascot--wave mascot--animate"/);
     expect(labelled).toMatch(/^<svg [^>]*width="64" height="64"/);
-    expect(labelled).toContain('role="img" aria-label="ナビ丸 &quot;&lt;hi&gt;&quot; &amp; co"');
+    expect(labelled).toContain('role="img" aria-label="ナビ助 &quot;&lt;hi&gt;&quot; &amp; co"');
     expect(labelled).not.toMatch(/^<svg [^>]*aria-hidden/);
     expect(labelled).toContain('id="mascot-clip-a1"');
     expect(labelled.match(/<svg/g)).toHaveLength(1);
@@ -225,12 +234,19 @@ test.describe('mascot helpers (pure)', () => {
 
   test('mascotMoodForEmoji maps dashboard highlights to moods', () => {
     expect(mascotMoodForEmoji('🔥')).toBe('cheer');
-    expect(mascotMoodForEmoji('🏆')).toBe('cheer');
+    expect(mascotMoodForEmoji('🏆')).toBe('proud');
     expect(mascotMoodForEmoji('💪')).toBe('happy');
     expect(mascotMoodForEmoji('📈')).toBe('think');
     expect(mascotMoodForEmoji('🌅')).toBe('wave');
     expect(mascotMoodForEmoji('🧪')).toBe('idle');
     expect(mascotMoodForEmoji(undefined)).toBe('idle');
+  });
+
+  test('mascotMoodForMilestone: the higher titles act grown-up', () => {
+    expect(MILESTONES.map((m) => mascotMoodForMilestone(m.id))).toEqual([
+      'cheer', 'cheer', 'cheer', 'cheer', 'cheer', 'cheer', 'proud', 'proud', 'sage',
+    ]);
+    expect(mascotMoodForMilestone(undefined)).toBe('cheer');
   });
 
   test('mascot locale strings exist in ja and en with the same keys', () => {
@@ -285,11 +301,11 @@ test.describe('app icon', () => {
     // Full-bleed background: a 512x512 rect without rounded corners.
     expect(svg).toMatch(/<rect width="512" height="512" fill="url\(#icon-bg\)"\/>/);
     expect(iconSvg()).toMatch(/<rect width="512" height="512" rx="112" fill="url\(#icon-bg\)"\/>/);
-    // The mascot body reaches at most 90 units from its centre; at the maskable scale that
+    // The mascot (feet and needle) reaches at most 118 units from its centre; at the maskable scale that
     // must stay inside the 80% safe circle (radius 204.8px).
     const scale = Number(svg.match(/scale\(([\d.]+)\)/)?.[1]);
     expect(scale).toBeGreaterThan(1.5);
-    expect(90 * scale).toBeLessThanOrEqual(0.4 * 512);
+    expect(118 * scale).toBeLessThanOrEqual(0.4 * 512);
   });
 
   test('manifest.json icons exist and have the declared sizes', () => {
@@ -470,7 +486,7 @@ test.describe('brand placements in the app', () => {
     await expect(page.locator('#highlightText')).not.toBeEmpty();
     // The tooltip is translated, never a raw key.
     const title = await page.locator('#highlightMascot').getAttribute('title');
-    expect(title).toContain('ナビ丸');
+    expect(title).toContain('ナビ助');
     expect(title).not.toContain('mascot.');
 
     // Toast and XP-bar placeholders are hydrated with the documented moods.

@@ -1,13 +1,13 @@
 /*
- * assets/mascot.css — ブランドマスコット「ナビ丸」の表示とアニメーション。
+ * assets/mascot.css — ブランドマスコット「ナビ助」の表示とアニメーション。
  *
  * js/mascot.js の renderMascot() / hydrateMascots() がインライン展開した SVG
  * （<svg class="mascot mascot--<mood> [mascot--animate]">）に適用する。
  * アートの色は SVG 側の属性で決まるので、ライト / ダークどちらの背景でもそのまま読める
- * （紺の体には明るい縁取りを入れてある）。ここでは配置と動きだけを扱う。
+ * （ミントの体を濃い輪郭で囲んである）。ここでは配置と動きだけを扱う。
  *
  * 動きは `.mascot--animate` が付いたときだけ。prefers-reduced-motion では止める。
- * 座標は SVG のユーザー単位（viewBox 0 0 240 240）。だるまの底は (120, 214)。
+ * 座標は SVG のユーザー単位（viewBox 0 0 240 240）。足の裏は y=226。
  */
 
 .mascot {
@@ -37,7 +37,7 @@
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
-/* ── 「今日のハイライト」のナビ丸 ── */
+/* ── 「今日のハイライト」のナビ助 ── */
 .mascot-slot--highlight {
   width: 60px;
   height: 60px;
@@ -51,7 +51,7 @@
   }
 }
 
-/* ── トースト（称号解放 / 連続学習 / ミッション達成）のナビ丸 ── */
+/* ── トースト（称号解放 / 連続学習 / ミッション達成）のナビ助 ── */
 .mascot-toast {
   position: relative;
   flex: none;
@@ -79,10 +79,10 @@ html.dark .mascot-toast__badge {
 
 /* ── アニメーション ── */
 
-/* だるまらしく、底を支点にゆっくり揺れる（起き上がり小法師） */
+/* 足もとを支点に、体をゆっくり左右に揺らす */
 .mascot--animate .mascot-figure {
   transform-box: view-box;
-  transform-origin: 120px 214px;
+  transform-origin: 120px 226px;
   animation: mascot-sway 4.8s ease-in-out infinite;
 }
 .mascot--animate .mascot-shadow {
@@ -92,6 +92,7 @@ html.dark .mascot-toast__badge {
 }
 /* まばたき（目を開けているムードだけ） */
 .mascot--animate.mascot--idle .mascot-eyes,
+.mascot--animate.mascot--sage .mascot-eyes,
 .mascot--animate.mascot--wave .mascot-eyes,
 .mascot--animate.mascot--think .mascot-eyes {
   transform-box: fill-box;
@@ -115,6 +116,28 @@ html.dark .mascot-toast__badge {
 .mascot--animate.mascot--cheer .mascot-fx > :nth-child(3) { animation-delay: -0.8s; }
 .mascot--animate.mascot--cheer .mascot-fx > :nth-child(4) { animation-delay: -1.2s; }
 
+/* 頭のコンパスの針: 根もとを支点に、気持ちに合わせてふれる */
+.mascot--animate .mascot-needle {
+  transform-box: view-box;
+  transform-origin: 120px 62px;
+  animation: mascot-needle 3.2s ease-in-out infinite;
+}
+.mascot--animate:is(.mascot--happy, .mascot--cheer, .mascot--wave) .mascot-needle { animation-duration: 1.2s; }
+.mascot--animate.mascot--think .mascot-needle { animation: mascot-needle-search 2.6s ease-in-out infinite; }
+.mascot--animate:is(.mascot--surprise, .mascot--sleepy) .mascot-needle { animation: none; }
+
+/* 足踏み（テクテク）: 左右の足を交互に上げる。XP バーの上では、いつも歩いている */
+.mascot--animate.mascot--happy .mascot-leg,
+.xp-walker .mascot--animate .mascot-leg {
+  animation: mascot-step 0.7s ease-in-out infinite;
+}
+.mascot--animate.mascot--happy .mascot-leg--r,
+.xp-walker .mascot--animate .mascot-leg--r { animation-delay: -0.35s; }
+
+/* surprise: びくっと跳び上がる / oops: ぷるぷる首をふる */
+.mascot--animate.mascot--surprise .mascot-figure { animation: mascot-startle 2.4s ease-out infinite; }
+.mascot--animate.mascot--oops .mascot-figure { animation: mascot-shake 2.4s ease-in-out infinite; }
+
 /* happy: 少し速めにご機嫌で揺れる */
 .mascot--animate.mascot--happy .mascot-figure {
   animation-duration: 2.4s;
@@ -123,10 +146,10 @@ html.dark .mascot-toast__badge {
   animation-duration: 2.4s;
 }
 
-/* wave: 肩（体の右上の縁）を支点に手を振る */
+/* wave: 手の付け根（体の右の縁）を支点に手を振る */
 .mascot--animate.mascot--wave .mascot-arm--r {
   transform-box: view-box;
-  transform-origin: 186px 112px;
+  transform-origin: 200px 116px;
   animation: mascot-wave 0.9s ease-in-out infinite;
 }
 .mascot--animate.mascot--wave .mascot-fx {
@@ -156,6 +179,29 @@ html.dark .mascot-toast__badge {
 @keyframes mascot-sway {
   0%, 100% { transform: rotate(-2.2deg); }
   50% { transform: rotate(2.2deg); }
+}
+@keyframes mascot-needle {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(7deg); }
+}
+@keyframes mascot-needle-search {
+  0%, 100% { transform: rotate(0deg); }
+  30% { transform: rotate(-58deg); }
+  55% { transform: rotate(-20deg); }
+  70% { transform: rotate(-66deg); }
+}
+@keyframes mascot-step {
+  0%, 50%, 100% { transform: translateY(0); }
+  25% { transform: translateY(-9px); }
+}
+@keyframes mascot-startle {
+  0%, 30%, 100% { transform: translateY(0); }
+  8% { transform: translateY(-14px) scale(0.98, 1.03); }
+}
+@keyframes mascot-shake {
+  0%, 40%, 100% { transform: rotate(0deg); }
+  8%, 24% { transform: rotate(-3deg); }
+  16%, 32% { transform: rotate(3deg); }
 }
 @keyframes mascot-shadow {
   0%, 100% { transform: translateX(-1.5px); }
@@ -201,6 +247,8 @@ html.dark .mascot-toast__badge {
   .mascot--animate .mascot-shadow,
   .mascot--animate .mascot-eyes,
   .mascot--animate .mascot-arm,
+  .mascot--animate .mascot-leg,
+  .mascot--animate .mascot-needle,
   .mascot--animate .mascot-fx,
   .mascot--animate .mascot-fx > * {
     animation: none !important;

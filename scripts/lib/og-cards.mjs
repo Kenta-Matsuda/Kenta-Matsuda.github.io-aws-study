@@ -29,7 +29,7 @@ export function ogImageFileName(id) {
   return id === 'senior_architect' ? 'senior-architect.png' : `${id}.png`;
 }
 
-// 称号ごとの見せ方。line はナビ丸のひとこと（吹き出し）。"\n" で改行位置を指定できる。
+// 称号ごとの見せ方。line はナビ助のひとこと（吹き出し）。"\n" で改行位置を指定できる。
 const MILESTONE_CARD_STYLE = {
   beginner: { mood: 'wave', line: 'これから一緒に頑張ろう！' },
   rookie: { mood: 'happy', line: 'クラウドの知識、ぐんぐん成長中！' },
@@ -41,9 +41,9 @@ const MILESTONE_CARD_STYLE = {
   },
   senior_architect: { mood: 'cheer', line: '未来のクラウドをリードする、\n真の設計者となれ！' },
   specialist: { mood: 'happy', line: '専門性を武器に、さらなる高みへ！' },
-  master: { mood: 'cheer', line: '積み重ねた学習が、揺るぎない実力に！' },
-  king: { mood: 'cheer', line: '学習の王者、ここに誕生！', accessory: 'crown' },
-  sage: { mood: 'cheer', line: 'クラウドの叡智を極めし者よ！', accessory: 'sageHat' },
+  master: { mood: 'proud', line: '積み重ねた学習が、揺るぎない実力に！' },
+  king: { mood: 'proud', line: '学習の王者、ここに誕生！', accessory: 'crown' },
+  sage: { mood: 'sage', line: 'クラウドの叡智を極めし者よ！' },
 };
 
 /**
@@ -148,33 +148,26 @@ function sparkles(tier) {
   return all.slice(0, count).map(([x, y, r, fill]) => star(x, y, r, fill)).join('\n  ');
 }
 
-// アクセサリはマスコット座標系（240x240、頭頂 y=34）で描く。
+// アクセサリはマスコット座標系（240x240、頭頂 y=58）で描く。
 const ACCESSORIES = {
-  crown: `<g>
-    <path d="M86 44L80 10 102 27 120 2 138 27 160 10 154 44Q120 34 86 44Z" fill="${C.amberLight}"/>
-    <path d="M86 44Q120 34 154 44L152.5 54Q120 44 87.5 54Z" fill="${C.amber}"/>
-    <circle cx="80" cy="10" r="5" fill="${C.amberPale}"/>
-    <circle cx="120" cy="2" r="5.5" fill="${C.amberPale}"/>
-    <circle cx="160" cy="10" r="5" fill="${C.amberPale}"/>
-    <circle cx="120" cy="45" r="4" fill="${C.cream}"/>
-  </g>`,
-  sageHat: `<g>
-    <path d="M78 46C88 6 108 -30 146 -44C140 -22 150 14 164 46Z" fill="#6366f1"/>
-    <path d="M146 -44C140 -22 150 14 164 46H136C128 10 132 -22 146 -44Z" fill="#4f46e5"/>
-    <ellipse cx="120" cy="47" rx="66" ry="13" fill="#4f46e5"/>
-    <path d="M77 43Q120 30 165 43L166 50Q120 38 76 50Z" fill="${C.amber}"/>
-    <path d="M118 -2L121.3 5.7 129 9 121.3 12.3 118 20 114.7 12.3 107 9 114.7 5.7Z" fill="${C.amberPale}"/>
-  </g>`,
+  crown: `<g stroke="${C.ink}" stroke-width="5" stroke-linejoin="round">
+    <path d="M80 70L72 20 98 42 120 8 142 42 168 20 160 70Q120 58 80 70Z" fill="${C.amberLight}"/>
+    <path d="M80 70Q120 58 160 70L158 84Q120 72 82 84Z" fill="${C.amber}"/>
+    <circle cx="72" cy="20" r="6" fill="${C.amberPale}"/>
+    <circle cx="120" cy="8" r="6.5" fill="${C.amberPale}"/>
+    <circle cx="168" cy="20" r="6" fill="${C.amberPale}"/>
+  </g>
+  <circle cx="120" cy="70" r="4.5" fill="${C.cream}"/>`,
 };
 
 function mascotGroup(card) {
   const scale = 1.92;
   const { defs, figure, fx } = mascotParts(card.mood);
   const tx = +(DIAL.cx - 120 * scale).toFixed(1);
-  const ty = +(DIAL.cy + 8 - 124 * scale).toFixed(1);
+  const ty = +(DIAL.cy - 117 * scale).toFixed(1);
   const accessory = ACCESSORIES[card.accessory] || '';
   return `${defs}
-  <ellipse cx="${DIAL.cx}" cy="${DIAL.cy + 196}" rx="112" ry="13" fill="#0b1524"/>
+  <ellipse cx="${DIAL.cx}" cy="${DIAL.cy + 213}" rx="112" ry="13" fill="#0b1524"/>
   <g transform="translate(${tx} ${ty}) scale(${scale})">
   ${figure}
   ${accessory}

@@ -982,19 +982,19 @@ export function dismissWeeklyRecap(state, today) {
 /**
  * 状況からマスコットの気分（`assets/mascot/mascot-<mood>.svg`）を選ぶ。
  * - ルーティン完了 → cheer
- * - いま正解した → happy / いま不正解だった → think（この画面で答えた直後だけ）
+ * - いま正解した → happy / いま不正解だった → oops（いっしょに「しまった」の顔をする。この画面で答えた直後だけ）
  * - 連続学習が途切れそうな夕方〜夜 → sleepy
  * - その日の最初の来訪（まだ何もしていない） → wave
  * - 今日なにか 1 つでも済ませている → happy
  * - それ以外 → idle
  *
  * @param {{ ritualComplete?: boolean, lastAnswer?: 'correct'|'wrong'|null, streakAtRisk?: boolean, dayPart?: string, firstVisitToday?: boolean, doneCount?: number }} ctx
- * @returns {'idle'|'happy'|'cheer'|'think'|'sleepy'|'wave'}
+ * @returns {'idle'|'happy'|'cheer'|'oops'|'sleepy'|'wave'}
  */
 export function pickMascotMood(ctx = {}) {
   if (ctx.ritualComplete) return 'cheer';
   if (ctx.lastAnswer === 'correct') return 'happy';
-  if (ctx.lastAnswer === 'wrong') return 'think';
+  if (ctx.lastAnswer === 'wrong') return 'oops';
   if (ctx.streakAtRisk && (ctx.dayPart === 'evening' || ctx.dayPart === 'night')) return 'sleepy';
   if (ctx.firstVisitToday) return 'wave';
   if (Number(ctx.doneCount || 0) > 0) return 'happy';

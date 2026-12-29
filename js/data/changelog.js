@@ -77,8 +77,16 @@ export const CHANGELOG = Object.freeze([
     date: '2026-12-25',
     fromFeedback: false,
     ref: 'brand-mascot / PR #289',
-    ja: 'アイコンを一新し、マスコットの「ナビ丸」が学習を応援するようになりました。',
-    en: 'Refreshed the app icon, and the new mascot Navimaru now cheers you on.',
+    ja: 'アイコンを一新し、マスコットが学習を応援するようになりました。',
+    en: 'Refreshed the app icon, and a new mascot now cheers you on.',
+  },
+  {
+    id: 'mascot-navisuke',
+    date: '2026-12-29',
+    fromFeedback: false,
+    ref: 'brand-mascot / PR #289 のコメント',
+    ja: 'マスコットが「ナビ助」に変わりました。表情がころころ変わり、手足でテクテク歩きます。',
+    en: 'Meet the new mascot, Navisuke: a face full of expressions, and little legs to walk along with you.',
   },
   {
     id: 'exam-form-questions',
