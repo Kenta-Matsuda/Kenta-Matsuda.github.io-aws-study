@@ -1,0 +1,547 @@
+/*
+ * dashboard.css — 学習ダッシュボードのカードと、スマホ優先の配置（docs/issues/mobile-first-dashboard.md）。
+ *
+ * - 基本の指定がスマホ（1 列）。768px 以上で 2 列にする。
+ * - 横に送る・自動で動く表示は使わない。開閉はブラウザー標準の <details>。
+ * - 見た目の順番は HTML の順番のまま（CSS の order は使わない）。
+ */
+
+#xpDashboard {
+  --dash-card-bg: #f9fafb;
+  --dash-accent-bg: linear-gradient(135deg, #eef2ff, #faf5ff);
+  --dash-border: #e5e7eb;
+  --dash-accent-border: #c7d2fe;
+  --dash-control-bg: #ffffff;
+  --dash-control-border: #6b7280;
+  --dash-ink: #111827;
+  --dash-ink-2: #4b5563;
+  --dash-link: #4338ca;
+  --dash-badge-bg: #d1fae5;
+  --dash-badge-ink: #065f46;
+  --dash-track: #e5e7eb;
+  --dash-fill: #4f46e5;
+}
+
+html.dark #xpDashboard {
+  --dash-card-bg: #2a2a2b;
+  --dash-accent-bg: linear-gradient(135deg, #2d2d2d, #333333);
+  --dash-border: #3e3e3e;
+  --dash-accent-border: #4e4e4e;
+  --dash-control-bg: #333333;
+  --dash-control-border: #8a8a8a;
+  --dash-ink: #e0e0e0;
+  --dash-ink-2: #b4b4b4;
+  --dash-link: #b4b8ff;
+  --dash-badge-bg: #1e3a2a;
+  --dash-badge-ink: #a0d8b0;
+  --dash-track: #4a4a4a;
+  --dash-fill: #8b8cf6;
+}
+
+.dash-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 20px;
+  color: var(--dash-ink);
+}
+
+.dash-card {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--dash-border);
+  border-radius: 14px;
+  background: var(--dash-card-bg);
+}
+
+.dash-card--quiz {
+  border: 2px solid var(--dash-accent-border);
+  background: var(--dash-accent-bg);
+}
+
+.dash-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+
+.dash-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--dash-ink);
+  overflow-wrap: anywhere;
+}
+
+.dash-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--dash-ink-2);
+  overflow-wrap: anywhere;
+}
+
+.dash-note strong,
+.dash-rank strong {
+  color: var(--dash-ink);
+}
+
+.dash-badge {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--dash-badge-bg);
+  color: var(--dash-badge-ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+/* ── ボタン ── */
+
+.dash-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--dash-control-border);
+  border-radius: 10px;
+  background-color: var(--dash-control-bg);
+  color: var(--dash-link);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.dash-btn:hover {
+  border-color: var(--dash-link);
+}
+
+.dash-btn--primary {
+  min-height: 52px;
+  border-color: transparent;
+  color: #ffffff;
+  font-size: 16px;
+}
+
+.dash-btn--solid {
+  border-color: transparent;
+  background-color: #4f46e5;
+  color: #ffffff;
+}
+
+.dash-btn--passed {
+  border-color: transparent;
+  background-color: #15803d;
+  color: #ffffff;
+}
+
+.dash-btn.hidden,
+.dash-note.hidden {
+  display: none;
+}
+
+.dash-close {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -10px -10px -10px 0;
+}
+
+.dash-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* ── ミッション ── */
+
+.dash-missions {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.dash-missions__period {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--dash-ink-2);
+}
+
+.dash-missions ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash-mission__line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.dash-mission__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dash-mission__status {
+  flex: none;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--dash-ink-2);
+}
+
+.dash-mission.is-done .dash-mission__status {
+  font-weight: 700;
+  color: var(--dash-badge-ink);
+}
+
+.dash-mission__bar {
+  height: 5px;
+  margin-top: 3px;
+  border-radius: 999px;
+  background: var(--dash-track);
+  overflow: hidden;
+}
+
+.dash-mission__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--dash-fill);
+}
+
+/* ── 開閉するカード（受験日・直近の獲得・スキル） ── */
+
+.dash-fold {
+  padding: 0;
+}
+
+.dash-fold--inner {
+  min-width: 0;
+  border: 1px solid var(--dash-border);
+  border-radius: 10px;
+  background: var(--dash-control-bg);
+}
+
+.dash-fold__summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 14px;
+  border-radius: inherit;
+  list-style: none;
+  cursor: pointer;
+}
+
+.dash-fold__summary::-webkit-details-marker {
+  display: none;
+}
+
+.dash-fold__summary::after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 3px 3px 0;
+  border: solid var(--dash-ink-2);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.dash-fold[open] > .dash-fold__summary::after {
+  margin-bottom: -3px;
+  transform: rotate(-135deg);
+}
+
+.dash-fold__summary > :first-child {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.dash-fold__label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.dash-fold__value {
+  flex: 0 1 auto;
+  text-align: right;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--dash-link);
+}
+
+.dash-fold__body {
+  padding: 2px 14px 14px;
+}
+
+.dash-date {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.dash-date__input {
+  flex: 1 1 150px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--dash-control-border);
+  border-radius: 10px;
+  background-color: var(--dash-control-bg);
+  color: var(--dash-ink);
+  font-size: 16px; /* 16px 未満だと、iPhone は入力のときに画面を拡大する */
+}
+
+html.dark .dash-date__input {
+  color-scheme: dark;
+}
+
+/* ── 学習の記録 ── */
+
+.dash-rank {
+  font-size: 13px;
+  color: var(--dash-ink-2);
+}
+
+.dash-record {
+  display: grid;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.dash-xp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+  margin-bottom: 8px;
+}
+
+.dash-xp__total {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-record .xp-rpg-wrap {
+  margin: 6px 10px 0; /* 端に来たナビ丸がカードからはみ出さない幅 */
+}
+
+.dash-folds {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.dash-history {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+}
+
+/* Chart.js はこの箱の大きさに合わせて描く。高さを決めておかないと 0 になる。 */
+.dash-radar {
+  position: relative;
+  height: 240px;
+}
+
+.dash-legend {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.dash-legend li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.dash-legend__dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.dash-legend__name {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ── 「アプリを追加」ボタン。1 列のときはフッターの中に置く（js/dashboardLayout.js） ── */
+
+#pwaInstallBtn {
+  min-height: 44px;
+  background-color: #c2410c; /* 白い文字とのコントラスト 5.2:1 */
+}
+
+#pwaInstallBtn:hover {
+  background-color: #9a3412;
+}
+
+footer #pwaInstallBtn {
+  position: static;
+  margin: 0 auto 16px;
+}
+
+/* 白い文字とのコントラストを 4.5:1 以上にする */
+#feedbackBtn {
+  background-image: linear-gradient(90deg, #0f766e, #047857);
+}
+
+#feedbackBtn:hover {
+  background-image: linear-gradient(90deg, #115e59, #065f46);
+}
+
+@media (min-width: 768px) {
+  .dash-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .dash-card {
+    padding: 18px;
+  }
+
+  .dash-fold {
+    padding: 0;
+  }
+
+  /* 左にクイズ、右にミッションと受験日。その下に学習の記録を全幅で置く。 */
+  .dash-card--quiz {
+    grid-row: span 2;
+  }
+
+  .dash-card--record {
+    grid-column: 1 / -1;
+  }
+
+  .dash-record,
+  .dash-folds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .dash-folds {
+    align-items: start;
+  }
+}
+
+/* スマホでは、ケースと道場の入口は「今日」のエリアの近道だけにする（同じ入口を 2 回出さない）。 */
+@media (max-width: 767px) {
+  #lessonsEntry,
+  #dojoEntry {
+    display: none;
+  }
+}
+
+/* ── 1 列のとき: 右下に浮いているチャットボタンが、最後の内容に重ならないようにする ── */
+
+@media (max-width: 1023px) {
+  html {
+    scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body > footer[class] { /* [class]: Tailwind の .py-6 より優先する */
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 639px) {
+  body > main[class] {
+    padding-top: 16px;
+  }
+
+  #nextActionText {
+    white-space: normal; /* おすすめの文を途中で切らない */
+  }
+
+  #xpDashboard,
+  #learningStatusPanel {
+    padding: 14px;
+  }
+
+  .chat-widget {
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .chat-fab {
+    width: 52px;
+    height: 52px;
+  }
+
+  .chat-panel {
+    right: 16px;
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+
+  #feedbackNudge {
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    left: 16px;
+  }
+
+  /* ヘッダー: 1 行目に試験コード、2 行目に試験名（入りきらなければ省略。読み上げは全文）。 */
+  #siteTitle[data-short] {
+    position: relative;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #siteTitle[data-short]::before {
+    content: attr(data-short);
+    display: block;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  #siteTitle[data-short] .site-title-prefix {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  #siteTitle[data-short] + #siteSubtitle {
+    display: none;
+  }
+
+  /* 見出しの列を縮められるようにする（既定の min-width: auto だと、長い名前が画面を押し広げる）。 */
+  header :has(> #siteTitle),
+  header :has(> div > #siteTitle) {
+    min-width: 0;
+  }
+}

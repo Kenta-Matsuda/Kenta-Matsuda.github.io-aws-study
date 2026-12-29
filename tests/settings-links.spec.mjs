@@ -20,7 +20,7 @@ test.describe('API settings help links survive i18n (#161)', () => {
   });
 
   async function openSettings(page) {
-    await page.goto('/');
+    await page.goto('/#clf');
     await page.waitForSelector('#siteTitle');
     await page.waitForTimeout(1000);
     await page.click('#settingsBtn');

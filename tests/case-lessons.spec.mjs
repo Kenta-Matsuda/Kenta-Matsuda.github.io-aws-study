@@ -985,11 +985,13 @@ test.describe('case lessons: UI', () => {
   test('360 px wide: nothing scrolls sideways and targets are big enough', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await openApp(page);
-    await expect(page.locator('#lessonsEntry [data-lessons-open="today"]')).toBeVisible();
+    // On phones the daily hub's shortcut is the one entry; the card is not shown a second time.
+    await expect(page.locator('#lessonsEntry [data-lessons-open="today"]')).toBeAttached();
+    await expect(page.locator('#lessonsEntry')).toBeHidden();
+    const shortcut = page.locator('#dhQuickLessons');
+    await expect(shortcut).toBeVisible();
     await noHorizontalScroll(page);
-    for (const button of await page.locator('#lessonsEntry button').all()) {
-      expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(40);
-    }
+    expect((await shortcut.boundingBox()).height).toBeGreaterThanOrEqual(40);
 
     await page.locator('#domainTabs [data-domain-tab="1"]').click();
     const taskButton = page.locator('#contentArea [data-lessons-task="1.1"]');
@@ -997,7 +999,11 @@ test.describe('case lessons: UI', () => {
     expect((await taskButton.boundingBox()).height).toBeGreaterThanOrEqual(40);
     await noHorizontalScroll(page);
 
-    await page.locator('#lessonsEntry [data-lessons-open="home"]').click();
+    // The shortcut opens today's case; its back button leads to the list of tasks.
+    await shortcut.click();
+    await expect(player(page)).toBeVisible();
+    await noHorizontalScroll(page);
+    await modal(page).locator('[data-lsn-act="home"]').click();
     await expect(modal(page).locator('.lsn-home')).toBeVisible();
     await noHorizontalScroll(page);
     await modal(page).locator('[data-lsn-act="quick"]').click();

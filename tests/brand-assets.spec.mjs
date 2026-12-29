@@ -447,7 +447,7 @@ test.describe('brand placements in the app', () => {
   });
 
   test('header mark and highlight-panel mascot render', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#clf');
     await page.waitForFunction(() => window.__APP_READY__ === true);
 
     // Header brand mark: the favicon mark, decoded successfully.
@@ -495,7 +495,7 @@ test.describe('brand placements in the app', () => {
   });
 
   test('mascot animations run by default and stop under prefers-reduced-motion', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#clf');
     await page.waitForFunction(() => window.__APP_READY__ === true);
     const figure = page.locator('#highlightMascot svg.mascot .mascot-figure');
     await expect(figure).toHaveCount(1);

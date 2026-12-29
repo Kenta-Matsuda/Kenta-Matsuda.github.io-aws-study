@@ -33,6 +33,14 @@ export const CHANGELOG = Object.freeze([
     en: 'Added the Architecture Dojo, where you assemble a design and test it against failures and traffic surges.',
   },
   {
+    id: 'exam-home',
+    date: '2026-12-29',
+    fromFeedback: false,
+    ref: 'exam-home',
+    ja: 'すべての試験を一覧できるトップページを追加しました。前回の試験の続きも、ここから 1 タップで開けます。',
+    en: 'Added a top page that lists every exam. You can also pick up the exam you studied last from there in one tap.',
+  },
+  {
     id: 'daily-hub',
     date: '2026-12-25',
     fromFeedback: false,
@@ -47,6 +55,14 @@ export const CHANGELOG = Object.freeze([
     ref: 'share-cards / PR #291',
     ja: '学習記録を画像カードにして、X に投稿できるようにしました。',
     en: 'You can now turn your study record into an image card and post it on X.',
+  },
+  {
+    id: 'mobile-first-dashboard',
+    date: '2026-12-29',
+    fromFeedback: false,
+    ref: 'mobile-first-dashboard',
+    ja: 'スマホで見やすいように、学習ダッシュボードの横に動く表示をやめて、縦に並ぶカードにまとめました。',
+    en: 'The study dashboard no longer slides sideways: it is now a simple column of cards that is easier to read on a phone.',
   },
   {
     id: 'case-lessons',

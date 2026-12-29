@@ -202,8 +202,8 @@ function seed(page, { theme = 'light', locale = 'ja' } = {}) {
 }
 
 async function boot(page, query = '') {
-  await page.goto(`/${query}`);
-  await page.waitForSelector('#dojoEntryBtn');
+  await page.goto(`/${query}#clf`);
+  await page.waitForSelector('#dojoEntryBtn', { state: 'attached' }); // phones show the daily hub's shortcut instead
   // The app wires its handlers at the end of boot; clicking earlier does nothing.
   await page.waitForFunction(() => window.__APP_READY__ === true, null, { timeout: 90000 });
 }
@@ -341,7 +341,8 @@ test.describe('architecture dojo: UI', () => {
       bodyClient: document.querySelector('.dojo-body')?.clientWidth ?? 0,
     }));
 
-    await page.click('#dojoEntryBtn');
+    await expect(page.locator('#dojoEntry')).toBeHidden();
+    await page.click('#dhQuickDojo');
     await page.waitForSelector('.dojo-picker');
     let o = await overflow();
     expect(o.doc).toBeLessThanOrEqual(o.win);
