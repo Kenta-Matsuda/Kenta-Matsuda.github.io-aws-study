@@ -28,6 +28,7 @@ import {
   setCelebratedStreakMilestone,
   addQuizResult,
   getQuizHistory,
+  getOpenMistakes,
   getQuizAnalytics,
   exportQuizHistory,
   getTheme,
@@ -85,7 +86,7 @@ import { getDailyChallengeQuestions } from './data/daily-challenge.js';
 import { getOfflineExamPlan, getOfflineExamQuestions } from './data/offline-exam-bank.js';
 import { t, getLocale, setLocale, onLocaleChange, translateStaticElements, getLocalizedUrl } from './i18n.js';
 import { getRegisteredLocaleCodes, getLocaleLabel } from './localeRegistry.js';
-import { recordLearningEvent } from './learningEvents.js';
+import { clearLearningEvents, recordLearningEvent } from './learningEvents.js';
 import {
   PLANNER_MIN_QUESTIONS,
   buildExamBlueprint,
@@ -1021,17 +1022,8 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     if (!retryBtn) return;
 
     const examId = reviewState.selectedExamId || undefined;
-    const history = getQuizHistory(examId);
-    const wrongEntries = history.filter(h => h.question && !h.isCorrect);
-    if (wrongEntries.length === 0) return;
-
-    // Deduplicate by question text
-    const seen = new Set();
-    const unique = wrongEntries.filter(h => {
-      if (seen.has(h.question)) return false;
-      seen.add(h.question);
-      return true;
-    });
+    const unique = getOpenMistakes(examId);
+    if (unique.length === 0) return;
 
     // Close review modal, open AI modal with pre-loaded questions
     closeModal(els.quizHistoryModal);
@@ -1046,6 +1038,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
       correctIndex: h.correctIndex,
       explanation: h.explanation,
       domainId: h.domainId ?? null,
+      examId: h.examId,
     }));
     quizSession.preGenerate = true;
     quizSession.startedAt = Date.now();
@@ -1214,6 +1207,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   // --- Timer ---
   let quizTimerInterval = null;
   let quizTimerRemaining = 0;
+  let quizTimerDeadline = 0; // the clock counts down to this, so throttled ticks don't add time
   let quizTimerPaused = false;
   let quizTimerExpired = false;
 
@@ -1222,6 +1216,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     // set started from the toast): never leave two intervals counting down.
     stopQuizTimer();
     quizTimerRemaining = totalSec;
+    quizTimerDeadline = Date.now() + totalSec * 1000;
     quizTimerPaused = false;
     quizTimerExpired = false;
     if (els.quizTimerDisplay) els.quizTimerDisplay.classList.remove('hidden');
@@ -1232,7 +1227,7 @@ export function initApp({ exams, getExamById, defaultExamId }) {
 
     quizTimerInterval = setInterval(() => {
       if (quizTimerPaused) return;
-      quizTimerRemaining -= 1;
+      quizTimerRemaining = Math.max(0, Math.ceil((quizTimerDeadline - Date.now()) / 1000));
       if (els.quizTimerValue) {
         els.quizTimerValue.textContent = formatTime(quizTimerRemaining);
         if (quizTimerRemaining <= 60 && quizTimerRemaining > 0) {
@@ -1247,11 +1242,15 @@ export function initApp({ exams, getExamById, defaultExamId }) {
   }
 
   function pauseQuizTimer() {
+    if (quizTimerPaused) return;
     quizTimerPaused = true;
+    quizTimerRemaining = Math.max(0, (quizTimerDeadline - Date.now()) / 1000);
   }
 
   function resumeQuizTimer() {
+    if (!quizTimerPaused) return;
     quizTimerPaused = false;
+    quizTimerDeadline = Date.now() + quizTimerRemaining * 1000;
   }
 
   function stopQuizTimer() {
@@ -2177,15 +2176,14 @@ export function initApp({ exams, getExamById, defaultExamId }) {
     // Store quiz result
     const elapsedMs = window.__questionShownAt ? Date.now() - window.__questionShownAt : null;
     window.__questionShownAt = 0;
-    // Determine domainId: from pre-generated question, or from current domain tab
+    // Domain: from the question itself. The open tab only tells the domain of a
+    // quiz started from a task card in that tab — cross-domain sessions (daily
+    // challenge, practice exam, saved sets) must not be booked under it.
     const quizDomainId = quiz.domainId
-      ?? (typeof appState.currentDomainId === 'number' ? appState.currentDomainId : null);
-    // Tag results to a real exam id. For the Daily Challenge the session already
-    // resolved a real exam id (falling back to clf-c02 for pseudo-modes like
-    // '__beginner__'), so prefer it over the possibly-pseudo appState.examId.
-    const resultExamId = (quizSession?._isDailyChallenge || quizSession?._isOfflineExam) && quizSession.examId
-      ? quizSession.examId
-      : appState.examId;
+      ?? (lastAiRequest?.taskId && typeof appState.currentDomainId === 'number' ? appState.currentDomainId : null);
+    // Exam: the one the question belongs to, not the one open on the page — a
+    // saved set or a retry can be started while another exam is selected.
+    const resultExamId = [quiz.examId, quizSession?.examId].find((id) => isRealExamId(id)) || appState.examId;
     addQuizResult({
       examId: resultExamId,
       domainId: quizDomainId,
@@ -3230,10 +3228,12 @@ function wireGlobalUiHandlers({ els, exams }) {
     const ok = window.confirm(t('settings.resetConfirm'));
     if (!ok) return;
     resetAppStorage();
-    clearExamSetStorage().catch(() => {});
     closeModal(els.settingsModal);
-    // Ensure UI + in-memory state is consistent
-    window.location.reload();
+    // Reload once the databases are emptied (a reload cuts a running delete short),
+    // but don't hang on a blocked one. The reload keeps UI + in-memory state consistent.
+    const databases = Promise.allSettled([clearExamSetStorage(), clearLearningEvents()]);
+    const timeout = new Promise((resolve) => { setTimeout(resolve, 3000); });
+    Promise.race([databases, timeout]).then(() => window.location.reload());
   });
 
   // Close modal buttons
@@ -7031,6 +7031,15 @@ function resetQuizUi(els) {
 
   // Reset share-score affordance (issue #33)
   if (els.quizSumShareScore) els.quizSumShareScore.classList.add('hidden');
+
+  // Reset "review tomorrow": the previous session may have left it in its done state.
+  if (els.quizSumScheduleReview) els.quizSumScheduleReview.classList.add('hidden');
+  if (els.scheduleReviewMsg) els.scheduleReviewMsg.classList.add('hidden');
+  if (els.scheduleReviewBtn) {
+    els.scheduleReviewBtn.disabled = false;
+    els.scheduleReviewBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+    els.scheduleReviewBtn.innerHTML = `<i class="fas fa-calendar-plus"></i> ${escapeHtml(t('quiz.scheduleReview'))}`;
+  }
 }
 
 function renderInteractiveQuiz({ els, quiz }) {
@@ -7108,7 +7117,15 @@ function isSuccessfulAiResponse(response) {
 
 // ─── Quiz History Review ────────────────────────────────────
 
-const REVIEW_MODE_LABELS = { single: t('quizHistory.reviewModeLabels.single'), quick5: t('quizHistory.reviewModeLabels.quick5'), speed: t('quizHistory.reviewModeLabels.speed'), mock: t('quizHistory.reviewModeLabels.mock') };
+// 呼び出し時に訳す。モジュールの読み込み時は辞書がまだ無く、t() はキーをそのまま返す。
+function reviewModeLabel(modeKey) {
+  switch (modeKey) {
+    case 'quick5': return t('quizHistory.reviewModeLabels.quick5');
+    case 'speed': return t('quizHistory.reviewModeLabels.speed');
+    case 'mock': return t('quizHistory.reviewModeLabels.mock');
+    default: return t('quizHistory.reviewModeLabels.single');
+  }
+}
 const REVIEW_MODE_ICONS = { single: '📝', quick5: '⚡', speed: '⏱️', mock: '📋' };
 
 function formatElapsedMs(ms) {
@@ -7142,7 +7159,7 @@ function groupHistoryBySessions(history) {
       sessionId,
       examId: first.examId,
       mode: modeKey,
-      modeLabel: REVIEW_MODE_LABELS[modeKey] || modeKey || '模擬問題',
+      modeLabel: reviewModeLabel(modeKey),
       modeIcon: REVIEW_MODE_ICONS[modeKey] || '📝',
       date: first.answeredAt,
       total: entries.length,
@@ -7265,7 +7282,7 @@ function renderQuizHistoryContent({ els, exams, getExamById }) {
     if (els.quizHistoryBreadcrumb) els.quizHistoryBreadcrumb.classList.add('hidden');
 
     // Show action buttons
-    const wrongCount = reviewable.filter(h => !h.isCorrect).length;
+    const wrongCount = getOpenMistakes(examId || undefined).length;
     if (els.quizHistoryActions) {
       els.quizHistoryActions.innerHTML = wrongCount > 0
         ? `<button data-action="retry-wrong" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-lg text-xs font-bold transition flex items-center gap-1.5"><i class="fas fa-redo"></i> ${escapeHtml(t('quizHistory.retryWrong', { count: wrongCount }))}</button>`
