@@ -57,6 +57,14 @@ export const CHANGELOG = Object.freeze([
     en: 'You can now turn your study record into an image card and post it on X.',
   },
   {
+    id: 'mobile-first-dashboard',
+    date: '2026-12-29',
+    fromFeedback: false,
+    ref: 'mobile-first-dashboard',
+    ja: 'スマホで見やすいように、学習ダッシュボードの横に動く表示をやめて、縦に並ぶカードにまとめました。',
+    en: 'The study dashboard no longer slides sideways: it is now a simple column of cards that is easier to read on a phone.',
+  },
+  {
     id: 'case-lessons',
     date: '2026-12-25',
     fromFeedback: false,

@@ -49,6 +49,7 @@ import { initLeaderboardUi } from './leaderboardUi.js';
 import { initShareUi, notifyShareMoment, openShareDialog } from './shareUi.js';
 import { initDailyHub, refreshDailyHub, dailyXpReasonLabel } from './dailyHub.js';
 import { initDojo } from './dojoUi.js';
+import { initDashboardLayout, setHeaderTitle } from './dashboardLayout.js';
 import { encodeFeedbackImage, isFeedbackApiEnabled, MAX_FEEDBACK_IMAGES, sendFeedback } from './feedbackApi.js';
 import {
   initPulseUi,
@@ -831,7 +832,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
   });
 
   // --- Dashboard Quiz Button ---
-  // Shared cross-domain quiz launcher used by both the carousel #dashboardQuizBtn
+  // Shared cross-domain quiz launcher used by both the dashboard card's #dashboardQuizBtn
   // and the prominent top-screen #mainStudyCtaBtn (issue #40), so behavior is identical.
   function startDashboardStudySession() {
     const exam = getExamById(state.examId);
@@ -2420,6 +2421,9 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
   // ── Dashboard: planned exam date countdown (issue #200) ──
   wireExamDateControls(els);
 
+  // ── Phone-first placement of the page's blocks (js/dashboardLayout.js) ──
+  initDashboardLayout();
+
   // ── Daily hub: greeting, streak, login stamp, question of the day, routine (js/dailyHub.js) ──
   initDailyHub({
     getExamId: () => state.examId,
@@ -2463,7 +2467,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
     if (state.examId === '__beginner__') {
       renderExamSidebar({ els, exams, state, onSelect: (id) => selectExam(id) });
       // Re-apply beginner title in new locale
-      if (els.siteTitle) els.siteTitle.textContent = getLocale() === 'ja' ? '初めてAWS認定を受験する' : 'First-time AWS Certification';
+      setHeaderTitle(els.siteTitle, { title: getLocale() === 'ja' ? '初めてAWS認定を受験する' : 'First-time AWS Certification', short: t('dashboard.cards.beginnerShort') });
       if (els.siteSubtitle) els.siteSubtitle.textContent = getLocale() === 'ja' ? 'AWS認定試験の基本情報と共通の学習リソース' : 'Basic information and common learning resources for AWS certifications';
       document.title = t('sidebar.beginnerGuide');
       renderContent({ els, exam: { domains: [], steps: [] }, state });
@@ -2523,7 +2527,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
       }
 
       // Update header
-      if (els.siteTitle) els.siteTitle.textContent = getLocale() === 'ja' ? '初めてAWS認定を受験する' : 'First-time AWS Certification';
+      setHeaderTitle(els.siteTitle, { title: getLocale() === 'ja' ? '初めてAWS認定を受験する' : 'First-time AWS Certification', short: t('dashboard.cards.beginnerShort') });
       if (els.siteSubtitle) els.siteSubtitle.textContent = getLocale() === 'ja' ? 'AWS認定試験の基本情報と共通の学習リソース' : 'Basic information and common learning resources for AWS certifications';
 
       // Hide left aside (chart), exam notice, learning status, XP dashboard, domain tabs
@@ -3157,12 +3161,7 @@ function getElements() {
     shareScoreBtn: document.getElementById('shareScoreBtn'),
     smartReviewCount: document.getElementById('smartReviewCount'),
 
-    // Dashboard carousel
-    dashboardCarousel: document.getElementById('dashboardCarousel'),
-    carouselTrack: document.getElementById('carouselTrack'),
-    carouselDots: document.getElementById('carouselDots'),
-    carouselPrev: document.getElementById('carouselPrev'),
-    carouselNext: document.getElementById('carouselNext'),
+    // Dashboard cards
     dashboardQuizBtn: document.getElementById('dashboardQuizBtn'),
     dashboardReviewBtn: document.getElementById('dashboardReviewBtn'),
     dailyChallengeBtn: document.getElementById('dailyChallengeBtn'),
@@ -3185,9 +3184,6 @@ function getElements() {
     studyPackGlossaryCsvBtn: document.getElementById('studyPackGlossaryCsvBtn'),
 
     // Streak
-    streakCount: document.getElementById('streakCount'),
-    streakWeekDots: document.getElementById('streakWeekDots'),
-    streakMessage: document.getElementById('streakMessage'),
     streakNudge: document.getElementById('streakNudge'),
     streakNudgeText: document.getElementById('streakNudgeText'),
     streakNudgeCloseBtn: document.getElementById('streakNudgeCloseBtn'),
@@ -3215,6 +3211,7 @@ function getElements() {
     confettiCanvas: document.getElementById('confettiCanvas'),
 
     // Skill Radar Chart
+    skillRadarDetails: document.getElementById('skillRadarDetails'),
     skillRadarChart: document.getElementById('skillRadarChart'),
     skillRadarChartContainer: document.getElementById('skillRadarChartContainer'),
     skillRadarEmpty: document.getElementById('skillRadarEmpty'),
@@ -3803,28 +3800,22 @@ function renderMissionsPanel(els) {
     const heading = t(`missions.period.${period}`);
     const rows = list.map((m) => {
       const pct = Math.round(Math.max(0, Math.min(1, m.progress01)) * 100);
-      const doneClass = m.completed ? ' text-emerald-600' : ' text-gray-500';
-      const check = m.completed ? '<i class="fas fa-check-circle text-emerald-500 mr-1"></i>' : '';
+      const check = m.completed ? '<i class="fas fa-check-circle"></i> ' : '';
       const rewardLabel = t('missions.reward', { xp: m.xpReward });
       return `
-        <div class="mission-row">
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <span class="font-medium text-gray-700 truncate">${check}${escapeHtml(missionLabel(m))}</span>
-            <span class="whitespace-nowrap font-bold${doneClass}">${escapeHtml(rewardLabel)}</span>
+        <li class="dash-mission${m.completed ? ' is-done' : ''}">
+          <div class="dash-mission__line">
+            <span class="dash-mission__name">${escapeHtml(missionLabel(m))}</span>
+            <span class="dash-mission__status">${check}${Math.min(m.progress, m.target)}/${m.target} ・ ${escapeHtml(rewardLabel)}</span>
           </div>
-          <div class="mt-1 flex items-center gap-2">
-            <div class="flex-1 h-1.5 rounded-full bg-gray-200 overflow-hidden">
-              <div class="h-1.5 rounded-full bg-indigo-500" style="width: ${pct}%"></div>
-            </div>
-            <span class="text-[10px] font-mono text-gray-500 whitespace-nowrap">${Math.min(m.progress, m.target)}/${m.target}</span>
-          </div>
-        </div>`;
+          <div class="dash-mission__bar" aria-hidden="true"><span style="width: ${pct}%"></span></div>
+        </li>`;
     }).join('');
 
     sections.push(`
-      <div class="mission-section">
-        <div class="text-[11px] font-bold text-gray-500 uppercase tracking-wide mb-1.5">${escapeHtml(heading)}</div>
-        <div class="space-y-2">${rows}</div>
+      <div>
+        <h4 class="dash-missions__period">${escapeHtml(heading)}</h4>
+        <ul>${rows}</ul>
       </div>`);
   }
 
@@ -3925,8 +3916,8 @@ function renderXpDashboard({ els, exam, state }) {
     els.xpWalker.style.left = `${xpPct.toFixed(1)}%`;
   }
 
-  // Streak display
-  renderStreakDisplay(els);
+  // Celebrate a new streak milestone (the streak itself is shown by the daily hub)
+  maybeCelebrateStreakMilestone(els, getStreakInfo());
 
   // Local missions panel (issue #193)
   renderMissionsPanel(els);
@@ -3938,9 +3929,6 @@ function renderXpDashboard({ els, exam, state }) {
   // No permission is requested here unless the user opted in (see wireStudyReminder).
   maybeFireStudyReminder(els);
 
-  // Initialize carousel (only once)
-  initDashboardCarousel(els);
-
   // Update skill radar chart
   renderSkillRadarChart({ els, exam, state });
 
@@ -3949,107 +3937,6 @@ function renderXpDashboard({ els, exam, state }) {
 
   // Keep the daily hub (js/dailyHub.js) in step with XP / streak / name changes.
   refreshDailyHub();
-}
-
-let carouselInitialized = false;
-
-function initDashboardCarousel(els) {
-  if (carouselInitialized) return;
-  const track = els.carouselTrack;
-  const dotsContainer = els.carouselDots;
-  const prevBtn = els.carouselPrev;
-  const nextBtn = els.carouselNext;
-  if (!track || !dotsContainer) return;
-
-  const slides = track.querySelectorAll('.dashboard-carousel-slide');
-  if (slides.length === 0) return;
-
-  carouselInitialized = true;
-  let currentIndex = 0;
-
-  // Determine visible slides based on viewport
-  function getVisibleCount() {
-    const w = window.innerWidth;
-    if (w >= 768) return 2;
-    return 1;
-  }
-
-  function getMaxIndex() {
-    return Math.max(0, slides.length - getVisibleCount());
-  }
-
-  function update() {
-    const visibleCount = getVisibleCount();
-    const pct = (100 / visibleCount) * currentIndex;
-    track.style.transform = `translateX(-${pct}%)`;
-
-    // Slides outside the viewport stay in the DOM; keep Tab out of them.
-    slides.forEach((slide, i) => { slide.inert = i < currentIndex || i >= currentIndex + visibleCount; });
-
-    // Update dots in place: rebuilding them would drop keyboard focus on every move.
-    const maxIdx = getMaxIndex();
-    while (dotsContainer.children.length > maxIdx + 1) dotsContainer.lastElementChild.remove();
-    while (dotsContainer.children.length <= maxIdx) {
-      const index = dotsContainer.children.length;
-      const dot = document.createElement('button');
-      dot.type = 'button';
-      dot.addEventListener('click', () => { currentIndex = index; update(); });
-      dotsContainer.appendChild(dot);
-    }
-    [...dotsContainer.children].forEach((dot, i) => {
-      dot.className = 'dashboard-carousel-dot' + (i === currentIndex ? ' active' : '');
-      dot.setAttribute('aria-label', t('dashboard.carousel.goTo', { number: i + 1, total: maxIdx + 1 }));
-      if (i === currentIndex) dot.setAttribute('aria-current', 'true');
-      else dot.removeAttribute('aria-current');
-    });
-
-    // Show/hide nav buttons
-    if (prevBtn) prevBtn.style.display = currentIndex <= 0 ? 'none' : '';
-    if (nextBtn) nextBtn.style.display = currentIndex >= maxIdx ? 'none' : '';
-  }
-
-  prevBtn?.addEventListener('click', () => { if (currentIndex > 0) { currentIndex--; update(); } });
-  nextBtn?.addEventListener('click', () => { if (currentIndex < getMaxIndex()) { currentIndex++; update(); } });
-
-  // Auto-slide every 5 seconds, but hold the first slide (the quiz launcher)
-  // noticeably longer right after the page opens so it can actually be read (#168).
-  const AUTO_SLIDE_MS = 5000;
-  const FIRST_SLIDE_MS = 12000;
-
-  let autoSlideTimer = null;
-  if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-    autoSlideTimer = setTimeout(() => {
-      advance();
-      autoSlideTimer = setInterval(advance, AUTO_SLIDE_MS);
-    }, FIRST_SLIDE_MS);
-  }
-
-  function advance() {
-    currentIndex = currentIndex < getMaxIndex() ? currentIndex + 1 : 0;
-    update();
-  }
-  function stopAutoSlide() {
-    // Timeout and interval ids share one namespace, so clearing both is safe and
-    // covers the initial "hold the first slide" timer as well as the loop.
-    clearTimeout(autoSlideTimer);
-    clearInterval(autoSlideTimer);
-  }
-  // Moving content needs a way to stop it (WCAG 2.2.2), and a slide must not leave
-  // while it is being used: touching, pointing at or focusing the carousel ends the
-  // rotation for this visit.
-  const carousel = track.parentElement;
-  for (const type of ['pointerdown', 'pointerenter', 'focusin']) {
-    carousel?.addEventListener(type, stopAutoSlide, { once: true });
-  }
-
-  // Re-calculate on resize
-  window.addEventListener('resize', () => {
-    if (currentIndex > getMaxIndex()) currentIndex = getMaxIndex();
-    update();
-  });
-
-  onLocaleChange(() => update()); // the dots are named in the display language
-  update();
 }
 
 // Streak milestones (in days) that trigger an intrinsic-motivation celebration.
@@ -4061,63 +3948,6 @@ function highestReachedStreakMilestone(current) {
     if (current >= m) reached = m;
   }
   return reached;
-}
-
-function renderStreakDisplay(els) {
-  const streak = getStreakInfo();
-  if (els.streakCount) {
-    els.streakCount.textContent = String(streak.current);
-  }
-  if (els.streakMessage) {
-    if (streak.hadActivityToday) {
-      els.streakMessage.textContent = streak.current >= 7
-        ? t('dashboard.streak.weekAchieved')
-        : streak.current >= 3
-          ? t('dashboard.streak.ongoing', { count: streak.current })
-          : t('dashboard.streak.todayActive');
-    } else {
-      els.streakMessage.textContent = streak.current > 0
-        ? t('dashboard.streak.atRisk')
-        : t('dashboard.streak.startNew');
-    }
-  }
-
-  // Intrinsic-motivation celebration: when the user crosses a new streak
-  // milestone (7/14/30/...), celebrate once with a toast + confetti.
-  maybeCelebrateStreakMilestone(els, streak);
-  if (els.streakWeekDots) {
-    const days = [t('days.mon'), t('days.tue'), t('days.wed'), t('days.thu'), t('days.fri'), t('days.sat'), t('days.sun')];
-    const today = new Date().getDay(); // 0=Sun
-    const dayLabels = [];
-    for (let i = 6; i >= 0; i--) {
-      const d = (today - i + 7) % 7;
-      dayLabels.push(days[d === 0 ? 6 : d - 1]);
-    }
-    // Get activity from getXpSummary's weekXp or reconstruct
-    // Simple approach: use the streak info + hadActivityToday
-    const xpSummary = getXpSummary();
-    const state = typeof window !== 'undefined' && window.__studyState ? window.__studyState : null;
-
-    els.streakWeekDots.innerHTML = dayLabels.map((label, i) => {
-      // For now, show today as active if hadActivityToday, and fill based on streak
-      const daysAgo = 6 - i;
-      // streak.week (oldest → today) is the real per-day record; rest-ticket days are not "studied".
-      const dayInfo = Array.isArray(streak.week) ? streak.week[i] : null;
-      const isActive = dayInfo
-        ? dayInfo.status === 'done'
-        : streak.hadActivityToday
-          ? daysAgo < streak.current || (daysAgo === 0)
-          : daysAgo > 0 && daysAgo <= streak.current;
-      return `
-        <div class="flex flex-col items-center gap-0.5">
-          <div class="w-5 h-5 rounded-full ${isActive ? 'bg-orange-400' : 'bg-gray-200'} flex items-center justify-center">
-            ${isActive ? '<span class="text-white text-[9px]">✓</span>' : ''}
-          </div>
-          <span class="text-[9px] text-gray-400">${label}</span>
-        </div>
-      `.trim();
-    }).join('');
-  }
 }
 
 // Celebrate crossing a new streak milestone once (intrinsic motivation).
@@ -4200,7 +4030,7 @@ function renderExamDateWidget({ els, exam }) {
       els.examDateMessage.textContent = key ? t(key, { days: daysUntil }) : '';
     }
   } else {
-    if (els.examDateCountdown) els.examDateCountdown.textContent = '—';
+    if (els.examDateCountdown) els.examDateCountdown.textContent = t('dashboard.cards.setExamDate');
     if (els.examDateMessage) els.examDateMessage.textContent = t('examDate.empty');
   }
 
@@ -4280,7 +4110,10 @@ function maybeFireStudyReminder(els) {
 
   const streak = getStreakInfo();
   // "At risk" = the user has an active streak but has not studied today yet.
-  if (streak.hadActivityToday || streak.current <= 0) return;
+  if (streak.hadActivityToday || streak.current <= 0) {
+    hideStreakNudge(els); // studied since it was shown
+    return;
+  }
 
   const title = t('dashboard.streak.reminderTitle');
   const body = t('dashboard.streak.reminderBody', { count: streak.current });
@@ -4530,9 +4363,21 @@ function launchConfetti(canvasEl) {
 // ─── Skill Radar Chart ──────────────────────────────────────
 
 let skillRadarChartInstance = null;
+let skillRadarView = null; // what to draw when its <details> is opened
 
 function renderSkillRadarChart({ els, exam, state }) {
   if (!els.skillRadarChart || !exam?.domains?.length) return;
+
+  // A closed <details> gives the canvas no size, so the chart is drawn when it opens.
+  if (els.skillRadarDetails) {
+    if (!skillRadarView) {
+      els.skillRadarDetails.addEventListener('toggle', () => {
+        if (els.skillRadarDetails.open) renderSkillRadarChart(skillRadarView);
+      });
+    }
+    skillRadarView = { els, exam, state };
+    if (!els.skillRadarDetails.open) return;
+  }
 
   const analytics = getQuizAnalytics(state.examId);
   const byDomain = analytics.byDomain || {};
@@ -4540,12 +4385,12 @@ function renderSkillRadarChart({ els, exam, state }) {
   // Check if there's any quiz data
   const hasData = Object.keys(byDomain).length > 0;
 
-  // Always show the chart container; show empty message overlay when no data
+  // Always show the chart; add a hint when there is no data yet
   if (els.skillRadarEmpty) {
     els.skillRadarEmpty.classList.toggle('hidden', hasData);
   }
 
-  // Use short labels (D1, D2...) to fit within carousel
+  // Short labels (D1, D2...) fit on a phone; the list below the chart has the full names
   const labels = exam.domains.map((d) => `D${d.id}`);
   const fullNames = exam.domains.map((d) => localizedTitle(d));
   const dataValues = exam.domains.map((d) => {
@@ -4557,14 +4402,23 @@ function renderSkillRadarChart({ els, exam, state }) {
     return domainData ? domainData.total : 0;
   });
   const borderColors = exam.domains.map((d) => d.color || '#6366f1');
-  const bgColors = exam.domains.map((d) => {
-    // Convert hex to rgba with 0.2 alpha
-    const hex = d.color || '#6366f1';
-    const r = parseInt(hex.slice(1, 3), 16);
-    const g = parseInt(hex.slice(3, 5), 16);
-    const b = parseInt(hex.slice(5, 7), 16);
-    return `rgba(${r}, ${g}, ${b}, 0.2)`;
-  });
+
+  if (els.skillRadarLegend) {
+    els.skillRadarLegend.innerHTML = exam.domains.map((d, i) => `
+      <li>
+        <span class="dash-legend__dot" style="background:${d.color || '#6366f1'}" aria-hidden="true"></span>
+        <span class="dash-legend__name">D${d.id}: ${escapeHtml(localizedTitle(d))}</span>
+        <strong>${totalCounts[i] ? `${dataValues[i]}%` : '-'}</strong>
+      </li>`).join('');
+  }
+  // Without the charting library (CDN) the list still carries the numbers.
+  const canDraw = typeof window.Chart !== 'undefined';
+  els.skillRadarChart.parentElement?.classList.toggle('hidden', !canDraw);
+  if (!canDraw) return;
+
+  const dark = document.documentElement.classList.contains('dark');
+  const inkColor = dark ? '#b4b4b4' : '#4b5563';
+  const gridColor = dark ? 'rgba(180, 180, 180, 0.3)' : 'rgba(107, 114, 128, 0.3)';
 
   const chartData = {
     labels,
@@ -4610,18 +4464,19 @@ function renderSkillRadarChart({ els, exam, state }) {
         min: 0,
         ticks: {
           stepSize: 25,
-          font: { size: 9 },
+          font: { size: 10 },
+          color: inkColor,
           backdropColor: 'transparent',
         },
         pointLabels: {
-          font: { size: 11, weight: '700' },
-          color: '#6b7280',
+          font: { size: 13, weight: '700' },
+          color: inkColor,
         },
         grid: {
-          color: 'rgba(107, 114, 128, 0.15)',
+          color: gridColor,
         },
         angleLines: {
-          color: 'rgba(107, 114, 128, 0.15)',
+          color: gridColor,
         },
       },
     },
@@ -4639,13 +4494,6 @@ function renderSkillRadarChart({ els, exam, state }) {
       data: chartData,
       options: chartOptions,
     });
-  }
-
-  // Render legend below chart
-  if (els.skillRadarLegend) {
-    els.skillRadarLegend.innerHTML = exam.domains.map((d) =>
-      `<span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${d.color || '#6366f1'}"></span><span class="text-gray-600">D${d.id}: ${localizedTitle(d)}</span></span>`
-    ).join('');
   }
 }
 
@@ -4834,7 +4682,7 @@ function smoothReturnToDashboard({ els }) {
 
 function renderExamMeta({ els, exam }) {
   document.title = `${exam.title}`;
-  els.siteTitle.textContent = exam.title;
+  setHeaderTitle(els.siteTitle, { title: exam.title, short: exam.code });
   els.siteSubtitle.textContent = localizedSubtitle(exam);
   els.examCodeBadge.textContent = exam.code;
 }
@@ -5299,7 +5147,7 @@ const STEP_TITLE_PRACTICE = 'Practice with sample questions';
  *   instead of re-listing per-domain resources here.
  * - "Practice with sample questions": offer this site's own AI question
  *   generator next to the official practice set, so the entry point is not
- *   only on the dashboard carousel.
+ *   only on the dashboard.
  *
  * Returns null when the step needs no shortcuts.
  */

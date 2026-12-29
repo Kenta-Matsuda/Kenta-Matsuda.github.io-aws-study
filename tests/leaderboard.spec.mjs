@@ -51,8 +51,7 @@ async function openSettingsToggle(page) {
 }
 
 async function openLeaderboard(page) {
-  // The button sits in an auto-rotating carousel slide; dispatch the click.
-  await page.locator('#openLeaderboardBtn').dispatchEvent('click');
+  await page.locator('#openLeaderboardBtn').click();
   await expect(page.locator('#leaderboardModal')).toBeVisible();
 }
 
