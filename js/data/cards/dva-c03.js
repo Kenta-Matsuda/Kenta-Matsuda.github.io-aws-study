@@ -388,7 +388,7 @@ export const CARDS_DVA_C03 = {
         {
           id: 'd2',
           question: '購読者が順序どおりかつ重複なしで処理する必要がある場合はどうするか',
-          chosen: 'SNS FIFO トピックを使う（厳密な順序と重複排除。トピックあたり最大 300 メッセージ/秒または 10 MB/秒）',
+          chosen: 'SNS FIFO トピックを使う（厳密な順序と重複排除。スループットの上限はメッセージグループあたり 300 メッセージ/秒、トピックあたり既定で 3,000 メッセージ/秒または 20 MB/秒）',
           chosenShort: 'SNS FIFO トピックを使う',
           why: '標準トピックは順序と重複排除がベストエフォートのため',
           rejected: [
@@ -2359,13 +2359,13 @@ export const CARDS_DVA_C03 = {
         {
           id: 'd3',
           question: 'コードにハードコードされたパスワードや接続文字列を見つけるには',
-          chosen: 'CodeGuru Reviewer のシークレット検出（Secrets Manager と統合）や Amazon Q のコードスキャンを使い、見つかったものは Secrets Manager に移す',
-          chosenShort: 'CodeGuru Reviewer で検出する',
-          why: 'ハードコードされたパスワード・DB 接続文字列・ユーザー名などを検出できる',
+          chosen: '自動ツールでコードをスキャンし（ベストプラクティスは Amazon Q のコードスキャンなどを挙げている）、見つかったものは Secrets Manager に移す',
+          chosenShort: '自動ツールでコードをスキャンする',
+          why: 'ハードコードされたパスワード・DB 接続文字列・ユーザー名などを検出できる。ベストプラクティスのページは CodeGuru Reviewer も挙げているが、2025-11-07 から新しいリポジトリを関連付けられない',
           rejected: [
             { option: '人手のコードレビューだけに頼る', why: 'ツールによる検出がベストプラクティスとして挙げられている' },
           ],
-          services: ['Amazon CodeGuru Reviewer', 'Amazon Q Developer', 'AWS Secrets Manager'],
+          services: ['Amazon Q Developer', 'AWS Secrets Manager'],
           tasks: ['2.2'],
           level: 'associate',
         },
