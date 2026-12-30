@@ -101,7 +101,7 @@
       "offlineExamHintMini": "{{count}}問・{{minutes}}分（同じレベルの試験で共通の問題）"
     },
     "xpCarousel": {
-      "totalXp": "これまでの累積 XP",
+      "totalXp": "累計XP",
       "weekXp": "直近7日間",
       "recent": "直近の獲得"
     },
@@ -304,6 +304,8 @@
   },
   "userModal": {
     "title": "ユーザー名登録",
+    "add": "名前を登録",
+    "change": "変更",
     "description": "ダッシュボードやシェア投稿、ランキングに表示する名前です。設定しなくても学習は続けられます。",
     "placeholder": "例: matsu",
     "note": "後からいつでも変更できます。",
@@ -472,13 +474,24 @@
   "milestones": {
     "beginner": "ビギナー",
     "rookie": "ルーキー",
+    "traveler": "クラウドの旅人",
     "architect": "見習いアーキテクト",
+    "builder": "クラウドビルダー",
     "solution_architect": "ソリューションアーキテクト",
+    "guide": "クラウドの案内人",
     "senior_architect": "上級アーキテクト",
+    "artisan": "設計の匠",
     "specialist": "AWSスペシャリスト",
+    "navigator": "合格ナビゲーター",
+    "strategist": "クラウドの軍師",
     "master": "AWSマスター",
+    "grandmaster": "AWSグランドマスター",
     "king": "AWSキング",
+    "emperor": "クラウドの皇帝",
+    "wise": "クラウドの賢者",
     "sage": "AWS大賢者",
+    "legend": "生ける伝説",
+    "beyond": "雲の上の存在",
     "unlocked": "称号を解放しました！",
     "toastText": "「{{title}}」を解放（{{xp}} XP）"
   },
@@ -629,12 +642,48 @@
     "note": "時刻から 15 分ほど遅れて届くことがあります。2 週間サイトを開かないと自動でお休みし、次に開くと再開します。オフにすると、サーバーに登録した情報は削除されます。",
     "privacyLink": "保存する情報について"
   },
+  "wardrobe": {
+    "title": "ナビ丸の着せ替え",
+    "open": "着せ替え",
+    "balance": "所持XP",
+    "body": "体の色",
+    "book": "本の色",
+    "itemsTitle": "アイテム",
+    "owned": "持っている",
+    "exchange": "{{xp}} XP で交換",
+    "short": "あと {{xp}} XP",
+    "done": "{{item}}を手に入れました！",
+    "books": {
+      "auto": "おまかせ",
+      "red": "赤",
+      "orange": "オレンジ",
+      "yellow": "黄",
+      "green": "緑",
+      "blue": "青",
+      "purple": "紫",
+      "pink": "ピンク",
+      "white": "白"
+    },
+    "items": {
+      "clover": "四つ葉",
+      "bowtie": "蝶ネクタイ",
+      "ribbon": "リボン",
+      "glasses": "めがね",
+      "scarf": "マフラー",
+      "medal": "メダル",
+      "overalls": "オーバーオール",
+      "starshades": "星のサングラス",
+      "happi": "はっぴ",
+      "cape": "マント",
+      "cloud": "くものおとも",
+      "crown": "おうかん"
+    }
+  },
   "mascot": {
     "name": "ナビ丸",
     "alt": "合格ナビゲーターのマスコット「ナビ丸」",
     "intro": "ナビ丸：開いた本を帽子にした、合格までの案内役です。押すと、ひとこと話します。",
     "talk": "ナビ丸に話しかける",
-    "pickerTitle": "ナビ丸の色",
     "colors": {
       "sky": {
         "name": "そら",
@@ -681,7 +730,7 @@
     }
   },
   "tweet": {
-    "template": "{{name}} のAWS学習ログ（{{code}}を勉強中）\n称号：{{title}}\n累積XP：{{total}}（今週+{{week}}）",
+    "template": "{{name}} のAWS学習ログ（{{code}}を勉強中）\n称号：{{title}}\n累計XP：{{total}}（今週+{{week}}）",
     "scoreTemplate": "{{name}} が {{code}} の本番模擬試験で {{accuracy}}%（{{correct}}/{{total}}問正解）を達成！🎉",
     "hashtag": "#AWS #AWS合格ナビゲーター",
     "cta": "完全無料の「AWS合格ナビゲーター」で、効率的に学習しよう！",

@@ -17,6 +17,22 @@
 
 export const CHANGELOG = Object.freeze([
   {
+    id: 'name-entry',
+    date: '2026-12-30',
+    fromFeedback: false,
+    ref: 'PR #338',
+    ja: 'ユーザー名を、トップページと設定からも登録できるようにしました。',
+    en: 'You can now add your name from the home page and the settings.',
+  },
+  {
+    id: 'mascot-wardrobe',
+    date: '2026-12-30',
+    fromFeedback: true,
+    ref: '#337 / PR #340',
+    ja: 'ナビ丸の体の色と本の色を別々に選べるようにし、ためた XP で交換できるアイテムを 12 種類追加しました。',
+    en: "You can now choose Navimaru's body and book colors separately, and exchange your XP for 12 items to wear.",
+  },
+  {
     id: 'exam-versions-2026-12',
     date: '2026-12-25',
     fromFeedback: false,
@@ -255,6 +271,14 @@ export const CHANGELOG = Object.freeze([
     ref: '#124 / PR #130',
     ja: 'API キーなしで受けられる本番形式の模擬試験を追加しました。',
     en: 'Added a timed, exam-format practice exam that works without an API key.',
+  },
+  {
+    id: 'more-titles',
+    date: '2026-12-30',
+    fromFeedback: false,
+    ref: 'PR #339',
+    ja: '称号を9種類から20種類に増やしました。これまでに取った称号は、そのまま残ります。',
+    en: 'There are now 20 titles instead of 9. Titles you already hold stay with you.',
   },
 ].map((entry) => Object.freeze(entry)));
 

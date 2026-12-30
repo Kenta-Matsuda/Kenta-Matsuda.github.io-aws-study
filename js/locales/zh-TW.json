@@ -304,6 +304,8 @@
   },
   "userModal": {
     "title": "登錄使用者名稱",
+    "add": "登錄名稱",
+    "change": "變更",
     "description": "此名稱會顯示在儀表板、分享的貼文和排行榜上。不設定也可以繼續學習。",
     "placeholder": "例如：matsu",
     "note": "之後隨時可以變更。",
@@ -472,13 +474,24 @@
   "milestones": {
     "beginner": "初學者",
     "rookie": "新手",
+    "traveler": "雲端旅人",
     "architect": "見習架構師",
+    "builder": "雲端建造者",
     "solution_architect": "解決方案架構師",
+    "guide": "雲端嚮導",
     "senior_architect": "資深架構師",
+    "artisan": "設計巧匠",
     "specialist": "AWS 專家",
+    "navigator": "考試領航員",
+    "strategist": "雲端軍師",
     "master": "AWS 大師",
+    "grandmaster": "AWS 宗師",
     "king": "AWS 之王",
+    "emperor": "雲端皇帝",
+    "wise": "雲端智者",
     "sage": "AWS 賢者",
+    "legend": "活著的傳奇",
+    "beyond": "雲上之人",
     "unlocked": "解鎖稱號！",
     "toastText": "已解鎖「{{title}}」（{{xp}} XP）"
   },
@@ -629,12 +642,48 @@
     "note": "通知最多可能延遲約 15 分鐘。如果兩週沒有開啟本網站，提醒會自動暫停，下次造訪時恢復。關閉後，伺服器上註冊的資訊會被刪除。",
     "privacyLink": "會儲存哪些資訊"
   },
+  "wardrobe": {
+    "title": "Navimaru 換裝",
+    "open": "換裝",
+    "balance": "可用 XP",
+    "body": "身體顏色",
+    "book": "書本顏色",
+    "itemsTitle": "道具",
+    "owned": "已擁有",
+    "exchange": "用 {{xp}} XP 兌換",
+    "short": "還差 {{xp}} XP",
+    "done": "獲得了{{item}}！",
+    "books": {
+      "auto": "自動搭配",
+      "red": "紅",
+      "orange": "橙",
+      "yellow": "黃",
+      "green": "綠",
+      "blue": "藍",
+      "purple": "紫",
+      "pink": "粉",
+      "white": "白"
+    },
+    "items": {
+      "clover": "四葉草",
+      "bowtie": "領結",
+      "ribbon": "蝴蝶結",
+      "glasses": "眼鏡",
+      "scarf": "圍巾",
+      "medal": "獎牌",
+      "overalls": "吊帶褲",
+      "starshades": "星星墨鏡",
+      "happi": "法被",
+      "cape": "披風",
+      "cloud": "雲朵夥伴",
+      "crown": "王冠"
+    }
+  },
   "mascot": {
     "name": "Navimaru",
     "alt": "學習導覽的吉祥物 Navimaru",
     "intro": "Navimaru：把翻開的書當帽子戴的嚮導，會一路陪您到合格。點一下，它就會說句話。",
     "talk": "和 Navimaru 說話",
-    "pickerTitle": "Navimaru 的顏色",
     "colors": {
       "sky": {
         "name": "天空",

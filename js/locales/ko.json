@@ -304,6 +304,8 @@
   },
   "userModal": {
     "title": "사용자 이름 등록",
+    "add": "이름 등록",
+    "change": "변경",
     "description": "대시보드, 공유 게시물, 리더보드에 표시되는 이름입니다. 설정하지 않아도 학습을 계속할 수 있습니다.",
     "placeholder": "예: matsu",
     "note": "나중에 언제든지 변경할 수 있습니다.",
@@ -472,13 +474,24 @@
   "milestones": {
     "beginner": "입문자",
     "rookie": "루키",
+    "traveler": "클라우드 여행자",
     "architect": "견습 아키텍트",
+    "builder": "클라우드 빌더",
     "solution_architect": "솔루션스 아키텍트",
+    "guide": "클라우드 안내자",
     "senior_architect": "시니어 아키텍트",
+    "artisan": "설계의 장인",
     "specialist": "AWS 스페셜리스트",
+    "navigator": "합격 내비게이터",
+    "strategist": "클라우드 전략가",
     "master": "AWS 마스터",
+    "grandmaster": "AWS 그랜드마스터",
     "king": "AWS 킹",
+    "emperor": "클라우드 황제",
+    "wise": "클라우드 현인",
     "sage": "AWS 현자",
+    "legend": "살아 있는 전설",
+    "beyond": "구름 위의 존재",
     "unlocked": "칭호 획득!",
     "toastText": "\"{{title}}\" 칭호를 획득했습니다({{xp}} XP)"
   },
@@ -629,12 +642,48 @@
     "note": "최대 15분 정도 늦게 도착할 수 있습니다. 2주 동안 사이트를 열지 않으면 알림이 자동으로 중지되고, 다음에 방문하면 재개됩니다. 끄면 서버에 등록된 정보가 삭제됩니다.",
     "privacyLink": "저장되는 정보"
   },
+  "wardrobe": {
+    "title": "나비마루 꾸미기",
+    "open": "꾸미기",
+    "balance": "보유 XP",
+    "body": "몸 색",
+    "book": "책 색",
+    "itemsTitle": "아이템",
+    "owned": "보유 중",
+    "exchange": "{{xp}} XP로 교환",
+    "short": "{{xp}} XP 부족",
+    "done": "획득: {{item}}!",
+    "books": {
+      "auto": "자동",
+      "red": "빨강",
+      "orange": "주황",
+      "yellow": "노랑",
+      "green": "초록",
+      "blue": "파랑",
+      "purple": "보라",
+      "pink": "분홍",
+      "white": "하양"
+    },
+    "items": {
+      "clover": "네잎클로버",
+      "bowtie": "나비넥타이",
+      "ribbon": "리본",
+      "glasses": "안경",
+      "scarf": "목도리",
+      "medal": "메달",
+      "overalls": "멜빵바지",
+      "starshades": "별 선글라스",
+      "happi": "핫피",
+      "cape": "망토",
+      "cloud": "구름 친구",
+      "crown": "왕관"
+    }
+  },
   "mascot": {
     "name": "나비마루",
     "alt": "학습 내비게이터의 마스코트 \"나비마루\"",
     "intro": "나비마루: 펼친 책을 모자로 쓴, 합격까지의 안내자입니다. 누르면 한마디 합니다.",
     "talk": "나비마루에게 말 걸기",
-    "pickerTitle": "나비마루의 색",
     "colors": {
       "sky": {
         "name": "하늘",

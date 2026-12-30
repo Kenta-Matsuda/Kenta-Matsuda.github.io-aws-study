@@ -1,4 +1,4 @@
-import { getMilestoneStatus, getNewlyUnlockedMilestones, getMilestoneTitle } from './milestones.js';
+import { getMilestoneStatus, getNewlyUnlockedMilestones, getMilestoneTitle, legacyTitleId } from './milestones.js';
 import { t, formatDate } from './i18n.js';
 import {
   computeMissionState,
@@ -45,6 +45,7 @@ export function resetAppStorage() {
   localStorage.removeItem(STUDY_STATE_STORAGE_KEY);
   localStorage.removeItem(MISSIONS_STORAGE_KEY);
   localStorage.removeItem(LESSONS_STORAGE_KEY);
+  localStorage.removeItem('asn_mascot_look_v1'); // what the mascot wears (js/mascotColor.js)
   localStorage.removeItem('asn_share_v1'); // share counts / daily share bonus (js/shareLogic.js)
   localStorage.removeItem(DAILY_STORAGE_KEY);
   localStorage.removeItem('asn_dojo_v1'); // Architecture Dojo progress (js/dojoProgress.js)
@@ -309,7 +310,7 @@ function persist(key, value, { report = true } = {}) {
 
 export function saveStudyState(state) {
   const safe = state && typeof state === 'object' ? state : defaultStudyState();
-  persist(STUDY_STATE_STORAGE_KEY, JSON.stringify(safe));
+  return persist(STUDY_STATE_STORAGE_KEY, JSON.stringify(safe));
 }
 
 export function getUserName() {
@@ -351,6 +352,8 @@ function ensureXpState(studyState, todayDay) {
   }
 
   state.xp.total = Number(state.xp.total || 0);
+  // The titles got harder in 2026-12: what was earned before stays (js/milestones.js).
+  if (typeof state.xp.keptTitleId !== 'string') state.xp.keptTitleId = legacyTitleId(state.xp.total);
   state.xp.week = ensureWeekRing(state.xp.week, todayDay);
   state.xp.milestonesUnlocked = state.xp.milestonesUnlocked && typeof state.xp.milestonesUnlocked === 'object' ? state.xp.milestonesUnlocked : {};
   state.xp.lastUrlAwardedDay = state.xp.lastUrlAwardedDay && typeof state.xp.lastUrlAwardedDay === 'object' ? state.xp.lastUrlAwardedDay : {};
@@ -359,6 +362,7 @@ function ensureXpState(studyState, todayDay) {
       ? state.xp.lastDailyFirstBonusDayByReason
       : {};
   state.xp.recentActions = Array.isArray(state.xp.recentActions) ? state.xp.recentActions : [];
+  state.xp.items = state.xp.items && typeof state.xp.items === 'object' && !Array.isArray(state.xp.items) ? state.xp.items : {};
   return state.xp;
 }
 
@@ -452,7 +456,7 @@ export function addXp({ examId, amount, reason, url } = {}) {
   });
   if (ex.recentActions.length > 30) ex.recentActions.length = 30;
 
-  const unlocked = getNewlyUnlockedMilestones(prevTotal, ex.total);
+  const unlocked = getNewlyUnlockedMilestones(prevTotal, ex.total, ex.keptTitleId);
   for (const m of unlocked) {
     if (!ex.milestonesUnlocked[m.id]) {
       ex.milestonesUnlocked[m.id] = {
@@ -473,6 +477,34 @@ export function addXp({ examId, amount, reason, url } = {}) {
   };
 }
 
+/** XP left to exchange: the cumulative XP minus what the items cost. The cumulative XP itself never goes down. */
+function balanceOf(xpState) {
+  const spent = Object.values(xpState.items).reduce((sum, price) => sum + Math.max(0, Number(price) || 0), 0);
+  return Math.max(0, Number(xpState.total || 0) - spent);
+}
+
+/**
+ * Exchange XP for an item (js/mascotItems.js). Items are kept with the price paid.
+ * @param {string} id
+ * @param {number} price
+ * @returns {{ bought: boolean, balanceXp: number }}
+ */
+export function exchangeXpForItem(id, price) {
+  const state = loadStudyState();
+  const ex = ensureXpState(state, getLocalDayString());
+  const cost = Math.max(0, Math.floor(Number(price) || 0));
+  const balanceXp = balanceOf(ex);
+  if (Object.hasOwn(ex.items, id) || cost > balanceXp) return { bought: false, balanceXp };
+  ex.items[id] = cost;
+  if (!saveStudyState(state)) return { bought: false, balanceXp };
+  return { bought: true, balanceXp: balanceOf(ex) };
+}
+
+/** Ids of the items the learner has. */
+export function getOwnedItemIds() {
+  return Object.keys(ensureXpState(loadStudyState(), getLocalDayString()).items);
+}
+
 export function getXpSummary(examId) {
   const today = getLocalDayString();
   const state = loadStudyState();
@@ -482,10 +514,11 @@ export function getXpSummary(examId) {
 
   const weekXp = sumWeekBuckets(ex.week);
   const totalXp = Number(ex.total || 0);
-  const ms = getMilestoneStatus(totalXp);
+  const ms = getMilestoneStatus(totalXp, ex.keptTitleId);
 
   return {
     totalXp,
+    balanceXp: balanceOf(ex),
     weekXp,
     milestoneId: ms.current?.id || null,
     title: getMilestoneTitle(ms.current),

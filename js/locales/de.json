@@ -304,6 +304,8 @@
   },
   "userModal": {
     "title": "Benutzernamen registrieren",
+    "add": "Namen registrieren",
+    "change": "Ändern",
     "description": "Dieser Name erscheint in Ihrem Dashboard, in geteilten Beiträgen und in der Bestenliste. Sie können auch ohne Namen weiterlernen.",
     "placeholder": "z. B. matsu",
     "note": "Sie können ihn später jederzeit ändern.",
@@ -472,13 +474,24 @@
   "milestones": {
     "beginner": "Einsteiger",
     "rookie": "Neuling",
+    "traveler": "Cloud-Reisender",
     "architect": "Architekt in Ausbildung",
+    "builder": "Cloud Builder",
     "solution_architect": "Solution Architect",
+    "guide": "Cloud-Lotse",
     "senior_architect": "Senior Architect",
+    "artisan": "Meister des Designs",
     "specialist": "AWS-Spezialist",
+    "navigator": "Prüfungsnavigator",
+    "strategist": "Cloud-Stratege",
     "master": "AWS-Meister",
+    "grandmaster": "AWS-Großmeister",
     "king": "AWS-König",
+    "emperor": "Cloud-Kaiser",
+    "wise": "Cloud-Gelehrter",
     "sage": "AWS-Weiser",
+    "legend": "Lebende Legende",
+    "beyond": "Über den Wolken",
     "unlocked": "Titel freigeschaltet!",
     "toastText": "\"{{title}}\" freigeschaltet ({{xp}} XP)"
   },
@@ -629,12 +642,48 @@
     "note": "Die Benachrichtigung kann bis zu etwa 15 Minuten später kommen. Wenn Sie die Website zwei Wochen lang nicht öffnen, werden die Erinnerungen pausiert und beim nächsten Besuch fortgesetzt. Beim Ausschalten werden die auf dem Server registrierten Daten gelöscht.",
     "privacyLink": "Was gespeichert wird"
   },
+  "wardrobe": {
+    "title": "Navimarus Kleiderschrank",
+    "open": "Einkleiden",
+    "balance": "Verfügbare XP",
+    "body": "Körperfarbe",
+    "book": "Buchfarbe",
+    "itemsTitle": "Gegenstände",
+    "owned": "Vorhanden",
+    "exchange": "Für {{xp}} XP eintauschen",
+    "short": "Noch {{xp}} XP",
+    "done": "Erhalten: {{item}}!",
+    "books": {
+      "auto": "Passend",
+      "red": "Rot",
+      "orange": "Orange",
+      "yellow": "Gelb",
+      "green": "Grün",
+      "blue": "Blau",
+      "purple": "Lila",
+      "pink": "Rosa",
+      "white": "Weiß"
+    },
+    "items": {
+      "clover": "Kleeblatt",
+      "bowtie": "Fliege",
+      "ribbon": "Schleife",
+      "glasses": "Brille",
+      "scarf": "Schal",
+      "medal": "Medaille",
+      "overalls": "Latzhose",
+      "starshades": "Sternbrille",
+      "happi": "Happi-Jacke",
+      "cape": "Umhang",
+      "cloud": "Wolkenfreund",
+      "crown": "Krone"
+    }
+  },
   "mascot": {
     "name": "Navimaru",
     "alt": "Navimaru, das Maskottchen des Study Navigator",
     "intro": "Navimaru: Mit einem aufgeschlagenen Buch als Hut begleitet Navimaru Sie bis zum Bestehen. Tippen Sie darauf, um zu hören, was es zu sagen hat.",
     "talk": "Mit Navimaru sprechen",
-    "pickerTitle": "Navimarus Farbe",
     "colors": {
       "sky": {
         "name": "Himmel",

@@ -1,25 +1,29 @@
 /**
- * mascotColor.js — ナビ丸の色を選ぶ設定と、話しかけたときのひとこと（docs/issues/brand-mascot.md）。
+ * mascotColor.js — ナビ丸の色と着せ替えの保存、話しかけたときのひとこと（docs/issues/brand-mascot.md）。
  *
- * - 選んだ色は localStorage（asn_mascot_color_v1）にだけ保存する。未保存・壊れた値は「そら」。
- * - 画面のナビ丸は js/mascot.js の `setActiveMascotColor()` がまとめて塗り直す。`<img>` や canvas で
- *   描く側（js/dailyHub.js・js/shareCard.js）は、`getActiveMascotColor()` で今の色を読む。
- * - マークアップは index.html（#mascotPicker・#mascotTalkBtn）、見た目は assets/mascot.css。
+ * - 選んだ色は localStorage（asn_mascot_color_v1）、本の色と着けているアイテムは asn_mascot_look_v1 に
+ *   だけ保存する。未保存・壊れた値は「そら」で、何も着けない。
+ * - 画面のナビ丸は js/mascot.js の `setActiveMascotColor()`・`setActiveMascotLook()` が
+ *   まとめて塗り直す。`<img>` や canvas で
+ *   描く側（js/dailyHub.js・js/shareCard.js）は、`getActiveMascot…()` で今の姿を読む。
+ * - 選ぶ画面は js/wardrobe.js。#mascotTalkBtn のマークアップは index.html、見た目は assets/mascot.css。
  */
 
 import {
   MASCOT_CHARACTERS,
-  MASCOT_COLOR_IDS,
-  MASCOT_PALETTES,
   getActiveMascotColor,
   normalizeMascotColor,
   renderMascot,
   setActiveMascotColor,
+  setActiveMascotLook,
 } from './mascot.js';
+import { normalizeMascotLook } from './mascotItems.js';
+import { getOwnedItemIds } from './storage.js';
 import { t, onLocaleChange } from './i18n.js';
 
 export const MASCOT_COLOR_STORAGE_KEY = 'asn_mascot_color_v1';
-/** Fired on `document` after the colour changed; `event.detail.color` is the new one. */
+export const MASCOT_LOOK_STORAGE_KEY = 'asn_mascot_look_v1';
+/** Fired on `document` after the colour or the look changed. */
 export const MASCOT_COLOR_EVENT = 'asn:mascot-color';
 
 /** @returns {string} the saved colour, or the default when nothing usable is saved */
@@ -29,6 +33,30 @@ export function loadMascotColor(storage = globalThis.localStorage) {
   } catch {
     return normalizeMascotColor('');
   }
+}
+
+/** @returns {{ book: string, items: string[] }} the saved look; items that are not owned are left out */
+export function loadMascotLook(storage = globalThis.localStorage, owned = getOwnedItemIds()) {
+  let saved = null;
+  try {
+    saved = JSON.parse(storage?.getItem(MASCOT_LOOK_STORAGE_KEY) || 'null');
+  } catch {
+    // Blocked storage or a broken value: the plain look.
+  }
+  return normalizeMascotLook(saved, (id) => owned.includes(id));
+}
+
+/** Save and apply the book colour and the items. The page follows even when they cannot be saved. */
+export function chooseMascotLook(look, { storage = globalThis.localStorage, doc = globalThis.document } = {}) {
+  const next = normalizeMascotLook(look);
+  try {
+    storage?.setItem(MASCOT_LOOK_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // Storage is full or blocked: the choice lasts until the page is closed.
+  }
+  setActiveMascotLook(next, doc);
+  doc?.dispatchEvent?.(new CustomEvent(MASCOT_COLOR_EVENT, { detail: { look: next } }));
+  return next;
 }
 
 /** Save and apply a colour. The page follows even when it cannot be saved. */
@@ -59,49 +87,10 @@ export function mascotTalk(color, turn = 0) {
 
 // ─── DOM ────────────────────────────────────────────────────────────────────
 
-function renderPicker(root) {
-  const color = getActiveMascotColor();
-  const { mood, lineKey } = mascotTalk(color);
-  for (const input of root.querySelectorAll('input[name="mascotColor"]')) input.checked = input.value === color;
-  renderMascot(root.querySelector('#mascotPickerArt'), mood, { animate: true, color });
-  root.querySelector('#mascotPickerTrait').textContent = t(`mascot.colors.${color}.trait`);
-  root.querySelector('#mascotPickerLine').textContent = t(lineKey);
-}
-
-function buildColors(root) {
-  const list = root.querySelector('#mascotPickerColors');
-  list.replaceChildren(...MASCOT_COLOR_IDS.map((id) => {
-    const label = document.createElement('label');
-    label.className = 'mascot-picker__color';
-    const input = document.createElement('input');
-    input.type = 'radio';
-    input.name = 'mascotColor';
-    input.value = id;
-    const dot = document.createElement('span');
-    dot.className = 'mascot-picker__dot';
-    dot.style.background = MASCOT_PALETTES[id].body;
-    const name = document.createElement('span');
-    name.dataset.i18n = `mascot.colors.${id}.name`;
-    name.textContent = t(name.dataset.i18n);
-    label.append(input, dot, name);
-    return label;
-  }));
-}
-
-/** Read the saved colour, then wire the setting and the mascot that answers when it is tapped. */
+/** Read the saved colour and look, then wire the mascot that answers when it is tapped. */
 export function initMascotColor() {
   setActiveMascotColor(loadMascotColor());
-
-  const picker = document.getElementById('mascotPicker');
-  if (picker) {
-    buildColors(picker);
-    renderPicker(picker);
-    picker.addEventListener('change', (event) => {
-      if (event.target.name !== 'mascotColor') return;
-      chooseMascotColor(event.target.value);
-      renderPicker(picker);
-    });
-  }
+  setActiveMascotLook(loadMascotLook());
 
   const button = document.getElementById('mascotTalkBtn');
   const line = document.getElementById('mascotLine');
@@ -124,7 +113,6 @@ export function initMascotColor() {
   }
 
   onLocaleChange(() => {
-    if (picker) renderPicker(picker);
     if (line && spoken) line.textContent = t(spoken);
   });
 }

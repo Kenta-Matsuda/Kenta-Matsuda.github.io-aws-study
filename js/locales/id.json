@@ -304,6 +304,8 @@
   },
   "userModal": {
     "title": "Daftarkan Nama Pengguna",
+    "add": "Daftarkan nama",
+    "change": "Ubah",
     "description": "Nama ini tampil di dasbor, kiriman yang dibagikan, dan papan peringkat. Anda tetap dapat belajar tanpa mengaturnya.",
     "placeholder": "contoh: matsu",
     "note": "Anda dapat mengubahnya kapan saja nanti.",
@@ -472,13 +474,24 @@
   "milestones": {
     "beginner": "Pemula",
     "rookie": "Pendatang Baru",
+    "traveler": "Pengembara Cloud",
     "architect": "Arsitek Magang",
+    "builder": "Pembangun Cloud",
     "solution_architect": "Solution Architect",
+    "guide": "Pemandu Cloud",
     "senior_architect": "Arsitek Senior",
+    "artisan": "Pengrajin Desain",
     "specialist": "Spesialis AWS",
+    "navigator": "Navigator Ujian",
+    "strategist": "Ahli Strategi Cloud",
     "master": "Master AWS",
+    "grandmaster": "Grandmaster AWS",
     "king": "Raja AWS",
+    "emperor": "Kaisar Cloud",
+    "wise": "Cendekiawan Cloud",
     "sage": "Bijak AWS",
+    "legend": "Legenda Hidup",
+    "beyond": "Di Atas Awan",
     "unlocked": "Gelar Terbuka!",
     "toastText": "Membuka \"{{title}}\" ({{xp}} XP)"
   },
@@ -629,12 +642,48 @@
     "note": "Notifikasi dapat terlambat hingga sekitar 15 menit. Jika Anda tidak membuka situs selama dua minggu, pengingat akan dijeda dan dilanjutkan pada kunjungan berikutnya. Menonaktifkannya akan menghapus data yang terdaftar di server.",
     "privacyLink": "Data yang disimpan"
   },
+  "wardrobe": {
+    "title": "Lemari Navimaru",
+    "open": "Dandani",
+    "balance": "XP tersedia",
+    "body": "Warna badan",
+    "book": "Warna buku",
+    "itemsTitle": "Barang",
+    "owned": "Dimiliki",
+    "exchange": "Tukar dengan {{xp}} XP",
+    "short": "Kurang {{xp}} XP",
+    "done": "{{item}} didapatkan!",
+    "books": {
+      "auto": "Serasi",
+      "red": "Merah",
+      "orange": "Oranye",
+      "yellow": "Kuning",
+      "green": "Hijau",
+      "blue": "Biru",
+      "purple": "Ungu",
+      "pink": "Merah muda",
+      "white": "Putih"
+    },
+    "items": {
+      "clover": "Semanggi",
+      "bowtie": "Dasi kupu-kupu",
+      "ribbon": "Pita",
+      "glasses": "Kacamata",
+      "scarf": "Syal",
+      "medal": "Medali",
+      "overalls": "Overall",
+      "starshades": "Kacamata bintang",
+      "happi": "Jaket happi",
+      "cape": "Jubah",
+      "cloud": "Teman awan",
+      "crown": "Mahkota"
+    }
+  },
   "mascot": {
     "name": "Navimaru",
     "alt": "Navimaru, maskot Study Navigator",
     "intro": "Navimaru: pemandu Anda sampai lulus, dengan buku terbuka sebagai topi. Ketuk untuk mendengar ucapannya.",
     "talk": "Bicara dengan Navimaru",
-    "pickerTitle": "Warna Navimaru",
     "colors": {
       "sky": {
         "name": "Langit",

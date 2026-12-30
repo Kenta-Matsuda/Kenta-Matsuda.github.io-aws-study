@@ -4,7 +4,7 @@ import { EXAM_ID_TO_HASH, EXAM_CATEGORIES } from './exams.js';
 import { trackEvent } from './analytics.js';
 import { hydrateMascots, renderMascot, mascotMoodForEmoji, mascotMoodForMilestone } from './mascot.js';
 import { initMascotColor } from './mascotColor.js';
-import { getMilestoneStatus } from './milestones.js';
+import { initWardrobe } from './wardrobe.js';
 import { COMMON_STEPS, COMMON_STEP_TITLES } from './data/common-steps.js';
 import { applyResourceGroupDefaults } from './data/common-defaults.js';
 import {
@@ -262,6 +262,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
   // Brand mascot (ナビ丸): fill the static [data-mascot] placeholders (toasts, XP walker).
   hydrateMascots(document);
   initMascotColor();
+  initWardrobe({ openModal, onExchanged: reflectXpBalance });
 
   /**
    * True only when `examId` maps to a real exam in the exams catalog. Guards
@@ -2296,7 +2297,18 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
   wireThemeSwitch(els);
   reflectThemeToggleIcon(els);
 
-  wireProfileHandlers({ els, state, getExamById });
+  wireProfileHandlers({
+    els,
+    state,
+    getExamById,
+    onNameSaved: () => {
+      const fromHome = document.activeElement?.id === 'homeNameBtn';
+      reflectUserName();
+      if (state.view !== 'home') return;
+      renderHome({ exams }); // the mascot greets by name right away
+      if (fromHome) document.getElementById('homeMascotBtn')?.focus({ preventScroll: true }); // the button is gone now
+    },
+  });
   wireToastHandlers({ els });
   wireStorageErrorNotice();
 
@@ -2435,6 +2447,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
   let rerenderForLocale;
   onLocaleChange(rerenderForLocale = () => {
     translateStaticElements();
+    reflectUserName();
 
     // Home: the exam page is rendered again when an exam is opened.
     if (state.view === 'home') {
@@ -3433,7 +3446,24 @@ function wireGlobalUiHandlers({ els, exams }) {
   });
 }
 
-function wireProfileHandlers({ els, state, getExamById }) {
+/** The XP left to exchange for items; the cumulative XP next to it never goes down. */
+function reflectXpBalance() {
+  const el = document.getElementById('xpBalance');
+  if (el) el.textContent = `${formatNumber(getXpSummary().balanceXp)} XP`;
+}
+
+/** Everywhere the username, or the way to register one, is shown outside the daily hub. */
+function reflectUserName() {
+  const name = getUserName();
+  const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+  setText('settingsUserName', name || t('daily.guestName'));
+  setText('settingsNameBtn', name ? t('userModal.change') : t('userModal.add'));
+  setText('editUserNameLabel', name ? t('dashboard.changeUsername') : t('userModal.add'));
+  const homeBtn = document.getElementById('homeNameBtn');
+  if (homeBtn) homeBtn.hidden = Boolean(name);
+}
+
+function wireProfileHandlers({ els, state, getExamById, onNameSaved }) {
   if (!els.userModal || !els.userNameInput || !els.userNameSaveBtn) return;
 
   const afterProfileSaved = () => {
@@ -3441,7 +3471,10 @@ function wireProfileHandlers({ els, state, getExamById }) {
     userModalRequest = { onSaved: null, returnToDashboard: true };
     els.userModal.setAttribute('data-locked', 'false');
     closeModal(els.userModal);
-    if (state.examId === '__beginner__') {
+    onNameSaved();
+    if (state.view === 'home') {
+      // The exam page is rendered when an exam is opened.
+    } else if (state.examId === '__beginner__') {
       refreshDailyHub();
     } else {
       renderXpDashboard({ els, exam: getExamById(state.examId), state });
@@ -3469,6 +3502,11 @@ function wireProfileHandlers({ els, state, getExamById }) {
   els.editUserNameBtn?.addEventListener('click', () => {
     openUserModal({ els, locked: false });
   });
+
+  for (const id of ['homeNameBtn', 'settingsNameBtn']) {
+    document.getElementById(id)?.addEventListener('click', () => openUserModal({ els, locked: false, returnToDashboard: false }));
+  }
+  reflectUserName();
 
   els.userNameSaveBtn.addEventListener('click', () => saveFromModal());
 
@@ -3667,7 +3705,7 @@ function showMilestoneToast({ els, unlocked }) {
   const latest = unlocked?.[unlocked.length - 1];
   if (!latest) return;
   const localTitle = t(`milestones.${latest.id}`) !== `milestones.${latest.id}` ? t(`milestones.${latest.id}`) : latest.title;
-  els.milestoneToastText.textContent = t('milestones.toastText', { title: localTitle, xp: latest.xp });
+  els.milestoneToastText.textContent = t('milestones.toastText', { title: localTitle, xp: formatNumber(latest.xp) });
   renderMascot(els.milestoneToast.querySelector('[data-mascot]'), mascotMoodForMilestone(latest.id), { size: 52, animate: true });
   els.milestoneToast.classList.remove('hidden');
   notifyShareMoment('title', { unlocked });
@@ -3848,6 +3886,7 @@ function renderXpDashboard({ els, exam, state }) {
   const summary = getXpSummary();
 
 
+  reflectXpBalance();
   if (els.xpTotal) els.xpTotal.textContent = formatNumber(summary.totalXp);
   if (els.xpRecentActions) {
     els.xpRecentActions.innerHTML = renderRecentXpActionsHtml(summary.recentActions);
@@ -3858,7 +3897,7 @@ function renderXpDashboard({ els, exam, state }) {
   }
   if (els.xpTitleBadge) els.xpTitleBadge.textContent = summary.title || '-';
   if (els.xpNextTitle) els.xpNextTitle.textContent = summary.nextTitle ? String(summary.nextTitle) : '-';
-  if (els.xpRemaining) els.xpRemaining.textContent = summary.nextTitle ? `${summary.remainingXp} XP` : '-';
+  if (els.xpRemaining) els.xpRemaining.textContent = summary.nextTitle ? `${formatNumber(summary.remainingXp)} XP` : '-';
   const xpPct = Math.max(0, Math.min(1, Number(summary.progress01 || 0))) * 100;
   if (els.xpProgressBar) {
     els.xpProgressBar.style.width = `${xpPct.toFixed(1)}%`;
@@ -3867,9 +3906,10 @@ function renderXpDashboard({ els, exam, state }) {
       track.setAttribute('aria-valuenow', String(Math.round(xpPct)));
     }
   }
-  // The walker dresses up once the highest title is reached.
-  if (getMilestoneStatus(summary.totalXp).current.id === 'sage') {
-    renderMascot(els.xpWalker?.querySelector('[data-mascot]'), 'sage', { size: 40, animate: true });
+  // The walker dresses up for the highest titles (king, sage).
+  const titleMood = mascotMoodForMilestone(summary.milestoneId);
+  if (['king', 'sage'].includes(titleMood)) {
+    renderMascot(els.xpWalker?.querySelector('[data-mascot]'), titleMood, { size: 40, animate: true });
   }
   // RPG walker tracks the same clamped progress position along the bar
   if (els.xpWalker) {

@@ -304,6 +304,8 @@
   },
   "userModal": {
     "title": "注册用户名",
+    "add": "注册名称",
+    "change": "更改",
     "description": "此名称会显示在仪表板、分享的帖子和排行榜中。不设置也可以继续学习。",
     "placeholder": "例如：matsu",
     "note": "之后可随时更改。",
@@ -472,13 +474,24 @@
   "milestones": {
     "beginner": "初学者",
     "rookie": "新手",
+    "traveler": "云端旅人",
     "architect": "见习架构师",
+    "builder": "云端建造者",
     "solution_architect": "解决方案架构师",
+    "guide": "云端向导",
     "senior_architect": "高级架构师",
+    "artisan": "设计巧匠",
     "specialist": "AWS 专家",
+    "navigator": "考试领航员",
+    "strategist": "云端军师",
     "master": "AWS 大师",
+    "grandmaster": "AWS 宗师",
     "king": "AWS 王者",
+    "emperor": "云端皇帝",
+    "wise": "云端智者",
     "sage": "AWS 贤者",
+    "legend": "活着的传奇",
+    "beyond": "云上之人",
     "unlocked": "解锁新称号！",
     "toastText": "已解锁“{{title}}”（{{xp}} XP）"
   },
@@ -629,12 +642,48 @@
     "note": "通知最多可能延迟约 15 分钟。如果两周没有打开本网站，提醒会自动暂停，下次访问时恢复。关闭后，服务器上注册的信息会被删除。",
     "privacyLink": "保存哪些信息"
   },
+  "wardrobe": {
+    "title": "Navimaru 换装",
+    "open": "换装",
+    "balance": "可用 XP",
+    "body": "身体颜色",
+    "book": "书本颜色",
+    "itemsTitle": "道具",
+    "owned": "已拥有",
+    "exchange": "用 {{xp}} XP 兑换",
+    "short": "还差 {{xp}} XP",
+    "done": "获得了{{item}}！",
+    "books": {
+      "auto": "自动搭配",
+      "red": "红",
+      "orange": "橙",
+      "yellow": "黄",
+      "green": "绿",
+      "blue": "蓝",
+      "purple": "紫",
+      "pink": "粉",
+      "white": "白"
+    },
+    "items": {
+      "clover": "四叶草",
+      "bowtie": "领结",
+      "ribbon": "蝴蝶结",
+      "glasses": "眼镜",
+      "scarf": "围巾",
+      "medal": "奖牌",
+      "overalls": "背带裤",
+      "starshades": "星星墨镜",
+      "happi": "法被",
+      "cape": "披风",
+      "cloud": "云朵伙伴",
+      "crown": "王冠"
+    }
+  },
   "mascot": {
     "name": "Navimaru",
     "alt": "学习导航的吉祥物 Navimaru",
     "intro": "Navimaru：把翻开的书当帽子戴的向导，会一路陪您到合格。点一下，它就会说句话。",
     "talk": "和 Navimaru 说话",
-    "pickerTitle": "Navimaru 的颜色",
     "colors": {
       "sky": {
         "name": "天空",

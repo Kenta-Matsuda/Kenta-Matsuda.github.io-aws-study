@@ -29,7 +29,7 @@
 
 ## 色と性格
 
-基本の色は「そら」です。設定の「ナビ丸の色」で変えられ、画面のすべてのナビ丸と、シェア用のカードに反映されます。アプリアイコン・favicon・OG 画像は「そら」で固定です。
+基本の色は「そら」です。[着せ替え](mascot-wardrobe.md) で変えられ、画面のすべてのナビ丸と、シェア用のカードに反映されます。アプリアイコン・favicon・OG 画像は「そら」で固定です。
 
 | id | 名前 | 性格 | その色だけが見せる表情（`habit`） |
 | --- | --- | --- | --- |
@@ -40,7 +40,7 @@
 | `grape` | ぶどう | 物知りで、ちょっと背伸び | うれしいと得意げ（`happy` → `proud`）、考えるときは本を読む（`think` → `study`）、間違えると目がぐるぐる（`oops` → `dizzy`） |
 | `milk` | ミルク | はずかしがりやで、やさしい | うれしいと照れる（`happy` → `shy`）、間違えるとどきどき（`oops` → `nervous`） |
 
-- 「今日のハイライト」のナビ丸を押すと、色ごとの 3 つのひとことを順に話します。設定で色を選んだときは 1 つ目を見せます
+- 「今日のハイライト」のナビ丸を押すと、色ごとの 3 つのひとことを順に話します。着せ替えの画面では 1 つ目を見せます
 - 間違えた直後の表情に、怒る・責めるように見えるもの（`sulk` など）は使いません（テストで検査）
 - 色の選択は、このブラウザーの localStorage（`asn_mascot_color_v1`）にだけ保存します
 
@@ -59,7 +59,7 @@
 | `oops` | しまった | 答えを間違えた直後。責めるのではなく、いっしょに「しまった」の顔をする |
 | `proud` | えっへん | 目標正答率の達成、AWSマスターの称号 |
 | `pass` | 合格！ | 合格のお祝いのトースト |
-| `king` / `sage` | 王さま気分 / 大賢者のつもり | AWSキング / AWS大賢者の称号だけ |
+| `king` / `sage` | 王さま気分 / 大賢者のつもり | AWSキング・クラウドの皇帝 / クラウドの賢者・AWS大賢者の称号だけ |
 | `focus` `sparkle` `study` `wink` | やるぞ / きらきら / おべんきょう / ウインク | 「今日のハイライト」の種類、色ごとの表情 |
 | `love` `shy` `hum` `idea` `relief` `sleep` `teary` `cry` `nervous` `dizzy` | だいすき / てれてれ / ごきげん / ひらめいた / ほっ / すやすや / うるうる / えーん / どきどき / ぐるぐる | 色ごとの表情と、ひとこと |
 | `laugh` `surprise` `sulk` | 大笑い / びっくり / ぷんぷん | いまは予備 |
@@ -133,7 +133,7 @@ assets/mascot/mascot-<ムード>.svg   # 28 個。色は基本の「そら」だ
 | `setActiveMascotColor(color)` / `getActiveMascotColor()` | いまの色。変えると、画面のナビ丸をまとめて描き直す |
 | `hydrateMascots(root?)` | `[data-mascot]` のプレースホルダーをまとめて描画する |
 | `mascotMoodForEmoji(emoji)` | 「今日のハイライト」の絵文字からムードを決める |
-| `mascotMoodForMilestone(id)` | 称号のお祝いに使うムードを決める（大賢者は `sage`、キングは `king`、マスターは `proud`、ほかは `cheer`） |
+| `mascotMoodForMilestone(id)` | 称号のお祝いに使うムードを決める（賢者と大賢者は `sage`、キングと皇帝は `king`、マスターとグランドマスターは `proud`、その上の 2 つは `sparkle`、ほかは `cheer`） |
 | `scopeSvgIds(svg, suffix)` | SVG 内の id を 1 体ごとに一意にする |
 
 HTML だけで置く場合（`initApp()` の `hydrateMascots(document)` が描画します）:
@@ -148,7 +148,7 @@ HTML だけで置く場合（`initApp()` の `hydrateMascots(document)` が描�
 
 ### `js/mascotColor.js`
 
-色の設定（`#mascotPicker`）と、押すと話すナビ丸（`#mascotTalkBtn`）を動かします。色が変わると `document` に `asn:mascot-color` を送るので、`<img>` で描く側はそれを受けて画像を差し替えます。
+色と着せ替えの保存と、押すと話すナビ丸（`#mascotTalkBtn`）を動かします。色が変わると `document` に `asn:mascot-color` を送るので、`<img>` で描く側はそれを受けて画像を差し替えます。
 
 ### `assets/mascot.css`
 
@@ -165,7 +165,7 @@ HTML だけで置く場合（`initApp()` の `hydrateMascots(document)` が描�
 | --- | --- |
 | ヘッダーのタイトル横（`#brandMark`、640px 以上） | `assets/favicon.svg` の簡略マーク（40px） |
 | 「今日のハイライト」（`#highlightMascot`） | これまでの絵文字の代わりにナビ丸。ハイライトの種類に合わせて表情が変わり、押すとひとこと話す |
-| 設定の「ナビ丸の色」（`#mascotPicker`） | 6 色の選択と、その色の性格・ひとこと |
+| 着せ替え（`#wardrobeModal`） | 選んでいる姿と、その色の性格・ひとこと。アイテムの見本 |
 | 合格のお祝いのトースト | `pass` |
 | 称号解放トースト | 称号に合わせて `cheer` / `proud` / `king` / `sage`（右下の小さなバッジで種類を示す） |
 | 連続学習マイルストーンのトースト | `cheer` |
@@ -187,10 +187,10 @@ HTML だけで置く場合（`initApp()` の `hydrateMascots(document)` が描�
 ## OG 画像と共有ページ
 
 - `assets/og/default.png`: サイトの既定カード。`index.html` の `og:image` / `twitter:image` が指します
-- `assets/og/<称号>.png`: 称号ごとのカード（`js/milestones.js` の 9 称号すべて）。`share/<id>.html` の `og:image` が指します。`senior_architect` だけは、以前からのファイル名 `senior-architect.png` をそのまま使っています
+- `assets/og/<称号>.png`: 称号ごとのカード（`js/milestones.js` の 20 称号すべて）。`share/<id>.html` の `og:image` が指します。`senior_architect` だけは、以前からのファイル名 `senior-architect.png` をそのまま使っています
 - すべて 1200×630、1 枚 100〜130KB 程度（上限は 300KB。テストで検査）
-- 構図: 左にサイト名・「称号を解放」・称号名・ナビ丸のひとこと・ランクの星、右にコンパスの文字盤とナビ丸。ランクが上がるほどきらめきが増え、キングは `king`、大賢者は `sage` の姿になります
-- `js/config.js` の `MILESTONE_SHARE_PAGE_IDS` に 9 称号すべてを入れました
+- 構図: 左にサイト名・「称号を解放」・称号名・ナビ丸のひとこと・ランクの星、右にコンパスの文字盤とナビ丸。ランクが上がるほどきらめきが増えます。キングと皇帝は `king`、賢者と大賢者は `sage` の姿です
+- `js/config.js` の `MILESTONE_SHARE_PAGE_IDS` に 20 称号すべてを入れました
 
 ## 再生成の手順
 
@@ -205,14 +205,14 @@ node scripts/generate-mascot.mjs --check    # 差分があれば exit 1
 node scripts/generate-icons.mjs             # SVG マスター 3 種 + PNG 5 種
 
 # 3. OG 画像（文言・構図は scripts/lib/og-cards.mjs）
-node scripts/generate-og-images.mjs                     # 全 10 枚
+node scripts/generate-og-images.mjs                     # 全 21 枚
 node scripts/generate-og-images.mjs --only rookie,default
 node scripts/generate-og-images.mjs --html-dir tmp      # 撮影に使った HTML も書き出す
 ```
 
 - 2 と 3 は devDependency の Playwright（Chromium）で SVG / HTML を撮影します。追加の画像ライブラリは不要です
 - OG 画像の文字は **実行したマシンのシステムフォント** で描かれます（Noto Sans JP → Hiragino Sans → BIZ UDPGothic → Yu Gothic UI → Meiryo の順）。日本語フォントの無い環境では文字化けするので、想定外のフォントが使われるとスクリプトが失敗します（`--allow-any-font` で無効化）。別のマシンで再生成すると、フォントの違いで見た目が少し変わります
-- 2026-12-30 の差し替えでは、日本語フォントのない環境だったので、文字の部分は前の画像のまま残し、右側の絵とロゴだけを新しい絵で描き直しました。文字も含めて作り直すときは、上のコマンドを日本語フォントのある環境で実行します
+- いまの画像は、GitHub Actions（Ubuntu）に Noto Sans CJK JP を入れて撮りました
 - 称号を追加したら `scripts/lib/og-cards.mjs` の `MILESTONE_CARD_STYLE` にひとこととムードを足し、`share/<id>.html` を作り、`MILESTONE_SHARE_PAGE_IDS` に id を入れます（足りないとテストが失敗します）
 - X はカード画像をキャッシュします。画像を差し替えても、すでに投稿されたリンクのプレビューはしばらく古いままのことがあります
 
@@ -226,7 +226,7 @@ node scripts/generate-og-images.mjs --html-dir tmp      # 撮影に使った HTM
 - アイコン: PNG のピクセルサイズ（IHDR を読む）、SVG マスターが生成コードと一致、maskable のセーフゾーン、`manifest.json` と `index.html` の参照先が存在する
 - OG 画像: 全称号ぶんある、1200×630、300KB 未満、`share/*.html` が実在する画像を指し 1200×630 を宣言している、`MILESTONE_SHARE_PAGE_IDS` と共有ページの対応
 - `sw.js` の `APP_SHELL` に実行時のファイルが入っている
-- ブラウザ: ヘッダーのマークと「今日のハイライト」のナビ丸が表示される、押すと話す、設定で色を変えるとすべてのナビ丸に反映されて再読み込み後も残る（320px）、`prefers-reduced-motion` で動きが止まる
+- ブラウザ: ヘッダーのマークと「今日のハイライト」のナビ丸が表示される、押すと話す、着せ替えで色を変えるとすべてのナビ丸に反映されて再読み込み後も残る（320px）、`prefers-reduced-motion` で動きが止まる
 
 ## 関連
 

@@ -11,56 +11,122 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/" />
   </url>
   <url>
-    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/rookie.html</loc>
-    <lastmod>2026-12-25</lastmod>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/beginner.html</loc>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/beginner.html</loc>
-    <lastmod>2026-12-25</lastmod>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/rookie.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/traveler.html</loc>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/architect.html</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/builder.html</loc>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/solution_architect.html</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/guide.html</loc>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/senior_architect.html</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/artisan.html</loc>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/specialist.html</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/navigator.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/strategist.html</loc>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/master.html</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/grandmaster.html</loc>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/king.html</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/emperor.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/wise.html</loc>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/sage.html</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/legend.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/share/beyond.html</loc>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>

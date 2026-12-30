@@ -304,6 +304,8 @@
   },
   "userModal": {
     "title": "Registra nome utente",
+    "add": "Registra nome",
+    "change": "Modifica",
     "description": "Questo nome compare nella dashboard, nei post condivisi e nella classifica. Puoi continuare a studiare anche senza impostarlo.",
     "placeholder": "es. matsu",
     "note": "Puoi cambiarlo in qualsiasi momento.",
@@ -472,13 +474,24 @@
   "milestones": {
     "beginner": "Principiante",
     "rookie": "Novellino",
+    "traveler": "Viaggiatore del cloud",
     "architect": "Architetto apprendista",
+    "builder": "Costruttore del cloud",
     "solution_architect": "Solution Architect",
+    "guide": "Guida del cloud",
     "senior_architect": "Senior Architect",
+    "artisan": "Artigiano del design",
     "specialist": "Specialista AWS",
+    "navigator": "Navigatore d'esame",
+    "strategist": "Stratega del cloud",
     "master": "Maestro AWS",
+    "grandmaster": "Gran maestro AWS",
     "king": "Re di AWS",
+    "emperor": "Imperatore del cloud",
+    "wise": "Erudito del cloud",
     "sage": "Saggio di AWS",
+    "legend": "Leggenda vivente",
+    "beyond": "Sopra le nuvole",
     "unlocked": "Titolo sbloccato!",
     "toastText": "Hai sbloccato \"{{title}}\" ({{xp}} XP)"
   },
@@ -629,12 +642,48 @@
     "note": "Può arrivare con un ritardo massimo di circa 15 minuti. Se non apri il sito per due settimane, i promemoria si sospendono e riprendono alla visita successiva. La disattivazione elimina i dati registrati sul server.",
     "privacyLink": "Quali dati vengono conservati"
   },
+  "wardrobe": {
+    "title": "Guardaroba di Navimaru",
+    "open": "Vesti",
+    "balance": "XP disponibili",
+    "body": "Colore del corpo",
+    "book": "Colore del libro",
+    "itemsTitle": "Oggetti",
+    "owned": "Posseduto",
+    "exchange": "Riscatta per {{xp}} XP",
+    "short": "Mancano {{xp}} XP",
+    "done": "Ottenuto: {{item}}!",
+    "books": {
+      "auto": "Abbinato",
+      "red": "Rosso",
+      "orange": "Arancione",
+      "yellow": "Giallo",
+      "green": "Verde",
+      "blue": "Blu",
+      "purple": "Viola",
+      "pink": "Rosa",
+      "white": "Bianco"
+    },
+    "items": {
+      "clover": "Quadrifoglio",
+      "bowtie": "Papillon",
+      "ribbon": "Fiocco",
+      "glasses": "Occhiali",
+      "scarf": "Sciarpa",
+      "medal": "Medaglia",
+      "overalls": "Salopette",
+      "starshades": "Occhiali a stella",
+      "happi": "Giacca happi",
+      "cape": "Mantello",
+      "cloud": "Amico nuvola",
+      "crown": "Corona"
+    }
+  },
   "mascot": {
     "name": "Navimaru",
     "alt": "Navimaru, la mascotte di Study Navigator",
     "intro": "Navimaru: la guida fino alla promozione, con un libro aperto come cappello. Toccalo per sentire che cosa ha da dire.",
     "talk": "Parla con Navimaru",
-    "pickerTitle": "Colore di Navimaru",
     "colors": {
       "sky": {
         "name": "Cielo",

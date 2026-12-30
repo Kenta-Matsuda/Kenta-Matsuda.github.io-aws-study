@@ -19,6 +19,8 @@
  * Pure module except `renderMascot` / `hydrateMascots` / `refreshMascots`, which touch the DOM they are given.
  */
 
+import { MASCOT_BOOK_COLORS, MASCOT_ITEMS, mascotLookKey, normalizeMascotLook } from './mascotItems.js';
+
 export const MASCOT_MOODS = Object.freeze([
   'idle', 'happy', 'laugh', 'cheer', 'wave', 'wink', 'sparkle', 'love', 'shy', 'hum',
   'think', 'idea', 'study', 'focus', 'surprise', 'oops', 'nervous', 'teary', 'cry', 'sulk',
@@ -112,17 +114,18 @@ export function mascotSrc(mood, base = MASCOT_ASSET_DIR) {
 }
 
 /**
- * Image URL for `<img>` / `new Image()` in any colour: the file for the default colour,
+ * Image URL for `<img>` / `new Image()` in any colour and look: the file for the default one,
  * a self-contained data URL for the others. The colour's habit is applied.
  * @param {string} mood
  * @param {string} [color]
  * @param {string} [base]
+ * @param {{ book?: string, items?: string[] }} [look] book colour and items (js/mascotItems.js)
  * @returns {string}
  */
-export function mascotImageSrc(mood, color = MASCOT_DEFAULT_COLOR, base = MASCOT_ASSET_DIR) {
+export function mascotImageSrc(mood, color = MASCOT_DEFAULT_COLOR, base = MASCOT_ASSET_DIR, look = {}) {
   const id = normalizeMascotColor(color);
-  if (id === MASCOT_DEFAULT_COLOR) return mascotSrc(mood, base);
-  return `data:image/svg+xml,${encodeURIComponent(mascotSvg(mascotMoodForColor(mood, id), id))}`;
+  if (id === MASCOT_DEFAULT_COLOR && !mascotLookKey(normalizeMascotLook(look))) return mascotSrc(mood, base);
+  return `data:image/svg+xml,${encodeURIComponent(mascotSvg(mascotMoodForColor(mood, id), id, look))}`;
 }
 
 // ─── Artwork ────────────────────────────────────────────────────────────────
@@ -162,13 +165,13 @@ function leg(side, p) {
  * 帽子の本。背を上にして屋根のようにかぶる。`pose` は [横, 縦, 回転]。
  * しおり（`.mascot-ribbon`）は CSS でゆれるので、位置は内側のパスに持たせる。
  */
-function bookHat([x, y, r], p) {
+function bookHat([x, y, r], p, extra = '') {
   const at = x || y || r ? ` transform="translate(${x} ${y}) rotate(${r} 120 60)"` : '';
   return `<g class="mascot-hat" id="mascot-hat"><g${at}>
         <path d="M120 48L46 76Q44 84 52 88L120 62 188 88Q196 84 194 76Z" fill="${C.white}" ${LINE}/>
         <g class="mascot-ribbon" id="mascot-ribbon"><path d="M176 69L194 77V110L185 102 176 108Z" fill="${p.cheek}" ${line(4)}/></g>
-        <path d="M120 18Q116 18 34 52Q28 56 31 63L38 76Q42 82 49 79L120 51 191 79Q198 82 202 76L209 63Q212 56 206 52Q124 18 120 18Z" fill="${p.accent}" ${LINE}/>
-        <path d="M120 19V50" fill="none" ${line(4)}/>
+        <path d="M120 18Q116 18 34 52Q28 56 31 63L38 76Q42 82 49 79L120 51 191 79Q198 82 202 76L209 63Q212 56 206 52Q124 18 120 18Z" fill="${p.book}" ${LINE}/>
+        <path d="M120 19V50" fill="none" ${line(4)}/>${extra}
       </g></g>`;
 }
 
@@ -383,11 +386,12 @@ const MOOD_SPECS = {
  * `assets/mascot/mascot-<mood>.svg` contains.
  * @param {string} mood one of MASCOT_MOODS (unknown values render `idle`)
  * @param {string} [color] one of MASCOT_COLOR_IDS (unknown values render `sky`)
+ * @param {{ book?: string, items?: string[] }} [look] book colour and items (js/mascotItems.js)
  * @returns {string}
  */
-export function mascotSvg(mood, color = MASCOT_DEFAULT_COLOR) {
+export function mascotSvg(mood, color = MASCOT_DEFAULT_COLOR, look = {}) {
   const name = normalizeMascotMood(mood);
-  const { defs, shadow, figure, fx } = mascotParts(name, color);
+  const { defs, shadow, figure, fx } = mascotParts(name, color, look);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MASCOT_VIEWBOX}" width="240" height="240" data-mood="${name}" data-color="${normalizeMascotColor(color)}">
   ${defs}
   ${shadow}
@@ -401,28 +405,37 @@ export function mascotSvg(mood, color = MASCOT_DEFAULT_COLOR) {
  * embed the mascot in a larger SVG (app icon, OG image templates).
  * @param {string} mood
  * @param {string} [color]
+ * @param {{ book?: string, items?: string[] }} [look] book colour and items (js/mascotItems.js)
  * @returns {{ defs: string, shadow: string, figure: string, fx: string }}
  */
-export function mascotParts(mood, color = MASCOT_DEFAULT_COLOR) {
+export function mascotParts(mood, color = MASCOT_DEFAULT_COLOR, look = {}) {
   const spec = MOOD_SPECS[normalizeMascotMood(mood)];
-  const p = MASCOT_PALETTES[normalizeMascotColor(color)];
+  const { book, items: wornIds } = normalizeMascotLook(look);
+  const palette = MASCOT_PALETTES[normalizeMascotColor(color)];
+  const p = { ...palette, book: MASCOT_BOOK_COLORS[book] || palette.accent };
+  const items = wornIds.map((id) => MASCOT_ITEMS[id]);
+  const worn = (slot) => items.filter((i) => i.slot === slot).map((i) => i.draw()).join('');
   const [armL, armR] = spec.arms || ['down', 'down'];
   const front = spec.front || '';
   const arms = [['l', armL], ['r', armR]];
   const hat = spec.hat === undefined ? FLAT : spec.hat;
   const pose = spec.tilt ? ` transform="rotate(${spec.tilt} 120 226)"` : '';
   const parts = [
+    worn('back'),
     leg('l', p),
     leg('r', p),
     ...arms.filter(([side]) => !front.includes(side)).map(([side, at]) => arm(side, at, p)),
     body(p),
+    worn('wear'),
     `<g class="mascot-face">
       ${[cheeks(spec.cheeks, p), EYES[spec.eyes], spec.brows && brows(spec.brows), MOUTHS[spec.mouth]].filter(Boolean).join('\n      ')}
     </g>`,
     ...(spec.under || []).map((name) => PROPS[name](p)),
-    hat && bookHat(hat, p),
+    !(spec.under || []).includes('glasses') && worn('face'),
+    hat && bookHat(hat, p, (spec.over || []).includes('crown') ? '' : worn('hat')),
     ...(spec.over || []).map((name) => PROPS[name](p)),
     ...arms.filter(([side]) => front.includes(side)).map(([side, at]) => arm(side, at, p)),
+    worn('side'),
   ].filter(Boolean).join('\n    ');
   return {
     defs: `<defs><clipPath id="mascot-clip"><path d="${BODY_PATH}"/></clipPath></defs>`,
@@ -469,7 +482,7 @@ function escapeAttr(value) {
  *   uid: suffix that keeps ids unique per instance; color: colour variant (default `sky`).
  * @returns {string}
  */
-export function mascotMarkup(mood, { size, animate = false, label = '', uid = '', color = MASCOT_DEFAULT_COLOR } = {}) {
+export function mascotMarkup(mood, { size, animate = false, label = '', uid = '', color = MASCOT_DEFAULT_COLOR, look = {} } = {}) {
   const name = normalizeMascotMood(mood);
   const id = normalizeMascotColor(color);
   const px = Number(size);
@@ -479,12 +492,13 @@ export function mascotMarkup(mood, { size, animate = false, label = '', uid = ''
     : ' aria-hidden="true"';
   const cls = `mascot mascot--${name}${animate ? ' mascot--animate' : ''}`;
   const open = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MASCOT_VIEWBOX}"${dims} class="${cls}" data-mood="${name}" data-color="${id}"${a11y} focusable="false">`;
-  const svg = mascotSvg(name, id).replace(/^<svg[^>]*>/, open).trim();
+  const svg = mascotSvg(name, id, look).replace(/^<svg[^>]*>/, open).trim();
   return uid === '' ? svg : scopeSvgIds(svg, uid);
 }
 
 let instanceCounter = 0;
 let activeColor = MASCOT_DEFAULT_COLOR;
+let activeLook = normalizeMascotLook();
 const lastRender = new WeakMap(); // container → { mood, options }
 
 /** The colour `renderMascot` uses (js/mascotColor.js sets it from the learner's choice). */
@@ -502,7 +516,18 @@ export function setActiveMascotColor(color, root = globalThis.document) {
   refreshMascots(root);
 }
 
-/** Draw the rendered mascots under `root` again (after the colour changed). */
+/** The book colour and items `renderMascot` uses (js/mascotColor.js sets them from the learner's choice). */
+export function getActiveMascotLook() {
+  return activeLook;
+}
+
+/** Change what every mascot that is (or will be) on the page wears. */
+export function setActiveMascotLook(look, root = globalThis.document) {
+  activeLook = normalizeMascotLook(look);
+  refreshMascots(root);
+}
+
+/** Draw the rendered mascots under `root` again (after the colour or the look changed). */
 export function refreshMascots(root = globalThis.document) {
   if (!root || typeof root.querySelectorAll !== 'function') return;
   for (const container of root.querySelectorAll('[data-mascot-key]')) {
@@ -514,11 +539,11 @@ export function refreshMascots(root = globalThis.document) {
 /**
  * Inline the mascot into `container` so assets/mascot.css can animate it.
  * Re-rendering with the same arguments is a no-op, so running animations are not restarted.
- * Without `color` it follows the active colour, including that colour's habits
- * (`exact: true` keeps the mood as it is).
+ * Without `color` it follows the active colour and look, including that colour's habits
+ * (`exact: true` keeps the mood as it is). `look` dresses this one mascot differently.
  * @param {Element|null} container
  * @param {string} mood
- * @param {{ size?: number, animate?: boolean, label?: string, color?: string, exact?: boolean }} [options]
+ * @param {{ size?: number, animate?: boolean, label?: string, color?: string, exact?: boolean, look?: object }} [options]
  * @returns {Element|null} the inlined `<svg>` element
  */
 export function renderMascot(container, mood, options = {}) {
@@ -526,15 +551,16 @@ export function renderMascot(container, mood, options = {}) {
   const { size, animate = false, label = '' } = options;
   const color = options.color ? normalizeMascotColor(options.color) : activeColor;
   const name = options.color || options.exact ? normalizeMascotMood(mood) : mascotMoodForColor(mood, color);
+  const look = normalizeMascotLook(options.look || (options.color ? {} : activeLook));
   lastRender.set(container, { mood, options });
-  const key = [name, color, size ?? '', animate ? 1 : 0, label].join('|');
+  const key = [name, color, size ?? '', animate ? 1 : 0, label, mascotLookKey(look)].join('|');
   if (container.dataset && container.dataset.mascotKey === key) {
     const existing = container.querySelector('svg.mascot');
     if (existing) return existing;
   }
   instanceCounter += 1;
   // Static markup built by this module; the only caller-provided text (label) is attribute-escaped.
-  container.innerHTML = mascotMarkup(name, { size, animate, label, color, uid: `m${instanceCounter}` });
+  container.innerHTML = mascotMarkup(name, { size, animate, label, color, look, uid: `m${instanceCounter}` });
   if (container.dataset) {
     container.dataset.mascotKey = key;
     container.dataset.mascotMood = name;
@@ -587,6 +613,10 @@ export function mascotMoodForEmoji(emoji) {
   return MOOD_BY_HIGHLIGHT_EMOJI[emoji] || MASCOT_DEFAULT_MOOD;
 }
 
+const MOOD_BY_MILESTONE = Object.freeze({
+  master: 'proud', grandmaster: 'proud', king: 'king', emperor: 'king', wise: 'sage', sage: 'sage', legend: 'sparkle', beyond: 'sparkle',
+});
+
 /**
  * Mood that celebrates a milestone title (js/milestones.js). The higher titles make
  * ナビ丸 act grown-up: 大賢者 wears a hat that is too big and a false beard.
@@ -594,6 +624,5 @@ export function mascotMoodForEmoji(emoji) {
  * @returns {string}
  */
 export function mascotMoodForMilestone(milestoneId) {
-  if (milestoneId === 'sage' || milestoneId === 'king') return milestoneId;
-  return milestoneId === 'master' ? 'proud' : 'cheer';
+  return MOOD_BY_MILESTONE[milestoneId] || 'cheer';
 }

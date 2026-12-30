@@ -257,8 +257,8 @@ test.describe('mascot helpers (pure)', () => {
   });
 
   test('mascotMoodForMilestone: the higher titles act grown-up', () => {
-    expect(MILESTONES.map((m) => mascotMoodForMilestone(m.id))).toEqual([
-      'cheer', 'cheer', 'cheer', 'cheer', 'cheer', 'cheer', 'proud', 'king', 'sage',
+    expect(MILESTONES.slice(12).map((m) => mascotMoodForMilestone(m.id))).toEqual([
+      'proud', 'proud', 'king', 'king', 'sage', 'sage', 'sparkle', 'sparkle',
     ]);
     expect(mascotMoodForMilestone(undefined)).toBe('cheer');
   });
@@ -478,7 +478,7 @@ test.describe('OG / share images', () => {
   const sharePages = readdirSync(join(ROOT, 'share')).filter((f) => f.endsWith('.html')).sort();
 
   test('every share page references an existing 1200x630 image', () => {
-    expect(sharePages.length).toBeGreaterThanOrEqual(9);
+    expect(sharePages.length).toBe(MILESTONES.length);
     for (const file of sharePages) {
       const html = read(`share/${file}`);
       const id = file.replace(/\.html$/, '');
@@ -508,7 +508,7 @@ test.describe('OG / share images', () => {
       expect(sharePages, id).toContain(`${id}.html`);
       expect(MILESTONES.some((m) => m.id === id), id).toBe(true);
     }
-    // Every milestone is shareable now that all nine cards exist.
+    // Every milestone is shareable.
     expect([...MILESTONE_SHARE_PAGE_IDS].sort()).toEqual(MILESTONES.map((m) => m.id).sort());
   });
 });
@@ -520,6 +520,8 @@ test.describe('service worker precache', () => {
     const required = [
       './js/mascot.js',
       './js/mascotColor.js',
+      './js/mascotItems.js',
+      './js/wardrobe.js',
       './assets/mascot.css',
       './assets/favicon.svg',
       './assets/favicon-32.png',
@@ -620,16 +622,17 @@ test.describe('brand placements in the app', () => {
     await expect(page.locator('#highlightMascot svg.mascot')).toHaveAttribute('data-mood', 'happy');
   });
 
-  test('settings: another colour repaints every mascot and is kept (320 px)', async ({ page }) => {
+  test('wardrobe: another colour repaints every mascot and is kept (320 px)', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 740 });
     await page.goto('/#clf');
     await page.waitForFunction(() => window.__APP_READY__ === true);
     await expect(page.locator('#dhMascotImg')).toHaveAttribute('src', /mascot-\w+\.svg$/);
     await page.locator('#settingsBtn').click();
-    const colors = page.getByRole('group', { name: 'ナビ丸の色' }).getByRole('radio');
+    await page.locator('#settingsModal [data-open-wardrobe]').click();
+    const colors = page.getByRole('group', { name: '体の色' }).getByRole('radio');
     await expect(colors).toHaveCount(MASCOT_COLOR_IDS.length);
     await expect(page.getByRole('radio', { name: 'そら' })).toBeChecked();
-    for (const label of await page.locator('.mascot-picker__color').all()) {
+    for (const label of await page.locator('#mascotPickerColors .mascot-picker__color').all()) {
       const box = await label.boundingBox();
       expect(box.height).toBeGreaterThanOrEqual(44);
       expect(box.x + box.width).toBeLessThanOrEqual(320);

@@ -18,7 +18,7 @@
  */
 
 import { t as defaultT } from './i18n.js';
-import { getActiveMascotColor, mascotImageSrc } from './mascot.js';
+import { getActiveMascotColor, getActiveMascotLook, mascotImageSrc } from './mascot.js';
 import {
   SHARE_CARD_TYPE_IDS,
   addLocalDays,
@@ -1610,10 +1610,10 @@ function pageBaseUrl() {
   return 'http://localhost/';
 }
 
-/** マスコット画像の URL。基本の色は assets/mascot/mascot-<mood>.svg、ほかの色は data URL。 */
-export function getMascotUrl(mood, baseUrl = pageBaseUrl(), color = getActiveMascotColor()) {
+/** マスコット画像の URL。基本の姿は assets/mascot/mascot-<mood>.svg、ほかの色や着せ替えは data URL。 */
+export function getMascotUrl(mood, baseUrl = pageBaseUrl(), color = getActiveMascotColor(), look = getActiveMascotLook()) {
   const safe = SHARE_MASCOT_MOODS.includes(mood) ? mood : 'idle';
-  return new URL(mascotImageSrc(safe, color, 'assets/mascot/'), baseUrl).href;
+  return new URL(mascotImageSrc(safe, color, 'assets/mascot/', look), baseUrl).href;
 }
 
 /**

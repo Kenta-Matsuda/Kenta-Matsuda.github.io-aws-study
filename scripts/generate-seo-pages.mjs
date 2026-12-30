@@ -22,10 +22,11 @@ const GENERATED_ON = new Date('2026-12-25T00:00:00+09:00');
 // Title share pages (share/<id>.html), in rank order. tests/seo-pages.spec.mjs checks this
 // list against the files in share/.
 export const SHARE_PAGE_IDS = Object.freeze([
-  'rookie', 'beginner', 'architect', 'solution_architect', 'senior_architect',
-  'specialist', 'master', 'king', 'sage',
+  'beginner', 'rookie', 'traveler', 'architect', 'builder', 'solution_architect', 'guide',
+  'senior_architect', 'artisan', 'specialist', 'navigator', 'strategist', 'master', 'grandmaster',
+  'king', 'emperor', 'wise', 'sage', 'legend', 'beyond',
 ]);
-const SHARE_LASTMOD = '2026-12-25';
+const SHARE_LASTMOD = '2026-12-30';
 
 const COPY = {
   ja: {

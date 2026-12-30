@@ -1165,6 +1165,7 @@
     <link rel="modulepreload" href="./js/markdown.js">
     <link rel="modulepreload" href="./js/mascot.js">
     <link rel="modulepreload" href="./js/mascotColor.js">
+    <link rel="modulepreload" href="./js/mascotItems.js">
     <link rel="modulepreload" href="./js/milestones.js">
     <link rel="modulepreload" href="./js/missions.js">
     <link rel="modulepreload" href="./js/openai.js">
@@ -1185,6 +1186,7 @@
     <link rel="modulepreload" href="./js/ui.js">
     <link rel="modulepreload" href="./js/utils.js">
     <link rel="modulepreload" href="./js/votes.js">
+    <link rel="modulepreload" href="./js/wardrobe.js">
     <!-- modulepreload:end -->
     <link rel="stylesheet" href="./assets/a11y.css">
     <link rel="stylesheet" href="./assets/home.css">
@@ -1347,12 +1349,14 @@
             <h1 id="homeTitle" class="home-h1" data-i18n="home.title">AWS認定 合格ナビゲーター</h1>
             <div id="homeStart" class="home-start"></div>
             <div class="home-stage">
+                <button id="homeNameBtn" type="button" class="home-choose" data-i18n="userModal.add" hidden>名前を登録</button>
                 <p id="homeGreeting" class="home-bubble" aria-live="polite" data-i18n="home.lead">試験を選んで、今日の1問から始めよう。</p>
                 <div id="homeWalker" class="home-walker">
                     <button id="homeMascotBtn" type="button" class="home-mascot" aria-label="ナビ丸に話しかける" data-i18n-aria="mascot.talk"><span id="homeMascot" class="mascot-slot home-hero__mascot" data-mascot="wave" data-mascot-animate="true"></span></button>
                 </div>
             </div>
             <button id="homeMotionBtn" type="button" class="home-motion" hidden></button>
+            <button type="button" data-open-wardrobe class="home-dress" aria-label="ナビ丸の着せ替え" data-i18n-aria="wardrobe.title"><i class="fas fa-shirt" aria-hidden="true"></i> <span data-i18n="wardrobe.open">着せ替え</span></button>
         </div>
         <div class="home-list">
             <h2 id="homeListTitle" class="home-h2" data-i18n="home.navLabel">すべての試験</h2>
@@ -1470,7 +1474,7 @@
                     </div>
                     <div class="flex flex-wrap gap-2 justify-end md:flex-shrink-0">
                         <button id="editUserNameBtn" type="button" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg text-sm font-medium transition flex items-center gap-2 whitespace-nowrap">
-                            <i class="fas fa-user-pen"></i> <span data-i18n="dashboard.changeUsername">Change Username</span>
+                            <i class="fas fa-user-pen"></i> <span id="editUserNameLabel">Change Username</span>
                         </button>
                         <button id="tweetBtn" type="button" class="px-3 py-2 bg-black hover:bg-gray-900 text-white rounded-lg text-sm font-bold transition duration-150 flex items-center gap-2 whitespace-nowrap shadow-sm hover:shadow-md active:shadow-sm active:translate-y-px focus:outline-none focus:ring-2 focus:ring-black/30">
                             <span data-i18n="dashboard.tweetBtn">Post on X</span>
@@ -1568,6 +1572,11 @@
                                     <span id="xpTotal" class="dash-xp__total">0</span>
                                     <span class="dash-note"><span data-i18n="dashboard.xpCarousel.weekXp">Last 7 Days</span> <strong id="xpWeek">+0</strong></span>
                                 </div>
+                                <!-- XP to exchange for the mascot's items (js/wardrobe.js); the total above never goes down -->
+                                <p class="dash-note"><span data-i18n="wardrobe.balance">XP to spend</span> <strong id="xpBalance">0 XP</strong></p>
+                                <button type="button" data-open-wardrobe class="dash-btn" aria-label="Navimaru's wardrobe" data-i18n-aria="wardrobe.title">
+                                    <i class="fas fa-shirt"></i> <span data-i18n="wardrobe.open">Dress up</span>
+                                </button>
                                 <!-- Global XP leaderboard (issue #32) -->
                                 <button id="openLeaderboardBtn" type="button" class="dash-btn">
                                     <i class="fas fa-ranking-star"></i> <span data-i18n="leaderboard.open">View leaderboard</span>
@@ -1935,6 +1944,15 @@
                 </button>
             </div>
             <div class="p-6 space-y-6">
+                <!-- Username: the same dialog as on the dashboard and the home view -->
+                <div class="flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-gray-700 text-sm font-bold" data-i18n="userModal.label">Username</p>
+                        <p id="settingsUserName" class="text-gray-700 text-sm truncate mt-1"></p>
+                    </div>
+                    <button id="settingsNameBtn" type="button" class="flex-shrink-0 px-4 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg text-sm font-medium transition" style="min-height: 44px;"></button>
+                </div>
+
                 <!-- Language Setting -->
                 <div>
                     <label class="block text-gray-700 text-sm font-bold mb-2" data-i18n="settings.language">Language</label>
@@ -1966,18 +1984,11 @@
 
                 <hr class="border-gray-200">
 
-                <!-- Mascot colour (js/mascotColor.js; the colours are built there) -->
-                <fieldset id="mascotPicker" class="mascot-picker">
-                    <legend class="block text-gray-700 text-sm font-bold mb-2" data-i18n="mascot.pickerTitle">Navimaru's color</legend>
-                    <div class="mascot-picker__preview">
-                        <span id="mascotPickerArt" class="mascot-slot mascot-picker__art"></span>
-                        <div class="min-w-0" role="status">
-                            <p id="mascotPickerTrait" class="mascot-picker__trait"></p>
-                            <p id="mascotPickerLine" class="mascot-line"></p>
-                        </div>
-                    </div>
-                    <div id="mascotPickerColors" class="mascot-picker__colors"></div>
-                </fieldset>
+                <!-- Navimaru's wardrobe (js/wardrobe.js, #wardrobeModal) -->
+                <div class="flex items-center justify-between gap-3">
+                    <span class="text-gray-700 text-sm font-bold" data-i18n="wardrobe.title">Navimaru's wardrobe</span>
+                    <button type="button" data-open-wardrobe class="flex-shrink-0 px-4 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg text-sm font-medium transition" style="min-height: 44px" aria-label="Navimaru's wardrobe" data-i18n-aria="wardrobe.title"><i class="fas fa-shirt mr-1" aria-hidden="true"></i> <span data-i18n="wardrobe.open">Dress up</span></button>
+                </div>
 
                 <hr class="border-gray-200">
 
@@ -2122,6 +2133,42 @@
                     <p class="text-gray-400 text-xs mt-1" data-i18n="leaderboard.optInNote">When on, your username and the XP you earn from now on are sent to the ranking server and shown to everyone.</p>
                 </div>
                 <p id="leaderboardNote" class="text-gray-400 text-xs"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navimaru's wardrobe (issue #337, js/wardrobe.js, docs/issues/mascot-wardrobe.md) -->
+    <div id="wardrobeModal" class="modal" data-backdrop-close="true">
+        <div class="modal-content" style="max-width: 560px;">
+            <div class="flex justify-between items-center p-4 border-b border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 rounded-t-xl">
+                <h3 class="text-lg font-bold text-gray-800 dark:text-gray-100" data-i18n="wardrobe.title">Navimaru's wardrobe</h3>
+                <button type="button" data-close-modal="wardrobeModal" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="wardrobe">
+                <div class="wardrobe-stage">
+                    <span id="mascotPickerArt" class="mascot-slot wardrobe-stage__art"></span>
+                    <div class="min-w-0">
+                        <p class="wardrobe-balance"><span data-i18n="wardrobe.balance">XP to spend</span> <strong id="wardrobeBalance">0 XP</strong></p>
+                        <p id="mascotPickerTrait" class="mascot-picker__trait"></p>
+                        <p id="mascotPickerLine" class="mascot-line"></p>
+                        <p id="wardrobeStatus" class="wardrobe-status" role="status"></p>
+                        <button id="wardrobeExchange" type="button" class="wardrobe-exchange" hidden></button>
+                    </div>
+                </div>
+                <fieldset class="mascot-picker">
+                    <legend class="wardrobe-h" data-i18n="wardrobe.body">Body color</legend>
+                    <div id="mascotPickerColors" class="mascot-picker__colors"></div>
+                </fieldset>
+                <fieldset class="mascot-picker">
+                    <legend class="wardrobe-h" data-i18n="wardrobe.book">Book color</legend>
+                    <div id="wardrobeBooks" class="mascot-picker__colors"></div>
+                </fieldset>
+                <section>
+                    <h4 class="wardrobe-h" data-i18n="wardrobe.itemsTitle">Items</h4>
+                    <div id="wardrobeItems" class="wardrobe-items"></div>
+                </section>
             </div>
         </div>
     </div>

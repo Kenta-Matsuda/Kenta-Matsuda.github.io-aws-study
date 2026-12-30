@@ -268,6 +268,28 @@
   clip-path: polygon(14% 0, 100% 50%, 14% 100%);
 }
 
+/* 着せ替え（動きを止めるボタンのとなり） */
+.home-dress {
+  position: absolute !important;
+  bottom: 6px;
+  left: 60px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  background: rgba(11, 16, 48, 0.72);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.home-motion[hidden] + .home-dress { left: 8px; }
+
 /* ── 動き ── */
 @media (prefers-reduced-motion: no-preference) {
   .home-glow { animation: home-glow 16s ease-in-out infinite alternate; }

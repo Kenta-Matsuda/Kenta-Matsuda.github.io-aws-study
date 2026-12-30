@@ -111,6 +111,8 @@ const APP_SHELL = [
   './js/markdown.js',
   './js/mascot.js',
   './js/mascotColor.js',
+  './js/mascotItems.js',
+  './js/wardrobe.js',
   './js/milestones.js',
   './js/missions.js',
   './js/openai.js',
