@@ -94,6 +94,7 @@
       "reviewBtn": "回顧過去的題目",
       "dailyChallengeBtn": "每日挑戰",
       "dailyChallengeBadge": "免 API 金鑰",
+      "resumeExam": "繼續模擬考試（第 {{current}} / {{total}} 題）",
       "offlineExamBtn": "模擬考試（免 API 金鑰）",
       "offlineExamHint": "最多 65 題，限時",
       "offlineExamBtnMini": "迷你模擬考試（免 API 金鑰）",

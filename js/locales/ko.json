@@ -94,6 +94,7 @@
       "reviewBtn": "지난 문제 복습",
       "dailyChallengeBtn": "데일리 챌린지",
       "dailyChallengeBadge": "API 키 불필요",
+      "resumeExam": "모의시험 이어서 풀기({{current}} / {{total}})",
       "offlineExamBtn": "모의시험(API 키 불필요)",
       "offlineExamHint": "최대 65문제, 시간 제한 있음",
       "offlineExamBtnMini": "미니 모의시험(API 키 불필요)",

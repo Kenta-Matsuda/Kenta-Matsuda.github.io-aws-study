@@ -46,6 +46,7 @@ export function resetAppStorage() {
   localStorage.removeItem(MISSIONS_STORAGE_KEY);
   localStorage.removeItem(LESSONS_STORAGE_KEY);
   localStorage.removeItem('asn_mascot_look_v1'); // what the mascot wears (js/mascotColor.js)
+  localStorage.removeItem('asn_resume_exam_v1'); // practice exam left halfway (js/resumeExam.js)
   localStorage.removeItem('asn_share_v1'); // share counts / daily share bonus (js/shareLogic.js)
   localStorage.removeItem(DAILY_STORAGE_KEY);
   localStorage.removeItem('asn_dojo_v1'); // Architecture Dojo progress (js/dojoProgress.js)

@@ -33,6 +33,14 @@ export const CHANGELOG = Object.freeze([
     en: "You can now choose Navimaru's body and book colors separately, and exchange your XP for 12 items to wear.",
   },
   {
+    id: 'resume-practice-exam',
+    date: '2026-12-31',
+    fromFeedback: false,
+    ref: '#314 / PR #TBD',
+    ja: '模擬試験を途中で閉じても、続きから解けるようにしました。残り時間もそのまま残ります。',
+    en: 'You can now leave a practice exam halfway and pick it up again later, with the time you had left.',
+  },
+  {
     id: 'exam-versions-2026-12',
     date: '2026-12-25',
     fromFeedback: false,

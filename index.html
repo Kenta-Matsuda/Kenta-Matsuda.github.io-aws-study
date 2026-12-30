@@ -1177,6 +1177,7 @@
     <link rel="modulepreload" href="./js/quiz.js">
     <link rel="modulepreload" href="./js/quizCsv.js">
     <link rel="modulepreload" href="./js/resourceSearch.js">
+    <link rel="modulepreload" href="./js/resumeExam.js">
     <link rel="modulepreload" href="./js/roadmapTaskStatement.js">
     <link rel="modulepreload" href="./js/shareCard.js">
     <link rel="modulepreload" href="./js/shareLogic.js">
@@ -1512,6 +1513,10 @@
                     <section class="dash-card dash-card--quiz" data-dash-card="quiz">
                         <h3 class="dash-title"><span aria-hidden="true">🎯</span> <span data-i18n="dashboard.quizCarousel.title">Quiz Challenge</span></h3>
                         <div class="dash-actions">
+                            <!-- A practice exam left halfway (#314, js/resumeExam.js) -->
+                            <button id="resumeExamBtn" type="button" class="dash-btn dash-btn--solid" hidden>
+                                <i class="fas fa-play"></i> <span id="resumeExamLabel">Resume the practice exam</span>
+                            </button>
                             <button id="dashboardQuizBtn" type="button" class="sparkle-btn dash-btn dash-btn--primary">
                                 <i class="fas fa-gamepad"></i> <span data-i18n="dashboard.quizCarousel.startBtn">Start Challenge</span>
                             </button>

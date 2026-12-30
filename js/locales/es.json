@@ -94,6 +94,7 @@
       "reviewBtn": "Revisar preguntas anteriores",
       "dailyChallengeBtn": "Desafío diario",
       "dailyChallengeBadge": "Sin clave de API",
+      "resumeExam": "Continuar el examen de práctica ({{current}} de {{total}})",
       "offlineExamBtn": "Examen de práctica (sin clave de API)",
       "offlineExamHint": "Hasta 65 preguntas con límite de tiempo",
       "offlineExamBtnMini": "Miniexamen (sin clave de API)",

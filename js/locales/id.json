@@ -94,6 +94,7 @@
       "reviewBtn": "Tinjau Soal Sebelumnya",
       "dailyChallengeBtn": "Tantangan Harian",
       "dailyChallengeBadge": "Tanpa kunci API",
+      "resumeExam": "Lanjutkan ujian latihan ({{current}} dari {{total}})",
       "offlineExamBtn": "Ujian Latihan (tanpa kunci API)",
       "offlineExamHint": "Hingga 65 soal dengan batas waktu",
       "offlineExamBtnMini": "Ujian Mini (tanpa kunci API)",

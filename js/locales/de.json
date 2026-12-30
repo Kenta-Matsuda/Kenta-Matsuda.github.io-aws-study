@@ -94,6 +94,7 @@
       "reviewBtn": "Frühere Fragen wiederholen",
       "dailyChallengeBtn": "Tägliche Challenge",
       "dailyChallengeBadge": "Ohne API-Schlüssel",
+      "resumeExam": "Übungsprüfung fortsetzen ({{current}} von {{total}})",
       "offlineExamBtn": "Übungsprüfung (ohne API-Schlüssel)",
       "offlineExamHint": "Bis zu 65 Fragen mit Zeitlimit",
       "offlineExamBtnMini": "Mini-Prüfung (ohne API-Schlüssel)",

@@ -94,6 +94,7 @@
       "reviewBtn": "Revisar questões anteriores",
       "dailyChallengeBtn": "Desafio diário",
       "dailyChallengeBadge": "Sem chave de API",
+      "resumeExam": "Retomar o simulado ({{current}} de {{total}})",
       "offlineExamBtn": "Simulado (sem chave de API)",
       "offlineExamHint": "Até 65 questões com tempo limite",
       "offlineExamBtnMini": "Minissimulado (sem chave de API)",
