@@ -673,7 +673,7 @@ test.describe('daily hub – in the page [browser]', () => {
     expect(layout.scrollWidth).toBeLessThanOrEqual(layout.clientWidth);
   });
 
-  test('returning learner on a Monday: name, weekly recap + share event, dismiss', async ({ page }) => {
+  test('returning learner on a Monday: name, weekly recap + share event, dismiss, calendar file', async ({ page }) => {
     test.setTimeout(180000);
     const answer = (day, isCorrect, i) => ({
       examId: 'clf-c02', domainId: 1, taskId: '', isCorrect, xpEarned: 10,
