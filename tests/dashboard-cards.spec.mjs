@@ -24,6 +24,12 @@ test.describe('dashboard cards: files', () => {
     // ".dh button { color: inherit }" outweighed ".dh-btn-primary" and put dark text on indigo.
     expect(read('assets/daily.css')).not.toMatch(/^\.dh button\s*\{/m);
   });
+
+  test('a paragraph or heading keeps the margin of its own class', () => {
+    // ".dh p { margin: 0 }" outweighed ".dh-stamp-msg" and glued the note to the button above it.
+    expect(read('assets/daily.css')).not.toMatch(/^\.dh (?:p|h\d|ol|ul)\s*[,{]/m);
+    expect(read('assets/dojo.css')).not.toMatch(/^\.dojo-modal (?:p|h\d|ol|ul)\s*[,{]/m);
+  });
 });
 
 async function open(page) {
@@ -48,6 +54,18 @@ test.describe('dashboard cards: page', () => {
       await expect(cards.first().locator(`#${id}`)).toBeVisible();
     }
     await expect(page.locator('#xpDashboard a[href*="amzn."], #xpDashboard a[href*="techbookfest"]')).toHaveCount(0);
+  });
+
+  test('the note under the stamp button has room, and form controls follow the dark theme', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('asn_theme', 'dark'));
+    await page.setViewportSize({ width: 360, height: 740 });
+    await open(page);
+    await expect(page.locator('#dhStampBtn')).toBeVisible();
+    const gap = await page.evaluate(() => document.getElementById('dhStampMsg').getBoundingClientRect().top
+      - document.getElementById('dhStampBtn').getBoundingClientRect().bottom);
+    expect(gap).toBeGreaterThanOrEqual(8);
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await expect(page.locator('#studyReminderToggle')).toHaveCSS('color-scheme', 'dark');
   });
 
   test('nothing moves by itself', async ({ page }) => {
