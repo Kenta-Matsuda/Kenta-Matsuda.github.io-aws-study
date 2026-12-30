@@ -45,12 +45,38 @@
     "title": "Select Exam",
     "beginnerGuide": "First-time AWS Certification"
   },
+  "home": {
+    "docTitle": "AWS Study Navigator | Study for AWS Certification",
+    "navLabel": "All exams",
+    "skip": "Skip to content",
+    "title": "All AWS Certification exams",
+    "lead": "Free study plans based on the exam guides, and practice questions, for each exam.",
+    "continueTitle": "Continue",
+    "firstTitle": "New here?",
+    "firstText": "If you are not sure where to start, try one of these. If you already have experience, skip them and pick the exam you want.",
+    "firstExam": {
+      "clf-c02": "Learn the basics of AWS across the board",
+      "aif-c01": "Start with the basics of AI"
+    },
+    "beginnerGuide": "First AWS Certification exam? How to register and study",
+    "progress": "{{percent}}% done",
+    "examInDays": "{{days}} days until your exam",
+    "examTomorrow": "Your exam is tomorrow",
+    "examToday": "Your exam is today",
+    "statusWithDate": "{{status}} ({{detail}})",
+    "lastDay": "last exam day {{date}}",
+    "availableFrom": "generally available from {{date}}",
+    "replacedOn": "{{successor}} replaces it on {{date}}"
+  },
   "dashboard": {
     "title": "Study Dashboard",
     "dailyHighlight": "Today's Highlight",
     "domainRatio": "Domain Question Ratio",
-    "carousel": {
-      "goTo": "Show slide {{number}} of {{total}}"
+    "cards": {
+      "recordTitle": "Study Record",
+      "titleProgress": "Progress to the next title",
+      "setExamDate": "Set exam date",
+      "beginnerShort": "First exam"
     },
     "feedback": "Send Feedback",
     "defaultGreeting": "Let's build up your learning progress.",
@@ -70,7 +96,6 @@
       "dailyChallengeBadge": "No API key",
       "dailyChallengeHint": "Solve questions without an API key · 5 a day, no setup",
       "offlineExamBtn": "Practice Exam (no API key)",
-      "offlineExamBadge": "No API key",
       "offlineExamHint": "Full-length, production-format exam (up to 65 timed questions) from a built-in question bank · no API key",
       "offlineExamBtnMini": "Mini Exam (no API key)",
       "offlineExamHintFull": "{{count}} questions in {{minutes}} minutes from a built-in bank shared by exams at this level",
@@ -82,14 +107,6 @@
       "recent": "Recent"
     },
     "streak": {
-      "title": "Study Streak",
-      "days": "days in a row",
-      "keepGoing": "Keep learning today to extend your streak!",
-      "weekAchieved": "Amazing! 1 week streak achieved 🎉",
-      "ongoing": "{{count}} days in a row! Keep going 💪",
-      "todayActive": "Great job learning today!",
-      "atRisk": "Study today to keep your streak!",
-      "startNew": "Start a new study streak today!",
       "milestoneToast": "🔥 {{days}}-day streak reached! Keep it up!",
       "milestoneToastTitle": "Streak Milestone Reached!",
       "reminderTitle": "AWS Study Navigator",
@@ -114,7 +131,6 @@
     "missions": {
       "title": "Missions",
       "badge": "No API key",
-      "subtitle": "Complete missions to earn XP",
       "toastTitle": "Mission Complete!"
     },
     "bootError": "Failed to load page data. Please reload the page. If opening locally, you need to open via a local server."
@@ -659,15 +675,6 @@
       "proud": "Navisuke looking proud",
       "sage": "Navisuke dressed up as a great sage"
     }
-  },
-  "days": {
-    "mon": "Mon",
-    "tue": "Tue",
-    "wed": "Wed",
-    "thu": "Thu",
-    "fri": "Fri",
-    "sat": "Sat",
-    "sun": "Sun"
   },
   "tweet": {
     "template": "{{name}}'s AWS Study Log (studying {{code}})\nTitle: {{title}}\nTotal XP: {{total}} (this week +{{week}})",

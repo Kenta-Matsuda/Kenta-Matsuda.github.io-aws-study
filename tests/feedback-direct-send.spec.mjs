@@ -24,7 +24,7 @@ async function seedState(page, { apiUrl = '' } = {}) {
 }
 
 async function openFeedback(page) {
-  await page.goto('/');
+  await page.goto('/#clf');
   await page.waitForSelector('#siteTitle');
   await page.waitForTimeout(800);
   await page.click('#feedbackBtn');
@@ -142,7 +142,7 @@ test.describe('feedback modal with backend (#162)', () => {
       await route.fulfill({ status: 202, headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' });
     });
     await seedState(page, { apiUrl: API });
-    await page.goto('/');
+    await page.goto('/#clf');
     await page.waitForSelector('#siteTitle');
 
     await page.evaluate(async () => {

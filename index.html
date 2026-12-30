@@ -367,7 +367,7 @@
         }
 
         .sparkle-btn {
-            background: linear-gradient(90deg, #6366f1, #a855f7);
+            background: linear-gradient(90deg, #4f46e5, #9333ea); /* white text: 5.4:1 or more */
             background-size: 200% 200%;
             animation: gradientBG 3s ease infinite;
         }
@@ -468,66 +468,6 @@
             background: #eef2ff !important;
         }
 
-        /* ── Dashboard Carousel ── */
-        .dashboard-carousel {
-            position: relative;
-            overflow: hidden;
-            padding: 0 6px;
-        }
-        .dashboard-carousel-track {
-            display: flex;
-            transition: transform 0.35s ease;
-        }
-        .dashboard-carousel-slide {
-            min-width: 100%;
-            box-sizing: border-box;
-            padding: 0 6px;
-        }
-        .dashboard-carousel-dots {
-            display: flex;
-            justify-content: center;
-            gap: 8px;
-            margin-top: 16px;
-        }
-        .dashboard-carousel-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: #d1d5db;
-            border: none;
-            cursor: pointer;
-            padding: 0;
-            transition: background 0.2s;
-        }
-        .dashboard-carousel-dot.active {
-            background: #6366f1;
-        }
-        .dashboard-carousel-nav {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            background: rgba(255,255,255,0.9);
-            border: 1px solid #e5e7eb;
-            border-radius: 50%;
-            width: 32px;
-            height: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            font-size: 13px;
-            color: #6b7280;
-            z-index: 5;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-            transition: background 0.2s;
-        }
-        .dashboard-carousel-nav:hover { background: #f3f4f6; }
-        .dashboard-carousel-prev { left: 2px; }
-        .dashboard-carousel-next { right: 2px; }
-        @media (min-width: 768px) {
-            .dashboard-carousel-slide { min-width: 50%; }
-        }
-
         /* ── Quiz Timer Overtime ── */
         .quiz-timer-overtime {
             color: #dc2626 !important;
@@ -606,17 +546,7 @@
             100% { transform: scale(1); opacity: 1; }
         }
 
-        /* ── Streak Display ── */
-        .streak-flame {
-            display: inline-block;
-            animation: flamePulse 1.5s ease-in-out infinite;
-        }
-        @keyframes flamePulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.15); }
-        }
-
-        /* ── RPG-style XP Bar (dashboard title slide) ── */
+        /* ── RPG-style XP Bar (dashboard record card) ── */
         .xp-rpg-wrap {
             position: relative;
             padding-top: 30px; /* room for the mascot sitting on the bar */
@@ -850,14 +780,6 @@
             border-color: #8a8a8a;
             background: #2d2d2d !important;
         }
-        html.dark .dashboard-carousel-nav {
-            background: rgba(37, 37, 38, 0.95);
-            border-color: #3e3e3e;
-            color: #9d9d9d;
-        }
-        html.dark .dashboard-carousel-nav:hover { background: #333333; }
-        html.dark .dashboard-carousel-dot { background: #4e4e4e; }
-        html.dark .dashboard-carousel-dot.active { background: #b0b0b0; }
         html.dark .recommend-card {
             border-color: #4e4e4e;
             background: linear-gradient(135deg, #2d2d2d, #252526, #2d2d2d);
@@ -1190,6 +1112,7 @@
     <link rel="modulepreload" href="./js/dailyQuestion.js">
     <link rel="modulepreload" href="./js/dailyRitual.js">
     <link rel="modulepreload" href="./js/dailyStore.js">
+    <link rel="modulepreload" href="./js/dashboardLayout.js">
     <link rel="modulepreload" href="./js/data/aib-c01.js">
     <link rel="modulepreload" href="./js/data/aif-c01.js">
     <link rel="modulepreload" href="./js/data/aip-c01.js">
@@ -1231,6 +1154,7 @@
     <link rel="modulepreload" href="./js/feedbackApi.js">
     <link rel="modulepreload" href="./js/gemini.js">
     <link rel="modulepreload" href="./js/geminiBatch.js">
+    <link rel="modulepreload" href="./js/home.js">
     <link rel="modulepreload" href="./js/i18n.js">
     <link rel="modulepreload" href="./js/leaderboard.js">
     <link rel="modulepreload" href="./js/leaderboardUi.js">
@@ -1258,14 +1182,17 @@
     <link rel="modulepreload" href="./js/votes.js">
     <!-- modulepreload:end -->
     <link rel="stylesheet" href="./assets/a11y.css">
+    <link rel="stylesheet" href="./assets/home.css">
     <link rel="stylesheet" href="./assets/mascot.css">
     <link rel="stylesheet" href="./assets/lessons.css">
     <link rel="stylesheet" href="./assets/share.css">
     <link rel="stylesheet" href="./assets/daily.css">
     <link rel="stylesheet" href="./assets/pulse.css">
     <link rel="stylesheet" href="./assets/dojo.css">
+    <link rel="stylesheet" href="./assets/dashboard.css">
 </head>
 <body class="min-h-screen flex flex-col">
+    <a id="skipLink" class="home-skip" href="#examMain" data-i18n="home.skip">本文へ移動</a>
 
     <!-- PWA: install prompt (hidden until beforeinstallprompt fires) -->
     <button id="pwaInstallBtn" type="button" class="hidden fixed z-50 items-center gap-2 rounded-full bg-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-lg hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-orange-300 flex" aria-label="Add to home screen" data-i18n-aria="common.installAppAria">
@@ -1328,6 +1255,8 @@
                     </button>
                     <img id="brandMark" src="./assets/favicon.svg" alt="" width="40" height="40" class="brand-mark hidden sm:block" aria-hidden="true">
                     <div>
+                        <p id="homeBrand" class="home-brand" hidden>AWS Study Navigator</p>
+                        <a id="homeLink" class="home-link" href="#home"><i class="fas fa-house" aria-hidden="true"></i><span data-i18n="home.navLabel">すべての試験</span></a>
                         <h1 id="siteTitle" class="text-xl md:text-2xl font-bold tracking-tight">AWS Study Navigator</h1>
                         <p id="siteSubtitle" class="text-gray-300 mt-1 text-xs md:text-sm" data-i18n="header.subtitle">
                             Study Resource Navigator based on the Exam Guide
@@ -1375,8 +1304,32 @@
     <!-- Sidebar backdrop -->
     <div id="sidebarBackdrop" class="fixed inset-0 bg-black bg-opacity-50 z-30 hidden"></div>
 
+    <!-- Home: all exams (js/home.js, assets/home.css, docs/issues/exam-home.md). Shown for no hash and #home. -->
+    <main id="homeMain" class="home" hidden>
+        <div class="home-hero">
+            <div class="home-hero__text">
+                <h1 id="homeTitle" class="home-h1" data-i18n="home.title">AWS認定 すべての試験</h1>
+                <p class="home-text" data-i18n="home.lead">試験ガイドに沿った学習の進め方と練習問題を、試験ごとに無料で使えます。</p>
+            </div>
+            <span class="mascot-slot home-hero__mascot" data-mascot="wave" data-mascot-animate="true"></span>
+        </div>
+        <div id="homeStart"></div>
+        <div id="homeExams"><p class="home-text" data-i18n="common.loading">Loading...</p></div>
+        <p id="homeMore"></p>
+    </main>
+    <script>
+        // 描画前に、最初に見せる画面を決める（js/home.js の startsAtHome と同じ判定）。
+        (function () {
+            var name = location.hash.replace(/^#/, '').toLowerCase();
+            if (name ? name !== 'home' : /[?&]utm_medium=reminder(&|$)/.test(location.search)) return;
+            document.documentElement.setAttribute('data-view', 'home');
+            document.getElementById('homeMain').hidden = false;
+            document.getElementById('homeBrand').hidden = false;
+        })();
+    </script>
+
     <!-- Main Content Grid -->
-    <main class="flex-grow container mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <main id="examMain" class="flex-grow container mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
 
         <!-- Exam version update / retirement notice (js/examLifecycle.js; schedule in js/data/exam-lifecycle.js).
              Full width and first in the grid so it is the first thing shown on phones too. -->
@@ -1390,7 +1343,7 @@
         </div>
 
         <!-- Left Sidebar: Domain Weights & Navigation -->
-        <aside class="lg:col-span-4 xl:col-span-3 space-y-6">
+        <aside id="sidePanel" class="lg:col-span-4 xl:col-span-3 space-y-6">
             <!-- Domain Weight Chart -->
             <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
                 <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2" data-i18n="dashboard.domainRatio">Domain Question Ratio</h3>
@@ -1419,16 +1372,15 @@
 
             <!-- Daily hub ("今日"): greeting, streak, login stamp, question of the day and today's routine.
                  Rendered by js/dailyHub.js, styled by assets/daily.css (docs/issues/daily-hub.md).
-                 On one-column layouts the script below lifts it above the chart, so it is the first
-                 thing a phone visitor sees; js/dailyHub.js keeps the placement in sync on resize. -->
+                 On one-column layouts the script below moves the left sidebar (chart, feedback, links) after
+                 the study content, so a phone visitor meets this hub first; js/dashboardLayout.js keeps the
+                 placement in sync on resize (docs/issues/mobile-first-dashboard.md). -->
             <section id="dailyHub" class="dh"></section>
             <script hidden>
               (function () {
                 try {
-                  var hub = document.getElementById('dailyHub');
-                  var main = hub && hub.closest('main');
-                  var aside = main && main.querySelector(':scope > aside');
-                  if (aside && !window.matchMedia('(min-width: 1024px)').matches) main.insertBefore(hub, aside);
+                  var aside = document.getElementById('sidePanel');
+                  if (aside && !window.matchMedia('(min-width: 1024px)').matches) aside.parentElement.appendChild(aside);
                 } catch (e) { /* keep the default position */ }
               })();
             </script>
@@ -1492,7 +1444,7 @@
                             Let's build up your learning progress.
                         </p>
                     </div>
-                    <div class="flex gap-2 justify-end flex-shrink-0">
+                    <div class="flex flex-wrap gap-2 justify-end md:flex-shrink-0">
                         <button id="editUserNameBtn" type="button" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg text-sm font-medium transition flex items-center gap-2 whitespace-nowrap">
                             <i class="fas fa-user-pen"></i> <span data-i18n="dashboard.changeUsername">Change Username</span>
                         </button>
@@ -1513,145 +1465,120 @@
                     </div>
                 </div>
 
-                <div id="dashboardCarousel" class="mt-6 dashboard-carousel">
-                    <button class="dashboard-carousel-nav dashboard-carousel-prev" id="carouselPrev" aria-label="Previous" data-i18n-aria="common.prev"><i class="fas fa-chevron-left"></i></button>
-                    <button class="dashboard-carousel-nav dashboard-carousel-next" id="carouselNext" aria-label="Next" data-i18n-aria="common.next"><i class="fas fa-chevron-right"></i></button>
-                    <div class="dashboard-carousel-track" id="carouselTrack">
-                        <!-- Slide 1: Quiz Challenge (first so the question generation entry point is what users see, #168) -->
-                        <div class="dashboard-carousel-slide" data-carousel-slide="quiz">
-                            <div class="rounded-xl border-2 border-indigo-200 bg-gradient-to-br from-indigo-50 to-purple-50 p-5 md:p-6 h-full flex flex-col items-center justify-center text-center">
-                                <span class="text-4xl mb-3">🎯</span>
-                                <div class="text-base font-bold text-gray-800 mb-1" data-i18n="dashboard.quizCarousel.title">Quiz Challenge</div>
-                                <p class="text-sm text-gray-500 mb-4" data-i18n="dashboard.quizCarousel.subtitle">Test your skills across all domains</p>
-                                <div class="flex flex-col gap-2">
-                                    <button id="dashboardQuizBtn" type="button" class="sparkle-btn px-6 py-3 text-white rounded-lg text-sm font-bold transition shadow-md hover:shadow-lg flex items-center gap-2">
-                                        <i class="fas fa-gamepad"></i> <span data-i18n="dashboard.quizCarousel.startBtn">Start Challenge</span>
-                                    </button>
-                                    <button id="dashboardReviewBtn" type="button" class="px-5 py-2 bg-white hover:bg-gray-50 text-indigo-700 border border-indigo-200 rounded-lg text-xs font-bold transition flex items-center gap-2 justify-center">
-                                        <i class="fas fa-book-open"></i> <span data-i18n="dashboard.quizCarousel.reviewBtn">Review Past Questions</span>
-                                    </button>
-                                    <button id="dashboardExamSetsBtn" type="button" class="px-5 py-2 bg-white hover:bg-gray-50 text-indigo-700 border border-indigo-200 rounded-lg text-xs font-bold transition flex items-center gap-2 justify-center">
-                                        <i class="fas fa-layer-group"></i> <span data-i18n="examSets.open">Question Sets</span>
-                                    </button>
-                                    <button id="dailyChallengeBtn" type="button" class="px-5 py-2 bg-white hover:bg-gray-50 text-indigo-700 border border-indigo-200 rounded-lg text-xs font-bold transition flex items-center gap-2 justify-center">
-                                        <i class="fas fa-calendar-day"></i> <span data-i18n="dashboard.quizCarousel.dailyChallengeBtn">Daily Challenge</span>
-                                        <span class="px-1.5 py-0.5 bg-emerald-100 text-emerald-700 rounded-full text-[10px] font-bold" data-i18n="dashboard.quizCarousel.dailyChallengeBadge">No API key</span>
-                                    </button>
-                                    <p class="text-xs text-gray-500 mt-1" data-i18n="dashboard.quizCarousel.dailyChallengeHint">No API key needed</p>
-                                    <button id="offlineExamBtn" type="button" class="px-5 py-2 bg-white hover:bg-gray-50 text-indigo-700 border border-indigo-200 rounded-lg text-xs font-bold transition flex items-center gap-2 justify-center">
-                                        <i class="fas fa-file-alt"></i> <span id="offlineExamLabel" data-i18n="dashboard.quizCarousel.offlineExamBtn">Practice Exam</span>
-                                        <span class="px-1.5 py-0.5 bg-emerald-100 text-emerald-700 rounded-full text-[10px] font-bold" data-i18n="dashboard.quizCarousel.offlineExamBadge">No API key</span>
-                                    </button>
-                                    <p id="offlineExamHint" class="text-xs text-gray-500 mt-1" data-i18n="dashboard.quizCarousel.offlineExamHint">Full-length, production-format exam from a built-in question bank. No API key needed.</p>
-                                </div>
+                <!-- Opt-in study reminder, shown inside the app when the streak is about to break (js/ui.js) -->
+                <div id="streakNudge" class="hidden mt-5 flex items-start gap-2 rounded-lg border border-orange-200 bg-orange-50 p-3" role="status">
+                    <i class="fas fa-bell text-orange-500 mt-0.5"></i>
+                    <p id="streakNudgeText" class="flex-1 text-sm text-orange-800">-</p>
+                    <button id="streakNudgeCloseBtn" type="button" class="dash-close text-orange-800" aria-label="Close" data-i18n-aria="common.close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <!-- Dashboard cards: one plain column on phones, two columns from 768px.
+                     Styled by assets/dashboard.css (docs/issues/mobile-first-dashboard.md). -->
+                <div id="dashboardCards" class="dash-cards">
+                    <!-- Quiz Challenge: first, so the question generation entry point is what users see (#168) -->
+                    <section class="dash-card dash-card--quiz" data-dash-card="quiz">
+                        <h3 class="dash-title"><span aria-hidden="true">🎯</span> <span data-i18n="dashboard.quizCarousel.title">Quiz Challenge</span></h3>
+                        <p class="dash-note" data-i18n="dashboard.quizCarousel.subtitle">Test your skills across all domains</p>
+                        <div class="dash-actions">
+                            <button id="dashboardQuizBtn" type="button" class="sparkle-btn dash-btn dash-btn--primary">
+                                <i class="fas fa-gamepad"></i> <span data-i18n="dashboard.quizCarousel.startBtn">Start Challenge</span>
+                            </button>
+                            <button id="dashboardReviewBtn" type="button" class="dash-btn">
+                                <i class="fas fa-book-open"></i> <span data-i18n="dashboard.quizCarousel.reviewBtn">Review Past Questions</span>
+                            </button>
+                            <button id="dashboardExamSetsBtn" type="button" class="dash-btn">
+                                <i class="fas fa-layer-group"></i> <span data-i18n="examSets.open">Question Sets</span>
+                            </button>
+                            <button id="dailyChallengeBtn" type="button" class="dash-btn">
+                                <i class="fas fa-calendar-day"></i> <span data-i18n="dashboard.quizCarousel.dailyChallengeBtn">Daily Challenge</span>
+                                <span class="dash-badge" data-i18n="dashboard.quizCarousel.dailyChallengeBadge">No API key</span>
+                            </button>
+                            <p class="dash-note" data-i18n="dashboard.quizCarousel.dailyChallengeHint">No API key needed</p>
+                            <button id="offlineExamBtn" type="button" class="dash-btn">
+                                <i class="fas fa-file-alt"></i> <span id="offlineExamLabel" data-i18n="dashboard.quizCarousel.offlineExamBtn">Practice Exam (no API key)</span>
+                            </button>
+                            <p id="offlineExamHint" class="dash-note" data-i18n="dashboard.quizCarousel.offlineExamHint">Full-length, production-format exam from a built-in question bank. No API key needed.</p>
+                        </div>
+                    </section>
+
+                    <!-- Local Missions (issue #193, cert-independent) -->
+                    <section class="dash-card" data-dash-card="missions">
+                        <div class="dash-head">
+                            <h3 id="missionsTitle" class="dash-title" tabindex="-1" data-i18n="dashboard.missions.title">Missions</h3>
+                            <span class="dash-badge" data-i18n="dashboard.missions.badge">No API key</span>
+                        </div>
+                        <div id="missionsList" class="dash-missions"></div>
+                    </section>
+
+                    <!-- Planned Exam Date Countdown (issue #200). Closed on phones, open from 768px (js/dashboardLayout.js);
+                         the summary always shows the countdown, or the invitation to set a date. -->
+                    <details id="examDateCard" class="dash-card dash-fold" data-dash-card="exam-date">
+                        <summary class="dash-fold__summary">
+                            <h3 id="examDatePanelTitle" class="dash-title" data-i18n="examDate.titleShort">Exam Date</h3>
+                            <span id="examDateCountdown" class="dash-fold__value" data-i18n="dashboard.cards.setExamDate">Set exam date</span>
+                        </summary>
+                        <div class="dash-fold__body">
+                            <p id="examDateMessage" class="dash-note" data-i18n="examDate.empty">Register your planned exam date to see a countdown.</p>
+                            <div class="dash-date">
+                                <input id="examDateInput" type="date" class="dash-date__input" aria-label="受験予定日" data-i18n-aria="examDate.inputLabel">
+                                <button id="examDateSaveBtn" type="button" class="dash-btn dash-btn--solid" data-i18n="examDate.save">Save</button>
+                                <button id="examDateClearBtn" type="button" class="hidden dash-btn" data-i18n="examDate.clear">Clear</button>
+                                <button id="examDatePassedBtn" type="button" class="hidden dash-btn dash-btn--passed" data-i18n="examDate.markPassed">I passed! 🎉</button>
                             </div>
                         </div>
-                        <!-- Slide 2: XP -->
-                        <div class="dashboard-carousel-slide">
-                            <div class="rounded-xl border border-gray-200 bg-gray-50 p-5 md:p-6 h-full">
-                                <div class="text-xs font-bold text-gray-500 uppercase tracking-wide" data-i18n="dashboard.xpCarousel.totalXp">Total XP</div>
-                                <div class="mt-2 flex items-end gap-3">
-                                    <div id="xpTotal" class="text-4xl font-extrabold text-gray-900 font-mono">0</div>
-                                    <div class="pb-1 text-sm font-bold text-gray-500 font-mono">(<span data-i18n="dashboard.xpCarousel.weekXp">Last 7 Days</span> <span id="xpWeek">+0</span>)</div>
+                    </details>
+
+                    <!-- Study record: XP, title and ranking; recent XP and the skill chart open on request -->
+                    <section class="dash-card dash-card--record" data-dash-card="record">
+                        <div class="dash-head">
+                            <h3 class="dash-title" data-i18n="dashboard.cards.recordTitle">Study Record</h3>
+                            <span class="dash-rank"><span data-i18n="dashboard.milestone.title">Title</span> <strong id="xpTitleBadge">-</strong></span>
+                        </div>
+                        <div class="dash-record">
+                            <div>
+                                <div class="dash-note" data-i18n="dashboard.xpCarousel.totalXp">Total XP</div>
+                                <div class="dash-xp">
+                                    <span id="xpTotal" class="dash-xp__total">0</span>
+                                    <span class="dash-note"><span data-i18n="dashboard.xpCarousel.weekXp">Last 7 Days</span> <strong id="xpWeek">+0</strong></span>
                                 </div>
-                                <div class="mt-4 text-[11px] font-bold text-gray-500 uppercase tracking-wide" data-i18n="dashboard.xpCarousel.recent">Recent</div>
-                                <div id="xpRecentActions" class="mt-2 space-y-1.5 text-xs text-gray-600"></div>
                                 <!-- Global XP leaderboard (issue #32) -->
-                                <button id="openLeaderboardBtn" type="button" class="mt-4 px-4 py-2 bg-white hover:bg-gray-50 text-indigo-700 border border-indigo-200 rounded-lg text-xs font-bold transition flex items-center gap-2">
+                                <button id="openLeaderboardBtn" type="button" class="dash-btn">
                                     <i class="fas fa-ranking-star"></i> <span data-i18n="leaderboard.open">View leaderboard</span>
                                 </button>
                             </div>
-                        </div>
-                        <!-- Slide 3: Streak -->
-                        <div class="dashboard-carousel-slide">
-                            <div class="rounded-xl border border-gray-200 bg-gray-50 p-5 md:p-6 h-full">
-                                <div class="text-xs font-bold text-gray-500 uppercase tracking-wide" data-i18n="dashboard.streak.title">Study Streak</div>
-                                <div class="mt-2 flex items-center gap-3">
-                                    <span class="streak-flame text-3xl">🔥</span>
-                                    <span id="streakCount" class="text-4xl font-extrabold text-gray-900 font-mono">0</span>
-                                    <span class="text-sm font-bold text-gray-500" data-i18n="dashboard.streak.days">days in a row</span>
-                                </div>
-                                <div class="mt-4">
-                                    <div id="streakWeekDots" class="flex gap-2 mt-1"></div>
-                                    <p id="streakMessage" class="text-sm text-gray-500 mt-3" data-i18n="dashboard.streak.keepGoing">Keep learning today to extend your streak!</p>
-                                    <div id="streakNudge" class="hidden mt-3 flex items-start gap-2 rounded-lg border border-orange-200 bg-orange-50 p-3">
-                                        <i class="fas fa-bell text-orange-500 mt-0.5"></i>
-                                        <p id="streakNudgeText" class="flex-1 text-xs text-orange-800">-</p>
-                                        <button id="streakNudgeCloseBtn" type="button" class="text-orange-400 hover:text-orange-600" aria-label="Close">
-                                            <i class="fas fa-times"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- Slide: Local Missions (issue #193, cert-independent) -->
-                        <div class="dashboard-carousel-slide" data-carousel-slide="missions">
-                            <div class="rounded-xl border border-gray-200 bg-gray-50 p-5 md:p-6 h-full flex flex-col">
-                                <div class="flex items-center gap-2">
-                                    <div class="text-xs font-bold text-gray-500 uppercase tracking-wide" data-i18n="dashboard.missions.title">Missions</div>
-                                    <span class="px-1.5 py-0.5 bg-emerald-100 text-emerald-700 rounded-full text-[10px] font-bold" data-i18n="dashboard.missions.badge">No API key</span>
-                                </div>
-                                <p class="text-xs text-gray-500 mt-1" data-i18n="dashboard.missions.subtitle">Complete missions to earn XP</p>
-                                <div id="missionsList" class="mt-3 space-y-4 flex-1"></div>
-                            </div>
-                        </div>
-                        <!-- Slide 3b: Planned Exam Date Countdown (issue #200) -->
-                        <div class="dashboard-carousel-slide">
-                            <div class="rounded-xl border border-gray-200 bg-gray-50 p-5 md:p-6 h-full">
-                                <div id="examDatePanelTitle" class="text-xs font-bold text-gray-500 uppercase tracking-wide" data-i18n="examDate.titleShort">Exam Date</div>
-                                <div class="mt-2 flex items-center gap-3">
-                                    <span class="text-3xl">🗓️</span>
-                                    <span id="examDateCountdown" class="text-3xl font-extrabold text-gray-900 font-mono">—</span>
-                                </div>
-                                <p id="examDateMessage" class="text-sm text-gray-500 mt-3" data-i18n="examDate.empty">Register your planned exam date to see a countdown.</p>
-                                <div class="mt-4 flex flex-wrap items-center gap-2">
-                                    <input id="examDateInput" type="date" class="text-sm border border-gray-300 rounded-md px-2 py-1 bg-white text-gray-800" aria-label="受験予定日" data-i18n-aria="examDate.inputLabel">
-                                    <button id="examDateSaveBtn" type="button" class="text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-md px-3 py-1.5" data-i18n="examDate.save">Save</button>
-                                    <button id="examDateClearBtn" type="button" class="hidden text-xs font-medium text-gray-500 hover:text-gray-700 px-2 py-1.5" data-i18n="examDate.clear">Clear</button>
-                                </div>
-                                <button id="examDatePassedBtn" type="button" class="hidden mt-3 text-xs font-bold bg-green-600 hover:bg-green-700 text-white rounded-md px-3 py-1.5" data-i18n="examDate.markPassed">I passed! 🎉</button>
-                            </div>
-                        </div>
-                        <!-- Slide 4: Title -->
-                        <div class="dashboard-carousel-slide">
-                            <div class="rounded-xl border border-gray-200 bg-gray-50 p-5 md:p-6 h-full">
-                                <div class="flex items-center gap-2">
-                                    <div class="text-xs font-bold text-gray-500 uppercase tracking-wide" data-i18n="dashboard.milestone.title">Title</div>
-                                    <div id="xpTitleBadge" class="text-xs font-bold px-2.5 py-1 rounded-md border bg-white text-gray-800 border-gray-200">-</div>
-                                </div>
-                                <div class="mt-4 space-y-2 text-sm text-gray-600">
-                                    <div class="flex items-center gap-2 min-w-0">
-                                        <span class="whitespace-nowrap" data-i18n="dashboard.milestone.nextTitle">Next title:</span>
-                                        <span id="xpNextTitle" class="min-w-0 truncate font-semibold text-gray-800">-</span>
-                                    </div>
-                                    <div class="flex items-center gap-2">
-                                        <span class="whitespace-nowrap" data-i18n="dashboard.milestone.remaining">Remaining:</span>
-                                        <span id="xpRemaining" class="whitespace-nowrap font-semibold">0 XP</span>
-                                    </div>
-                                </div>
-                                <div class="mt-5 xp-rpg-wrap">
+                            <div>
+                                <p class="dash-note"><span data-i18n="dashboard.milestone.nextTitle">Next title:</span> <strong id="xpNextTitle">-</strong></p>
+                                <p class="dash-note"><span data-i18n="dashboard.milestone.remaining">Remaining:</span> <strong id="xpRemaining">0 XP</strong></p>
+                                <div class="xp-rpg-wrap">
                                     <div id="xpWalker" class="xp-walker" aria-hidden="true" style="left: 0%">
                                         <span class="mascot-slot xp-walker__mascot" data-mascot="happy" data-mascot-size="40" data-mascot-animate="true"></span>
                                     </div>
-                                    <div class="xp-rpg-track h-4 rounded-full overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                                    <div class="xp-rpg-track h-4 rounded-full overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progress to the next title" data-i18n-aria="dashboard.cards.titleProgress">
                                         <div id="xpProgressBar" class="xp-rpg-fill h-4 rounded-full" style="width: 0%"></div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <!-- Slide 5: Skill Radar Chart -->
-                        <div class="dashboard-carousel-slide">
-                            <div class="rounded-xl border border-gray-200 bg-gray-50 p-4 md:p-5 h-full flex flex-col">
-                                <div class="text-xs font-bold text-gray-500 uppercase tracking-wide" data-i18n="dashboard.skillRadar.title">Skills by Domain</div>
-                                <div id="skillRadarChartContainer" class="mt-1 flex items-center justify-center flex-1" style="min-height: 140px; max-height: 180px;">
-                                    <canvas id="skillRadarChart"></canvas>
+                        <div class="dash-folds">
+                            <details id="xpHistoryDetails" class="dash-fold dash-fold--inner">
+                                <summary class="dash-fold__summary"><span class="dash-fold__label" data-i18n="dashboard.xpCarousel.recent">Recent</span></summary>
+                                <div id="xpRecentActions" class="dash-fold__body dash-history"></div>
+                            </details>
+                            <details id="skillRadarDetails" class="dash-fold dash-fold--inner">
+                                <summary class="dash-fold__summary"><span class="dash-fold__label" data-i18n="dashboard.skillRadar.title">Skills by Domain</span></summary>
+                                <div class="dash-fold__body">
+                                    <p id="skillRadarEmpty" class="hidden dash-note" data-i18n="dashboard.skillRadar.placeholder">Answer quizzes to see your skill chart</p>
+                                    <!-- The list below carries the same numbers as text -->
+                                    <div id="skillRadarChartContainer" class="dash-radar" aria-hidden="true">
+                                        <canvas id="skillRadarChart"></canvas>
+                                    </div>
+                                    <ul id="skillRadarLegend" class="dash-legend"></ul>
                                 </div>
-                                <p id="skillRadarEmpty" class="hidden text-center text-xs text-gray-400 mt-1" data-i18n="dashboard.skillRadar.placeholder">Answer quizzes to see your skill chart</p>
-                                <div id="skillRadarLegend" class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] leading-tight"></div>
-                            </div>
+                            </details>
                         </div>
-                    </div>
-                    <div class="dashboard-carousel-dots" id="carouselDots"></div>
+                    </section>
                 </div>
 
                 <div id="appBootError" class="hidden mt-4 p-3 bg-red-50 text-red-800 text-xs rounded border border-red-200" role="alert" aria-live="assertive">
@@ -2665,6 +2592,8 @@
                 clearInterval(timer);
                 var el = document.getElementById('appBootError');
                 if (!el) return;
+                // The notice sits on the exam page: bring it along when the home view is shown.
+                if (document.documentElement.getAttribute('data-view') === 'home') document.getElementById('homeMain').prepend(el);
                 if (err) {
                     // The translations may not have loaded: say it in both languages.
                     var label = el.querySelector('[data-i18n="dashboard.bootError"]');

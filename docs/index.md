@@ -8,6 +8,7 @@
 
 - [アーキテクチャ道場（APIキー不要の設計シミュレーション）](issues/architecture-dojo.md)
 - [初回表示の改善: 起動エラーの誤表示・読み込みの並列化・学びかたへの近道](issues/first-run-polish.md)
+- [全試験のトップページ](issues/exam-home.md)
 - [UI構造の全面リファクタリング](issues/ui-restructure.md)
 - [試験作成/更新用エージェントの作成と最適化 (#69)](issues/exam-content-maintainer-agent.md)
 - [フィードバックのハードルを下げる (#100 / #101)](issues/feedback-nudge-and-account-free.md)
@@ -47,6 +48,7 @@
 - [ケースで学ぶ: カードをそのまま読んで解ける学習コンテンツにする（APIキー不要）](issues/case-lessons.md)
 - [画像つきで X にシェアできる「シェアカード」](issues/share-cards.md)
 - [デイリーハブ: 毎日 2〜3 分で終わる「今日」のエリアと、初回の名前入力の廃止](issues/daily-hub.md)
+- [スマホを先に考えたトップページ（カルーセルの廃止・カード化・並び順）](issues/mobile-first-dashboard.md)
 - [フィードバックを増やす仕組み（ワンタップ評価・問題の報告・機能投票・改善のお知らせ）](issues/feedback-pulse.md)
 
 ## 成長・配布（docs/growth/）

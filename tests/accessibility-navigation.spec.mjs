@@ -91,41 +91,18 @@ test('a past session can be opened with the keyboard', async ({ page }) => {
   await expect(page.locator('[data-action="back-to-sessions"]')).toBeFocused();
 });
 
-test.describe('dashboard carousel', () => {
-  const offset = (page) => page.evaluate(() => document.getElementById('carouselTrack').style.transform);
-
-  test('using the carousel ends the rotation; hidden slides are out of the tab order', async ({ page }) => {
-    await page.clock.install();
-    await open(page);
-    await page.locator('#carouselNext').click();
-    const dots = page.locator('#carouselDots button');
-    await expect(dots.nth(1)).toHaveAttribute('aria-current', 'true');
-    await expect(dots.nth(1)).toHaveAccessibleName(/^Show slide 2 of \d+$/);
-    const inert = await page.locator('#carouselTrack .dashboard-carousel-slide').evaluateAll((els) => els.map((el) => el.inert));
-    expect(inert.slice(0, 4)).toEqual([true, false, false, true]);
-
-    const before = await offset(page);
-    await page.clock.runFor(30000);
-    expect(await offset(page)).toBe(before);
-  });
-
-  test('a dot keeps the focus when it is pressed', async ({ page }) => {
-    await open(page);
-    const dot = page.locator('#carouselDots button').nth(2);
-    await dot.focus();
+test('the dashboard folds open and close with the keyboard and keep the focus', async ({ page }) => {
+  await open(page);
+  for (const [id, content] of [['examDateCard', '#examDateInput'], ['xpHistoryDetails', '#xpRecentActions'], ['skillRadarDetails', '#skillRadarLegend']]) {
+    const summary = page.locator(`#${id} > summary`);
+    const wasOpen = await page.locator(`#${id}`).evaluate((el) => el.open);
+    await summary.focus();
     await page.keyboard.press('Enter');
-    await expect(dot).toBeFocused();
-    await expect(dot).toHaveAttribute('aria-current', 'true');
-  });
-
-  test('it does not rotate when reduced motion is requested', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.clock.install();
-    await open(page);
-    const before = await offset(page);
-    await page.clock.runFor(30000);
-    expect(await offset(page)).toBe(before);
-  });
+    await expect(page.locator(content)).toBeVisible({ visible: !wasOpen });
+    await page.keyboard.press('Space');
+    await expect(page.locator(content)).toBeVisible({ visible: wasOpen });
+    await expect(summary).toBeFocused();
+  }
 });
 
 test.describe('text contrast is at least 4.5:1', () => {

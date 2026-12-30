@@ -89,19 +89,28 @@ test.describe('service worker', () => {
 });
 
 test.describe('coming back to the app (browser)', () => {
-  test('the exam opened last is opened again when the URL names none', async ({ page }) => {
+  test('the exam opened last is offered first when the URL names none', async ({ page }) => {
     await page.goto('/#saa');
     await expect(page).toHaveURL(/#saa$/);
     await page.goto('about:blank');
     await page.goto('/');
+    const again = page.locator('#homeStart a[data-home-exam]');
+    await expect(again).toHaveAttribute('data-home-exam', 'saa-c03');
+    await again.click();
     await expect(page).toHaveURL(/#saa$/);
+    // The daily reminder in a calendar and an unknown hash go straight to that exam.
+    for (const url of ['/?utm_source=calendar&utm_medium=reminder', '/#no-such-exam']) {
+      await page.goto('about:blank');
+      await page.goto(url);
+      await expect(page).toHaveURL(/#saa$/);
+    }
     // A link to an exam still wins, and an unknown saved value falls back to the default.
     await page.goto('about:blank');
     await page.goto('/#clf');
     await expect(page).toHaveURL(/#clf$/);
     await page.evaluate(() => localStorage.setItem('asn_last_exam', 'no-such-exam'));
     await page.goto('about:blank');
-    await page.goto('/');
+    await page.goto('/#no-such-exam');
     await expect(page).toHaveURL(/#clf$/);
   });
 

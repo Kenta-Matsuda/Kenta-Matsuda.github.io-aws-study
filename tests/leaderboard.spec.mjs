@@ -31,7 +31,7 @@ async function seed(page, { apiUrl = '', leaderboard = null, name = 'testuser' }
 }
 
 async function boot(page) {
-  await page.goto('/');
+  await page.goto('/#clf');
   await page.waitForSelector('#siteTitle');
   await page.waitForFunction(() => document.getElementById('leaderboardOptInStatus')?.textContent !== '-');
 }
@@ -51,8 +51,7 @@ async function openSettingsToggle(page) {
 }
 
 async function openLeaderboard(page) {
-  // The button sits in an auto-rotating carousel slide; dispatch the click.
-  await page.locator('#openLeaderboardBtn').dispatchEvent('click');
+  await page.locator('#openLeaderboardBtn').click();
   await expect(page.locator('#leaderboardModal')).toBeVisible();
 }
 
