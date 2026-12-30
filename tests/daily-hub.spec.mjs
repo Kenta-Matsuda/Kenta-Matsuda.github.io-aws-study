@@ -44,10 +44,14 @@ import {
 } from '../js/dailyRitual.js';
 import {
   QUESTION_LEVELS,
+  examIdOfQuestionSource,
+  getExamQuestionOfTheDay,
   getQuestionOfTheDay,
   getQuestionPool,
   normalizeQuestionLocale,
 } from '../js/dailyQuestion.js';
+import { loadLessonItems } from '../js/caseLessons.js';
+import { getPublicExams } from '../js/exams.js';
 
 // Daily hub (the "today" area at the top of the page).
 //
@@ -294,6 +298,38 @@ test.describe("daily hub – today's question", () => {
 
   test('an invalid day gives no question instead of a wrong one', () => {
     expect(getQuestionOfTheDay({ day: 'not-a-day', level: 'Foundational', locale: 'en' })).toBeNull();
+    expect(getExamQuestionOfTheDay({ day: 'not-a-day', examId: 'aib-c01', items: [] })).toBeNull();
+    expect(getExamQuestionOfTheDay({ day: '2026-12-24', examId: 'aib-c01', items: [] })).toBeNull();
+  });
+
+  // #328: the question used to come from a pool shared by exams of a similar level.
+  test('every exam has its own question of the day, from its own cards', async () => {
+    for (const { id: examId } of getPublicExams()) {
+      const items = await loadLessonItems(examId);
+      const byId = new Map(items.map((item) => [item.id, item]));
+      const seen = new Set();
+      const positions = new Set();
+      for (let i = 0; i < 60; i += 1) {
+        const day = addDays('2026-12-24', i);
+        const q = getExamQuestionOfTheDay({ day, examId, items });
+        expect(getExamQuestionOfTheDay({ day, examId, items })).toEqual(q);
+        const item = byId.get(q.id);
+        expect(item, `${examId} ${day}`).toBeTruthy();
+        expect([...q.choices].sort()).toEqual(item.options.map((o) => o.text).sort());
+        expect(q.choices[q.correctIndex]).toBe(item.options.find((o) => o.correct).text);
+        expect(q.question).toBe(item.prompt);
+        expect(q.explanation.length).toBeGreaterThan(0);
+        expect(q.reference).toMatch(/^https:\/\//);
+        expect(q.sourceLevel).toBe(examId.toUpperCase());
+        expect(examIdOfQuestionSource(q.level)).toBe(examId);
+        seen.add(q.id);
+        positions.add(q.correctIndex);
+      }
+      expect(seen.size, `${examId}: no early repeats`).toBeGreaterThan(50);
+      expect(positions.size, `${examId}: the answer moves`).toBeGreaterThan(1);
+    }
+    expect(examIdOfQuestionSource('Foundational')).toBe('');
+    expect(examIdOfQuestionSource(undefined)).toBe('');
   });
 
   test('the answer is recorded once per day; a second answer earns nothing', () => {
@@ -559,7 +595,7 @@ test.describe('daily hub – locale strings', () => {
 const NOON_THURSDAY = new Date('2026-12-24T03:00:00Z'); // Thu 12:00 in Asia/Tokyo
 const MONDAY_MORNING = new Date('2026-12-28T00:30:00Z'); // Mon 09:30 in Asia/Tokyo
 
-async function openHub(page, { lang = 'ja', theme = '', storage = {}, time = NOON_THURSDAY, viewport = null } = {}) {
+async function openHub(page, { lang = 'ja', theme = '', storage = {}, time = NOON_THURSDAY, viewport = null, hash = 'clf' } = {}) {
   if (viewport) await page.setViewportSize(viewport);
   await page.clock.setFixedTime(time);
   await page.addInitScript(({ lang: lg, theme: th, storage: seed }) => {
@@ -570,7 +606,7 @@ async function openHub(page, { lang = 'ja', theme = '', storage = {}, time = NOO
     if (th) localStorage.setItem('asn_theme', th);
     for (const [key, value] of Object.entries(seed)) localStorage.setItem(key, JSON.stringify(value));
   }, { lang, theme, storage });
-  await page.goto('/#clf', { waitUntil: 'domcontentloaded' });
+  await page.goto(`/#${hash}`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#dailyHub[data-ready="true"]', { timeout: 60000 });
 }
 
@@ -589,11 +625,16 @@ const awards = (stored, reason) => (stored.study?.xp?.recentActions || [])
   .filter((a) => a.reason === reason)
   .map((a) => a.appliedXp);
 
-const todaysCorrectIndex = (page, locale) => page.evaluate(async (lc) => {
-  const { getQuestionOfTheDay } = await import('./js/dailyQuestion.js');
+/** Today's question: the exam's own in Japanese, the shared Foundational pool in English. */
+const todaysQuestion = (page, locale, examId = 'clf-c02') => page.evaluate(async ({ lc, exam }) => {
+  const { getExamQuestionOfTheDay, getQuestionOfTheDay } = await import('./js/dailyQuestion.js');
+  const { loadLessonItems } = await import('./js/caseLessons.js');
   const { toDayString } = await import('./js/dailyRitual.js');
-  return getQuestionOfTheDay({ day: toDayString(new Date()), level: 'Foundational', locale: lc }).correctIndex;
-}, locale);
+  const day = toDayString(new Date());
+  return lc === 'ja'
+    ? getExamQuestionOfTheDay({ day, examId: exam, items: await loadLessonItems(exam) })
+    : getQuestionOfTheDay({ day, level: 'Foundational', locale: lc });
+}, { lc: locale, exam: examId });
 
 test.describe('daily hub – in the page [browser]', () => {
   test.use({ timezoneId: 'Asia/Tokyo', locale: 'ja-JP' });
@@ -625,12 +666,12 @@ test.describe('daily hub – in the page [browser]', () => {
     await expect(page.locator('#dhStreakCount')).toHaveText('0');
 
     // 3. Today's question: immediate feedback, explanation, XP once.
-    const correctIndex = await todaysCorrectIndex(page, 'ja');
+    const { correctIndex, choices } = await todaysQuestion(page, 'ja');
     await page.click(`#dhChoices .dh-choice[data-choice="${correctIndex}"]`);
     await expect(page.locator('#dhFeedback')).toBeVisible();
     await expect(page.locator('#dhResult')).toHaveAttribute('data-result', 'correct');
     await expect(page.locator('#dhExplanation')).not.toBeEmpty();
-    await expect(page.locator('#dhChoices .dh-choice:disabled')).toHaveCount(4);
+    await expect(page.locator('#dhChoices .dh-choice:disabled')).toHaveCount(choices.length);
     await expect(page.locator(`#dhChoices .dh-choice[data-choice="${correctIndex}"]`)).toHaveAttribute('data-result', 'correct');
     await expect(page.locator('#dhSteps li[data-step="question"]')).toHaveAttribute('data-done', 'true');
     await expect(page.locator('#dhStreakCount')).toHaveText('1');
@@ -651,7 +692,7 @@ test.describe('daily hub – in the page [browser]', () => {
     await reloadHub(page);
     await expect(page.locator('#dhStampBtn')).toBeHidden();
     await expect(page.locator('#dhFeedback')).toBeVisible();
-    await expect(page.locator('#dhChoices .dh-choice:disabled')).toHaveCount(4);
+    await expect(page.locator('#dhChoices .dh-choice:disabled')).toHaveCount(choices.length);
     stored = await readStorage(page);
     expect(awards(stored, DAILY_XP_REASONS.stamp)).toHaveLength(1);
     expect(awards(stored, DAILY_XP_REASONS.question)).toHaveLength(1);
@@ -744,7 +785,7 @@ test.describe('daily hub – in the page [browser]', () => {
     expect(hubText).not.toContain('{{');
     expect(hubText).not.toMatch(/[ぁ-んァ-ヶ]/);
 
-    const correctIndex = await todaysCorrectIndex(page, 'en');
+    const { correctIndex } = await todaysQuestion(page, 'en');
     const wrongIndex = (correctIndex + 1) % 4;
     await page.click(`#dhChoices .dh-choice[data-choice="${wrongIndex}"]`);
     await expect(page.locator('#dhResult')).toHaveAttribute('data-result', 'wrong');
@@ -759,6 +800,40 @@ test.describe('daily hub – in the page [browser]', () => {
     expect(layout.overflowing).toEqual([]);
     expect(layout.smallTargets).toEqual([]);
     expect(layout.scrollWidth).toBeLessThanOrEqual(layout.clientWidth);
+  });
+
+  test("today's question belongs to the selected exam, and an answered one stays (#328)", async ({ page }) => {
+    test.setTimeout(120000);
+    await openHub(page, { hash: 'aib' });
+    const aib = await todaysQuestion(page, 'ja', 'aib-c01');
+    await expect(page.locator('#dhQuestionLevel')).toHaveText('AIB-C01');
+    await expect(page.locator('#dhQuestionText')).toHaveText(aib.question);
+    await expect(page.locator('#dhQuestionLead')).toBeVisible();
+
+    // Another exam, another question: here a decision, with its situation.
+    await page.evaluate(() => { location.hash = 'saa'; });
+    const saa = await todaysQuestion(page, 'ja', 'saa-c03');
+    await expect(page.locator('#dhQuestionLevel')).toHaveText('SAA-C03');
+    await expect(page.locator('#dhQuestionText')).toHaveText(saa.question);
+    await expect(page.locator('#dhQuestionSituation')).toHaveText(saa.situation);
+    await expect(page.locator('#dhQuestionLead')).toBeHidden();
+
+    // One question a day: after the answer, the other exams show the answered one.
+    await page.click(`#dhChoices .dh-choice[data-choice="${saa.correctIndex}"]`);
+    await expect(page.locator('#dhResult')).toHaveAttribute('data-result', 'correct');
+    await page.evaluate(() => { location.hash = 'aib'; });
+    await expect(page.locator('#examCodeBadge')).toHaveText('AIB-C01');
+    await expect(page.locator('#dhQuestionText')).toHaveText(saa.question);
+    await expect(page.locator('#dhQuestionLevel')).toHaveText('SAA-C03');
+    const stored = await readStorage(page);
+    expect(stored.daily.qotd.level).toBe('exam:saa-c03');
+  });
+
+  test("without the exam's cards, today's question falls back to the shared pool", async ({ page }) => {
+    await page.route('**/js/data/cards/clf-c02.js*', (route) => route.abort());
+    await openHub(page);
+    await expect(page.locator('#dhQuestionLevel')).toHaveText('Foundational');
+    await expect(page.locator('#dhChoices .dh-choice')).toHaveCount(4);
   });
 
   test('returning learner on a Monday: name, weekly recap + share event, dismiss, calendar file', async ({ page }) => {

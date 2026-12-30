@@ -385,7 +385,7 @@ function conceptItem(unit, examId) {
 
   // "Which statement about the term is right?" — its definition among the
   // mistaken beliefs the card lists.
-  const lead = leadStatement(definition);
+  const lead = text(c.definitionShort) || leadStatement(definition);
   const beliefs = clauses.filter((x) => x.text !== lead);
   if (beliefs.length && lead) {
     return withOptions({
@@ -416,7 +416,7 @@ function frameworkItem(unit, examId) {
   const capability = text(cell.capability);
   const summary = text(cell.summary);
   if (!capability || !summary) return null;
-  const lead = leadStatement(summary);
+  const lead = text(cell.summaryShort) || leadStatement(summary);
   const misconceptions = alternatives(cell.misconceptions, [lead, summary]);
   const item = {
     ...baseItem(unit, examId),
@@ -456,15 +456,16 @@ function frameworkItem(unit, examId) {
  *                               definition that names the term is masked with
  *                               TERM_MASK. Clause-like confusables are kept as
  *                               notes for the explanation.
- *     only clause-like ones  -> 'statement': the term is shown, the opening
- *                               sentence of its definition is picked among the
- *                               mistaken beliefs.
+ *     only clause-like ones  -> 'statement': the term is shown, and
+ *                               `definitionShort` (else the opening sentence of
+ *                               the definition) is picked among the mistaken
+ *                               beliefs.
  *     otherwise              -> reveal card (recall the definition).
  *
  * Framework cell (`kind: 'framework'`)
- *     misconceptions present -> 'principle': the capability is shown, the
- *                               opening sentence of the summary is picked among
- *                               the misconceptions.
+ *     misconceptions present -> 'principle': the capability is shown, and
+ *                               `summaryShort` (else the opening sentence of
+ *                               the summary) is picked among the misconceptions.
  *     otherwise              -> reveal card.
  *   "Which perspective / stage does this belong to" is deliberately not asked:
  *   several maps use editorial axes (stated in the card files).

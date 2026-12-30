@@ -149,18 +149,22 @@ test.describe('case lessons: items from every card file', () => {
           expect(withoutParens(d.term).endsWith(answer.text), `${item.id}: "${answer.text}" is the card's term`).toBe(true);
           expect(answer.fullText).toBe(norm(d.term));
         }
-        else expect(norm(d.definition || d.summary).startsWith(answer.text), `${item.id} lead is a prefix`).toBe(true);
+        else {
+          // The card's short statement; the whole definition / summary is kept for the feedback.
+          expect(answer.text, `${item.id} short statement`).toBe(norm(d.definitionShort || d.summaryShort));
+          expect(item.explanation).toBe(norm(d.definition || d.summary));
+        }
       }
     });
 
-    test(`${examId}: the length of the options does not give a decision's answer away`, async () => {
-      const decisions = buildLessonItems(await loadCards(examId), { examId })
-        .filter((item) => item.variant === 'decision' && item.mode === 'choice');
-      test.skip(!decisions.length, 'no case cards');
+    test(`${examId}: the length of the options does not give the answer away`, async () => {
+      // 'identify' offers names, not sentences: a name is as long as it is.
+      const items = buildLessonItems(await loadCards(examId), { examId })
+        .filter((item) => item.mode === 'choice' && item.variant !== 'identify');
       let longest = 0;
       let shortest = 0;
       let chance = 0;
-      for (const { options } of decisions) {
+      for (const { options } of items) {
         const answer = options.find((o) => o.correct).text.length;
         const others = options.filter((o) => !o.correct).map((o) => o.text.length);
         if (answer > Math.max(...others)) longest += 1;
@@ -168,9 +172,9 @@ test.describe('case lessons: items from every card file', () => {
         chance += 1 / options.length;
       }
       // "Pick the longest" / "pick the shortest" must do about as well as guessing.
-      const limit = chance / decisions.length + 0.1;
-      expect(longest / decisions.length, 'answer is the longest option').toBeLessThanOrEqual(limit);
-      expect(shortest / decisions.length, 'answer is the shortest option').toBeLessThanOrEqual(limit);
+      const limit = chance / items.length + 0.1;
+      expect(longest / items.length, 'answer is the longest option').toBeLessThanOrEqual(limit);
+      expect(shortest / items.length, 'answer is the shortest option').toBeLessThanOrEqual(limit);
     });
 
     test(`${examId}: option order is deterministic and not answer-first`, async () => {

@@ -584,7 +584,7 @@
       "correctAnswer": "Correct answer",
       "yourAnswer": "Your answer",
       "explanation": "Explanation",
-      "source": "Source: AWS documentation",
+      "source": "Source: AWS website",
       "next": "Keep going: Daily Challenge (5 questions)",
       "answeredNote": "You've answered today's question. A new one arrives tomorrow.",
       "comebackBonus": "Welcome-back bonus +{{xp}} XP",

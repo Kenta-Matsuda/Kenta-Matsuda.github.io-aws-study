@@ -1,9 +1,13 @@
 /**
  * dailyQuestion.js — 「今日の 1 問」の出題（API キー不要・決定的）。
  *
- * その日（ローカル暦日）と、選択中の試験のレベルだけから、同じ 1 問を決定的に選ぶ。
- * 問題は既存の静的バンク `js/data/offline-exam-bank.js`（各問に AWS 公式ドキュメントの
- * 出典 URL 付き）から取り、AI プロバイダーや API キーは一切使わない。
+ * その日（ローカル暦日）と、選択中の試験だけから、同じ 1 問を決定的に選ぶ。AI プロバイダーや
+ * API キーは一切使わない。問題の出どころは 2 つ（どちらも各問に AWS 公式の出典 URL 付き）。
+ *
+ * - `getExamQuestionOfTheDay()` … その試験のカード（「ケースで学ぶ」と同じ問題。
+ *   js/caseLessons.js の buildLessonItems）。カードは日本語だけなので、日本語表示のときに使う。
+ * - `getQuestionOfTheDay()` … 試験レベルごとの静的バンク `js/data/offline-exam-bank.js`。
+ *   日本語以外の表示、試験を選んでいないとき、カードを読み込めないときに使う。
  *
  * - 出題順: プールを「周期」ごとに決定的に並べ替え、1 日 1 問ずつ進める。プールを一巡する
  *   まで同じ問題は出ない（周期の変わり目で同じ問題が連続しないようにもしている）。
@@ -163,5 +167,53 @@ export function getQuestionOfTheDay({ day, level, locale } = {}) {
     correctIndex: order.indexOf(raw.correctIndex),
     explanation: String((useEn && raw.explanationEn) || raw.explanation || ''),
     reference,
+  };
+}
+
+// ─── 試験ごとの問題 ──────────────────────────────────────────
+
+/** 回答の記録（qotd.level）で、試験ごとの問題を表す値。例: `exam:aib-c01` */
+const EXAM_SOURCE_PREFIX = 'exam:';
+
+/** @returns {string} 試験ごとの問題の記録なら試験 ID、レベル別の問題なら空文字 */
+export function examIdOfQuestionSource(source) {
+  const value = String(source || '');
+  return value.startsWith(EXAM_SOURCE_PREFIX) ? value.slice(EXAM_SOURCE_PREFIX.length) : '';
+}
+
+/**
+ * その試験のカードから、その日の 1 問を返す。形は getQuestionOfTheDay() と同じで、次が加わる。
+ * - `situation` … ケースの状況（判断の問題だけ）
+ * - `variant` … 'decision' | 'principle' | 'statement' | 'identify'。何を聞く問題か
+ *
+ * @param {{ day: string, examId: string, items: object[] }} input items は buildLessonItems() の結果
+ */
+export function getExamQuestionOfTheDay({ day, examId, items } = {}) {
+  const dayNumber = dayToNumber(day);
+  const pool = (Array.isArray(items) ? items : []).filter((item) => item.mode === 'choice');
+  const size = pool.length;
+  if (dayNumber == null || !examId || !size) return null;
+
+  const cycle = Math.floor(dayNumber / size);
+  const item = pool[cycleOrder(examId, size, cycle)[((dayNumber % size) + size) % size]];
+  // カードの中での並びは固定なので、日付でもう一度並べ替える。
+  const options = seededShuffle(item.options, `asn-qotd-choices|${day}|${item.id}`);
+  const answer = options.find((option) => option.correct);
+  // 選択肢は短い文なので、解説では元の全文から見せる。
+  const explanation = [...new Set([answer.fullText, item.explanation].filter(Boolean))].join('\n');
+
+  return {
+    id: item.id,
+    day,
+    level: `${EXAM_SOURCE_PREFIX}${examId}`,
+    sourceLevel: examId.toUpperCase(),
+    locale: 'ja',
+    variant: item.variant,
+    situation: item.situation?.context || '',
+    question: item.prompt,
+    choices: options.map((option) => option.text),
+    correctIndex: options.indexOf(answer),
+    explanation,
+    reference: /^https:\/\//.test(item.source?.url || '') ? item.source.url : '',
   };
 }
