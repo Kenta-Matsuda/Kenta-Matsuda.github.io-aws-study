@@ -308,16 +308,17 @@ html.dark .dojo-modal {
   }
 }
 
-.dojo-modal ul {
+:where(.dojo-modal) ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.dojo-modal p,
-.dojo-modal h3,
-.dojo-modal h4,
-.dojo-modal h5 {
+/* 詳細度を要素だけにして、.dojo-section-title などの余白を打ち消さない */
+:where(.dojo-modal) p,
+:where(.dojo-modal) h3,
+:where(.dojo-modal) h4,
+:where(.dojo-modal) h5 {
   margin: 0;
 }
 

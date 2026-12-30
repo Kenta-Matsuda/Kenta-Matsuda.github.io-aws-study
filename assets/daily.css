@@ -140,16 +140,17 @@ html.dark .dh[data-daypart='night'] {
   box-sizing: border-box;
 }
 
-.dh h2,
-.dh h3,
-.dh p,
-.dh ol,
-.dh ul {
+/* 詳細度を要素だけにして、下の .dh-stamp-msg などの余白を打ち消さない */
+:where(.dh) h2,
+:where(.dh) h3,
+:where(.dh) p,
+:where(.dh) ol,
+:where(.dh) ul {
   margin: 0;
 }
 
-.dh ol,
-.dh ul {
+:where(.dh) ol,
+:where(.dh) ul {
   list-style: none;
   padding: 0;
 }
