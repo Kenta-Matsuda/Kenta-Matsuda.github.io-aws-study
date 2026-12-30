@@ -32,7 +32,7 @@ export function ogImageFileName(id) {
 // 称号ごとの見せ方。line はナビ丸のひとこと（吹き出し）。"\n" で改行位置を指定できる。
 const MILESTONE_CARD_STYLE = {
   beginner: { mood: 'wave', line: 'これから一緒に頑張ろう！' },
-  rookie: { mood: 'happy', line: 'クラウドの知識、ぐんぐん成長中！' },
+  rookie: { mood: 'sparkle', line: 'クラウドの知識、ぐんぐん成長中！' },
   architect: { mood: 'cheer', line: 'アーキテクトへの第一歩！' },
   solution_architect: {
     mood: 'think',
@@ -40,10 +40,10 @@ const MILESTONE_CARD_STYLE = {
     titleLines: ['ソリューション', 'アーキテクト'],
   },
   senior_architect: { mood: 'cheer', line: '未来のクラウドをリードする、\n真の設計者となれ！' },
-  specialist: { mood: 'happy', line: '専門性を武器に、さらなる高みへ！' },
-  master: { mood: 'cheer', line: '積み重ねた学習が、揺るぎない実力に！' },
-  king: { mood: 'cheer', line: '学習の王者、ここに誕生！', accessory: 'crown' },
-  sage: { mood: 'cheer', line: 'クラウドの叡智を極めし者よ！', accessory: 'sageHat' },
+  specialist: { mood: 'focus', line: '専門性を武器に、さらなる高みへ！' },
+  master: { mood: 'proud', line: '積み重ねた学習が、揺るぎない実力に！' },
+  king: { mood: 'king', line: '学習の王者、ここに誕生！' },
+  sage: { mood: 'sage', line: 'クラウドの叡智を極めし者よ！' },
 };
 
 /**
@@ -65,7 +65,6 @@ export function getOgCards() {
       line: style.line,
       footnote: m.xp > 0 ? `累計 ${m.xp.toLocaleString('en-US')} XP 到達` : '学習スタート',
       mood: style.mood,
-      accessory: style.accessory || '',
     };
   });
   return [
@@ -81,7 +80,6 @@ export function getOgCards() {
       line: '合格まで、いっしょに進もう！',
       footnote: '非公式の学習支援サイトです',
       mood: 'wave',
-      accessory: '',
     },
     ...milestoneCards,
   ];
@@ -148,36 +146,15 @@ function sparkles(tier) {
   return all.slice(0, count).map(([x, y, r, fill]) => star(x, y, r, fill)).join('\n  ');
 }
 
-// アクセサリはマスコット座標系（240x240、頭頂 y=34）で描く。
-const ACCESSORIES = {
-  crown: `<g>
-    <path d="M86 44L80 10 102 27 120 2 138 27 160 10 154 44Q120 34 86 44Z" fill="${C.amberLight}"/>
-    <path d="M86 44Q120 34 154 44L152.5 54Q120 44 87.5 54Z" fill="${C.amber}"/>
-    <circle cx="80" cy="10" r="5" fill="${C.amberPale}"/>
-    <circle cx="120" cy="2" r="5.5" fill="${C.amberPale}"/>
-    <circle cx="160" cy="10" r="5" fill="${C.amberPale}"/>
-    <circle cx="120" cy="45" r="4" fill="${C.cream}"/>
-  </g>`,
-  sageHat: `<g>
-    <path d="M78 46C88 6 108 -30 146 -44C140 -22 150 14 164 46Z" fill="#6366f1"/>
-    <path d="M146 -44C140 -22 150 14 164 46H136C128 10 132 -22 146 -44Z" fill="#4f46e5"/>
-    <ellipse cx="120" cy="47" rx="66" ry="13" fill="#4f46e5"/>
-    <path d="M77 43Q120 30 165 43L166 50Q120 38 76 50Z" fill="${C.amber}"/>
-    <path d="M118 -2L121.3 5.7 129 9 121.3 12.3 118 20 114.7 12.3 107 9 114.7 5.7Z" fill="${C.amberPale}"/>
-  </g>`,
-};
-
 function mascotGroup(card) {
-  const scale = 1.92;
+  const scale = 2.12;
   const { defs, figure, fx } = mascotParts(card.mood);
   const tx = +(DIAL.cx - 120 * scale).toFixed(1);
-  const ty = +(DIAL.cy + 8 - 124 * scale).toFixed(1);
-  const accessory = ACCESSORIES[card.accessory] || '';
+  const ty = +(DIAL.cy - 130 * scale).toFixed(1);
   return `${defs}
-  <ellipse cx="${DIAL.cx}" cy="${DIAL.cy + 196}" rx="112" ry="13" fill="#0b1524"/>
+  <ellipse cx="${DIAL.cx}" cy="${DIAL.cy + 213}" rx="112" ry="13" fill="#0b1524"/>
   <g transform="translate(${tx} ${ty}) scale(${scale})">
   ${figure}
-  ${accessory}
   ${fx}
   </g>`;
 }

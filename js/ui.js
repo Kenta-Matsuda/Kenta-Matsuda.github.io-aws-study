@@ -2,7 +2,9 @@ import { callAi, callAiOnce, callAiStream, submitAiBatch, resumeAiBatch, getActi
 import { createAiScheduler } from './aiScheduler.js';
 import { EXAM_ID_TO_HASH, EXAM_CATEGORIES } from './exams.js';
 import { trackEvent } from './analytics.js';
-import { hydrateMascots, renderMascot, mascotMoodForEmoji } from './mascot.js';
+import { hydrateMascots, renderMascot, mascotMoodForEmoji, mascotMoodForMilestone } from './mascot.js';
+import { initMascotColor } from './mascotColor.js';
+import { getMilestoneStatus } from './milestones.js';
 import { COMMON_STEPS, COMMON_STEP_TITLES } from './data/common-steps.js';
 import { applyResourceGroupDefaults } from './data/common-defaults.js';
 import {
@@ -286,6 +288,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
 
   // Brand mascot (ナビ丸): fill the static [data-mascot] placeholders (toasts, XP walker).
   hydrateMascots(document);
+  initMascotColor();
 
   /**
    * True only when `examId` maps to a real exam in the exams catalog. Guards
@@ -3649,6 +3652,7 @@ function showMilestoneToast({ els, unlocked }) {
   if (!latest) return;
   const localTitle = t(`milestones.${latest.id}`) !== `milestones.${latest.id}` ? t(`milestones.${latest.id}`) : latest.title;
   els.milestoneToastText.textContent = t('milestones.toastText', { title: localTitle, xp: latest.xp });
+  renderMascot(els.milestoneToast.querySelector('[data-mascot]'), mascotMoodForMilestone(latest.id), { size: 52, animate: true });
   els.milestoneToast.classList.remove('hidden');
   notifyShareMoment('title', { unlocked });
 
@@ -3913,6 +3917,10 @@ function renderXpDashboard({ els, exam, state }) {
     if (track && track.getAttribute('role') === 'progressbar') {
       track.setAttribute('aria-valuenow', String(Math.round(xpPct)));
     }
+  }
+  // The walker dresses up once the highest title is reached.
+  if (getMilestoneStatus(summary.totalXp).current.id === 'sage') {
+    renderMascot(els.xpWalker?.querySelector('[data-mascot]'), 'sage', { size: 40, animate: true });
   }
   // RPG walker tracks the same clamped progress position along the bar
   if (els.xpWalker) {

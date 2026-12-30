@@ -3,21 +3,21 @@
  *
  * アプリアイコンと favicon の SVG マスターを組み立てる（scripts/generate-icons.mjs から使う）。
  *
- * アイコンは「濃紺のタイルに乗ったナビ丸（idle）」。マスコット本体は js/mascot.js の
+ * アイコンは「濃紺のタイルに立つナビ丸（idle）」。マスコット本体は js/mascot.js の
  * アートをそのまま埋め込むので、マスコットを直すとアイコンも同じ形で追従する。
  *
  *   - iconSvg()                  : 角丸タイル（rx=112）・透過コーナー。192px 以上向け。
  *   - iconSvg({ maskable: true }): 全面塗り。OS が円や角丸で切り抜くので、モチーフ全体を
  *                                  中央 80% のセーフゾーン（半径 205px の円）に収める。
- *   - faviconSvg()               : 16〜48px 専用の簡略マーク（顔の窓 + コンパス星）。
+ *   - faviconSvg()               : 16〜48px 専用の簡略マーク（顔のアップ）。
  */
 
-import { MASCOT_COLORS, mascotParts } from '../../js/mascot.js';
+import { MASCOT_COLORS, MASCOT_DEFAULT_COLOR, MASCOT_PALETTES, mascotParts } from '../../js/mascot.js';
 
 export const ICON_SIZE = 512;
 
-// マスコット座標系（240x240）での体の中心。ここをタイル中心に合わせる。
-const BODY_CENTER = { x: 120, y: 124 };
+// マスコット座標系（240x240）での全身（本の背 y=39 〜 足の裏 y=226）の中心。ここをタイル中心に合わせる。
+const BODY_CENTER = { x: 120, y: 132 };
 
 /**
  * @param {{ maskable?: boolean }} [options]
@@ -26,8 +26,8 @@ const BODY_CENTER = { x: 120, y: 124 };
 export function iconSvg({ maskable = false } = {}) {
   const { defs, figure } = mascotParts('idle');
   const clip = defs.replace(/^<defs>|<\/defs>$/g, '');
-  // maskable: 体の最遠点（中心から 90 単位）が半径 205px のセーフゾーンに収まる倍率。
-  const scale = maskable ? 2.2 : 2.5;
+  // maskable: 全身の最遠点（中心から 105 単位。足先）が半径 205px のセーフゾーンに収まる倍率。
+  const scale = maskable ? 1.94 : 2.2;
   const tx = +(ICON_SIZE / 2 - BODY_CENTER.x * scale).toFixed(2);
   const ty = +(ICON_SIZE / 2 - BODY_CENTER.y * scale).toFixed(2);
   const tile = maskable
@@ -59,33 +59,29 @@ export function iconSvg({ maskable = false } = {}) {
 /**
  * 16〜48px 専用の簡略マーク（ブラウザタブ用 favicon）。
  *
- * 全身アイコンは 16px だと顔が 8px ほどに潰れるので、「タイル＝だるまの体」と見立てて
- * 顔の窓を大きく置き、下にコンパス星と衣のひだを添える。頬・瞳のハイライトなど 1px 未満に
- * なる細部は持たない。64x64 グリッド（16px 表示で 4 単位 = 1px）で、目は 16px 表示のとき
- * ちょうど 2x2px のマスに乗る位置（x 20–28 / 36–44, y 20–28）に置いている。
- * 星は顔の輪から 1px 以上離す（くっつけると 16px で「♀」記号に見えるため）。
+ * 全身のアイコンは 16px だと顔が 5px ほどにつぶれるので、「タイル＝ナビ丸の顔」と見立てて
+ * 目と口だけを大きく置く。64x64 グリッド（16px 表示で 4 単位 = 1px）で、目は 16px 表示のとき
+ * 2x3px のマスに乗る位置（x 16–24 / 40–48, y 28–40）に置いている。帽子の本は、タイルの上端に
+ * 屋根の形の琥珀色として残す（ナビ丸の目印）。
  * @returns {string}
  */
 export function faviconSvg() {
   const c = MASCOT_COLORS;
+  const p = MASCOT_PALETTES[MASCOT_DEFAULT_COLOR];
   return `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="AWS Study Navigator">
   <title>AWS Study Navigator</title>
-  <rect width="64" height="64" rx="14" fill="#1b2740"/>
-  <g fill="${c.amberLight}">
-    <path d="M6 44Q5 56 16 62Q8 54 6 44Z"/>
-    <path d="M58 44Q59 56 48 62Q56 54 58 44Z"/>
-  </g>
-  <path d="M32 46L34.6 51.4 40 54 34.6 56.6 32 62 29.4 56.6 24 54 29.4 51.4Z" fill="${c.amber}"/>
-  <path d="M32 54V46L29.4 51.4ZM32 54H24L29.4 51.4ZM32 54H40L34.6 51.4ZM32 54V62L29.4 56.6Z" fill="${c.amberPale}"/>
-  <ellipse cx="32" cy="23" rx="28" ry="20" fill="${c.amber}"/>
-  <ellipse cx="32" cy="23" rx="24.5" ry="16.5" fill="${c.cream}"/>
-  <g fill="none" stroke="${c.ink}" stroke-width="3.4" stroke-linecap="round">
-    <path d="M16.5 16.5Q22.5 11.5 29 14.5"/>
-    <path d="M47.5 16.5Q41.5 11.5 35 14.5"/>
-  </g>
-  <circle cx="24" cy="24" r="4.5" fill="${c.ink}"/>
-  <circle cx="40" cy="24" r="4.5" fill="${c.ink}"/>
-  <path d="M27.5 32Q32 36 36.5 32" fill="none" stroke="${c.ink}" stroke-width="2.8" stroke-linecap="round"/>
+  <rect width="64" height="64" rx="14" fill="${p.body}"/>
+  <path d="M0 48Q32 62 64 48V50A14 14 0 0 1 50 64H14A14 14 0 0 1 0 50Z" fill="${p.dark}"/>
+  <path d="M0 25L32 13 64 25V14A14 14 0 0 0 50 0H14A14 14 0 0 0 0 14Z" fill="${c.white}"/>
+  <path d="M0 20L32 8 64 20V14A14 14 0 0 0 50 0H14A14 14 0 0 0 0 14Z" fill="${p.accent}"/>
+  <path d="M32 0V8" stroke="${c.ink}" stroke-width="2.6"/>
+  <ellipse cx="20" cy="34" rx="4.6" ry="6.4" fill="${c.ink}"/>
+  <ellipse cx="44" cy="34" rx="4.6" ry="6.4" fill="${c.ink}"/>
+  <circle cx="21.6" cy="31.4" r="1.9" fill="${c.white}"/>
+  <circle cx="45.6" cy="31.4" r="1.9" fill="${c.white}"/>
+  <ellipse cx="11" cy="44" rx="4" ry="2.6" fill="${p.cheek}"/>
+  <ellipse cx="53" cy="44" rx="4" ry="2.6" fill="${p.cheek}"/>
+  <path d="M25 45Q32 53 39 45" fill="none" stroke="${c.ink}" stroke-width="3.4" stroke-linecap="round"/>
 </svg>
 `;
 }

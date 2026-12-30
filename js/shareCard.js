@@ -18,6 +18,7 @@
  */
 
 import { t as defaultT } from './i18n.js';
+import { getActiveMascotColor, mascotImageSrc } from './mascot.js';
 import {
   SHARE_CARD_TYPE_IDS,
   addLocalDays,
@@ -30,7 +31,7 @@ import {
 export const SHARE_CARD_WIDTH = 1200;
 export const SHARE_CARD_HEIGHT = 675;
 export const SHARE_CARD_TYPES = SHARE_CARD_TYPE_IDS;
-export const SHARE_MASCOT_MOODS = Object.freeze(['idle', 'happy', 'cheer', 'think', 'sleepy', 'wave']);
+export const SHARE_MASCOT_MOODS = Object.freeze(['idle', 'happy', 'cheer', 'think', 'sleepy', 'wave', 'proud', 'sage']);
 
 /** 「今日の積み上げ」カードが日替わりで使うテーマ。連続する 2 日が同じ色にならない。 */
 export const TODAY_THEME_IDS = Object.freeze(['navy', 'dusk', 'mint', 'paper']);
@@ -1609,10 +1610,10 @@ function pageBaseUrl() {
   return 'http://localhost/';
 }
 
-/** マスコット画像の URL（assets/mascot/mascot-<mood>.svg）。 */
-export function getMascotUrl(mood, baseUrl = pageBaseUrl()) {
+/** マスコット画像の URL。基本の色は assets/mascot/mascot-<mood>.svg、ほかの色は data URL。 */
+export function getMascotUrl(mood, baseUrl = pageBaseUrl(), color = getActiveMascotColor()) {
   const safe = SHARE_MASCOT_MOODS.includes(mood) ? mood : 'idle';
-  return new URL(`assets/mascot/mascot-${safe}.svg`, baseUrl).href;
+  return new URL(mascotImageSrc(safe, color, 'assets/mascot/'), baseUrl).href;
 }
 
 /**

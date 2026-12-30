@@ -108,6 +108,7 @@ const APP_SHELL = [
   './js/localeRegistry.js',
   './js/markdown.js',
   './js/mascot.js',
+  './js/mascotColor.js',
   './js/milestones.js',
   './js/missions.js',
   './js/openai.js',
@@ -158,6 +159,9 @@ const APP_SHELL = [
   './assets/mascot/mascot-think.svg',
   './assets/mascot/mascot-sleepy.svg',
   './assets/mascot/mascot-wave.svg',
+  './assets/mascot/mascot-oops.svg',
+  './assets/mascot/mascot-proud.svg',
+  './assets/mascot/mascot-sage.svg',
 ];
 
 self.addEventListener('install', (event) => {

@@ -77,8 +77,16 @@ export const CHANGELOG = Object.freeze([
     date: '2026-12-25',
     fromFeedback: false,
     ref: 'brand-mascot / PR #289',
-    ja: 'アイコンを一新し、マスコットの「ナビ丸」が学習を応援するようになりました。',
-    en: 'Refreshed the app icon, and the new mascot Navimaru now cheers you on.',
+    ja: 'アイコンを一新し、マスコットが学習を応援するようになりました。',
+    en: 'Refreshed the app icon, and a new mascot now cheers you on.',
+  },
+  {
+    id: 'mascot-navimaru',
+    date: '2026-12-30',
+    fromFeedback: false,
+    ref: 'brand-mascot / PR #322',
+    ja: 'ナビ丸が、本の帽子をかぶった新しい姿になりました。設定で 6 色から選べて、色ごとに性格も変わります。',
+    en: 'Navimaru has a new look with an open book for a hat. Pick one of six colors in Settings, each with its own personality.',
   },
   {
     id: 'exam-form-questions',
