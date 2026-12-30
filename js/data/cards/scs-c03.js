@@ -3899,13 +3899,13 @@ export const CARDS_SCS_C03 = {
         {
           id: 'd4',
           question: 'ソースコードにハードコードされた認証情報をどう見つけ、再発を防ぐか',
-          chosen: 'Amazon CodeGuru でリポジトリをスキャンして Type=Secrets で絞り込み（検出した認証情報から Secrets Manager のシークレットを作成可能）、定期的に再スキャンし、git-secrets などでコミットを防ぐ',
-          chosenShort: 'CodeGuru で定期的にスキャンする',
-          why: '開発中にソースコードへシークレットが埋め込まれていないことを継続的に確認するため',
+          chosen: '自動ツール（Amazon Q Developer のコードレビューなど）でリポジトリを定期的にスキャンし、見つかった認証情報は Secrets Manager に移す。git-secrets などでコミットも防ぐ',
+          chosenShort: '自動ツールで定期的にスキャンする',
+          why: '開発中にソースコードへシークレットが埋め込まれていないことを継続的に確認するため。出典は Amazon CodeGuru を挙げているが、CodeGuru Reviewer は 2025-11-07 から新しいリポジトリを関連付けられない',
           rejected: [
             { option: '人手のコードレビューだけで発見する', why: '自動ツールによる継続的なスキャンと再発防止が推奨されている' },
           ],
-          services: ['Amazon CodeGuru', 'AWS Secrets Manager'],
+          services: ['Amazon Q Developer', 'AWS Secrets Manager'],
           tasks: ['5.3', '6.2'],
           level: 'specialty',
         },
