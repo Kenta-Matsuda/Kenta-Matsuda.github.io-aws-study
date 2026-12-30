@@ -166,6 +166,11 @@
       ]
     }
     </script>
+    <!-- Icons (Font Awesome Free 6.4.0) and the Inter font, served from this site -->
+    <link rel="preload" as="font" type="font/woff2" href="./assets/vendor/fontawesome/fa-solid-900.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="./assets/vendor/inter/inter-latin-wght-normal.woff2" crossorigin>
+    <link rel="stylesheet" href="./assets/vendor/fontawesome/fontawesome.min.css">
+    <link rel="stylesheet" href="./assets/vendor/inter/inter.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = { darkMode: 'class' };
@@ -178,13 +183,9 @@
         if (isDark) document.documentElement.classList.add('dark');
       })();
     </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
-    <script src="./assets/vendor/marked.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/marked/marked.min.js'"></script>
-    <script src="./assets/vendor/purify.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js'"></script>
+    <script defer src="./assets/vendor/marked.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/marked/marked.min.js'"></script>
+    <script defer src="./assets/vendor/purify.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js'"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
-
         /* ── Theme CSS Variables ── */
         :root {
             --color-bg: #f8fafc;

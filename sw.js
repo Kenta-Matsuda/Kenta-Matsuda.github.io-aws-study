@@ -8,7 +8,7 @@
  *  - fetch は same-origin の GET のみ stale-while-revalidate で処理する。
  *    キャッシュがあれば即返しつつ裏でネットワーク更新するため、オフラインでも動作し、
  *    オンライン時は次回アクセスで最新化される。
- *  - CDN 由来 (Tailwind / Chart.js / Font Awesome 等) のクロスオリジン要求は
+ *  - CDN 由来 (Tailwind) のクロスオリジン要求は
  *    Service Worker で握らず、ブラウザ標準のネットワーク処理に委ねる。
  *    これによりキャッシュ失敗が致命的にならない。
  *  - CACHE_VERSION を上げると activate で旧キャッシュが削除され、更新が反映される。
@@ -158,6 +158,12 @@ const APP_SHELL = [
   './assets/pulse.css',
   './assets/dojo.css',
   './assets/push.css',
+  './assets/vendor/fontawesome/fontawesome.min.css',
+  './assets/vendor/fontawesome/fa-solid-900.woff2',
+  './assets/vendor/fontawesome/fa-regular-400.woff2',
+  './assets/vendor/inter/inter.css',
+  './assets/vendor/inter/inter-latin-wght-normal.woff2',
+  './assets/vendor/chart.min.js',
   './assets/vendor/marked.min.js',
   './assets/vendor/purify.min.js',
   './assets/icon.svg',

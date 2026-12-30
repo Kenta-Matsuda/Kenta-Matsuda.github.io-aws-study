@@ -946,7 +946,6 @@
     "offline": "Sembra che tu sia offline. Riconnettiti alla rete e riprova.",
     "aborted": "La richiesta è stata annullata. Riprova.",
     "streamingUnsupported": "Lo streaming non è supportato in questo ambiente.",
-    "chartLoadFailed": "Impossibile caricare la libreria dei grafici (Chart.js).",
     "apiKeyMissing": "Nessuna chiave API impostata.",
     "examDataNotFound": "I dati per questo esame non sono ancora registrati.",
     "domainTaskNotFound": "Nessuna attività trovata per questo dominio.",

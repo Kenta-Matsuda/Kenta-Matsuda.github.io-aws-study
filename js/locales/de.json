@@ -946,7 +946,6 @@
     "offline": "Sie scheinen offline zu sein. Stellen Sie die Netzwerkverbindung wieder her und versuchen Sie es erneut.",
     "aborted": "Die Anfrage wurde abgebrochen. Bitte versuchen Sie es erneut.",
     "streamingUnsupported": "Streaming wird in dieser Umgebung nicht unterstützt.",
-    "chartLoadFailed": "Die Diagrammbibliothek (Chart.js) konnte nicht geladen werden.",
     "apiKeyMissing": "Es ist kein API-Schlüssel festgelegt.",
     "examDataNotFound": "Für diese Prüfung sind noch keine Daten hinterlegt.",
     "domainTaskNotFound": "Für diese Domäne wurden keine Aufgaben gefunden.",

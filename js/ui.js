@@ -225,6 +225,7 @@ function localizedModeLabel(config) {
 }
 
 let chartInstance = null;
+let chartDraw = null; // the latest drawing asked for: the library may still be loading
 
 const XP_RULES = {
   link: 2,
@@ -4389,10 +4390,13 @@ function renderSkillRadarChart({ els, exam, state }) {
         <strong>${totalCounts[i] ? `${dataValues[i]}%` : '-'}</strong>
       </li>`).join('');
   }
-  // Without the charting library (CDN) the list still carries the numbers.
-  const canDraw = typeof window.Chart !== 'undefined';
-  els.skillRadarChart.parentElement?.classList.toggle('hidden', !canDraw);
-  if (!canDraw) return;
+  if (!window.Chart) {
+    // Without the charting library the list still carries the numbers.
+    loadChart().then(() => renderSkillRadarChart({ els, exam: skillRadarView?.exam || exam, state }), () => {
+      els.skillRadarChart.parentElement?.classList.add('hidden');
+    });
+    return;
+  }
 
   const dark = document.documentElement.classList.contains('dark');
   const inkColor = dark ? '#b4b4b4' : '#4b5563';
@@ -4681,18 +4685,25 @@ function closeExamMenu(els) {
   els.examMenu.classList.add('hidden');
 }
 
+/** Chart.js is only needed on an exam page, so it is fetched there instead of before the first paint. */
+let chartLibrary = null;
+function loadChart() {
+  chartLibrary ??= new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = './assets/vendor/chart.min.js';
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.appendChild(script);
+  });
+  return chartLibrary;
+}
+
 function renderChart({ els, exam, onDomainSelect }) {
+  chartDraw = null;
   // chart destroy
   if (chartInstance) {
     chartInstance.destroy();
     chartInstance = null;
-  }
-
-  // Chart.js が読み込めない環境でもアプリ自体は動かす
-  if (typeof window.Chart === 'undefined') {
-    els.domainLegend.innerHTML =
-      `<div class="text-sm text-gray-500">${t('errors.chartLoadFailed')}</div>`;
-    return;
   }
 
   // データが無い場合
@@ -4701,8 +4712,6 @@ function renderChart({ els, exam, onDomainSelect }) {
     return;
   }
 
-  const ctx = els.examWeightChart?.getContext?.('2d');
-  if (!ctx) return;
   const data = {
     labels: exam.domains.map((d) => localizedTitle(d)),
     datasets: [
@@ -4715,23 +4724,31 @@ function renderChart({ els, exam, onDomainSelect }) {
     ],
   };
 
-  chartInstance = new window.Chart(ctx, {
-    type: 'doughnut',
-    data,
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      cutout: '65%',
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          callbacks: {
-            label: (context) => ` ${context.label}: ${context.raw}%`,
+  const draw = () => {
+    if (chartDraw !== draw) return; // drawn again while the library was loading
+    chartInstance = new window.Chart(els.examWeightChart, {
+      type: 'doughnut',
+      data,
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '65%',
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (context) => ` ${context.label}: ${context.raw}%`,
+            },
           },
         },
       },
-    },
-  });
+    });
+  };
+  chartDraw = draw;
+  if (els.examWeightChart) {
+    if (window.Chart) draw();
+    else loadChart().then(draw, () => els.examWeightChart.parentElement?.classList.add('hidden'));
+  }
 
   // Legend
   els.domainLegend.innerHTML = '';
