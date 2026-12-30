@@ -1967,15 +1967,18 @@
                 <!-- Study Reminder (opt-in local notification) -->
                 <div>
                     <label class="block text-gray-700 text-sm font-bold mb-2" data-i18n="settings.reminderLabel">Study Reminder</label>
-                    <label class="flex items-center gap-3 cursor-pointer">
-                        <input id="studyReminderToggle" type="checkbox" class="h-5 w-5 rounded border-gray-300 text-orange-500 focus:ring-orange-400">
-                        <span class="text-sm text-gray-700" data-i18n="settings.reminderToggle">Remind me to keep my streak</span>
-                    </label>
-                    <p id="studyReminderStatus" class="text-gray-500 text-xs mt-2">-</p>
-                    <p class="text-gray-400 text-xs mt-1" data-i18n="settings.reminderNote">
-                        <i class="fas fa-info-circle mr-1"></i>
-                        This reminder shows while the app is open.
-                    </p>
+                    <!-- Hidden by js/pushUi.js while the push switch below does the same job better. -->
+                    <div id="studyReminderLocal">
+                        <label class="flex items-center gap-3 cursor-pointer">
+                            <input id="studyReminderToggle" type="checkbox" class="h-5 w-5 rounded border-gray-300 text-orange-500 focus:ring-orange-400">
+                            <span class="text-sm text-gray-700" data-i18n="settings.reminderToggle">Remind me to keep my streak</span>
+                        </label>
+                        <p id="studyReminderStatus" class="text-gray-500 text-xs mt-2">-</p>
+                        <p class="text-gray-400 text-xs mt-1" data-i18n="settings.reminderNote">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            This reminder shows while the app is open.
+                        </p>
+                    </div>
                     <!-- Push notifications while the site is closed (issue #107). Rendered by
                          js/pushUi.js, only when the backend is ready. -->
                     <div data-push-slot="settings" hidden></div>
