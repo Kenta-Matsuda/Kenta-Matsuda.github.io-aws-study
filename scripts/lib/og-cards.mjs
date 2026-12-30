@@ -12,7 +12,7 @@
  */
 
 import { MILESTONES } from '../../js/milestones.js';
-import { MASCOT_COLORS, mascotParts, scopeSvgIds } from '../../js/mascot.js';
+import { MASCOT_COLORS, mascotParts } from '../../js/mascot.js';
 import { faviconSvg } from './brand-icon.mjs';
 
 export const OG_WIDTH = 1200;
@@ -194,8 +194,8 @@ function rankPips(card) {
  */
 export function ogCardHtml(card) {
   const tier = card.kind === 'site' ? 1 : card.rank <= 4 ? 1 : card.rank <= 9 ? 2 : card.rank <= 14 ? 3 : 4;
-  // The mark and the big mascot share ids (clip path): keep them apart.
-  const mark = scopeSvgIds(faviconSvg(), 'mark').replace('<svg ', '<svg class="mark" ').replace(/\s(width|height)="64"/g, '');
+  // Only the root loses its size (the CSS sets it); the shapes inside keep theirs.
+  const mark = faviconSvg().replace(/^<svg[^>]*>/, (root) => root.replace('<svg ', '<svg class="mark" ').replace(/\s(width|height)="64"/g, ''));
   const title = card.titleLines.map((line, i) => `<span class="title-line${card.kind === 'site' && i === 0 ? ' title-line--plain' : ''}">${esc(line)}</span>`).join('');
   return `<!doctype html>
 <html lang="ja">
