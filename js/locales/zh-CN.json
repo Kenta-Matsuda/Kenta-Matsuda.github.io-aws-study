@@ -399,8 +399,10 @@
       "title": "报告此题",
       "questionLabel": "对应题目",
       "lead": "哪里有问题？点一下即可发送报告。",
+      "leadAfterBad": "已记录 Bad。哪里有问题？可选，点一下即可发送原因。",
       "reasons": {
         "wrongAnswer": "答案似乎有误",
+        "unclearExplanation": "解析不清楚",
         "ambiguous": "选项含糊",
         "outdated": "信息过时",
         "typo": "错别字或措辞",
