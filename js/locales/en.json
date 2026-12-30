@@ -284,6 +284,8 @@
   },
   "userModal": {
     "title": "Register Username",
+    "add": "Add your name",
+    "change": "Change",
     "description": "This name appears on your dashboard, shared posts and the leaderboard. You can keep studying without one.",
     "placeholder": "e.g. matsu",
     "note": "You can change it anytime later.",

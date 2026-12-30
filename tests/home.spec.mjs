@@ -497,6 +497,35 @@ test.describe('home view (browser)', () => {
     expect(errors).toEqual([]);
   });
 
+  test('a name can be registered from the home view and from the settings', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await open(page);
+    const { add, change } = LOCALES.ja.userModal;
+    const button = page.locator('#homeNameBtn');
+    await expect(button).toHaveText(add);
+    expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(43.5);
+    await button.click();
+    await page.locator('#userNameInput').fill('Hana');
+    await page.locator('#userNameSaveBtn').click();
+    await expect(page.locator('#userModal')).toBeHidden();
+    await expect(page.locator('#homeGreeting')).toHaveText('おかえり、Hanaさん！');
+    await expect(button).toBeHidden();
+    await expect(page.locator('#homeMascotBtn')).toBeFocused();
+
+    // Later it is changed in the settings, which stay open.
+    await page.locator('#settingsBtn').click();
+    await expect(page.locator('#settingsUserName')).toHaveText('Hana');
+    await expect(page.locator('#settingsNameBtn')).toHaveText(change);
+    await page.locator('#settingsNameBtn').click();
+    await page.locator('#userNameInput').fill('Mio');
+    await page.locator('#userNameInput').press('Enter');
+    await expect(page.locator('#userModal')).toBeHidden();
+    await expect(page.locator('#settingsModal')).toBeVisible();
+    await expect(page.locator('#settingsUserName')).toHaveText('Mio');
+    await expect(page.locator('#homeGreeting')).toHaveText('おかえり、Mioさん！');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  });
+
   test('the pointer of the speech bubble only shows while the mascot stands under the bubble', async ({ page }) => {
     await open(page, { lastExamId: 'saa-c03' });
     const [walking, standing] = await page.locator('#homeWalker').evaluate((el) => [true, false].map((on) => {
