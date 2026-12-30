@@ -1,10 +1,11 @@
-import { test } from '@playwright/test';
+import { test, chromium } from '@playwright/test';
 import { execSync } from 'node:child_process';
 import { getOgCards, ogCardHtml } from '../scripts/lib/og-cards.mjs';
-test.only('og', async ({ page }) => {
+test.only('og', async () => {
   test.setTimeout(400000);
   try { console.log('APT', execSync('(sudo apt-get update -q && sudo apt-get install -y -q fonts-noto-cjk fonts-noto-cjk-extra) 2>&1 | tail -4; fc-cache -f; fc-list | grep -i "cjk jp" | head -12; fc-match "Noto Sans CJK JP:weight=210"').toString()); } catch (e) { console.log('APTERR', String(e).slice(0, 500)); }
-  await page.setViewportSize({ width: 1200, height: 630 });
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
   for (const card of getOgCards()) {
     await page.setContent(ogCardHtml(card).replace("'Noto Sans JP'", "'Noto Sans CJK JP'"), { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
