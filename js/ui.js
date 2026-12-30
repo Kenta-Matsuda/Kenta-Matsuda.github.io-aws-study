@@ -2344,7 +2344,18 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
   wireThemeSwitch(els);
   reflectThemeToggleIcon(els);
 
-  wireProfileHandlers({ els, state, getExamById });
+  wireProfileHandlers({
+    els,
+    state,
+    getExamById,
+    onNameSaved: () => {
+      const fromHome = document.activeElement?.id === 'homeNameBtn';
+      reflectUserName();
+      if (state.view !== 'home') return;
+      renderHome({ exams }); // the mascot greets by name right away
+      if (fromHome) document.getElementById('homeMascotBtn')?.focus({ preventScroll: true }); // the button is gone now
+    },
+  });
   wireToastHandlers({ els });
   wireStorageErrorNotice();
 
@@ -2460,6 +2471,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
   // Re-render dashboard when locale changes
   onLocaleChange(() => {
     translateStaticElements();
+    reflectUserName();
 
     // Home: the exam page is rendered again when an exam is opened.
     if (state.view === 'home') {
@@ -3413,7 +3425,18 @@ function wireGlobalUiHandlers({ els, exams }) {
   });
 }
 
-function wireProfileHandlers({ els, state, getExamById }) {
+/** Everywhere the username, or the way to register one, is shown outside the daily hub. */
+function reflectUserName() {
+  const name = getUserName();
+  const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+  setText('settingsUserName', name || t('daily.guestName'));
+  setText('settingsNameBtn', name ? t('userModal.change') : t('userModal.add'));
+  setText('editUserNameLabel', name ? t('dashboard.changeUsername') : t('userModal.add'));
+  const homeBtn = document.getElementById('homeNameBtn');
+  if (homeBtn) homeBtn.hidden = Boolean(name);
+}
+
+function wireProfileHandlers({ els, state, getExamById, onNameSaved }) {
   if (!els.userModal || !els.userNameInput || !els.userNameSaveBtn) return;
 
   const afterProfileSaved = () => {
@@ -3421,7 +3444,10 @@ function wireProfileHandlers({ els, state, getExamById }) {
     userModalRequest = { onSaved: null, returnToDashboard: true };
     els.userModal.setAttribute('data-locked', 'false');
     closeModal(els.userModal);
-    if (state.examId === '__beginner__') {
+    onNameSaved();
+    if (state.view === 'home') {
+      // The exam page is rendered when an exam is opened.
+    } else if (state.examId === '__beginner__') {
       refreshDailyHub();
     } else {
       renderXpDashboard({ els, exam: getExamById(state.examId), state });
@@ -3449,6 +3475,11 @@ function wireProfileHandlers({ els, state, getExamById }) {
   els.editUserNameBtn?.addEventListener('click', () => {
     openUserModal({ els, locked: false });
   });
+
+  for (const id of ['homeNameBtn', 'settingsNameBtn']) {
+    document.getElementById(id)?.addEventListener('click', () => openUserModal({ els, locked: false, returnToDashboard: false }));
+  }
+  reflectUserName();
 
   els.userNameSaveBtn.addEventListener('click', () => saveFromModal());
 

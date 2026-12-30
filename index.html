@@ -1332,6 +1332,7 @@
             <h1 id="homeTitle" class="home-h1" data-i18n="home.title">AWS認定 合格ナビゲーター</h1>
             <div id="homeStart" class="home-start"></div>
             <div class="home-stage">
+                <button id="homeNameBtn" type="button" class="home-choose" data-i18n="userModal.add" hidden>名前を登録</button>
                 <p id="homeGreeting" class="home-bubble" aria-live="polite" data-i18n="home.lead">試験を選んで、今日の1問から始めよう。</p>
                 <div id="homeWalker" class="home-walker">
                     <button id="homeMascotBtn" type="button" class="home-mascot" aria-label="ナビ丸に話しかける" data-i18n-aria="mascot.talk"><span id="homeMascot" class="mascot-slot home-hero__mascot" data-mascot="wave" data-mascot-animate="true"></span></button>
@@ -1455,7 +1456,7 @@
                     </div>
                     <div class="flex flex-wrap gap-2 justify-end md:flex-shrink-0">
                         <button id="editUserNameBtn" type="button" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg text-sm font-medium transition flex items-center gap-2 whitespace-nowrap">
-                            <i class="fas fa-user-pen"></i> <span data-i18n="dashboard.changeUsername">Change Username</span>
+                            <i class="fas fa-user-pen"></i> <span id="editUserNameLabel">Change Username</span>
                         </button>
                         <button id="tweetBtn" type="button" class="px-3 py-2 bg-black hover:bg-gray-900 text-white rounded-lg text-sm font-bold transition duration-150 flex items-center gap-2 whitespace-nowrap shadow-sm hover:shadow-md active:shadow-sm active:translate-y-px focus:outline-none focus:ring-2 focus:ring-black/30">
                             <span data-i18n="dashboard.tweetBtn">Post on X</span>
@@ -1920,6 +1921,15 @@
                 </button>
             </div>
             <div class="p-6 space-y-6">
+                <!-- Username: the same dialog as on the dashboard and the home view -->
+                <div class="flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-gray-700 text-sm font-bold" data-i18n="userModal.label">Username</p>
+                        <p id="settingsUserName" class="text-gray-700 text-sm truncate mt-1"></p>
+                    </div>
+                    <button id="settingsNameBtn" type="button" class="flex-shrink-0 px-4 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg text-sm font-medium transition" style="min-height: 44px;"></button>
+                </div>
+
                 <!-- Language Setting -->
                 <div>
                     <label class="block text-gray-700 text-sm font-bold mb-2" data-i18n="settings.language">Language</label>
