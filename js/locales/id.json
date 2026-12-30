@@ -399,8 +399,10 @@
       "title": "Laporkan soal ini",
       "questionLabel": "Soal",
       "lead": "Apa yang salah? Sekali ketuk mengirim laporan.",
+      "leadAfterBad": "Bad tercatat. Apa yang kurang? Opsional, satu ketukan mengirim alasannya.",
       "reasons": {
         "wrongAnswer": "Jawabannya tampak salah",
+        "unclearExplanation": "Penjelasannya tidak jelas",
         "ambiguous": "Pilihan ambigu",
         "outdated": "Informasi usang",
         "typo": "Salah ketik atau susunan kata",

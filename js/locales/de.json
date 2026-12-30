@@ -399,8 +399,10 @@
       "title": "Diese Frage melden",
       "questionLabel": "Frage",
       "lead": "Was stimmt nicht? Einmal tippen sendet die Meldung.",
+      "leadAfterBad": "Bad gespeichert. Was stimmte nicht? Optional, einmal tippen sendet den Grund.",
       "reasons": {
         "wrongAnswer": "Die Antwort scheint falsch",
+        "unclearExplanation": "Die Erklärung ist unklar",
         "ambiguous": "Mehrdeutige Antwortmöglichkeiten",
         "outdated": "Veraltete Informationen",
         "typo": "Tippfehler oder Formulierung",
