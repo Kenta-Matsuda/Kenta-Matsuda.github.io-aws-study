@@ -36,7 +36,7 @@ export const CHANGELOG = Object.freeze([
     id: 'resume-practice-exam',
     date: '2026-12-31',
     fromFeedback: false,
-    ref: '#314 / PR #TBD',
+    ref: '#314 / PR #343',
     ja: '模擬試験を途中で閉じても、続きから解けるようにしました。残り時間もそのまま残ります。',
     en: 'You can now leave a practice exam halfway and pick it up again later, with the time you had left.',
   },
