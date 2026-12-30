@@ -257,8 +257,8 @@ test.describe('mascot helpers (pure)', () => {
   });
 
   test('mascotMoodForMilestone: the higher titles act grown-up', () => {
-    expect(MILESTONES.map((m) => mascotMoodForMilestone(m.id))).toEqual([
-      'cheer', 'cheer', 'cheer', 'cheer', 'cheer', 'cheer', 'proud', 'king', 'sage',
+    expect(MILESTONES.slice(12).map((m) => mascotMoodForMilestone(m.id))).toEqual([
+      'proud', 'proud', 'king', 'king', 'sage', 'sage', 'sparkle', 'sparkle',
     ]);
     expect(mascotMoodForMilestone(undefined)).toBe('cheer');
   });
@@ -478,7 +478,7 @@ test.describe('OG / share images', () => {
   const sharePages = readdirSync(join(ROOT, 'share')).filter((f) => f.endsWith('.html')).sort();
 
   test('every share page references an existing 1200x630 image', () => {
-    expect(sharePages.length).toBeGreaterThanOrEqual(9);
+    expect(sharePages.length).toBe(MILESTONES.length);
     for (const file of sharePages) {
       const html = read(`share/${file}`);
       const id = file.replace(/\.html$/, '');
@@ -508,7 +508,7 @@ test.describe('OG / share images', () => {
       expect(sharePages, id).toContain(`${id}.html`);
       expect(MILESTONES.some((m) => m.id === id), id).toBe(true);
     }
-    // Every milestone is shareable now that all nine cards exist.
+    // Every milestone is shareable.
     expect([...MILESTONE_SHARE_PAGE_IDS].sort()).toEqual(MILESTONES.map((m) => m.id).sort());
   });
 });
