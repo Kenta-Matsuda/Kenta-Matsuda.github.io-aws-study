@@ -1160,6 +1160,7 @@
     <link rel="modulepreload" href="./js/leaderboard.js">
     <link rel="modulepreload" href="./js/leaderboardUi.js">
     <link rel="modulepreload" href="./js/learningEvents.js">
+    <link rel="modulepreload" href="./js/localeContent.js">
     <link rel="modulepreload" href="./js/localeRegistry.js">
     <link rel="modulepreload" href="./js/markdown.js">
     <link rel="modulepreload" href="./js/mascot.js">
@@ -1309,6 +1310,20 @@
             </div>
         </div>
     </aside>
+    <!-- Machine-translation notice (#197): shown for LLM-translated locales only -->
+    <div id="mtNotice" class="hidden container mx-auto px-4 pt-3" role="note">
+        <div class="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            <i class="fas fa-language mt-0.5" aria-hidden="true"></i>
+            <p class="flex-1 min-w-0">
+                <span data-i18n="i18nNotice.machineTranslated">This language was translated by AI and may contain mistakes.</span>
+                <button id="mtNoticeFeedbackBtn" type="button" class="ml-1 underline font-semibold hover:text-amber-900" data-i18n="i18nNotice.report">Report a translation issue</button>
+            </p>
+            <button id="mtNoticeCloseBtn" type="button" class="text-amber-500 hover:text-amber-700 px-1" aria-label="Close" data-i18n-aria="common.close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
     <!-- Sidebar backdrop -->
     <div id="sidebarBackdrop" class="fixed inset-0 bg-black bg-opacity-50 z-30 hidden"></div>
 
@@ -1941,14 +1956,13 @@
                 <!-- Language Setting -->
                 <div>
                     <label class="block text-gray-700 text-sm font-bold mb-2" data-i18n="settings.language">Language</label>
-                    <!-- Buttons are re-rendered from js/localeRegistry.js at runtime (#197); the static pair is the pre-JS fallback. -->
-                    <div id="langSwitch" class="flex rounded-lg border border-gray-200 overflow-hidden">
-                        <button type="button" data-lang="ja" class="flex-1 px-4 py-2 text-sm font-medium transition-colors text-center border-r border-gray-200">
-                            日本語
-                        </button>
-                        <button type="button" data-lang="en" class="flex-1 px-4 py-2 text-sm font-medium transition-colors text-center">
-                            English
-                        </button>
+                    <!-- Options are re-rendered from js/localeRegistry.js at runtime (#197); the static pair is the pre-JS fallback. -->
+                    <div id="langSwitch">
+                        <select id="langSelect" class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400" aria-label="Language" data-i18n-aria="settings.language">
+                            <option value="ja" lang="ja">日本語</option>
+                            <option value="en" lang="en">English</option>
+                        </select>
+                        <p id="langMachineNote" class="hidden mt-2 text-xs text-gray-500" data-i18n="i18nNotice.settingsNote">Translations other than Japanese and English are machine-generated.</p>
                     </div>
                 </div>
 

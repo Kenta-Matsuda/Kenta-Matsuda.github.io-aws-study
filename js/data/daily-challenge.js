@@ -14,6 +14,7 @@
  * すべての問題は ja / en 両方を完全収録しています（en の欠落なし）。
  */
 
+import { localizedField } from '../localeContent.js';
 import { shuffleChoices } from '../utils.js';
 
 export const DAILY_CHALLENGE_QUESTIONS = [
@@ -523,22 +524,18 @@ function mulberry32(seed) {
  * プールの問題を指定 locale のレンダラー形状へ正規化する。
  * en フィールドが欠落している場合は ja フィールドにフォールバックする。
  * @param {object} q
- * @param {'ja'|'en'} locale
+ * @param {string} locale
  * @param {() => number} rand 選択肢の並べ替えに使う乱数（バンク上の正解位置は A に偏っているため）
  * @returns {{ question: string, choices: string[], correctIndex: number, explanation: string }}
  */
 function localizeQuestion(q, locale, rand) {
-  const useEn = locale === 'en';
-  const { choices, correctIndex } = shuffleChoices(
-    (useEn && Array.isArray(q.choicesEn)) ? q.choicesEn : q.choices,
-    q.correctIndex,
-    rand,
-  );
+  // ja: 日本語 / en: 英語 / その他: コンテンツ・オーバーレイ翻訳 → 英語（js/localeContent.js）
+  const { choices, correctIndex } = shuffleChoices(localizedField(q, 'choices', locale) || [], q.correctIndex, rand);
   return {
-    question: (useEn && q.questionEn) ? q.questionEn : q.question,
+    question: localizedField(q, 'question', locale),
     choices,
     correctIndex,
-    explanation: (useEn && q.explanationEn) ? q.explanationEn : q.explanation,
+    explanation: localizedField(q, 'explanation', locale),
   };
 }
 
@@ -551,7 +548,7 @@ function localizeQuestion(q, locale, rand) {
  *
  * @param {number} [count=5] 返す問題数（プールサイズ上限でクランプ）
  * @param {Date} [date=new Date()] 基準となる日付
- * @param {'ja'|'en'} [locale='ja'] 出力ロケール
+ * @param {string} [locale='ja'] 出力ロケール
  * @returns {Array<{ question: string, choices: string[], correctIndex: number, explanation: string }>}
  */
 export function getDailyChallengeQuestions(count = 5, date = new Date(), locale = 'ja') {

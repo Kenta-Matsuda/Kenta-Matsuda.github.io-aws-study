@@ -22,7 +22,7 @@
  * Pure module: no DOM / network / storage.
  */
 
-import { getLocale } from './i18n.js';
+import { usesJapanesePrompt, outputLanguageDirective } from './localeContent.js';
 import { correctChoiceText } from './examPipeline.js';
 import { checkExamStyle, styleIssueText, buildStyleBrief, STYLE_FIX_FLAGS } from './examStyle.js';
 
@@ -46,8 +46,11 @@ export const HARD_FLAGS = new Set(['choice-count', 'duplicate-choices', 'all-of-
 /** Flags an edited item must not have for the edit to replace the original. */
 export const EDIT_BLOCKING_FLAGS = Object.freeze(['choice-count', 'duplicate-choices', 'all-of-the-above', 'missing-question', 'correct-index', 'explanation-key-mismatch']);
 
+// English scaffolding for every locale except Japanese (issue #197); the
+// editor additionally gets the output-language directive since it rewrites
+// learner-facing text.
 function isEn() {
-  return getLocale() === 'en';
+  return !usesJapanesePrompt();
 }
 
 function stripLabel(s) {
@@ -167,7 +170,10 @@ export function citesAnyUrl(explanation, urls) {
 // link's target is never also seen as a bare URL.
 const LINK_OR_URL_RE = /\[([^\]\n]*)\]\(\s*<?(https?:\/\/[^\s)>]+)>?(?:\s+"[^"\n]*")?\s*\)|https?:\/\/[A-Za-z0-9\-._~:/?#@!$&+,;=%]+/g;
 
-const REFERENCE_LABELS = new Set(['参考', '参考資料', '参考リンク', '参考url', '参考文献', '参照', '出典', '根拠', 'reference', 'references', 'ref', 'refs', 'source', 'sources', 'see', 'seealso']);
+const REFERENCE_LABELS = new Set(['参考', '参考資料', '参考リンク', '参考url', '参考文献', '参照', '出典', '根拠', 'reference', 'references', 'ref', 'refs', 'source', 'sources', 'see', 'seealso',
+  // The other display languages (#197): ko, zh, fr, de, es / pt, it, id.
+  '참고', '참고자료', '참조', '출처', '参考资料', '来源', '參考', '參考資料', '來源', 'référence', 'références', 'referenz', 'referenzen', 'quelle', 'quellen',
+  'referencia', 'referencias', 'fuente', 'fuentes', 'referência', 'referências', 'fonte', 'fontes', 'riferimento', 'riferimenti', 'fonti', 'referensi', 'sumber']);
 
 // What is left of a line without whitespace, list / emphasis markers and
 // punctuation: '' for a line that is only decoration, the label for "参考:" /
@@ -328,7 +334,7 @@ export function buildEditorPrompt({ question, issues = [], fix = '', material = 
   const issueLines = issues.map((x) => `- ${x}`).join('\n');
   if (isEn()) {
     return {
-      systemPrompt: 'You repair AWS certification exam items. Return ONLY one JSON object with the same contract: {"question","choices":["A. …","B. …","C. …","D. …"],"correct":"A|B|C|D","explanation"}. Keep the correct answer at the same letter unless an issue says the key is wrong. Do not change what the item tests. When you rewrite a wrong choice, make it a near miss: something that can really be built, shares most of the correct choice and fails exactly one requirement or constraint stated in the question. Keep all four choices in the same form and of similar length.',
+      systemPrompt: 'You repair AWS certification exam items. Return ONLY one JSON object with the same contract: {"question","choices":["A. …","B. …","C. …","D. …"],"correct":"A|B|C|D","explanation"}. Keep the correct answer at the same letter unless an issue says the key is wrong. Do not change what the item tests. When you rewrite a wrong choice, make it a near miss: something that can really be built, shares most of the correct choice and fails exactly one requirement or constraint stated in the question. Keep all four choices in the same form and of similar length.' + outputLanguageDirective(),
       userPrompt: `${EDITOR_MARKER}\n${material ? `[Reference material]\n${material}\n\n` : ''}[Issues]\n${issueLines}${fix ? `\n[Suggested fix] ${fix}` : ''}\n\n[Item]\n${payload}`,
     };
   }

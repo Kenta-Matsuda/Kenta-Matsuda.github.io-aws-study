@@ -1,5 +1,5 @@
-import { getLocale, t } from './i18n.js';
 import { getMilestoneStatus, getNewlyUnlockedMilestones, getMilestoneTitle, legacyTitleId } from './milestones.js';
+import { t, formatDate } from './i18n.js';
 import {
   computeMissionState,
   recordMissionMetric,
@@ -703,10 +703,9 @@ export function exportQuizHistory(examId) {
   const reviewable = history.filter(h => h.question);
   if (reviewable.length === 0) return '';
 
-  const dateLocale = getLocale() === 'ja' ? 'ja-JP' : 'en-US';
   const lines = [];
   lines.push(`# ${t('quizHistory.export.title')}\n`);
-  lines.push(`${t('quizHistory.export.exportedAt')}: ${new Date().toLocaleString(dateLocale)}`);
+  lines.push(`${t('quizHistory.export.exportedAt')}: ${formatDate(new Date())}`);
   if (examId) lines.push(`${t('quizHistory.export.exam')}: ${examId}`);
   const correctCount = reviewable.filter(h => h.isCorrect).length;
   lines.push(`${t('quizHistory.export.totals', {
@@ -730,7 +729,7 @@ export function exportQuizHistory(examId) {
     const first = sorted[0];
     const modeKey = ['quick5', 'speed', 'mock'].includes(first.mode) ? first.mode : 'single';
     const modeLabel = t(`quizHistory.reviewModeLabels.${modeKey}`);
-    const dateStr = first.answeredAt ? new Date(first.answeredAt).toLocaleString(dateLocale) : '';
+    const dateStr = first.answeredAt ? formatDate(first.answeredAt) : '';
     const correct = sorted.filter(q => q.isCorrect).length;
 
     lines.push('---\n');

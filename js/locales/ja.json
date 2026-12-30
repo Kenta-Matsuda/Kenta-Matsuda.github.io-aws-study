@@ -227,7 +227,27 @@
     "explainBtn": "解説",
     "scheduleReview": "間違えた問題を明日復習する",
     "smartReview": "スマート復習",
-    "smartReviewDesc": "間違えた問題・苦手な分野から出題"
+    "smartReviewDesc": "間違えた問題・苦手な分野から出題",
+    "smartReviewEmpty": "復習対象の問題がまだありません。まずはクイズに挑戦しましょう！",
+    "smartReviewTitle": "スマート復習",
+    "smartReviewModalTitle": "スマート復習（{{count}}問）",
+    "allDomainsTaskTitle": "{{code}} 全ドメイン横断",
+    "crossDomainQuizLabel": "{{code}}（{{label}}）全ドメイン横断クイズ",
+    "smartReviewCount": "📊 {{count}}問の復習対象あり",
+    "smartReviewNone": "📊 復習対象なし（まずクイズに挑戦！）",
+    "offlineExamTitle": "本番形式（APIキー不要）",
+    "offlineExamModalTitle": "{{label}}: {{code}}（{{count}}問）",
+    "readyNotificationTitle": "問題の準備ができました！",
+    "readyNotificationBody": "{{count}}問のクイズを開始できます",
+    "dailyChallengeTitle": "デイリーチャレンジ",
+    "dailyChallengeModalTitle": "デイリーチャレンジ（{{count}}問）",
+    "retryIncorrectTitle": "間違えた問題の解き直し",
+    "retryIncorrectModalTitle": "間違えた問題の解き直し（{{count}}問）",
+    "reviewScheduled": "復習スケジュールに登録しました",
+    "reviewScheduledCount": "{{count}}問を明日の復習に登録しました",
+    "quizTitlePrefix": "模擬問題",
+    "readyNotificationPartial": "{{total}}問中{{count}}問のクイズを開始できます",
+    "firstQuestionReady": "最初の問題の準備ができました"
   },
   "quizHistory": {
     "seconds": "{{s}}秒",
@@ -905,7 +925,16 @@
     "stateGenerating": "生成中",
     "stateComplete": "完了",
     "stateJudging": "品質評価中（Solver / Judge）",
-    "stateFixing": "指摘のあった問題を修正中"
+    "stateFixing": "指摘のあった問題を修正中",
+    "stateRunning": "実行中",
+    "progress": "{{state}}… {{done}} / {{total}} 問",
+    "progressFailed": "（失敗 {{failed}}）",
+    "resumeFailed": "バッチ生成の再開に失敗しました",
+    "modelSuffix": "（モデル: {{model}}）",
+    "questionsReady": "{{count}} 問の準備が完了しました",
+    "requestingProgress": "バッチAPIにリクエスト中… (0 / {{total}} 問)",
+    "parseFailed": "生成された問題を解析できませんでした",
+    "batchFailedBody": "本番模擬試験のバッチ生成でエラーが発生しました"
   },
   "errors": {
     "unknown": "不明なエラー",
@@ -1086,7 +1115,8 @@
     "aiSearching": "AIに問い合わせ中...",
     "aiAnswerHeading": "AIのおすすめ",
     "aiNeedsKey": "AI検索にはAPIキーが必要です。設定から登録してください。下にキーワード検索の結果を表示しています。",
-    "aiError": "AI検索に失敗しました。下にキーワード検索の結果を表示しています。"
+    "aiError": "AI検索に失敗しました。下にキーワード検索の結果を表示しています。",
+    "recommendBadge": "おすすめ"
   },
   "footer": {
     "copyright": "© 2024 AWS Study Navigator. Powered by Gemini / OpenAI."
@@ -1288,5 +1318,31 @@
     },
     "sources": "出典（AWS 公式）:",
     "openRelated": "{{exam}} の学習ページを開く"
+  },
+  "beginner": {
+    "title": "初めてAWS認定を受験する",
+    "subtitle": "AWS認定試験の基本情報と共通の学習リソース"
+  },
+  "highlight": {
+    "streak7": "{{days}}日連続学習中！素晴らしい継続力です。この習慣があなたの合格を支えています。",
+    "streak3": "{{days}}日連続で学習を続けています。着実に力がついてきています！",
+    "bestDomain": "「{{name}}」の正答率は{{pct}}%！しっかり理解できていますね。",
+    "worstDomain": "「{{name}}」を重点復習すれば、合格がぐっと近づきます。あと少しです！",
+    "accuracy80": "全体正答率{{pct}}%！合格圏内の実力です。自信を持ってください！",
+    "accuracy60": "正答率{{pct}}%まで到達。合格ラインまであと一歩です！",
+    "total100": "累計{{count}}問に回答！膨大な演習量が本番での自信になります。",
+    "total50": "もう{{count}}問もこなしました。着実に知識が積み上がっています。",
+    "xp500": "累計{{xp}} XPを獲得！学習者としての成長が数字に表れています。",
+    "activeToday": "今日もアクセスありがとうございます。一歩ずつ前進していきましょう！",
+    "default": "今日の学習で、未来の自分に投資しましょう。小さな一歩が大きな成果につながります。"
+  },
+  "ai": {
+    "explainTitle": "用語解説"
+  },
+  "i18nNotice": {
+    "machineTranslated": "この言語の表示は AI による機械翻訳です。誤りを含む場合があります。",
+    "report": "翻訳の問題を報告",
+    "settingsNote": "日本語・英語以外の表示（画面の文言と学習コンテンツ）は AI による機械翻訳です。誤りはフィードバックからお知らせください。",
+    "feedbackPrefix": "[翻訳の問題] "
   }
 }

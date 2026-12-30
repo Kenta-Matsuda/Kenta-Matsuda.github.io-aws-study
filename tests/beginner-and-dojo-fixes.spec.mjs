@@ -64,7 +64,7 @@ test.describe('a link that names the language (?lang=) [browser]', () => {
     await page.goto('/?lang=en#saa');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await page.click('#settingsBtn');
-    await page.click('#langSwitch button[data-lang="ja"]');
+    await page.selectOption('#langSelect', 'ja');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
     await expect(page).toHaveURL(/\/#saa$/);
     await page.reload();

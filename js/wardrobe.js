@@ -9,7 +9,7 @@ import { MASCOT_COLOR_IDS, MASCOT_PALETTES, getActiveMascotColor, getActiveMasco
 import { chooseMascotColor, chooseMascotLook, mascotTalk } from './mascotColor.js';
 import { MASCOT_BOOK_COLORS, MASCOT_ITEMS, normalizeMascotLook } from './mascotItems.js';
 import { exchangeXpForItem, getOwnedItemIds, getXpSummary } from './storage.js';
-import { t, getLocale, onLocaleChange } from './i18n.js';
+import { t, formatNumber as number, onLocaleChange } from './i18n.js';
 
 const ITEM_IDS = Object.keys(MASCOT_ITEMS).sort((a, b) => MASCOT_ITEMS[a].price - MASCOT_ITEMS[b].price);
 
@@ -20,7 +20,6 @@ export function toggleItem(look, id) {
 }
 
 const $ = (id) => document.getElementById(id);
-const number = (value) => Number(value).toLocaleString(getLocale());
 
 let trying = ''; // the item being tried on, not owned yet
 

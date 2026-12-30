@@ -30,7 +30,15 @@
  */
 
 import { EXAM_MOCK_CONFIG, getExamLevel } from '../quiz.js';
+import { localizedField, localizedValue } from '../localeContent.js';
+import { localizeAwsDocsUrl } from '../localeRegistry.js';
 import { shuffleChoices } from '../utils.js';
+
+/** 解説末尾の出典ラベル（ロケール別。未定義のロケールは英語）。 */
+const REFERENCE_LABEL = Object.freeze({
+  ja: '出典', en: 'Reference', ko: '출처', 'zh-CN': '来源', 'zh-TW': '來源', fr: 'Référence',
+  de: 'Quelle', es: 'Referencia', it: 'Riferimento', 'pt-BR': 'Referência', id: 'Referensi',
+});
 
 const D = 'https://docs.aws.amazon.com';
 
@@ -2990,21 +2998,19 @@ function mulberry32(seed) {
  * 出典 URL は解説末尾に追記して、buildMockQuizSystemPrompt の出典可視化と整合させる。
  * 選択肢は rand で並べ替える（バンク上の正解位置は A に偏っているため）。
  * @param {object} q
- * @param {'ja'|'en'} locale
+ * @param {string} locale
  * @param {() => number} rand
  * @returns {{ question: string, choices: string[], correctIndex: number, explanation: string }}
  */
 function localizeQuestion(q, locale, rand) {
-  const useEn = locale === 'en';
-  const baseExplanation = (useEn && q.explanationEn) ? q.explanationEn : q.explanation;
-  const ref = q.reference ? `\n\n${useEn ? 'Reference' : '出典'}: ${q.reference}` : '';
-  const { choices, correctIndex } = shuffleChoices(
-    (useEn && Array.isArray(q.choicesEn)) ? q.choicesEn : q.choices,
-    q.correctIndex,
-    rand,
-  );
+  // ja: 日本語 / en: 英語 / その他: コンテンツ・オーバーレイ翻訳 → 英語（js/localeContent.js）
+  const baseExplanation = localizedField(q, 'explanation', locale);
+  // ja / en は従来どおりの URL、その他のロケールは AWS ドキュメントのロケールパスへ。
+  const refUrl = locale === 'ja' || locale === 'en' ? q.reference : localizeAwsDocsUrl(q.reference, locale);
+  const ref = q.reference ? `\n\n${localizedValue(REFERENCE_LABEL, locale)}: ${refUrl}` : '';
+  const { choices, correctIndex } = shuffleChoices(localizedField(q, 'choices', locale) || [], q.correctIndex, rand);
   return {
-    question: (useEn && q.questionEn) ? q.questionEn : q.question,
+    question: localizedField(q, 'question', locale),
     choices,
     correctIndex,
     explanation: `${baseExplanation}${ref}`,
@@ -3029,11 +3035,11 @@ export function getPoolForLevel(level) {
  *
  * @param {string} examId 対象の試験ID（例: 'clf-c02', 'saa-c03'）
  * @param {number} [count=65] 返す問題数（プールサイズ上限でクランプ）
- * @param {{ locale?: 'ja'|'en', seed?: string|number }} [opts]
+ * @param {{ locale?: string, seed?: string|number }} [opts]
  * @returns {Array<{ question: string, choices: string[], correctIndex: number, explanation: string }>}
  */
 export function getOfflineExamQuestions(examId, count = 65, opts = {}) {
-  const locale = opts.locale === 'en' ? 'en' : 'ja';
+  const locale = opts.locale || 'ja';
   const level = getExamLevel(examId);
   const pool = getPoolForLevel(level);
   const total = pool.length;

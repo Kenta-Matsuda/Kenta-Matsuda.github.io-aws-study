@@ -104,8 +104,9 @@ import {
 import { initChat, resetChat } from './chat.js';
 import { getDailyChallengeQuestions } from './data/daily-challenge.js';
 import { getOfflineExamPlan, getOfflineExamQuestions } from './data/offline-exam-bank.js';
-import { t, getLocale, setLocale, onLocaleChange, translateStaticElements, getLocalizedUrl } from './i18n.js';
-import { getRegisteredLocaleCodes, getLocaleLabel } from './localeRegistry.js';
+import { t, getLocale, setLocale, onLocaleChange, translateStaticElements, getLocalizedUrl, formatDate, formatNumber } from './i18n.js';
+import { localizedField, pickLocalized, loadContentOverlays, usesJapanesePrompt, outputLanguageDirective, promptLanguageName } from './localeContent.js';
+import { getRegisteredLocaleCodes, getLocaleLabel, isMachineTranslatedLocale } from './localeRegistry.js';
 import { clearLearningEvents, recordLearningEvent } from './learningEvents.js';
 import {
   PLANNER_MIN_QUESTIONS,
@@ -156,99 +157,71 @@ function createTrackedQuizSession(options) {
   return session;
 }
 
-/**
- * Return locale-aware title: jpTitle for 'ja', title (English) for 'en'.
- * Falls back to whichever is available.
- */
+// Locale-aware accessors for js/data/*.js fields. All of them go through
+// localizedField (js/localeContent.js): ja -> Japanese, en -> English, other
+// locales -> content overlay translation, else English, else Japanese.
+
 function localizedTitle(obj) {
-  if (!obj) return '';
-  if (getLocale() === 'ja') return obj.jpTitle || obj.title || '';
-  return obj.title || obj.jpTitle || '';
+  return localizedField(obj, 'title') || '';
 }
 
-/**
- * Return locale-aware description lines.
- * Uses descriptionEn (if available) for 'en', description for 'ja'.
- */
 function localizedDescription(obj) {
-  if (!obj) return [];
-  if (getLocale() === 'en' && obj.descriptionEn) return obj.descriptionEn;
-  return obj.description || [];
+  return localizedField(obj, 'description') || [];
 }
 
-/**
- * Return locale-aware knowledge array.
- * Uses knowledgeEn (if available) for 'en', knowledge for 'ja'.
- */
 function localizedKnowledge(obj) {
-  if (!obj) return [];
-  if (getLocale() === 'en' && obj.knowledgeEn) return obj.knowledgeEn;
-  return obj.knowledge || [];
+  return localizedField(obj, 'knowledge') || [];
 }
 
-/**
- * Return locale-aware subtitle.
- */
 function localizedSubtitle(exam) {
   if (!exam) return '';
-  if (getLocale() === 'en') return exam.subtitleEn || t('header.subtitle');
-  return exam.subtitle || '';
+  if (getLocale() !== 'ja' && !exam.subtitleEn) return t('header.subtitle');
+  return localizedField(exam, 'subtitle') || '';
 }
 
 /**
- * Return locale-aware resource label.
+ * Whether to show the official English title under a localized task / step
+ * heading: for every non-English locale whose heading differs from it.
  */
+function showOfficialEnglishTitle(obj) {
+  if (!obj || !obj.title || getLocale() === 'en') return false;
+  return localizedTitle(obj) !== obj.title;
+}
+
 function localizedResourceLabel(section) {
-  if (!section) return '';
-  if (getLocale() === 'en' && section.labelEn) return section.labelEn;
-  return section.label || '';
+  return localizedField(section, 'label') || '';
 }
 
-/**
- * Return locale-aware resource item title.
- */
 function localizedResourceTitle(item) {
-  if (!item) return '';
-  if (getLocale() === 'en' && item.titleEn) return item.titleEn;
-  return item.title || '';
+  return localizedField(item, 'title') || '';
 }
 
-/**
- * Return locale-aware resource item note.
- */
 function localizedResourceNote(item) {
-  if (!item) return '';
-  if (getLocale() === 'en' && item.noteEn) return item.noteEn;
-  return item.note || '';
+  return localizedField(item, 'note') || '';
 }
 
 /**
- * Return locale-aware resource item technical level (issue #137).
- * AWS numeric levels (e.g. 'Level 200') are language-neutral, so most items
- * only set `level`; `levelEn` is optional for cases needing different phrasing.
+ * Technical level (issue #137). AWS numeric levels (e.g. 'Level 200') are
+ * language-neutral, so most items only set `level`.
  */
 function localizedResourceLevel(item) {
-  if (!item) return '';
-  if (getLocale() === 'en' && item.levelEn) return item.levelEn;
-  return item.level || '';
+  return localizedField(item, 'level') || '';
 }
 
-/**
- * Return locale-aware domain description.
- */
 function localizedDomainDescription(domain) {
-  if (!domain) return '';
-  if (getLocale() === 'en' && domain.descriptionEn) return domain.descriptionEn;
-  return domain.description || '';
+  return localizedField(domain, 'description') || '';
 }
 
-/**
- * Return locale-aware quiz mode label from config.
- */
 function localizedModeLabel(config) {
   if (!config) return '';
-  if (getLocale() === 'en' && config.labelEn) return config.labelEn;
-  return config.label || '';
+  // ja / en keep the labels in js/quiz.js; other locales use the translated
+  // quiz.<mode>.label dictionary entry.
+  if (getLocale() !== 'ja' && getLocale() !== 'en') {
+    const mode = Object.keys(QUIZ_MODE_CONFIG).find((k) => QUIZ_MODE_CONFIG[k]?.labelEn === config.labelEn);
+    const key = mode ? `quiz.${mode}.label` : '';
+    if (key && t(key) !== key) return t(key);
+  }
+  return localizedField(config, 'label') || '';
 }
 
 let chartInstance = null;
@@ -534,7 +507,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
       }[statusKey] || 'bg-indigo-100 text-indigo-700';
       const taken = attemptsBySet.get(set.id) || 0;
       const date = new Date(set.createdAt);
-      const dateLabel = Number.isNaN(date.getTime()) ? '' : date.toLocaleString(getLocale() === 'ja' ? 'ja-JP' : 'en-US');
+      const dateLabel = Number.isNaN(date.getTime()) ? '' : formatDate(date);
       return `
         <div class="rounded-lg border border-gray-200 bg-white p-3 flex flex-col sm:flex-row sm:items-center gap-3" data-set-id="${escapeHtml(set.id)}" data-set-status="${escapeHtml(statusKey)}">
           <div class="flex-1 min-w-0">
@@ -751,9 +724,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
     if (mode === 'smartReview') {
       const reviewQuestions = getSmartReviewCombined(lastAiRequest.examId);
       if (reviewQuestions.length === 0) {
-        alert(getLocale() === 'ja'
-          ? '復習対象の問題がまだありません。まずはクイズに挑戦しましょう！'
-          : 'No questions to review yet. Try a quiz first!');
+        alert(t('quiz.smartReviewEmpty'));
         return;
       }
       closeModal(els.quizModeModal);
@@ -771,10 +742,10 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
       quizSession.preGenerate = true;
       quizSession.startedAt = Date.now();
       quizSession._isSmartReview = true;
-      attachExamSet(quizSession, { source: 'smartReview', title: getLocale() === 'ja' ? 'スマート復習' : 'Smart Review', questions: quizSession.questions });
+      attachExamSet(quizSession, { source: 'smartReview', title: t('quiz.smartReviewTitle'), questions: quizSession.questions });
 
       const exam = getExamById(lastAiRequest.examId);
-      showAiModal(els, getLocale() === 'ja' ? `スマート復習（${reviewQuestions.length}問）` : `Smart Review (${reviewQuestions.length} questions)`, true);
+      showAiModal(els, t('quiz.smartReviewModalTitle', { count: reviewQuestions.length }), true);
       if (els.modalContent) els.modalContent.innerHTML = '';
       if (els.modalLoading) els.modalLoading.classList.add('hidden');
       resetQuizUi(els);
@@ -796,9 +767,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
     if (mode === 'mock' && isAiBatchEligible() && getMockStartMode() === 'batch') {
       // 進行中のバッチがあれば二重起動を防ぐ
       if (batchInProgress) {
-        alert(getLocale() === 'ja'
-          ? '既にバッチ生成が進行中です。完了するまでお待ちください。'
-          : t('batch.alreadyInProgress'));
+        alert(t('batch.alreadyInProgress'));
         return;
       }
       closeModal(els.quizModeModal);
@@ -843,20 +812,18 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
       type: 'quiz',
       examId: state.examId,
       taskId: '',
-      taskTitle: getLocale() === 'ja' ? `${exam.code} 全ドメイン横断` : `${exam.code} All Domains`,
+      taskTitle: t('quiz.allDomainsTaskTitle', { code: exam.code }),
       taskContext: '',
       isDashboardQuiz: true,
     };
     reflectAiVoteUi();
-    if (els.quizModeTaskLabel) els.quizModeTaskLabel.textContent = getLocale() === 'ja'
-      ? `${exam.code}（${exam.shortLabel}）全ドメイン横断クイズ`
-      : `${exam.code} (${exam.shortLabel}) Cross-Domain Quiz`;
+    if (els.quizModeTaskLabel) els.quizModeTaskLabel.textContent = t('quiz.crossDomainQuizLabel', { code: exam.code, label: exam.shortLabel });
     // Update smart review count
     if (els.smartReviewCount) {
       const reviewQ = getSmartReviewCombined(state.examId);
       els.smartReviewCount.textContent = reviewQ.length > 0
-        ? (getLocale() === 'ja' ? `📊 ${reviewQ.length}問の復習対象あり` : `📊 ${reviewQ.length} questions to review`)
-        : (getLocale() === 'ja' ? '📊 復習対象なし（まずクイズに挑戦！）' : '📊 No questions to review (try a quiz first!)');
+        ? t('quiz.smartReviewCount', { count: reviewQ.length })
+        : t('quiz.smartReviewNone');
     }
     reflectMockStartOptions();
     openModal(els.quizModeModal);
@@ -868,7 +835,9 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
   // --- Daily Challenge Button (API-key-free, issue #34) ---
   // 事前用意した静的問題プールから、その日の5問を決定的に出題する。
   // AIプロバイダー/APIキーは一切使わないため、キー未設定でも遊べる。
-  els.dailyChallengeBtn?.addEventListener('click', () => {
+  els.dailyChallengeBtn?.addEventListener('click', async () => {
+    // Content-overlay translations of the question pool (no-op for ja / en).
+    await loadContentOverlays(getLocale(), ['daily-challenge']).catch(() => false);
     // Fall back to a real exam id whenever the current selection is not a real
     // exam (e.g. the '__beginner__' pseudo-mode, which is truthy so a plain
     // `|| 'clf-c02'` would never fire). Tagging results/XP to a non-exam id
@@ -890,17 +859,15 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
     quizSession.preGenerate = true;
     quizSession.startedAt = Date.now();
     quizSession._isDailyChallenge = true;
-    attachExamSet(quizSession, { source: 'daily', title: getLocale() === 'ja' ? 'デイリーチャレンジ' : 'Daily Challenge', questions: quizSession.questions });
+    attachExamSet(quizSession, { source: 'daily', title: t('quiz.dailyChallengeTitle'), questions: quizSession.questions });
 
-    const dailyTitle = getLocale() === 'ja'
-      ? `デイリーチャレンジ（${questions.length}問）`
-      : `Daily Challenge (${questions.length} questions)`;
+    const dailyTitle = t('quiz.dailyChallengeModalTitle', { count: questions.length });
 
     lastAiRequest = {
       type: 'quiz',
       examId: dailyExamId,
       taskId: '',
-      taskTitle: getLocale() === 'ja' ? 'デイリーチャレンジ' : 'Daily Challenge',
+      taskTitle: t('quiz.dailyChallengeTitle'),
       taskContext: '',
       isDashboardQuiz: true,
     };
@@ -926,7 +893,9 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
   //
   // 注意: この経路は getApiKey/getOpenAiApiKey/callAi/callAiStream/onRequireApiKey を
   // 一切呼ばない。AI生成の模擬試験（quizModeStartBtn の mock 経路）は従来どおりキーが必要。
-  els.offlineExamBtn?.addEventListener('click', () => {
+  els.offlineExamBtn?.addEventListener('click', async () => {
+    // Content-overlay translations of the question bank (no-op for ja / en).
+    await loadContentOverlays(getLocale(), ['offline-exam-bank']).catch(() => false);
     // 実在の試験IDにフォールバック（'__beginner__' などの擬似モード対策）。
     const offlineExamId = isRealExamId(state.examId) ? state.examId : 'clf-c02';
     const plan = getOfflineExamPlan(offlineExamId);
@@ -950,19 +919,17 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
     quizSession.preGenerate = true;
     quizSession.startedAt = Date.now();
     quizSession._isOfflineExam = true;
-    attachExamSet(quizSession, { source: 'offline', title: getLocale() === 'ja' ? '本番形式（APIキー不要）' : 'Practice Exam (no API key)', questions: quizSession.questions });
+    attachExamSet(quizSession, { source: 'offline', title: t('quiz.offlineExamTitle'), questions: quizSession.questions });
 
     const exam = getExamById(offlineExamId);
     const offlineLabel = t(plan.isFullLength ? 'dashboard.quizCarousel.offlineExamBtn' : 'dashboard.quizCarousel.offlineExamBtnMini');
-    const offlineTitle = getLocale() === 'ja'
-      ? `${offlineLabel}: ${exam?.code || offlineExamId}（${questions.length}問）`
-      : `${offlineLabel}: ${exam?.code || offlineExamId} (${questions.length} questions)`;
+    const offlineTitle = t('quiz.offlineExamModalTitle', { label: offlineLabel, code: exam?.code || offlineExamId, count: questions.length });
 
     lastAiRequest = {
       type: 'quiz',
       examId: offlineExamId,
       taskId: '',
-      taskTitle: getLocale() === 'ja' ? '本番形式（APIキー不要）' : 'Practice Exam (no API key)',
+      taskTitle: t('quiz.offlineExamTitle'),
       taskContext: '',
       isDashboardQuiz: true,
     };
@@ -1058,10 +1025,10 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
     }));
     quizSession.preGenerate = true;
     quizSession.startedAt = Date.now();
-    attachExamSet(quizSession, { source: 'smartReview', title: getLocale() === 'ja' ? '間違えた問題の解き直し' : 'Retry incorrect questions', questions: quizSession.questions });
+    attachExamSet(quizSession, { source: 'smartReview', title: t('quiz.retryIncorrectTitle'), questions: quizSession.questions });
 
     const exam = getExamById(retryExamId);
-    showAiModal(els, getLocale() === 'ja' ? `間違えた問題の解き直し（${unique.length}問）` : `Retry Incorrect Questions (${unique.length})`, true);
+    showAiModal(els, t('quiz.retryIncorrectModalTitle', { count: unique.length }), true);
     if (els.modalContent) els.modalContent.innerHTML = '';
     if (els.modalLoading) els.modalLoading.classList.add('hidden');
     resetQuizUi(els);
@@ -1071,7 +1038,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
       type: 'quiz',
       examId: retryExamId,
       taskId: '',
-      taskTitle: getLocale() === 'ja' ? '間違えた問題の解き直し' : 'Retry incorrect questions',
+      taskTitle: t('quiz.retryIncorrectTitle'),
       taskContext: '',
       isDashboardQuiz: true,
     };
@@ -1183,14 +1150,10 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
     if (els.scheduleReviewBtn) {
       els.scheduleReviewBtn.disabled = true;
       els.scheduleReviewBtn.classList.add('opacity-60', 'cursor-not-allowed');
-      els.scheduleReviewBtn.innerHTML = getLocale() === 'ja'
-        ? '<i class="fas fa-check"></i> 復習スケジュールに登録しました'
-        : '<i class="fas fa-check"></i> Added to review schedule';
+      els.scheduleReviewBtn.innerHTML = `<i class="fas fa-check"></i> ${escapeHtml(t('quiz.reviewScheduled'))}`;
     }
     if (els.scheduleReviewMsg) {
-      els.scheduleReviewMsg.textContent = getLocale() === 'ja'
-        ? `${wrongQuestions.length}問を明日の復習に登録しました`
-        : `${wrongQuestions.length} questions scheduled for tomorrow's review`;
+      els.scheduleReviewMsg.textContent = t('quiz.reviewScheduledCount', { count: wrongQuestions.length });
       els.scheduleReviewMsg.classList.remove('hidden');
     }
   });
@@ -1404,7 +1367,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
       // The wait is seconds, not minutes: only worth a notification when the tab
       // is in the background, and never worth asking for the permission.
       if (document.hidden && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-        notifyBrowser(getLocale() === 'ja' ? '最初の問題の準備ができました' : 'The first question is ready', '');
+        notifyBrowser(t('quiz.firstQuestionReady'), '');
       }
     } else if (gen.waiting && index === session.currentIndex) {
       gen.waiting = false;
@@ -1593,7 +1556,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
     if (els.batchProgressStatus && message) els.batchProgressStatus.textContent = message;
 
     if (state === 'ready') {
-      if (els.batchProgressTitle) els.batchProgressTitle.textContent = getLocale() === 'ja' ? '本番模擬試験の準備ができました' : t('batch.ready');
+      if (els.batchProgressTitle) els.batchProgressTitle.textContent = t('batch.ready');
       if (els.batchProgressIcon) {
         els.batchProgressIcon.className =
           'w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0';
@@ -1602,7 +1565,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
       if (els.batchProgressNote) els.batchProgressNote.classList.add('hidden');
       if (els.batchProgressStartBtn) els.batchProgressStartBtn.classList.remove('hidden');
     } else if (state === 'error') {
-      if (els.batchProgressTitle) els.batchProgressTitle.textContent = getLocale() === 'ja' ? '生成に失敗しました' : t('batch.failed');
+      if (els.batchProgressTitle) els.batchProgressTitle.textContent = t('batch.failed');
       if (els.batchProgressIcon) {
         els.batchProgressIcon.className =
           'w-9 h-9 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center flex-shrink-0';
@@ -1612,7 +1575,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
       if (els.batchProgressStartBtn) els.batchProgressStartBtn.classList.add('hidden');
     } else {
       // running
-      if (els.batchProgressTitle) els.batchProgressTitle.textContent = getLocale() === 'ja' ? '本番模擬試験を生成中' : t('batch.generating');
+      if (els.batchProgressTitle) els.batchProgressTitle.textContent = t('batch.generating');
       if (els.batchProgressIcon) {
         els.batchProgressIcon.className =
           'w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center flex-shrink-0';
@@ -1641,45 +1604,41 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
   }
 
   function batchStateLabel(s) {
-    const isJa = getLocale() === 'ja';
     switch (s) {
       case 'JOB_STATE_PENDING':
       case 'BATCH_STATE_PENDING':
-        return isJa ? '待機中' : t('batch.stateWaiting');
+        return t('batch.stateWaiting');
       case 'JOB_STATE_RUNNING':
       case 'BATCH_STATE_RUNNING':
-        return isJa ? '生成中' : t('batch.stateGenerating');
+        return t('batch.stateGenerating');
       case 'JOB_STATE_SUCCEEDED':
       case 'BATCH_STATE_SUCCEEDED':
-        return isJa ? '完了' : t('batch.stateComplete');
+        return t('batch.stateComplete');
       default:
-        return s || (isJa ? '実行中' : 'Running');
+        return s || t('batch.stateRunning');
     }
   }
 
   // Toast label for the evaluation stages of the background job chain (PR 6b).
   function batchChainStageLabel(stage) {
-    const isJa = getLocale() === 'ja';
-    if (stage === 'judging') return isJa ? '品質評価中（Solver / Judge）' : t('batch.stateJudging');
-    if (stage === 'fixing') return isJa ? '指摘のあった問題を修正中' : t('batch.stateFixing');
+    if (stage === 'judging') return t('batch.stateJudging');
+    if (stage === 'fixing') return t('batch.stateFixing');
     return '';
   }
 
   function showBatchProgress(total, stage = 'writing') {
     return ({ state, done, total: n, failed }) => {
       const denom = n || total;
-      const isJa = getLocale() === 'ja';
       const stageLabel = batchChainStageLabel(stage);
       if (stageLabel) {
         // Evaluation jobs count requests, not questions.
-        setBatchToastState('running', `${stageLabel}… ${done} / ${denom}` + (failed ? (isJa ? `（失敗 ${failed}）` : ` (failed: ${failed})`) : ''));
+        setBatchToastState('running', `${stageLabel}… ${done} / ${denom}` + (failed ? t('batch.progressFailed', { failed }) : ''));
         return;
       }
       setBatchToastState(
         'running',
-        isJa
-          ? `${batchStateLabel(state)}… ${done} / ${denom} 問` + (failed ? `（失敗 ${failed}）` : '')
-          : `${batchStateLabel(state)}… ${done} / ${denom}` + (failed ? ` (failed: ${failed})` : '')
+        t('batch.progress', { state: batchStateLabel(state), done, total: denom })
+          + (failed ? t('batch.progressFailed', { failed }) : '')
       );
     };
   }
@@ -1717,7 +1676,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
       isDashboardQuiz: true,
     };
 
-    setBatchToastState('running', getLocale() === 'ja' ? '前回のバッチ生成を再開しています…' : t('batch.resuming'));
+    setBatchToastState('running', t('batch.resuming'));
     await runBatchChainForSession({ session, request, pipeline: set.pipeline, questions: set.questions || [], resumed: true });
   }
 
@@ -1762,15 +1721,14 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
       console.warn('[batch] job chain failed:', err);
       batchInProgress = false;
       await markBatchSetFailed(session);
-      const isJa = getLocale() === 'ja';
       if (err?.code === 'no-questions') {
-        setBatchToastState('error', isJa ? '生成された問題を解析できませんでした' : t('batch.failed'));
+        setBatchToastState('error', t('batch.parseFailed'));
       } else if (resumed) {
-        setBatchToastState('error', `${isJa ? 'バッチ生成の再開に失敗しました' : t('batch.failed')}: ${err?.message || ''}`);
+        setBatchToastState('error', `${t('batch.resumeFailed')}: ${err?.message || ''}`);
       } else {
-        setBatchToastState('error', `${isJa ? 'バッチAPIでの生成に失敗しました' : t('batch.failed')}: ${err?.message || ''}`);
+        setBatchToastState('error', `${t('batch.apiFailed')}: ${err?.message || ''}`);
       }
-      notifyBrowser(isJa ? '生成に失敗しました' : t('batch.failed'), isJa ? '本番模擬試験のバッチ生成でエラーが発生しました' : t('batch.failed'));
+      notifyBrowser(t('batch.failed'), t('batch.batchFailedBody'));
       return;
     }
     batchInProgress = false;
@@ -1793,23 +1751,16 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
     const requested = metrics.requested || generated.length;
     const isPartial = generated.length < requested;
     const modelLabel = model || 'gemini-3';
-    const isJa = getLocale() === 'ja';
-    const modelSuffix = isJa ? `（モデル: ${modelLabel}）` : ` (model: ${modelLabel})`;
+    const modelSuffix = t('batch.modelSuffix', { model: modelLabel });
     const readyMessage = isPartial
       ? `${t('errors.partialGenerate', { count: generated.length, total: requested })}${modelSuffix}`
-      : (isJa
-        ? `${generated.length} 問の準備が完了しました${modelSuffix}`
-        : `${generated.length} questions ready${modelSuffix}`);
+      : `${t('batch.questionsReady', { count: generated.length })}${modelSuffix}`;
     setBatchToastState('ready', readyMessage);
     notifyBrowser(
-      isJa ? '問題の準備ができました！' : 'Questions are ready!',
+      t('quiz.readyNotificationTitle'),
       isPartial
-        ? (isJa
-          ? `${requested}問中${generated.length}問のクイズを開始できます`
-          : `${generated.length} of ${requested} quiz questions ready to start`)
-        : (isJa
-          ? `${generated.length} 問のクイズを開始できます`
-          : `${generated.length} quiz questions ready to start`)
+        ? t('quiz.readyNotificationPartial', { count: generated.length, total: requested })
+        : t('quiz.readyNotificationBody', { count: generated.length })
     );
   }
 
@@ -1824,7 +1775,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
       }
     } catch { /* ignore */ }
 
-    setBatchToastState('running', getLocale() === 'ja' ? `バッチAPIにリクエスト中… (0 / ${total} 問)` : `${t('batch.requesting')} (0 / ${total})`);
+    setBatchToastState('running', t('batch.requestingProgress', { total }));
     batchInProgress = true;
     pendingBatchSession = null;
     pendingBatchRequest = null;
@@ -1956,7 +1907,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
       return;
     }
 
-    setBatchToastState('running', getLocale() === 'ja' ? `待機中… 0 / ${total} 問` : `${t('batch.stateWaiting')}… 0 / ${total}`);
+    setBatchToastState('running', t('batch.progress', { state: t('batch.stateWaiting'), done: 0, total }));
     await runBatchChainForSession({
       session,
       request,
@@ -2390,6 +2341,9 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
   // ── Settings Modal: Language & Theme Switches ──
   wireSettingsModalSwitches({ els });
 
+  // ── Machine-translation notice for LLM-translated locales (#197) ──
+  wireMachineTranslationNotice(els);
+
   // ── Settings Modal: opt-in local study reminder ──
   wireStudyReminder(els);
 
@@ -2474,8 +2428,28 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
   // did start, so take it down.
   document.getElementById('appBootError')?.classList.add('hidden');
 
+  // Load content-overlay translations (js/localeContent.js) for the active
+  // locale and exam, and render again once they land; ja / en and locales
+  // without overlay files are no-ops.
+  function refreshContentOverlays(examId) {
+    const ids = ['common'];
+    if (examId && examId !== '__beginner__') ids.push(examId);
+    loadContentOverlays(getLocale(), ids)
+      .then((changed) => { if (changed) rerenderForLocale(); })
+      .catch(() => { /* content stays English */ });
+  }
+  onLocaleChange(() => refreshContentOverlays(state.examId));
+
+  // The beginner guide's title and subtitle in every shipped locale (the two-language
+  // text set by the callers is the ja / en wording of the same keys).
+  function applyBeginnerHeader() {
+    setHeaderTitle(els.siteTitle, { title: t('beginner.title'), short: t('dashboard.cards.beginnerShort') });
+    if (els.siteSubtitle) els.siteSubtitle.textContent = t('beginner.subtitle');
+  }
+
   // Re-render dashboard when locale changes
-  onLocaleChange(() => {
+  let rerenderForLocale;
+  onLocaleChange(rerenderForLocale = () => {
     translateStaticElements();
     reflectUserName();
 
@@ -2494,6 +2468,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
       if (els.siteSubtitle) els.siteSubtitle.textContent = getLocale() === 'ja' ? 'AWS認定試験の基本情報と共通の学習リソース' : 'Basic information and common learning resources for AWS certifications';
       document.title = t('sidebar.beginnerGuide');
       renderContent({ els, exam: { domains: [], steps: [] }, state });
+      applyBeginnerHeader();
       return;
     }
 
@@ -2553,6 +2528,9 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
       setHeaderTitle(els.siteTitle, { title: getLocale() === 'ja' ? '初めてAWS認定を受験する' : 'First-time AWS Certification', short: t('dashboard.cards.beginnerShort') });
       if (els.siteSubtitle) els.siteSubtitle.textContent = getLocale() === 'ja' ? 'AWS認定試験の基本情報と共通の学習リソース' : 'Basic information and common learning resources for AWS certifications';
 
+      applyBeginnerHeader();
+      refreshContentOverlays(examId);
+
       // Hide left aside (chart), exam notice, learning status, XP dashboard, domain tabs
       const chartAside = els.examWeightChart?.closest('aside');
       if (chartAside) chartAside.classList.add('hidden');
@@ -2576,6 +2554,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
     state.examId = examId;
     setLastExamId(examId);
     trackEvent('exam_view', { exam_id: examId, locale: getLocale() });
+    refreshContentOverlays(examId);
     const hasExamSteps = Array.isArray(exam.steps) && exam.steps.length > 0;
     state.currentDomainId = hasExamSteps ? 'all' : (exam.domains?.[0]?.id ?? null);
 
@@ -2799,7 +2778,6 @@ function renderExamSidebar({ els, exams, state, onSelect }) {
   const container = els.examSidebarContent;
   if (!container) return;
 
-  const locale = getLocale();
   container.innerHTML = '';
 
   // All exams (js/home.js): a plain hash link, so the normal routing handles it.
@@ -2839,7 +2817,7 @@ function renderExamSidebar({ els, exams, state, onSelect }) {
 
     const label = document.createElement('div');
     label.className = 'exam-sidebar-category-label';
-    label.innerHTML = `<i class="${category.icon} text-xs"></i> ${locale === 'ja' ? category.labelJa : category.labelEn}`;
+    label.innerHTML = `<i class="${category.icon} text-xs"></i> ${escapeHtml(localizedField(category, 'label') || '')}`;
     section.appendChild(label);
 
     for (const exam of categoryExams) {
@@ -2849,7 +2827,7 @@ function renderExamSidebar({ els, exams, state, onSelect }) {
       item.dataset.examId = exam.id;
       item.innerHTML = `<span class="exam-code">${exam.code}</span><span class="truncate">${exam.shortLabel}</span>`;
       // Version update / retirement badge (js/data/exam-lifecycle.js)
-      const lifecycle = getExamLifecycleNotice(exam.id, { locale });
+      const lifecycle = getExamLifecycleNotice(exam.id, { locale: getLocale() });
       if (lifecycle) {
         const badge = document.createElement('span');
         badge.className = 'exam-lifecycle-badge';
@@ -2880,44 +2858,79 @@ function updateSidebarActiveState({ els, examId }) {
   });
 }
 
-// Build the settings-modal language buttons from js/localeRegistry.js so the
-// switcher always matches the locales actually loaded (issue #197).
-function renderLangSwitchButtons(container) {
-  const codes = getRegisteredLocaleCodes();
-  container.replaceChildren(...codes.map((code, i) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.dataset.lang = code;
-    btn.className = 'flex-1 px-4 py-2 text-sm font-medium transition-colors text-center';
-    if (i < codes.length - 1) btn.classList.add('border-r', 'border-gray-200');
-    btn.textContent = getLocaleLabel(code);
-    return btn;
+// Build the settings-modal language <select> from js/localeRegistry.js so the
+// switcher always matches the locales actually loaded (issue #197). A select
+// (native labels, each tagged with its own lang) stays usable on phone width
+// with 11 languages, where a button row would overflow.
+function renderLangSelectOptions(select) {
+  select.replaceChildren(...getRegisteredLocaleCodes().map((code) => {
+    const opt = document.createElement('option');
+    opt.value = code;
+    opt.lang = code;
+    opt.textContent = getLocaleLabel(code);
+    return opt;
   }));
+}
+
+const MT_NOTICE_DISMISSED_KEY = 'asn_mt_notice_dismissed';
+
+function readDismissedMtLocales() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(MT_NOTICE_DISMISSED_KEY) || '[]');
+    return Array.isArray(raw) ? raw : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Show a small notice for machine-translated locales that invites corrections
+ * through the feedback form. Dismissal is remembered per locale.
+ */
+function wireMachineTranslationNotice(els) {
+  if (!els.mtNotice) return;
+  const update = () => {
+    const locale = getLocale();
+    const show = isMachineTranslatedLocale(locale) && !readDismissedMtLocales().includes(locale);
+    els.mtNotice.classList.toggle('hidden', !show);
+  };
+  els.mtNoticeCloseBtn?.addEventListener('click', () => {
+    const dismissed = new Set(readDismissedMtLocales());
+    dismissed.add(getLocale());
+    try { localStorage.setItem(MT_NOTICE_DISMISSED_KEY, JSON.stringify([...dismissed])); } catch { /* ignore */ }
+    update();
+  });
+  els.mtNoticeFeedbackBtn?.addEventListener('click', () => {
+    openFeedbackModal(els);
+    if (els.feedbackCategorySelect) els.feedbackCategorySelect.value = 'ui_ux';
+    if (els.feedbackTextarea) {
+      els.feedbackTextarea.value = `${t('i18nNotice.feedbackPrefix')}(${getLocale()}) `;
+      updateFeedbackCharCount(els);
+    }
+  });
+  update();
+  onLocaleChange(update);
 }
 
 function wireSettingsModalSwitches({ els }) {
   // Language switch
-  if (els.langSwitch) {
-    renderLangSwitchButtons(els.langSwitch);
-    const updateLangBtns = () => {
+  if (els.langSelect) {
+    renderLangSelectOptions(els.langSelect);
+    const updateLangSelect = () => {
       const current = getLocale();
-      els.langSwitch.querySelectorAll('button[data-lang]').forEach(btn => {
-        btn.classList.toggle('settings-switch-btn', true);
-        btn.classList.toggle('active', btn.dataset.lang === current);
-      });
+      els.langSelect.value = current;
+      els.langMachineNote?.classList.toggle('hidden', !isMachineTranslatedLocale(current));
     };
-    updateLangBtns();
-    els.langSwitch.addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-lang]');
-      if (!btn) return;
-      const lang = btn.dataset.lang;
+    updateLangSelect();
+    els.langSelect.addEventListener('change', () => {
+      const lang = els.langSelect.value;
       if (lang && lang !== getLocale()) {
         setLocale(lang);
       }
-      updateLangBtns();
+      updateLangSelect();
     });
     // Listen for locale changes from other sources
-    onLocaleChange(() => updateLangBtns());
+    onLocaleChange(() => updateLangSelect());
   }
 
   // Theme switch
@@ -3113,6 +3126,12 @@ function getElements() {
 
     // Settings modal: language & theme switches
     langSwitch: document.getElementById('langSwitch'),
+    langSelect: document.getElementById('langSelect'),
+    langMachineNote: document.getElementById('langMachineNote'),
+    // Machine-translation notice (#197)
+    mtNotice: document.getElementById('mtNotice'),
+    mtNoticeFeedbackBtn: document.getElementById('mtNoticeFeedbackBtn'),
+    mtNoticeCloseBtn: document.getElementById('mtNoticeCloseBtn'),
     themeSwitch: document.getElementById('themeSwitch'),
 
     // Quiz interactive
@@ -3434,7 +3453,7 @@ function wireGlobalUiHandlers({ els, exams }) {
 /** The XP left to exchange for items; the cumulative XP next to it never goes down. */
 function reflectXpBalance() {
   const el = document.getElementById('xpBalance');
-  if (el) el.textContent = `${getXpSummary().balanceXp.toLocaleString(getLocale())} XP`;
+  if (el) el.textContent = `${formatNumber(getXpSummary().balanceXp)} XP`;
 }
 
 /** Everywhere the username, or the way to register one, is shown outside the daily hub. */
@@ -3690,7 +3709,7 @@ function showMilestoneToast({ els, unlocked }) {
   const latest = unlocked?.[unlocked.length - 1];
   if (!latest) return;
   const localTitle = t(`milestones.${latest.id}`) !== `milestones.${latest.id}` ? t(`milestones.${latest.id}`) : latest.title;
-  els.milestoneToastText.textContent = t('milestones.toastText', { title: localTitle, xp: Number(latest.xp).toLocaleString(getLocale()) });
+  els.milestoneToastText.textContent = t('milestones.toastText', { title: localTitle, xp: formatNumber(latest.xp) });
   renderMascot(els.milestoneToast.querySelector('[data-mascot]'), mascotMoodForMilestone(latest.id), { size: 52, animate: true });
   els.milestoneToast.classList.remove('hidden');
   notifyShareMoment('title', { unlocked });
@@ -3800,7 +3819,9 @@ function renderMissionsPanel(els) {
       </div>`);
   }
 
-  container.innerHTML = sections.join('');
+  // "・" is a Japanese mark; the languages added in #197 get the plain middle dot.
+  const html = sections.join('');
+  container.innerHTML = isMachineTranslatedLocale(getLocale()) ? html.replaceAll(' ・ ', ' · ') : html;
 }
 
 /**
@@ -3870,7 +3891,7 @@ function renderXpDashboard({ els, exam, state }) {
 
 
   reflectXpBalance();
-  if (els.xpTotal) els.xpTotal.textContent = summary.totalXp.toLocaleString(getLocale());
+  if (els.xpTotal) els.xpTotal.textContent = formatNumber(summary.totalXp);
   if (els.xpRecentActions) {
     els.xpRecentActions.innerHTML = renderRecentXpActionsHtml(summary.recentActions);
   }
@@ -3880,7 +3901,7 @@ function renderXpDashboard({ els, exam, state }) {
   }
   if (els.xpTitleBadge) els.xpTitleBadge.textContent = summary.title || '-';
   if (els.xpNextTitle) els.xpNextTitle.textContent = summary.nextTitle ? String(summary.nextTitle) : '-';
-  if (els.xpRemaining) els.xpRemaining.textContent = summary.nextTitle ? `${summary.remainingXp.toLocaleString(getLocale())} XP` : '-';
+  if (els.xpRemaining) els.xpRemaining.textContent = summary.nextTitle ? `${formatNumber(summary.remainingXp)} XP` : '-';
   const xpPct = Math.max(0, Math.min(1, Number(summary.progress01 || 0))) * 100;
   if (els.xpProgressBar) {
     els.xpProgressBar.style.width = `${xpPct.toFixed(1)}%`;
@@ -4172,17 +4193,12 @@ function wireStudyReminder(els) {
 
 function generateDailyHighlight({ exam, analytics, streakInfo, xpSummary }) {
   const highlights = [];
-  const isJa = getLocale() === 'ja';
 
   // Check streak milestones
   if (streakInfo.current >= 7) {
-    highlights.push({ emoji: '🔥', text: isJa
-      ? `${streakInfo.current}日連続学習中！素晴らしい継続力です。この習慣があなたの合格を支えています。`
-      : `${streakInfo.current}-day study streak! Your consistency is paving the way to success.` });
+    highlights.push({ emoji: '🔥', text: t('highlight.streak7', { days: streakInfo.current }) });
   } else if (streakInfo.current >= 3) {
-    highlights.push({ emoji: '💪', text: isJa
-      ? `${streakInfo.current}日連続で学習を続けています。着実に力がついてきています！`
-      : `${streakInfo.current} days in a row! You're steadily building your skills.` });
+    highlights.push({ emoji: '💪', text: t('highlight.streak3', { days: streakInfo.current }) });
   }
 
   // Check if there are good domains
@@ -4202,63 +4218,41 @@ function generateDailyHighlight({ exam, analytics, streakInfo, xpSummary }) {
 
     if (bestDomain && bestAcc >= 0.8) {
       const name = localizedTitle(bestDomain) || bestDomain.shortName || '';
-      if (isJa) {
-        highlights.push({ emoji: '🌟', text: `「${name}」の正答率は${Math.round(bestAcc * 100)}%！しっかり理解できていますね。` });
-      } else {
-        highlights.push({ emoji: '🌟', text: `${Math.round(bestAcc * 100)}% accuracy in "${name}" — great understanding!` });
-      }
+      highlights.push({ emoji: '🌟', text: t('highlight.bestDomain', { name, pct: Math.round(bestAcc * 100) }) });
     }
 
     if (worstDomain && worstAcc < 0.5 && bestDomain) {
       const name = localizedTitle(worstDomain) || worstDomain.shortName || '';
-      if (isJa) {
-        highlights.push({ emoji: '📈', text: `「${name}」を重点復習すれば、合格がぐっと近づきます。あと少しです！` });
-      } else {
-        highlights.push({ emoji: '📈', text: `Focus on "${name}" to improve your pass chances. Almost there!` });
-      }
+      highlights.push({ emoji: '📈', text: t('highlight.worstDomain', { name }) });
     }
 
     // Overall progress
     const accuracy = analytics.accuracy;
     if (accuracy >= 0.8) {
-      highlights.push({ emoji: '🏆', text: isJa
-        ? `全体正答率${Math.round(accuracy * 100)}%！合格圏内の実力です。自信を持ってください！`
-        : `${Math.round(accuracy * 100)}% overall accuracy! You're in the passing zone. Be confident!` });
+      highlights.push({ emoji: '🏆', text: t('highlight.accuracy80', { pct: Math.round(accuracy * 100) }) });
     } else if (accuracy >= 0.6) {
-      highlights.push({ emoji: '✨', text: isJa
-        ? `正答率${Math.round(accuracy * 100)}%まで到達。合格ラインまであと一歩です！`
-        : `You've reached ${Math.round(accuracy * 100)}% accuracy. One more step to the passing line!` });
+      highlights.push({ emoji: '✨', text: t('highlight.accuracy60', { pct: Math.round(accuracy * 100) }) });
     }
 
     // Total questions milestone
     if (analytics.total >= 100) {
-      highlights.push({ emoji: '🎯', text: isJa
-        ? `累計${analytics.total}問に回答！膨大な演習量が本番での自信になります。`
-        : `${analytics.total} questions answered! This practice will boost your exam confidence.` });
+      highlights.push({ emoji: '🎯', text: t('highlight.total100', { count: analytics.total }) });
     } else if (analytics.total >= 50) {
-      highlights.push({ emoji: '📚', text: isJa
-        ? `もう${analytics.total}問もこなしました。着実に知識が積み上がっています。`
-        : `You've completed ${analytics.total} questions. Knowledge is building up steadily.` });
+      highlights.push({ emoji: '📚', text: t('highlight.total50', { count: analytics.total }) });
     }
   }
 
   // XP milestone
   if (xpSummary.totalXp >= 500) {
-    highlights.push({ emoji: '⭐', text: isJa
-      ? `累計${xpSummary.totalXp} XPを獲得！学習者としての成長が数字に表れています。`
-      : `${xpSummary.totalXp} XP earned! Your growth as a learner is showing in the numbers.` });
+    highlights.push({ emoji: '⭐', text: t('highlight.xp500', { xp: xpSummary.totalXp }) });
   }
 
   // Default if nothing to highlight
   if (highlights.length === 0) {
     if (streakInfo.hadActivityToday) {
-      return { emoji: '👍', text: isJa
-        ? '今日もアクセスありがとうございます。一歩ずつ前進していきましょう！'
-        : 'Thanks for showing up today. Keep moving forward, one step at a time!' };
+      return { emoji: '👍', text: t('highlight.activeToday') };
     }
-    return { emoji: '🌅', text: isJa
-      ? '今日の学習で、未来の自分に投資しましょう。小さな一歩が大きな成果につながります。'
-      : 'Invest in your future self with today\'s study. Small steps lead to big results.' };
+    return { emoji: '🌅', text: t('highlight.default') };
   }
 
   // Pick the most relevant one (random from top highlights for variety)
@@ -4896,7 +4890,7 @@ function renderContent({ els, exam, state }) {
           <div>
             <div class="text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">${t('roadmap.taskStatement', { id: escapeHtml(task.id) })}</div>
             <h3 class="text-lg font-bold text-gray-900">${escapeHtml(localizedTitle(task))}</h3>
-            ${getLocale() === 'ja' ? `<p class="text-sm text-gray-500 mt-1">${escapeHtml(task.title)}</p>` : ''}
+            ${showOfficialEnglishTitle(task) ? `<p class="text-sm text-gray-500 mt-1">${escapeHtml(task.title)}</p>` : ''}
             ${descriptionHtml}
           </div>
           <div class="flex flex-wrap items-center justify-end gap-2">
@@ -5119,7 +5113,7 @@ function renderStepCard({ els, step, stepIndex, state, term, exam }) {
       <div class="flex-1 min-w-0">
         <div class="text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Step ${escapeHtml(stepIndex)}</div>
         <h3 class="text-lg font-bold text-gray-900">${escapeHtml(localizedTitle(step))}</h3>
-        ${getLocale() === 'ja' ? `<p class="text-sm text-gray-500 mt-0.5">${escapeHtml(step.title)}</p>` : ''}
+        ${showOfficialEnglishTitle(step) ? `<p class="text-sm text-gray-500 mt-0.5">${escapeHtml(step.title)}</p>` : ''}
       </div>
     </div>
     ${stepDescHtml}
@@ -5251,12 +5245,11 @@ function findExamTask(exam, taskId) {
 // rotates over the task's list.
 function pickQuizResources(task, occurrence, unit = null) {
   if (!task) return [];
-  const en = getLocale() === 'en';
   const matched = unit ? selectResourcesForUnit(task, unit) : [];
   return (matched.length ? matched : selectTaskResources(task, occurrence)).map((item) => ({
-    title: en ? (item.titleEn || item.title) : (item.title || item.titleEn),
+    title: localizedResourceTitle(item),
     url: getLocalizedUrl(item.url, item.urlEn),
-    note: en ? (item.noteEn || item.note || '') : (item.note || item.noteEn || ''),
+    note: localizedResourceNote(item),
   }));
 }
 
@@ -5404,10 +5397,10 @@ function renderBlogCard({ blog, term, context }) {
         </a>
         <div class="flex items-center gap-2">
           <div data-vote-group class="flex items-center gap-1">
-            <button type="button" data-action="vote" data-vote="good" data-vote-target-type="resource" data-vote-target-id="${escapeHtml(voteTargetId)}" data-exam-id="${escapeHtml(context?.examId || '')}" data-domain-id="${escapeHtml(context?.domainId || '')}" data-task-id="${escapeHtml(context?.taskId || '')}" data-task-title="${escapeHtml(context?.taskTitle || '')}" data-resource-section="${escapeHtml(context?.resourceSection || '')}" data-resource-title="${titleSafe}" data-resource-url="${urlSafe}" class="px-2 py-1 border rounded text-xs font-medium transition-colors flex items-center gap-1 ${goodClass}" aria-pressed="${goodSelected ? 'true' : 'false'}" title="${getLocale() === 'ja' ? '役に立った' : 'Helpful'}">
+            <button type="button" data-action="vote" data-vote="good" data-vote-target-type="resource" data-vote-target-id="${escapeHtml(voteTargetId)}" data-exam-id="${escapeHtml(context?.examId || '')}" data-domain-id="${escapeHtml(context?.domainId || '')}" data-task-id="${escapeHtml(context?.taskId || '')}" data-task-title="${escapeHtml(context?.taskTitle || '')}" data-resource-section="${escapeHtml(context?.resourceSection || '')}" data-resource-title="${titleSafe}" data-resource-url="${urlSafe}" class="px-2 py-1 border rounded text-xs font-medium transition-colors flex items-center gap-1 ${goodClass}" aria-pressed="${goodSelected ? 'true' : 'false'}" title="${escapeHtml(t('common.helpful'))}">
               <i class="fa-regular fa-thumbs-up"></i>
             </button>
-            <button type="button" data-action="vote" data-vote="bad" data-vote-target-type="resource" data-vote-target-id="${escapeHtml(voteTargetId)}" data-exam-id="${escapeHtml(context?.examId || '')}" data-domain-id="${escapeHtml(context?.domainId || '')}" data-task-id="${escapeHtml(context?.taskId || '')}" data-task-title="${escapeHtml(context?.taskTitle || '')}" data-resource-section="${escapeHtml(context?.resourceSection || '')}" data-resource-title="${titleSafe}" data-resource-url="${urlSafe}" class="px-2 py-1 border rounded text-xs font-medium transition-colors flex items-center gap-1 ${badClass}" aria-pressed="${badSelected ? 'true' : 'false'}" title="${getLocale() === 'ja' ? '微妙 / 改善してほしい' : 'Not helpful'}">
+            <button type="button" data-action="vote" data-vote="bad" data-vote-target-type="resource" data-vote-target-id="${escapeHtml(voteTargetId)}" data-exam-id="${escapeHtml(context?.examId || '')}" data-domain-id="${escapeHtml(context?.domainId || '')}" data-task-id="${escapeHtml(context?.taskId || '')}" data-task-title="${escapeHtml(context?.taskTitle || '')}" data-resource-section="${escapeHtml(context?.resourceSection || '')}" data-resource-title="${titleSafe}" data-resource-url="${urlSafe}" class="px-2 py-1 border rounded text-xs font-medium transition-colors flex items-center gap-1 ${badClass}" aria-pressed="${badSelected ? 'true' : 'false'}" title="${escapeHtml(t('common.notHelpful'))}">
               <i class="fa-regular fa-thumbs-down"></i>
             </button>
           </div>
@@ -5908,8 +5901,11 @@ function getExamKeywordCatalog() {
  * @returns {string}
  */
 function localizedRecordText(plain, jp) {
-  if (getLocale() === 'ja') return jp || plain || '';
-  return plain || jp || '';
+  return pickLocalizedText({ ja: jp, en: plain });
+}
+
+function pickLocalizedText(pair) {
+  return pickLocalized(pair) || '';
 }
 
 /** Build the "examCode › section [› task]" breadcrumb for a search record. */
@@ -5927,9 +5923,9 @@ function buildResourceBreadcrumb(record) {
 
 /** Render a single search-hit card in the existing resource-card style. */
 function renderResourceSearchCard(record) {
-  const title = getLocale() === 'en' && record.titleEn ? record.titleEn : record.title;
-  const note = getLocale() === 'en' && record.noteEn ? record.noteEn : record.note;
-  const url = getLocale() === 'en' && record.urlEn ? record.urlEn : record.url;
+  const title = localizedResourceTitle(record);
+  const note = localizedResourceNote(record);
+  const url = getLocalizedUrl(record.url, record.urlEn);
 
   const titleSafe = escapeHtml(title);
   const urlSafe = escapeHtml(url);
@@ -5938,7 +5934,7 @@ function renderResourceSearchCard(record) {
     ? `<i class="${escapeHtml(record.iconClass)} ${escapeHtml(record.iconColorClass || '')}"></i>`
     : '';
   const recommendBadge = record.recommend
-    ? `<span class="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300"><i class="fas fa-star mr-1"></i>${escapeHtml(getLocale() === 'ja' ? 'おすすめ' : 'Recommended')}</span>`
+    ? `<span class="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300"><i class="fas fa-star mr-1"></i>${escapeHtml(t('search.recommendBadge'))}</span>`
     : '';
   const noteHtml = note
     ? `<div class="text-xs text-gray-500 dark:text-gray-400 mt-1 flex items-center gap-1"><i class="fas fa-info-circle text-gray-400"></i><span>${escapeHtml(note)}</span></div>`
@@ -6196,12 +6192,12 @@ function wireResourceSearchHandlers({ els, exams }) {
     // being evicted past the cap (#209 v1 review item 4).
     const scoringQuery = buildAugmentedScoringQuery(augmentedTerms);
     const grounding = selectAiCandidates(candidates, scoringQuery, AI_CANDIDATE_CAP).map((r, i) => {
-      const title = getLocale() === 'en' && r.titleEn ? r.titleEn : r.title;
-      const url = getLocale() === 'en' && r.urlEn ? r.urlEn : r.url;
+      const title = localizedResourceTitle(r);
+      const url = getLocalizedUrl(r.url, r.urlEn);
       return `${i + 1}. ${title} | ${buildResourceBreadcrumb(r)} | ${url}`;
     }).join('\n');
 
-    const localeName = getLocale() === 'ja' ? 'Japanese' : 'English';
+    const localeName = getLocale() === 'ja' ? 'Japanese' : promptLanguageName();
     const trusted = (AI_RELIABILITY_CONFIG?.trustedSourceDomains || []).join(', ');
     const systemPrompt = [
       'You help learners find the most relevant AWS certification study resources.',
@@ -6641,9 +6637,9 @@ async function explainTerm({ els, exam, term, taskContext }) {
   }
 
   const providerLabel = getActiveProviderLabel();
-  showAiModal(els, `${getLocale() === 'ja' ? '用語解説' : 'Explain'}: ${term}`, true);
+  showAiModal(els, `${t('ai.explainTitle')}: ${term}`, true);
 
-  if (getLocale() === 'en') {
+  if (!usesJapanesePrompt()) {
     const systemPrompt =
       `You are explaining an AWS/technical term to a beginner studying for ${exam.code} (${exam.shortLabel}). ` +
       `Do not just give a dictionary definition — use concrete examples and analogies so the concept truly clicks for a newcomer. ` +
@@ -6653,7 +6649,8 @@ async function explainTerm({ els, exam, term, taskContext }) {
       `[Reliability rules]\n` +
       `- Base your explanation only on information found in AWS official documentation.\n` +
       `- Do not include speculation or uncertain information. If you are unsure, say "Please refer to the official documentation".\n` +
-      `- End your explanation with a "📚 References" section listing 1–3 relevant official AWS documentation URLs.`;
+      `- End your explanation with a "📚 References" section listing 1–3 relevant official AWS documentation URLs.` +
+      outputLanguageDirective();
 
     const contextPrompt = taskContext
       ? `\n\n[Task context]\n${taskContext}`
@@ -6728,7 +6725,7 @@ async function generateQuiz({ els, exam, taskTitle, taskId, taskContext, session
   const config = session ? QUIZ_MODE_CONFIG[session.mode] || QUIZ_MODE_CONFIG.single : null;
   const modalTitle = config && session && session.questionCount > 1
     ? `${localizedModeLabel(config)}: ${taskTitle}`
-    : `${getLocale() === 'ja' ? '模擬問題' : 'Quiz'}: ${taskTitle}`;
+    : `${t('quiz.quizTitlePrefix')}: ${taskTitle}`;
 
   showAiModal(els, modalTitle, true);
 
@@ -6860,7 +6857,7 @@ function showQuizSummary({ els, session }) {
   if (els.quizSumCorrect) els.quizSumCorrect.textContent = String(summary.correct);
   if (els.quizSumTotal) els.quizSumTotal.textContent = String(summary.total);
   if (els.quizSumAccuracy) els.quizSumAccuracy.textContent = `${Math.round(summary.accuracy * 100)}%`;
-  if (els.quizSumXp) els.quizSumXp.textContent = String(summary.totalXp);
+  if (els.quizSumXp) els.quizSumXp.textContent = formatNumber(summary.totalXp);
   if (els.quizSumCombo) els.quizSumCombo.textContent = String(summary.maxCombo);
 
   // Time display
@@ -7083,7 +7080,7 @@ function formatElapsedMs(ms) {
 
 function formatHistoryDate(iso) {
   if (!iso) return '';
-  return new Date(iso).toLocaleString(getLocale() === 'ja' ? 'ja-JP' : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return formatDate(iso, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
 function groupHistoryBySessions(history) {

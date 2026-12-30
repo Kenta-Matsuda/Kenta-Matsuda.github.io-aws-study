@@ -6,6 +6,7 @@ import { initApp } from './ui.js';
 import { getLastExamId } from './storage.js';
 import { initI18n, setLocale, getLocale, translateStaticElements } from './i18n.js';
 import { getRegisteredLocaleCodes, nextLocale } from './localeRegistry.js';
+import { loadContentOverlays } from './localeContent.js';
 import { initGrowthAnalytics } from './analytics.js';
 import { isHomeHash, pageVisit, startsAtHome } from './home.js';
 
@@ -76,6 +77,9 @@ async function boot() {
   const initialExamId = getInitialExamId();
   // Reopened with the hash of the last exam: the home view has none (js/home.js startsAtHome).
   if (startAtHome && !isHomeHash(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  // Content-overlay translations for the first render (no-op for ja / en and
+  // for locales / exams without overlay files; failures leave English).
+  await loadContentOverlays(getLocale(), ['common', initialExamId]).catch(() => false);
 
   const appApi = initApp({
     exams: getPublicExams(),

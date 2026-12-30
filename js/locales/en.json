@@ -227,7 +227,27 @@
     "explainBtn": "Explain",
     "scheduleReview": "Review missed questions tomorrow",
     "smartReview": "Smart Review",
-    "smartReviewDesc": "From questions you missed and weak areas"
+    "smartReviewDesc": "From questions you missed and weak areas",
+    "smartReviewEmpty": "No questions to review yet. Try a quiz first!",
+    "smartReviewTitle": "Smart Review",
+    "smartReviewModalTitle": "Smart Review ({{count}} questions)",
+    "allDomainsTaskTitle": "{{code}} All Domains",
+    "crossDomainQuizLabel": "{{code}} ({{label}}) Cross-Domain Quiz",
+    "smartReviewCount": "📊 {{count}} questions to review",
+    "smartReviewNone": "📊 No questions to review (try a quiz first!)",
+    "offlineExamTitle": "Practice Exam (no API key)",
+    "offlineExamModalTitle": "{{label}}: {{code}} ({{count}} questions)",
+    "readyNotificationTitle": "Questions are ready!",
+    "readyNotificationBody": "{{count}} quiz questions ready to start",
+    "dailyChallengeTitle": "Daily Challenge",
+    "dailyChallengeModalTitle": "Daily Challenge ({{count}} questions)",
+    "retryIncorrectTitle": "Retry incorrect questions",
+    "retryIncorrectModalTitle": "Retry Incorrect Questions ({{count}})",
+    "reviewScheduled": "Added to review schedule",
+    "reviewScheduledCount": "{{count}} questions scheduled for tomorrow's review",
+    "quizTitlePrefix": "Quiz",
+    "readyNotificationPartial": "{{count}} of {{total}} quiz questions ready to start",
+    "firstQuestionReady": "The first question is ready"
   },
   "quizHistory": {
     "seconds": "{{s}}s",
@@ -905,7 +925,16 @@
     "stateGenerating": "Generating",
     "stateComplete": "Complete",
     "stateJudging": "Quality review (Solver / Judge)",
-    "stateFixing": "Revising flagged questions"
+    "stateFixing": "Revising flagged questions",
+    "stateRunning": "Running",
+    "progress": "{{state}}… {{done}} / {{total}}",
+    "progressFailed": " (failed: {{failed}})",
+    "resumeFailed": "Generation failed",
+    "modelSuffix": " (model: {{model}})",
+    "questionsReady": "{{count}} questions ready",
+    "requestingProgress": "Sending request to Batch API… (0 / {{total}})",
+    "parseFailed": "Could not parse the generated questions",
+    "batchFailedBody": "An error occurred while generating the Practice Exam in batch"
   },
   "errors": {
     "unknown": "Unknown error",
@@ -1086,7 +1115,8 @@
     "aiSearching": "Asking AI...",
     "aiAnswerHeading": "AI Recommendations",
     "aiNeedsKey": "AI search needs an API key. Open Settings to add one. Keyword results are shown below.",
-    "aiError": "AI search failed. Keyword results are shown below."
+    "aiError": "AI search failed. Keyword results are shown below.",
+    "recommendBadge": "Recommended"
   },
   "footer": {
     "copyright": "© 2024 AWS Study Navigator. Powered by Gemini / OpenAI."
@@ -1288,5 +1318,31 @@
     },
     "sources": "Sources (AWS):",
     "openRelated": "Open the {{exam}} study page"
+  },
+  "beginner": {
+    "title": "First-time AWS Certification",
+    "subtitle": "Basic information and common learning resources for AWS certifications"
+  },
+  "highlight": {
+    "streak7": "{{days}}-day study streak! Your consistency is paving the way to success.",
+    "streak3": "{{days}} days in a row! You're steadily building your skills.",
+    "bestDomain": "{{pct}}% accuracy in \"{{name}}\" — great understanding!",
+    "worstDomain": "Focus on \"{{name}}\" to improve your pass chances. Almost there!",
+    "accuracy80": "{{pct}}% overall accuracy! You're in the passing zone. Be confident!",
+    "accuracy60": "You've reached {{pct}}% accuracy. One more step to the passing line!",
+    "total100": "{{count}} questions answered! This practice will boost your exam confidence.",
+    "total50": "You've completed {{count}} questions. Knowledge is building up steadily.",
+    "xp500": "{{xp}} XP earned! Your growth as a learner is showing in the numbers.",
+    "activeToday": "Thanks for showing up today. Keep moving forward, one step at a time!",
+    "default": "Invest in your future self with today's study. Small steps lead to big results."
+  },
+  "ai": {
+    "explainTitle": "Explain"
+  },
+  "i18nNotice": {
+    "machineTranslated": "This language was translated by AI and may contain mistakes.",
+    "report": "Report a translation issue",
+    "settingsNote": "Languages other than Japanese and English (UI text and study content) are machine-translated by AI. Please report mistakes through the feedback form.",
+    "feedbackPrefix": "[Translation issue] "
   }
 }

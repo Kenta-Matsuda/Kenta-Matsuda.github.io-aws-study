@@ -60,7 +60,7 @@ import {
   decideVerdict,
   summarizeJudging,
 } from './examJudge.js';
-import { getLocale } from './i18n.js';
+import { usesJapanesePrompt } from './localeContent.js';
 import { summarizeStyle, STYLE_FIX_FLAGS } from './examStyle.js';
 
 const MAX_WRITER_ATTEMPTS = 3;
@@ -93,7 +93,7 @@ export function allowedUrlsFor(slot, resources) {
 /** What the judge and the editor are shown as the writer's reference material. */
 export function materialFor(slot, resources) {
   return [
-    slot?.unit ? renderUnitForPrompt(slot.unit, { locale: getLocale() }) : '',
+    slot?.unit ? renderUnitForPrompt(slot.unit, { locale: usesJapanesePrompt() ? 'ja' : 'en' }) : '',
     buildResourceGroundingHint(resources || [], { supplementary: Boolean(slot?.unit) }).trim(),
   ].filter(Boolean).join('\n\n');
 }
@@ -107,7 +107,7 @@ export function materialFor(slot, resources) {
 export function citableFor(slot, resources) {
   const source = slot?.unit?.card?.source;
   const out = [];
-  if (source?.url) out.push({ title: source.title || source.url, url: (getLocale() !== 'en' && source.urlJa) || source.url });
+  if (source?.url) out.push({ title: source.title || source.url, url: (usesJapanesePrompt() && source.urlJa) || source.url });
   for (const r of resources || []) if (r?.url && !out.some((x) => x.url === r.url)) out.push({ title: r.title, url: r.url });
   return out;
 }
@@ -123,7 +123,7 @@ export function withCuratedLinks(explanation, slot, resources) {
 
 /** One-line statement of what the slot was designed to test, for the judge. */
 export function designFor(slot) {
-  return `${slot?.item || ''}${slot?.type ? ` / ${slot.type[getLocale() === 'en' ? 'en' : 'ja']}` : ''}`;
+  return `${slot?.item || ''}${slot?.type ? ` / ${slot.type[usesJapanesePrompt() ? 'ja' : 'en']}` : ''}`;
 }
 
 /**
