@@ -309,7 +309,7 @@ async function openApp() {
     }
   }
   const exam = pushText((await readPushStash()).exam, 32);
-  return self.clients.openWindow(new URL(/^[a-z0-9-]+$/.test(exam) ? `./#${exam}` : './', scope).href);
+  return self.clients.openWindow(new URL(/^[a-z0-9-]+$/.test(exam) ? `./?utm_medium=reminder#${exam}` : './', scope).href);
 }
 
 // ブラウザが通知の宛先を取り替えたとき。サイトが開かれるのを待たずに登録し直す。

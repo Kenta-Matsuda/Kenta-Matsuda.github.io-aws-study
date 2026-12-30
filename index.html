@@ -1311,21 +1311,31 @@
     <!-- Home: all exams (js/home.js, assets/home.css, docs/issues/exam-home.md). Shown for no hash and #home. -->
     <main id="homeMain" class="home" hidden>
         <div class="home-hero">
-            <div class="home-hero__text">
-                <h1 id="homeTitle" class="home-h1" data-i18n="home.title">AWS認定 すべての試験</h1>
-                <p class="home-text" data-i18n="home.lead">試験ガイドに沿った学習の進め方と練習問題を、試験ごとに無料で使えます。</p>
-            </div>
+            <div class="home-sky" aria-hidden="true"><i class="home-stars"></i><i class="home-stars home-stars--far"></i><i class="home-shooting"></i><i class="home-hill"></i></div>
+            <h1 id="homeTitle" class="home-h1" data-i18n="home.title">AWS認定 合格ナビゲーター</h1>
+            <p class="home-lead" data-i18n="home.lead">試験を選んで、今日の1問から始めよう。</p>
+            <div id="homeStart" class="home-start"></div>
             <span class="mascot-slot home-hero__mascot" data-mascot="wave" data-mascot-animate="true"></span>
         </div>
-        <div id="homeStart"></div>
-        <div id="homeExams"><p class="home-text" data-i18n="common.loading">Loading...</p></div>
-        <p id="homeMore"></p>
+        <div class="home-list">
+            <h2 id="homeListTitle" class="home-h2" data-i18n="home.navLabel">すべての試験</h2>
+            <div id="homeExams"><p class="home-text" data-i18n="common.loading">Loading...</p></div>
+            <p id="homeMore"></p>
+        </div>
     </main>
     <script>
         // 描画前に、最初に見せる画面を決める（js/home.js の startsAtHome と同じ判定）。
         (function () {
             var name = location.hash.replace(/^#/, '').toLowerCase();
-            if (name ? name !== 'home' : /[?&]utm_medium=reminder(&|$)/.test(location.search)) return;
+            if (name !== 'home') {
+                if (/[?&]utm_medium=reminder(&|$)/.test(location.search)) return;
+                if (name) {
+                    var last = '';
+                    var entry = performance.getEntriesByType('navigation')[0];
+                    try { last = localStorage.getItem('asn_last_exam') || ''; } catch (e) { /* 試験を開く */ }
+                    if (!last || (name !== last && name !== last.split('-')[0]) || document.referrer || !entry || entry.type !== 'navigate') return;
+                }
+            }
             document.documentElement.setAttribute('data-view', 'home');
             document.getElementById('homeMain').hidden = false;
             document.getElementById('homeBrand').hidden = false;

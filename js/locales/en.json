@@ -49,11 +49,10 @@
     "docTitle": "AWS Study Navigator | Study for AWS Certification",
     "navLabel": "All exams",
     "skip": "Skip to content",
-    "title": "All AWS Certification exams",
-    "lead": "Free study plans based on the exam guides, and practice questions, for each exam.",
+    "title": "Your way to AWS Certification",
+    "lead": "Pick an exam and start with today's question.",
     "continueTitle": "Continue",
-    "firstTitle": "New here?",
-    "firstText": "If you are not sure where to start, try one of these. If you already have experience, skip them and pick the exam you want.",
+    "choose": "Choose an exam",
     "firstExam": {
       "clf-c02": "Learn the basics of AWS across the board",
       "aif-c01": "Start with the basics of AI"
@@ -63,7 +62,6 @@
     "examInDays": "{{days}} days until your exam",
     "examTomorrow": "Your exam is tomorrow",
     "examToday": "Your exam is today",
-    "statusWithDate": "{{status}} ({{detail}})",
     "lastDay": "last exam day {{date}}",
     "availableFrom": "generally available from {{date}}",
     "replacedOn": "{{successor}} replaces it on {{date}}"
