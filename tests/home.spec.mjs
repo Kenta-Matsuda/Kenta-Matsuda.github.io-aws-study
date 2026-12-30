@@ -250,7 +250,7 @@ test.describe('the page around it', () => {
   });
 });
 
-test.describe.only('home view (browser)', () => {
+test.describe('home view (browser)', () => {
   test.describe.configure({ timeout: 90000 });
 
   async function open(page, { url = '/', locale = 'ja', theme = 'light', history = [], lastExamId = '', examDates = null, name = '' } = {}) {
