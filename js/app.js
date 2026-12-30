@@ -8,7 +8,7 @@ import { initI18n, setLocale, getLocale, translateStaticElements } from './i18n.
 import { getRegisteredLocaleCodes, nextLocale } from './localeRegistry.js';
 import { loadContentOverlays } from './localeContent.js';
 import { initGrowthAnalytics } from './analytics.js';
-import { isHomeHash, startsAtHome } from './home.js';
+import { isHomeHash, pageVisit, startsAtHome } from './home.js';
 
 function handleBootError(e) {
   // index.html のフォールバックバナーで表示する
@@ -73,7 +73,10 @@ async function boot() {
   // its successor before the UI reads them.
   migrateStoredExamRecords(EXAM_SUCCESSIONS, { domainOfTask: getDomainIdOfTask });
 
+  const startAtHome = startsAtHome(pageVisit());
   const initialExamId = getInitialExamId();
+  // Reopened with the hash of the last exam: the home view has none (js/home.js startsAtHome).
+  if (startAtHome && !isHomeHash(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   // Content-overlay translations for the first render (no-op for ja / en and
   // for locales / exams without overlay files; failures leave English).
   await loadContentOverlays(getLocale(), ['common', initialExamId]).catch(() => false);
@@ -82,7 +85,7 @@ async function boot() {
     exams: getPublicExams(),
     getExamById,
     defaultExamId: initialExamId,
-    startAtHome: startsAtHome(location),
+    startAtHome,
   });
 
   // Listen for hash changes to switch between the home view and the exams

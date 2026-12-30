@@ -49,11 +49,10 @@
     "docTitle": "AWS Study Navigator | Lernen für die AWS-Zertifizierung",
     "navLabel": "Alle Prüfungen",
     "skip": "Zum Inhalt springen",
-    "title": "Alle AWS-Zertifizierungsprüfungen",
-    "lead": "Für jede Prüfung kostenlos: Lernpläne nach dem Prüfungsleitfaden und Übungsfragen.",
+    "title": "Ihr Weg zur AWS-Zertifizierung",
+    "lead": "Prüfung wählen und mit der Frage des Tages beginnen.",
     "continueTitle": "Weiterlernen",
-    "firstTitle": "Neu hier?",
-    "firstText": "Wenn Sie nicht wissen, wo Sie anfangen sollen, probieren Sie eine dieser Prüfungen. Mit Vorerfahrung können Sie das überspringen und direkt die gewünschte Prüfung auswählen.",
+    "choose": "Prüfung wählen",
     "firstExam": {
       "clf-c02": "Die AWS-Grundlagen in der ganzen Breite lernen",
       "aif-c01": "Mit den Grundlagen der KI beginnen"
@@ -63,7 +62,6 @@
     "examInDays": "Noch {{days}} Tage bis zu Ihrer Prüfung",
     "examTomorrow": "Ihre Prüfung ist morgen",
     "examToday": "Ihre Prüfung ist heute",
-    "statusWithDate": "{{status}} ({{detail}})",
     "lastDay": "letzter Prüfungstag: {{date}}",
     "availableFrom": "allgemein verfügbar ab {{date}}",
     "replacedOn": "ab {{date}} durch {{successor}} ersetzt"
@@ -584,7 +582,7 @@
       "correctAnswer": "Richtige Antwort",
       "yourAnswer": "Ihre Antwort",
       "explanation": "Erklärung",
-      "source": "Quelle: AWS-Dokumentation",
+      "source": "Quelle: AWS-Website",
       "next": "Weitermachen: Tägliche Challenge (5 Fragen)",
       "answeredNote": "Sie haben die Frage des Tages beantwortet. Morgen kommt eine neue.",
       "comebackBonus": "Willkommen-zurück-Bonus +{{xp}} XP",

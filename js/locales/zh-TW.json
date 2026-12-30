@@ -49,11 +49,10 @@
     "docTitle": "AWS Study Navigator | AWS 認證學習",
     "navLabel": "所有考試",
     "skip": "跳至本文",
-    "title": "所有 AWS 認證考試",
-    "lead": "每項考試都有依考試指南編排的學習步驟與練習題，可免費使用。",
+    "title": "AWS 認證合格導覽",
+    "lead": "選擇考試，從今天的一題開始。",
     "continueTitle": "繼續學習",
-    "firstTitle": "第一次來嗎？",
-    "firstText": "不知道從哪裡開始的話，可以先試試下面其中一項。已有經驗的話可以略過，直接選擇目標考試。",
+    "choose": "選擇考試",
     "firstExam": {
       "clf-c02": "想廣泛學習 AWS 的基礎",
       "aif-c01": "想從 AI 的基礎學起"
@@ -63,7 +62,6 @@
     "examInDays": "距離預定考試日期還有 {{days}} 天",
     "examTomorrow": "預定考試日期是明天",
     "examToday": "今天是預定考試日期",
-    "statusWithDate": "{{status}}（{{detail}}）",
     "lastDay": "最後考試日 {{date}}",
     "availableFrom": "{{date}} 起正式開放",
     "replacedOn": "{{date}} 起由 {{successor}} 取代"
@@ -584,7 +582,7 @@
       "correctAnswer": "正確答案",
       "yourAnswer": "您的答案",
       "explanation": "解說",
-      "source": "來源：AWS 官方文件",
+      "source": "來源：AWS 官方網站",
       "next": "繼續：每日挑戰（5 題）",
       "answeredNote": "您已回答今天的題目。明天會有新的題目。",
       "comebackBonus": "回歸獎勵 +{{xp}} XP",

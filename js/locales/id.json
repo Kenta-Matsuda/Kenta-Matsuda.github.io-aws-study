@@ -49,11 +49,10 @@
     "docTitle": "AWS Study Navigator | Belajar untuk Sertifikasi AWS",
     "navLabel": "Semua ujian",
     "skip": "Langsung ke konten",
-    "title": "Semua ujian Sertifikasi AWS",
-    "lead": "Rencana belajar berdasarkan panduan ujian dan soal latihan untuk setiap ujian, gratis.",
+    "title": "Jalan Anda menuju sertifikasi AWS",
+    "lead": "Pilih ujian dan mulai dari soal hari ini.",
     "continueTitle": "Lanjutkan",
-    "firstTitle": "Baru pertama kali di sini?",
-    "firstText": "Jika bingung harus mulai dari mana, coba salah satu ujian ini. Jika sudah berpengalaman, lewati saja dan pilih ujian yang Anda inginkan.",
+    "choose": "Pilih ujian",
     "firstExam": {
       "clf-c02": "Mempelajari dasar-dasar AWS secara luas",
       "aif-c01": "Mulai dari dasar-dasar AI"
@@ -63,7 +62,6 @@
     "examInDays": "{{days}} hari lagi menuju ujian Anda",
     "examTomorrow": "Ujian Anda besok",
     "examToday": "Ujian Anda hari ini",
-    "statusWithDate": "{{status}} ({{detail}})",
     "lastDay": "hari ujian terakhir {{date}}",
     "availableFrom": "tersedia untuk umum mulai {{date}}",
     "replacedOn": "digantikan oleh {{successor}} pada {{date}}"
@@ -584,7 +582,7 @@
       "correctAnswer": "Jawaban benar",
       "yourAnswer": "Jawaban Anda",
       "explanation": "Penjelasan",
-      "source": "Sumber: dokumentasi AWS",
+      "source": "Sumber: situs web AWS",
       "next": "Lanjutkan: Tantangan Harian (5 soal)",
       "answeredNote": "Anda sudah menjawab soal hari ini. Soal baru hadir besok.",
       "comebackBonus": "Bonus selamat datang kembali +{{xp}} XP",

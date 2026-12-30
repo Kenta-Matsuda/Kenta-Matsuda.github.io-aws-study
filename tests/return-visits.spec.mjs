@@ -108,7 +108,7 @@ test.describe('coming back to the app (browser)', () => {
     await page.goto('about:blank');
     await page.goto('/#clf');
     await expect(page).toHaveURL(/#clf$/);
-    await page.evaluate(() => localStorage.setItem('asn_last_exam', 'no-such-exam'));
+    await page.evaluate(() => localStorage.setItem('asn_last_exam', 'another-unknown-exam'));
     await page.goto('about:blank');
     await page.goto('/#no-such-exam');
     await expect(page).toHaveURL(/#clf$/);

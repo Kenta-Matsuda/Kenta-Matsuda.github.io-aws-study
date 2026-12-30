@@ -49,11 +49,10 @@
     "docTitle": "AWS Study Navigator | Préparer les certifications AWS",
     "navLabel": "Tous les examens",
     "skip": "Aller au contenu",
-    "title": "Tous les examens de certification AWS",
-    "lead": "Pour chaque examen, un parcours d'étude fondé sur le guide de l'examen et des questions d'entraînement, gratuitement.",
+    "title": "Votre chemin vers la certification AWS",
+    "lead": "Choisissez un examen et commencez par la question du jour.",
     "continueTitle": "Continuer",
-    "firstTitle": "Vous débutez ?",
-    "firstText": "Si vous ne savez pas par où commencer, essayez l'un de ces examens. Si vous avez déjà de l'expérience, passez cette étape et choisissez l'examen visé.",
+    "choose": "Choisir un examen",
     "firstExam": {
       "clf-c02": "Découvrir l'ensemble des bases d'AWS",
       "aif-c01": "Commencer par les bases de l'IA"
@@ -63,7 +62,6 @@
     "examInDays": "{{days}} jours avant votre examen",
     "examTomorrow": "Votre examen est demain",
     "examToday": "Votre examen est aujourd'hui",
-    "statusWithDate": "{{status}} ({{detail}})",
     "lastDay": "dernier jour d'examen : {{date}}",
     "availableFrom": "disponible pour tous à partir du {{date}}",
     "replacedOn": "remplacé par {{successor}} le {{date}}"
@@ -584,7 +582,7 @@
       "correctAnswer": "Bonne réponse",
       "yourAnswer": "Votre réponse",
       "explanation": "Explication",
-      "source": "Source : documentation AWS",
+      "source": "Source : site web d’AWS",
       "next": "Continuer : Défi du jour (5 questions)",
       "answeredNote": "Vous avez répondu à la question du jour. Une nouvelle arrive demain.",
       "comebackBonus": "Bonus de retour +{{xp}} XP",

@@ -49,11 +49,10 @@
     "docTitle": "AWS Study Navigator | AWS 자격증 학습",
     "navLabel": "모든 시험",
     "skip": "본문으로 이동",
-    "title": "AWS 자격증 전체 시험",
-    "lead": "시험 가이드에 맞춘 학습 순서와 연습 문제를 시험별로 무료로 이용할 수 있습니다.",
+    "title": "AWS 자격증 합격 내비게이터",
+    "lead": "시험을 고르고 오늘의 한 문제부터 시작하세요.",
     "continueTitle": "이어서 학습",
-    "firstTitle": "처음이신가요?",
-    "firstText": "어디서 시작할지 망설여진다면 다음 중 하나로 시작해 보세요. 이미 경험이 있다면 건너뛰고 원하는 시험을 선택해도 됩니다.",
+    "choose": "시험 선택",
     "firstExam": {
       "clf-c02": "AWS의 기본을 폭넓게 배우고 싶을 때",
       "aif-c01": "AI의 기본부터 배우고 싶을 때"
@@ -63,7 +62,6 @@
     "examInDays": "응시 예정일까지 {{days}}일 남음",
     "examTomorrow": "응시 예정일이 내일입니다",
     "examToday": "오늘이 응시 예정일입니다",
-    "statusWithDate": "{{status}}({{detail}})",
     "lastDay": "{{date}}까지 응시 가능",
     "availableFrom": "{{date}}부터 정식 제공",
     "replacedOn": "{{date}}에 {{successor}}(으)로 전환"
@@ -584,7 +582,7 @@
       "correctAnswer": "정답",
       "yourAnswer": "내 답변",
       "explanation": "해설",
-      "source": "출처: AWS 공식 문서",
+      "source": "출처: AWS 공식 사이트",
       "next": "이어서 데일리 챌린지(5문제)",
       "answeredNote": "오늘의 문제에 이미 답했습니다. 내일 새 문제가 도착합니다.",
       "comebackBonus": "복귀 보너스 +{{xp}} XP",

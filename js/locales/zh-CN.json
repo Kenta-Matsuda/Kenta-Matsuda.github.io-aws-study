@@ -49,11 +49,10 @@
     "docTitle": "AWS Study Navigator | AWS 认证学习",
     "navLabel": "所有考试",
     "skip": "跳至正文",
-    "title": "所有 AWS 认证考试",
-    "lead": "每门考试都有依据考试指南编排的学习步骤和练习题，可免费使用。",
+    "title": "AWS 认证合格导航",
+    "lead": "选择考试，从今天的一道题开始。",
     "continueTitle": "继续学习",
-    "firstTitle": "第一次来？",
-    "firstText": "如果不知道从哪里开始，可以先试试下面其中一门。已有经验的话可以跳过，直接选择目标考试。",
+    "choose": "选择考试",
     "firstExam": {
       "clf-c02": "想广泛学习 AWS 基础知识",
       "aif-c01": "想从 AI 基础知识学起"
@@ -63,7 +62,6 @@
     "examInDays": "距离计划考试日期还有 {{days}} 天",
     "examTomorrow": "计划考试日期是明天",
     "examToday": "今天是计划考试日期",
-    "statusWithDate": "{{status}}（{{detail}}）",
     "lastDay": "最后考试日 {{date}}",
     "availableFrom": "{{date}} 起正式开放",
     "replacedOn": "{{date}} 起由 {{successor}} 取代"
@@ -584,7 +582,7 @@
       "correctAnswer": "正确答案",
       "yourAnswer": "您的答案",
       "explanation": "解析",
-      "source": "来源：AWS 官方文档",
+      "source": "来源：AWS 官方网站",
       "next": "继续：每日挑战（5 道题）",
       "answeredNote": "您已回答今天的题目。明天会有新的题目。",
       "comebackBonus": "回归奖励 +{{xp}} XP",
