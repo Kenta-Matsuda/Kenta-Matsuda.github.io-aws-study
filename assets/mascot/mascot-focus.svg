@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" data-mood="focus" data-color="sky">
+  <defs><clipPath id="mascot-clip"><path d="M120 50C171 50 204 82 204 127C204 173 171 200 120 200C69 200 36 173 36 127C36 82 69 50 120 50Z"/></clipPath></defs>
+  <ellipse class="mascot-shadow" cx="120" cy="230" rx="56" ry="5.5" fill="#0f1b2d" opacity=".16"/>
+  <g class="mascot-figure"><g class="mascot-pose"><g transform="translate(12 22.6) scale(.9)">
+    <g class="mascot-leg mascot-leg--l" id="mascot-leg-l">
+        <path d="M96 188V210" stroke="#3a2f4a" stroke-width="23" stroke-linecap="round"/>
+        <path d="M96 188V210" stroke="#62b1ee" stroke-width="13" stroke-linecap="round"/>
+        <path d="M76 226Q76 208 96 208Q116 208 116 226Z" fill="#ffb52e" stroke="#3a2f4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    <g class="mascot-leg mascot-leg--r" id="mascot-leg-r">
+        <path d="M144 188V210" stroke="#3a2f4a" stroke-width="23" stroke-linecap="round"/>
+        <path d="M144 188V210" stroke="#62b1ee" stroke-width="13" stroke-linecap="round"/>
+        <path d="M124 226Q124 208 144 208Q164 208 164 226Z" fill="#ffb52e" stroke="#3a2f4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    <g class="mascot-arm mascot-arm--l" id="mascot-arm-l">
+        <rect transform="translate(40 128) rotate(-14)" x="-13" y="-21" width="26" height="42" rx="13" fill="#8fd0ff" stroke="#3a2f4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    <g class="mascot-arm mascot-arm--r" id="mascot-arm-r">
+        <rect transform="translate(200 128) rotate(14)" x="-13" y="-21" width="26" height="42" rx="13" fill="#8fd0ff" stroke="#3a2f4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    <g class="mascot-body" id="mascot-body">
+      <path d="M120 50C171 50 204 82 204 127C204 173 171 200 120 200C69 200 36 173 36 127C36 82 69 50 120 50Z" fill="#8fd0ff"/>
+      <g clip-path="url(#mascot-clip)">
+        <path d="M24 156Q120 218 216 156V212H24Z" fill="#62b1ee"/>
+        <ellipse cx="62" cy="92" rx="8" ry="15" transform="rotate(28 62 92)" fill="#d6eeff"/>
+      </g>
+      <path d="M120 50C171 50 204 82 204 127C204 173 171 200 120 200C69 200 36 173 36 127C36 82 69 50 120 50Z" fill="none" stroke="#3a2f4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g class="mascot-face">
+      <g class="mascot-cheeks" fill="#ff9fb3">
+        <ellipse cx="66" cy="152" rx="12" ry="7.5"/>
+        <ellipse cx="174" cy="152" rx="12" ry="7.5"/>
+      </g>
+      <g class="mascot-eyes" id="mascot-eyes">
+        <ellipse cx="87" cy="126" rx="14" ry="17" fill="#3a2f4a"/><path d="M87 112Q97 122 95 131Q93 138 87 138Q81 138 79 131Q79 126 83 122Q85 126 87 124Q89 118 87 112Z" fill="#ff8a3d"/>
+        <ellipse cx="153" cy="126" rx="14" ry="17" fill="#3a2f4a"/><path d="M153 112Q163 122 161 131Q159 138 153 138Q147 138 145 131Q145 126 149 122Q151 126 153 124Q155 118 153 112Z" fill="#ff8a3d"/>
+      </g>
+      <g class="mascot-brows" fill="none" stroke="#3a2f4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M74 95L98 104"/>
+        <path d="M166 95L142 104"/>
+      </g>
+      <g class="mascot-mouth"><path d="M99 145Q120 153 141 145Q139 169 120 169Q101 169 99 145Z" fill="#ffffff" stroke="#3a2f4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M102 156Q120 162 138 156" fill="none" stroke="#3a2f4a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+    </g>
+    <g class="mascot-hat" id="mascot-hat"><g>
+        <path d="M120 48L46 76Q44 84 52 88L120 62 188 88Q196 84 194 76Z" fill="#ffffff" stroke="#3a2f4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="mascot-ribbon" id="mascot-ribbon"><path d="M176 69L194 77V110L185 102 176 108Z" fill="#ff9fb3" stroke="#3a2f4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <path d="M120 18Q116 18 34 52Q28 56 31 63L38 76Q42 82 49 79L120 51 191 79Q198 82 202 76L209 63Q212 56 206 52Q124 18 120 18Z" fill="#ffb52e" stroke="#3a2f4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M120 19V50" fill="none" stroke="#3a2f4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </g></g>
+  </g></g></g>
+  <g class="mascot-fx">
+    <path d="M26 58Q14 42 24 26Q28 36 34 32Q32 22 40 12Q42 28 50 36Q54 50 42 60Z" fill="#ff8a3d"/>
+    <path d="M204 58Q192 42 202 26Q206 36 212 32Q210 22 218 12Q220 28 228 36Q232 50 220 60Z" fill="#ff8a3d"/>
+  </g>
+</svg>

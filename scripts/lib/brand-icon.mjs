@@ -3,7 +3,7 @@
  *
  * アプリアイコンと favicon の SVG マスターを組み立てる（scripts/generate-icons.mjs から使う）。
  *
- * アイコンは「濃紺のタイルに立つナビ助（idle）」。マスコット本体は js/mascot.js の
+ * アイコンは「濃紺のタイルに立つナビ丸（idle）」。マスコット本体は js/mascot.js の
  * アートをそのまま埋め込むので、マスコットを直すとアイコンも同じ形で追従する。
  *
  *   - iconSvg()                  : 角丸タイル（rx=112）・透過コーナー。192px 以上向け。
@@ -12,12 +12,12 @@
  *   - faviconSvg()               : 16〜48px 専用の簡略マーク（顔のアップ）。
  */
 
-import { MASCOT_COLORS, mascotParts } from '../../js/mascot.js';
+import { MASCOT_COLORS, MASCOT_DEFAULT_COLOR, MASCOT_PALETTES, mascotParts } from '../../js/mascot.js';
 
 export const ICON_SIZE = 512;
 
-// マスコット座標系（240x240）での全身（針の先 y=5 〜 足の裏 y=226）の中心。ここをタイル中心に合わせる。
-const BODY_CENTER = { x: 120, y: 117 };
+// マスコット座標系（240x240）での全身（本の背 y=39 〜 足の裏 y=226）の中心。ここをタイル中心に合わせる。
+const BODY_CENTER = { x: 120, y: 132 };
 
 /**
  * @param {{ maskable?: boolean }} [options]
@@ -26,8 +26,8 @@ const BODY_CENTER = { x: 120, y: 117 };
 export function iconSvg({ maskable = false } = {}) {
   const { defs, figure } = mascotParts('idle');
   const clip = defs.replace(/^<defs>|<\/defs>$/g, '');
-  // maskable: 全身の最遠点（中心から 118 単位。足先）が半径 205px のセーフゾーンに収まる倍率。
-  const scale = maskable ? 1.7 : 1.95;
+  // maskable: 全身の最遠点（中心から 105 単位。足先）が半径 205px のセーフゾーンに収まる倍率。
+  const scale = maskable ? 1.94 : 2.2;
   const tx = +(ICON_SIZE / 2 - BODY_CENTER.x * scale).toFixed(2);
   const ty = +(ICON_SIZE / 2 - BODY_CENTER.y * scale).toFixed(2);
   const tile = maskable
@@ -59,26 +59,29 @@ export function iconSvg({ maskable = false } = {}) {
 /**
  * 16〜48px 専用の簡略マーク（ブラウザタブ用 favicon）。
  *
- * 全身のアイコンは 16px だと顔が 5px ほどにつぶれるので、「タイル＝ナビ助の顔」と見立てて
+ * 全身のアイコンは 16px だと顔が 5px ほどにつぶれるので、「タイル＝ナビ丸の顔」と見立てて
  * 目と口だけを大きく置く。64x64 グリッド（16px 表示で 4 単位 = 1px）で、目は 16px 表示のとき
- * 2x3px のマスに乗る位置（x 16–24 / 40–48, y 24–36）に置いている。頭の針は、タイルの上端に
- * 琥珀色の三角として残す（ナビ助の目印）。
+ * 2x3px のマスに乗る位置（x 16–24 / 40–48, y 28–40）に置いている。帽子の本は、タイルの上端に
+ * 屋根の形の琥珀色として残す（ナビ丸の目印）。
  * @returns {string}
  */
 export function faviconSvg() {
   const c = MASCOT_COLORS;
+  const p = MASCOT_PALETTES[MASCOT_DEFAULT_COLOR];
   return `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="AWS Study Navigator">
   <title>AWS Study Navigator</title>
-  <rect width="64" height="64" rx="14" fill="${c.mint}"/>
-  <path d="M0 46Q32 62 64 46V50A14 14 0 0 1 50 64H14A14 14 0 0 1 0 50Z" fill="${c.mintDark}"/>
-  <path d="M32 0L40 0 32 16 24 0Z" fill="${c.amber}"/>
-  <ellipse cx="20" cy="30" rx="4.6" ry="6.4" fill="${c.ink}"/>
-  <ellipse cx="44" cy="30" rx="4.6" ry="6.4" fill="${c.ink}"/>
-  <circle cx="21.6" cy="27.4" r="1.9" fill="${c.white}"/>
-  <circle cx="45.6" cy="27.4" r="1.9" fill="${c.white}"/>
-  <ellipse cx="11" cy="40" rx="4" ry="2.6" fill="${c.cheek}"/>
-  <ellipse cx="53" cy="40" rx="4" ry="2.6" fill="${c.cheek}"/>
-  <path d="M25 41Q32 49 39 41" fill="none" stroke="${c.ink}" stroke-width="3.4" stroke-linecap="round"/>
+  <rect width="64" height="64" rx="14" fill="${p.body}"/>
+  <path d="M0 48Q32 62 64 48V50A14 14 0 0 1 50 64H14A14 14 0 0 1 0 50Z" fill="${p.dark}"/>
+  <path d="M0 25L32 13 64 25V14A14 14 0 0 0 50 0H14A14 14 0 0 0 0 14Z" fill="${c.white}"/>
+  <path d="M0 20L32 8 64 20V14A14 14 0 0 0 50 0H14A14 14 0 0 0 0 14Z" fill="${p.accent}"/>
+  <path d="M32 0V8" stroke="${c.ink}" stroke-width="2.6"/>
+  <ellipse cx="20" cy="34" rx="4.6" ry="6.4" fill="${c.ink}"/>
+  <ellipse cx="44" cy="34" rx="4.6" ry="6.4" fill="${c.ink}"/>
+  <circle cx="21.6" cy="31.4" r="1.9" fill="${c.white}"/>
+  <circle cx="45.6" cy="31.4" r="1.9" fill="${c.white}"/>
+  <ellipse cx="11" cy="44" rx="4" ry="2.6" fill="${p.cheek}"/>
+  <ellipse cx="53" cy="44" rx="4" ry="2.6" fill="${p.cheek}"/>
+  <path d="M25 45Q32 53 39 45" fill="none" stroke="${c.ink}" stroke-width="3.4" stroke-linecap="round"/>
 </svg>
 `;
 }

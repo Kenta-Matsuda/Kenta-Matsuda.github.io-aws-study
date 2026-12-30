@@ -3,8 +3,14 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import {
+  MASCOT_CHARACTERS,
+  MASCOT_COLOR_IDS,
+  MASCOT_DEFAULT_COLOR,
   MASCOT_MOODS,
+  MASCOT_PALETTES,
   MASCOT_VIEWBOX,
+  mascotImageSrc,
+  mascotMoodForColor,
   mascotSrc,
   mascotSvg,
   mascotParts,
@@ -14,13 +20,15 @@ import {
   normalizeMascotMood,
   scopeSvgIds,
 } from '../js/mascot.js';
+import { chooseMascotColor, loadMascotColor, mascotTalk, MASCOT_COLOR_STORAGE_KEY } from '../js/mascotColor.js';
+import { getMascotUrl, SHARE_MASCOT_MOODS } from '../js/shareCard.js';
 import { MILESTONES } from '../js/milestones.js';
 import { MILESTONE_SHARE_PAGE_IDS } from '../js/config.js';
 import { iconSvg, faviconSvg } from '../scripts/lib/brand-icon.mjs';
 import { OG_WIDTH, OG_HEIGHT, OG_MAX_BYTES, getOgCards, ogCardHtml, ogImageFileName } from '../scripts/lib/og-cards.mjs';
 
 /**
- * Brand assets guard (mascot「ナビ助」, app icon, OG / share images).
+ * Brand assets guard (mascot「ナビ丸」, app icon, OG / share images).
  *
  * Everything except the last describe block is a pure file check: no browser, no server.
  * The contract these tests pin down is documented in docs/issues/brand-mascot.md:
@@ -38,7 +46,13 @@ const exists = (rel) => existsSync(join(ROOT, rel));
 const SITE = 'https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/';
 
 const MASCOT_MAX_BYTES = 8 * 1024;
+// Moods other features ask for by name.
 const REQUIRED_MOODS = ['idle', 'happy', 'cheer', 'think', 'sleepy', 'wave', 'surprise', 'oops', 'proud', 'sage'];
+// Moods drawn from their file (js/dailyHub.js, js/shareCard.js); the others are only inlined.
+const FILE_MOODS = [...new Set(['idle', 'happy', 'cheer', 'think', 'sleepy', 'wave', 'oops', ...SHARE_MASCOT_MOODS])];
+// Moods without the book on the head: ナビ丸 is reading it, or has put on the wizard hat.
+const HATLESS_MOODS = ['study', 'sage'];
+const PROP_MOODS = ['study', 'sleep', 'king', 'sage'];
 
 /** Width/height from a PNG's IHDR chunk (throws if the file is not a PNG). */
 function pngSize(rel) {
@@ -82,6 +96,7 @@ test.describe('mascot SVG files', () => {
   test('all moods are defined', () => {
     for (const mood of REQUIRED_MOODS) expect(MASCOT_MOODS).toContain(mood);
     expect(new Set(MASCOT_MOODS).size).toBe(MASCOT_MOODS.length);
+    expect(MASCOT_MOODS.length).toBeGreaterThanOrEqual(28);
   });
 
   test('assets/mascot holds exactly one file per mood', () => {
@@ -89,7 +104,7 @@ test.describe('mascot SVG files', () => {
     expect(files).toEqual(MASCOT_MOODS.map((m) => `mascot-${m}.svg`).sort());
   });
 
-  for (const mood of REQUIRED_MOODS) {
+  for (const mood of MASCOT_MOODS) {
     test(`mascot-${mood}.svg is a small, self-contained 240x240 SVG`, () => {
       const rel = `assets/mascot/mascot-${mood}.svg`;
       expect(exists(rel), `${rel} is missing`).toBe(true);
@@ -144,16 +159,14 @@ test.describe('mascot SVG files', () => {
       }
       expect(svg.match(/class="mascot-eyes"/g)).toHaveLength(1);
     }
-    // 大賢者 wears a hat instead of the compass needle.
     for (const mood of MASCOT_MOODS) {
-      expect(mascotSvg(mood).includes('class="mascot-needle"'), mood).toBe(mood !== 'sage');
-      expect(mascotSvg(mood).includes('class="mascot-prop"'), mood).toBe(mood === 'sage');
-      // ... and its brim covers the brows.
-      expect(mascotSvg(mood).includes('class="mascot-brows"'), mood).toBe(mood !== 'sage');
+      expect(mascotSvg(mood).includes('class="mascot-hat"'), mood).toBe(!HATLESS_MOODS.includes(mood));
+      expect(mascotSvg(mood).includes('class="mascot-ribbon"'), mood).toBe(!HATLESS_MOODS.includes(mood));
+      expect(mascotSvg(mood).includes('class="mascot-prop"'), mood).toBe(PROP_MOODS.includes(mood));
     }
     // CSS transforms replace SVG transform attributes, so the animated wrapper must not carry one.
     for (const mood of MASCOT_MOODS) {
-      expect(mascotSvg(mood)).not.toMatch(/<g class="mascot-(?:arm[^"]*|leg[^"]*|needle|figure|eyes)"[^>]*\stransform=/);
+      expect(mascotSvg(mood)).not.toMatch(/<g class="mascot-(?:arm[^"]*|leg[^"]*|hat|ribbon|figure|eyes)"[^>]*\stransform=/);
     }
   });
 
@@ -219,10 +232,10 @@ test.describe('mascot helpers (pure)', () => {
     expect(decorative).not.toContain('role="img"');
     expect(decorative).not.toMatch(/^<svg [^>]*\swidth=/);
 
-    const labelled = mascotMarkup('wave', { size: 64, animate: true, label: 'ナビ助 "<hi>" & co', uid: 'a1' });
+    const labelled = mascotMarkup('wave', { size: 64, animate: true, label: 'ナビ丸 "<hi>" & co', uid: 'a1' });
     expect(labelled).toMatch(/^<svg [^>]*class="mascot mascot--wave mascot--animate"/);
     expect(labelled).toMatch(/^<svg [^>]*width="64" height="64"/);
-    expect(labelled).toContain('role="img" aria-label="ナビ助 &quot;&lt;hi&gt;&quot; &amp; co"');
+    expect(labelled).toContain('role="img" aria-label="ナビ丸 &quot;&lt;hi&gt;&quot; &amp; co"');
     expect(labelled).not.toMatch(/^<svg [^>]*aria-hidden/);
     expect(labelled).toContain('id="mascot-clip-a1"');
     expect(labelled.match(/<svg/g)).toHaveLength(1);
@@ -233,9 +246,10 @@ test.describe('mascot helpers (pure)', () => {
   });
 
   test('mascotMoodForEmoji maps dashboard highlights to moods', () => {
-    expect(mascotMoodForEmoji('🔥')).toBe('cheer');
+    expect(mascotMoodForEmoji('🔥')).toBe('focus');
+    expect(mascotMoodForEmoji('🎯')).toBe('cheer');
     expect(mascotMoodForEmoji('🏆')).toBe('proud');
-    expect(mascotMoodForEmoji('💪')).toBe('happy');
+    expect(mascotMoodForEmoji('👍')).toBe('happy');
     expect(mascotMoodForEmoji('📈')).toBe('think');
     expect(mascotMoodForEmoji('🌅')).toBe('wave');
     expect(mascotMoodForEmoji('🧪')).toBe('idle');
@@ -244,19 +258,98 @@ test.describe('mascot helpers (pure)', () => {
 
   test('mascotMoodForMilestone: the higher titles act grown-up', () => {
     expect(MILESTONES.map((m) => mascotMoodForMilestone(m.id))).toEqual([
-      'cheer', 'cheer', 'cheer', 'cheer', 'cheer', 'cheer', 'proud', 'proud', 'sage',
+      'cheer', 'cheer', 'cheer', 'cheer', 'cheer', 'cheer', 'proud', 'king', 'sage',
     ]);
     expect(mascotMoodForMilestone(undefined)).toBe('cheer');
+  });
+
+  test('six colours: same shapes, their own paint, and names that are not colours only', () => {
+    expect(MASCOT_COLOR_IDS).toEqual(['sky', 'honey', 'sakura', 'tomato', 'grape', 'milk']);
+    expect(MASCOT_DEFAULT_COLOR).toBe('sky');
+    const shape = (svg, id) => Object.entries(MASCOT_PALETTES[id]).reduce(
+      (out, [part, value]) => out.replaceAll(`fill="${value}"`, `fill="${part}"`).replaceAll(`stroke="${value}"`, `stroke="${part}"`),
+      svg,
+    );
+    for (const id of MASCOT_COLOR_IDS) {
+      for (const mood of MASCOT_MOODS) {
+        const svg = mascotSvg(mood, id);
+        expect(svg).toContain(`data-color="${id}"`);
+        expect(svg).toContain(`fill="${MASCOT_PALETTES[id].body}"`);
+        expect(svgViolations(svg), `${id}/${mood}`).toEqual([]);
+        expect(Buffer.byteLength(svg)).toBeLessThanOrEqual(MASCOT_MAX_BYTES);
+      }
+      if (id !== 'milk') { // milk's highlight is plain white, like the paper and the eyes
+        expect(shape(mascotSvg('idle', id), id).replace(/data-color="\w+"/, '')).toBe(shape(mascotSvg('idle'), 'sky').replace(/data-color="\w+"/, ''));
+      }
+    }
+    expect(mascotSvg('idle', 'green')).toBe(mascotSvg('idle'));
+  });
+
+  test('each colour has its own habits, and never scolds after a wrong answer', () => {
+    expect(Object.keys(MASCOT_CHARACTERS)).toEqual([...MASCOT_COLOR_IDS]);
+    const faces = new Set();
+    for (const id of MASCOT_COLOR_IDS) {
+      const { habit, talk } = MASCOT_CHARACTERS[id];
+      for (const [mood, shown] of Object.entries(habit)) {
+        expect(MASCOT_MOODS, `${id}: ${mood}`).toContain(mood);
+        expect(MASCOT_MOODS, `${id}: ${shown}`).toContain(shown);
+      }
+      expect(talk).toHaveLength(3);
+      for (const mood of talk) expect(MASCOT_MOODS).toContain(mood);
+      expect(['sulk', 'laugh', 'focus', 'proud']).not.toContain(mascotMoodForColor('oops', id));
+      faces.add(JSON.stringify(habit));
+    }
+    expect(faces.size).toBe(MASCOT_COLOR_IDS.length);
+    expect(mascotMoodForColor('happy')).toBe('happy');
+    expect(mascotMoodForColor('happy', 'sakura')).toBe('love');
+    expect(mascotMoodForColor('cheer', 'sakura')).toBe('cheer');
+    expect(mascotMoodForColor('nope', 'nope')).toBe('idle');
+  });
+
+  test('images in another colour are self-contained data URLs', () => {
+    expect(mascotImageSrc('cheer')).toBe('./assets/mascot/mascot-cheer.svg');
+    const url = mascotImageSrc('happy', 'sakura');
+    expect(url.startsWith('data:image/svg+xml,')).toBe(true);
+    expect(decodeURIComponent(url.slice('data:image/svg+xml,'.length))).toBe(mascotSvg('love', 'sakura'));
+    // Share cards: file for the default colour, data URL (unchanged by URL resolution) for the others.
+    expect(getMascotUrl('cheer', 'https://example.com/app/')).toBe('https://example.com/app/assets/mascot/mascot-cheer.svg');
+    expect(getMascotUrl('cheer', 'https://example.com/app/', 'grape')).toBe(mascotImageSrc('cheer', 'grape'));
+  });
+
+  test('the chosen colour is saved, and anything unusable means the default', () => {
+    const memory = () => {
+      const map = new Map();
+      return { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => map.set(k, v) };
+    };
+    const storage = memory();
+    expect(loadMascotColor(storage)).toBe('sky');
+    expect(chooseMascotColor('milk', { storage, doc: null })).toBe('milk');
+    expect(storage.getItem(MASCOT_COLOR_STORAGE_KEY)).toBe('milk');
+    expect(loadMascotColor(storage)).toBe('milk');
+    storage.setItem(MASCOT_COLOR_STORAGE_KEY, 'green');
+    expect(loadMascotColor(storage)).toBe('sky');
+    const broken = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } };
+    expect(loadMascotColor(broken)).toBe('sky');
+    expect(chooseMascotColor('grape', { storage: broken, doc: null })).toBe('grape');
+    chooseMascotColor('sky', { storage, doc: null });
+  });
+
+  test('mascotTalk goes through the three lines and starts over', () => {
+    expect(mascotTalk('honey', 0)).toEqual({ mood: 'hum', lineKey: 'mascot.colors.honey.line1' });
+    expect(mascotTalk('honey', 2).lineKey).toBe('mascot.colors.honey.line3');
+    expect(mascotTalk('honey', 3)).toEqual(mascotTalk('honey', 0));
+    expect(mascotTalk('nope', NaN).lineKey).toBe('mascot.colors.sky.line1');
   });
 
   test('mascot locale strings exist in ja and en with the same keys', () => {
     const ja = JSON.parse(read('js/locales/ja.json')).mascot;
     const en = JSON.parse(read('js/locales/en.json')).mascot;
     expect(Object.keys(ja)).toEqual(Object.keys(en));
-    expect(Object.keys(ja.mood).sort()).toEqual([...MASCOT_MOODS].sort());
-    expect(Object.keys(en.mood).sort()).toEqual([...MASCOT_MOODS].sort());
     for (const dict of [ja, en]) {
-      for (const value of [dict.name, dict.alt, dict.intro, ...Object.values(dict.mood)]) {
+      expect(Object.keys(dict.colors)).toEqual([...MASCOT_COLOR_IDS]);
+      const { colors, ...texts } = dict;
+      for (const color of Object.values(colors)) expect(Object.keys(color)).toEqual(['name', 'trait', 'line1', 'line2', 'line3']);
+      for (const value of [...Object.values(texts), ...Object.values(colors).flatMap((c) => Object.values(c))]) {
         expect(typeof value).toBe('string');
         expect(value.trim().length).toBeGreaterThan(0);
       }
@@ -301,11 +394,11 @@ test.describe('app icon', () => {
     // Full-bleed background: a 512x512 rect without rounded corners.
     expect(svg).toMatch(/<rect width="512" height="512" fill="url\(#icon-bg\)"\/>/);
     expect(iconSvg()).toMatch(/<rect width="512" height="512" rx="112" fill="url\(#icon-bg\)"\/>/);
-    // The mascot (feet and needle) reaches at most 118 units from its centre; at the maskable scale that
+    // The mascot (feet and book) reaches at most 105 units from its centre; at the maskable scale that
     // must stay inside the 80% safe circle (radius 204.8px).
     const scale = Number(svg.match(/scale\(([\d.]+)\)/)?.[1]);
     expect(scale).toBeGreaterThan(1.5);
-    expect(118 * scale).toBeLessThanOrEqual(0.4 * 512);
+    expect(105 * scale).toBeLessThanOrEqual(0.4 * 512);
   });
 
   test('manifest.json icons exist and have the declared sizes', () => {
@@ -426,10 +519,11 @@ test.describe('service worker precache', () => {
     const shell = [...sw.matchAll(/^\s*'(\.\/[^']+)',\s*$/gm)].map((m) => m[1]);
     const required = [
       './js/mascot.js',
+      './js/mascotColor.js',
       './assets/mascot.css',
       './assets/favicon.svg',
       './assets/favicon-32.png',
-      ...MASCOT_MOODS.map((mood) => mascotSrc(mood)),
+      ...FILE_MOODS.map((mood) => mascotSrc(mood)),
     ];
     for (const path of required) {
       expect(shell, path).toContain(path);
@@ -485,8 +579,8 @@ test.describe('brand placements in the app', () => {
     expect(Math.abs(box.width - box.height)).toBeLessThan(1);
     await expect(page.locator('#highlightText')).not.toBeEmpty();
     // The tooltip is translated, never a raw key.
-    const title = await page.locator('#highlightMascot').getAttribute('title');
-    expect(title).toContain('ナビ助');
+    const title = await page.locator('#mascotTalkBtn').getAttribute('title');
+    expect(title).toContain('ナビ丸');
     expect(title).not.toContain('mascot.');
 
     // Toast and XP-bar placeholders are hydrated with the documented moods.
@@ -508,6 +602,48 @@ test.describe('brand placements in the app', () => {
     expect(idReport.total).toBeGreaterThan(0);
     expect(idReport.unique).toBe(idReport.total);
     expect(idReport.broken).toBe(0);
+  });
+
+  test('tapping the mascot makes it talk', async ({ page }) => {
+    await page.goto('/#clf');
+    await page.waitForFunction(() => window.__APP_READY__ === true);
+    const button = page.getByRole('button', { name: 'ナビ丸に話しかける' });
+    const line = page.locator('#mascotLine');
+    await expect(line).toBeEmpty();
+    const heard = [];
+    for (let i = 0; i < 3; i += 1) {
+      await button.press('Enter');
+      heard.push(await line.textContent());
+    }
+    expect(new Set(heard).size).toBe(3);
+    await expect(button).toBeFocused();
+    await expect(page.locator('#highlightMascot svg.mascot')).toHaveAttribute('data-mood', 'happy');
+  });
+
+  test('settings: another colour repaints every mascot and is kept (320 px)', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.goto('/#clf');
+    await page.waitForFunction(() => window.__APP_READY__ === true);
+    await expect(page.locator('#dhMascotImg')).toHaveAttribute('src', /mascot-\w+\.svg$/);
+    await page.locator('#settingsBtn').click();
+    const colors = page.getByRole('group', { name: 'ナビ丸の色' }).getByRole('radio');
+    await expect(colors).toHaveCount(MASCOT_COLOR_IDS.length);
+    await expect(page.getByRole('radio', { name: 'そら' })).toBeChecked();
+    for (const label of await page.locator('.mascot-picker__color').all()) {
+      const box = await label.boundingBox();
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.x + box.width).toBeLessThanOrEqual(320);
+    }
+    await page.getByRole('radio', { name: 'さくら' }).check();
+    await expect(page.locator('#mascotPickerTrait')).toHaveText('ほめ上手の甘えんぼう。');
+    const others = () => page.evaluate(() => [...document.querySelectorAll('svg.mascot')].filter((el) => el.dataset.color !== 'sakura').length);
+    expect(await others()).toBe(0);
+    await expect(page.locator('#dhMascotImg')).toHaveAttribute('src', /^data:image\/svg\+xml,/);
+    await expect(page.locator('#dhMascot')).toHaveAttribute('data-loaded', 'true');
+
+    await page.reload();
+    await page.waitForFunction(() => window.__APP_READY__ === true);
+    expect(await others()).toBe(0);
   });
 
   test('mascot animations run by default and stop under prefers-reduced-motion', async ({ page }) => {
