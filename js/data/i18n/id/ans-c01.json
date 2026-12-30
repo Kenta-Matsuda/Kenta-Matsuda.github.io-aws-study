@@ -594,6 +594,10 @@
     "Configuring DNSSEC signing and validation with Amazon Route 53": "Mengonfigurasi penandatanganan dan validasi DNSSEC dengan Amazon Route 53",
     "AWS Certificate Manager Private Certificate Authority best practices": "Praktik terbaik AWS Certificate Manager Private Certificate Authority",
     "User Guide: AWS Certificate Manager Private Certificate Authority": "Panduan Pengguna: AWS Certificate Manager Private Certificate Authority",
-    "User Guide: Amazon Route 53": "Panduan Pengguna: Amazon Route 53"
+    "User Guide: Amazon Route 53": "Panduan Pengguna: Amazon Route 53",
+    "Read the exam guide (HTML version on AWS Documentation) to understand the exam scope, scoring weights, and question formats. Grasp the big picture before diving into each domain.": "Baca panduan ujian (versi HTML di AWS Documentation) untuk memahami cakupan ujian, bobot penilaian, dan format soal. Pahami gambaran besarnya sebelum mendalami setiap domain.",
+    "Review the exam scope, domain weightings, task statements, and in-scope services (HTML version on AWS Documentation, split into per-domain pages)": "Tinjau cakupan ujian, bobot domain, pernyataan tugas, dan layanan yang termasuk dalam cakupan (versi HTML di AWS Documentation, dibagi menjadi halaman per domain)",
+    "Knowledge of:": "Pengetahuan tentang:",
+    "Skills in:": "Keterampilan dalam:"
   }
 }
