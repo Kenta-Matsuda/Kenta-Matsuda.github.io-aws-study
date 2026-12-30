@@ -51,6 +51,10 @@
     "skip": "Langsung ke konten",
     "title": "Jalan Anda menuju sertifikasi AWS",
     "lead": "Pilih ujian dan mulai dari soal hari ini.",
+    "greetingName": "Selamat datang kembali, {{name}}!",
+    "greetingBack": "Selamat datang kembali! Mulai dari satu soal.",
+    "motionStop": "Hentikan gerakan",
+    "motionPlay": "Putar gerakan",
     "continueTitle": "Lanjutkan",
     "choose": "Pilih ujian",
     "firstExam": {

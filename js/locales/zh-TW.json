@@ -51,6 +51,10 @@
     "skip": "跳至本文",
     "title": "AWS 認證合格導覽",
     "lead": "選擇考試，從今天的一題開始。",
+    "greetingName": "歡迎回來，{{name}}！",
+    "greetingBack": "歡迎回來！今天也從一題開始吧。",
+    "motionStop": "停止動畫",
+    "motionPlay": "播放動畫",
     "continueTitle": "繼續學習",
     "choose": "選擇考試",
     "firstExam": {

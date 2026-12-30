@@ -51,6 +51,10 @@
     "skip": "본문으로 이동",
     "title": "AWS 자격증 합격 내비게이터",
     "lead": "시험을 고르고 오늘의 한 문제부터 시작하세요.",
+    "greetingName": "{{name}}님, 다시 만나서 반가워요!",
+    "greetingBack": "다시 만나서 반가워요! 오늘도 한 문제부터 시작해요.",
+    "motionStop": "움직임 멈추기",
+    "motionPlay": "움직임 재생",
     "continueTitle": "이어서 학습",
     "choose": "시험 선택",
     "firstExam": {

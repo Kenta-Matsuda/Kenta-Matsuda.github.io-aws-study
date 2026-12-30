@@ -51,6 +51,10 @@
     "skip": "Vai al contenuto",
     "title": "La strada verso la certificazione AWS",
     "lead": "Scegli un esame e inizia con la domanda di oggi.",
+    "greetingName": "Ti ritroviamo, {{name}}!",
+    "greetingBack": "Ti ritroviamo! Inizia con una domanda.",
+    "motionStop": "Ferma il movimento",
+    "motionPlay": "Avvia il movimento",
     "continueTitle": "Continua",
     "choose": "Scegli un esame",
     "firstExam": {

@@ -51,6 +51,10 @@
     "skip": "Zum Inhalt springen",
     "title": "Ihr Weg zur AWS-Zertifizierung",
     "lead": "Prüfung wählen und mit der Frage des Tages beginnen.",
+    "greetingName": "Willkommen zurück, {{name}}!",
+    "greetingBack": "Willkommen zurück! Beginnen Sie mit einer Frage.",
+    "motionStop": "Bewegung anhalten",
+    "motionPlay": "Bewegung abspielen",
     "continueTitle": "Weiterlernen",
     "choose": "Prüfung wählen",
     "firstExam": {

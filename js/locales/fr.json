@@ -51,6 +51,10 @@
     "skip": "Aller au contenu",
     "title": "Votre chemin vers la certification AWS",
     "lead": "Choisissez un examen et commencez par la question du jour.",
+    "greetingName": "Bon retour, {{name}} !",
+    "greetingBack": "Bon retour ! Commencez par une question.",
+    "motionStop": "Arrêter l’animation",
+    "motionPlay": "Lancer l’animation",
     "continueTitle": "Continuer",
     "choose": "Choisir un examen",
     "firstExam": {

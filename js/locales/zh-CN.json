@@ -51,6 +51,10 @@
     "skip": "跳至正文",
     "title": "AWS 认证合格导航",
     "lead": "选择考试，从今天的一道题开始。",
+    "greetingName": "欢迎回来，{{name}}！",
+    "greetingBack": "欢迎回来！今天也从一道题开始吧。",
+    "motionStop": "停止动画",
+    "motionPlay": "播放动画",
     "continueTitle": "继续学习",
     "choose": "选择考试",
     "firstExam": {
