@@ -3,7 +3,7 @@
  *
  * 毎日 2〜3 分で終わる小さな儀式を 1 か所にまとめる:
  *   あいさつ + 連続学習（おやすみチケット付き） / ログインスタンプ / 今日の 1 問 /
- *   今日のルーティン（3 ステップ） / 週次ふりかえり / カレンダー用リマインダー。
+ *   今日のルーティン（3 ステップ） / 週次ふりかえり。
  * すべて API キー無し・この端末の中だけで動く。
  *
  * - ロジックは `js/dailyRitual.js`（ピュア）と `js/dailyQuestion.js`、保存は `js/dailyStore.js`。
@@ -18,7 +18,7 @@
 
 import { t, getLocale, onLocaleChange } from './i18n.js';
 import { escapeHtml } from './utils.js';
-import { trackEvent, buildCampaignUrl, SITE_ORIGIN } from './analytics.js';
+import { trackEvent } from './analytics.js';
 import { EXAM_MOCK_CONFIG } from './quiz.js';
 import { describeExamSchedule } from './examSchedule.js';
 import { recordLearningEvent } from './learningEvents.js';
@@ -43,8 +43,6 @@ import {
   DAILY_XP_REASONS,
   STAMP_CYCLE_LENGTH,
   addDays,
-  buildDailyReminderIcs,
-  buildGoogleCalendarUrl,
   claimComebackBonus,
   claimStamp,
   dismissWeeklyRecap,
@@ -56,7 +54,6 @@ import {
   getWeeklyRecap,
   markRitualStep,
   msUntilNextLocalDay,
-  normalizeReminderTime,
   pickMascotMood,
   recordQuestionAnswer,
   recordXpInLog,
@@ -83,8 +80,6 @@ const ICON = {
   sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><path d="M12 2.2v2.6M12 19.2v2.6M2.2 12h2.6M19.2 12h2.6M5.1 5.1l1.8 1.8M17.1 17.1l1.8 1.8M5.1 18.9l1.8-1.8M17.1 6.9l1.8-1.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
   sunset: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 16a6.5 6.5 0 0 1 13 0z" fill="currentColor"/><path d="M2.5 16h19M6 20h12M12 4v2.6M4.6 8.2l1.8 1.8M19.4 8.2l-1.8 1.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
   clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  calendar: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-  download: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   external: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M11 7H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   arrow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -117,7 +112,6 @@ const session = {
   lastAnswer: null,
   questionShownAt: 0,
   freezeHintOpen: false,
-  calendarOpen: false,
   streakShown: null,
 };
 
@@ -425,10 +419,6 @@ function template() {
         <span class="dh-waiting-items" id="dhWaitingItems"></span>
       </div>
       <div data-push-slot="hub" hidden></div>
-      <div class="dh-secondary">
-        <button type="button" class="dh-link" id="dhCalendarToggle" data-dh-action="calendar-toggle" aria-expanded="false" aria-controls="dhCalendarPanel">${ICON.calendar}<span>${escapeHtml(t('daily.calendar.open'))}</span></button>
-      </div>
-      <div class="dh-calendar" id="dhCalendarPanel" hidden></div>
     </footer>
     <p class="dh-sr" id="dhLive" role="status" aria-live="polite"></p>`;
 }
@@ -488,8 +478,6 @@ function build() {
     complete: byId('dhComplete'),
     waiting: byId('dhWaiting'),
     waitingItems: byId('dhWaitingItems'),
-    calendarToggle: byId('dhCalendarToggle'),
-    calendarPanel: byId('dhCalendarPanel'),
     live: byId('dhLive'),
   };
   rendered = {};
@@ -504,10 +492,6 @@ function build() {
     });
   }
 
-  renderCalendarControl(els.calendarPanel, 'hub');
-  setHidden(els.calendarPanel, !session.calendarOpen);
-  els.calendarToggle?.setAttribute('aria-expanded', session.calendarOpen ? 'true' : 'false');
-  renderCalendarControl(document.getElementById('dailyCalendarSettings'), 'settings');
   syncQuickLinks();
 }
 
@@ -1319,12 +1303,6 @@ function onRootClick(event) {
       session.freezeHintOpen = !session.freezeHintOpen;
       refresh();
       break;
-    case 'calendar-toggle':
-      session.calendarOpen = !session.calendarOpen;
-      setHidden(els.calendarPanel, !session.calendarOpen);
-      els.calendarToggle?.setAttribute('aria-expanded', session.calendarOpen ? 'true' : 'false');
-      if (session.calendarOpen) els.calendarPanel?.querySelector('input')?.focus({ preventScroll: true });
-      break;
     case 'waiting-reviews':
       document.getElementById('dashboardReviewBtn')?.click();
       // The count covers every exam, so show every exam and not only the open one.
@@ -1352,105 +1330,6 @@ function onDocumentActivity(event) {
   }
 }
 
-// ─── カレンダー用リマインダー ────────────────────────────────
-
-function reminderEvent(time, method) {
-  let url = `${SITE_ORIGIN}/`;
-  try {
-    // 予定に入れるリンク。どの追加方法から戻ってきたかだけが分かる（個人は特定しない）。
-    url = buildCampaignUrl('/', { channel: 'calendar', campaign: 'daily-reminder', content: method });
-  } catch {
-    url = `${SITE_ORIGIN}/`;
-  }
-  return {
-    title: t('daily.calendar.eventTitle'),
-    description: t('daily.calendar.eventDescription'),
-    url,
-    time: normalizeReminderTime(time),
-    startDay: toDayString(now()),
-    durationMinutes: 15,
-  };
-}
-
-/**
- * カレンダーリマインダーの操作部品（時刻 + .ics + Google カレンダー）を container に描く。
- * ハブ内と設定モーダルの 2 か所で同じものを使う。
- * @param {?Element} container
- * @param {'hub'|'settings'} variant
- */
-function renderCalendarControl(container, variant) {
-  if (!container) return;
-  const time = normalizeReminderTime(loadDailyState().reminder.time);
-  const inputId = `dhCalTime-${variant}`;
-  const title = variant === 'settings'
-    ? `<p class="dh-cal-label">${escapeHtml(t('daily.calendar.open'))}</p>`
-    : '';
-  container.innerHTML = `
-    <div class="dh-cal" data-dh-cal="${variant}">
-      ${title}
-      <div class="dh-cal-row">
-        <label class="dh-cal-label" for="${inputId}">${escapeHtml(t('daily.calendar.timeLabel'))}</label>
-        <input class="dh-cal-time" id="${inputId}" type="time" value="${time}" step="300" data-dh-cal-time>
-      </div>
-      <div class="dh-cal-row">
-        <button type="button" class="dh-cal-btn" data-dh-cal-action="ics">${ICON.download}<span>${escapeHtml(t('daily.calendar.ics'))}</span></button>
-        <button type="button" class="dh-cal-btn" data-dh-cal-action="google">${ICON.external}<span>${escapeHtml(t('daily.calendar.google'))}</span></button>
-      </div>
-      <p class="dh-cal-hint">${escapeHtml(t('daily.calendar.hint'))}</p>
-      <p class="dh-cal-status" role="status"></p>
-    </div>`;
-}
-
-function saveReminderTime(value) {
-  const time = normalizeReminderTime(value);
-  updateDailyState((state) => ({ ...state, reminder: { time } }));
-  // もう一方（ハブ / 設定）の入力欄にも反映する。
-  document.querySelectorAll('[data-dh-cal-time]').forEach((input) => {
-    if (input.value !== time) input.value = time;
-  });
-  return time;
-}
-
-function downloadIcs(text) {
-  const blob = new Blob([text], { type: 'text/calendar;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'aws-study-daily-reminder.ics';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function onCalendarClick(event) {
-  const button = event.target instanceof Element ? event.target.closest('[data-dh-cal-action]') : null;
-  if (!button) return;
-  const control = button.closest('[data-dh-cal]');
-  if (!control) return;
-  const input = control.querySelector('[data-dh-cal-time]');
-  const time = saveReminderTime(input?.value);
-  const method = button.getAttribute('data-dh-cal-action');
-  const details = reminderEvent(time, method);
-  const status = control.querySelector('.dh-cal-status');
-
-  if (method === 'ics') {
-    downloadIcs(buildDailyReminderIcs({ ...details, now: now(), language: getLocale() }));
-    setText(status, t('daily.calendar.done'));
-  } else if (method === 'google') {
-    window.open(buildGoogleCalendarUrl(details), '_blank', 'noopener,noreferrer');
-    setText(status, t('daily.calendar.googleOpened'));
-  } else {
-    return;
-  }
-  trackEvent('calendar_reminder_add', { method });
-}
-
-function onCalendarChange(event) {
-  const input = event.target instanceof Element ? event.target.closest('[data-dh-cal-time]') : null;
-  if (input) saveReminderTime(input.value);
-}
-
 // ─── 初期化 ──────────────────────────────────────────────────
 
 /**
@@ -1476,8 +1355,6 @@ export function initDailyHub(options = {}) {
   root.addEventListener('click', onRootClick);
   document.addEventListener('click', onDocumentActivity);
   document.addEventListener('auxclick', onDocumentActivity);
-  document.addEventListener('click', onCalendarClick);
-  document.addEventListener('change', onCalendarChange);
 
   // XP が付与されるたびに日別ログへ記録する（週次ふりかえり用）。
   onXpAwarded(({ amount }) => {

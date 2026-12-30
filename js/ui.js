@@ -48,7 +48,7 @@ import {
 } from './storage.js';
 import { clearVote, getExistingVote, submitVote } from './votes.js';
 import { initLeaderboardUi } from './leaderboardUi.js';
-import { isPushActive, resetPush } from './push.js';
+import { isPushActive, recheckPush, resetPush } from './push.js';
 import { initPushUi } from './pushUi.js';
 import { initShareUi, notifyShareMoment, openShareDialog } from './shareUi.js';
 import { initDailyHub, refreshDailyHub, dailyXpReasonLabel } from './dailyHub.js';
@@ -6013,6 +6013,7 @@ function openSettingsModal(els) {
   els.settingsMessage.classList.add('hidden');
   reflectProviderUi(els);
   openModal(els.settingsModal);
+  recheckPush();
 }
 
 // --- Cross-resource search (issue #189) ---

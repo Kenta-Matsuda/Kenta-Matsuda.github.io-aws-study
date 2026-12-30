@@ -1340,7 +1340,7 @@ html.dark .dh[data-daypart='night'] {
   text-decoration-color: currentColor;
 }
 
-/* ── フッター（待っているもの / カレンダー） ──────────────────── */
+/* ── フッター（待っているもの / 通知） ──────────────────── */
 
 .dh-foot {
   display: grid;
@@ -1398,94 +1398,6 @@ button.dh-pill {
 button.dh-pill:hover {
   border-color: var(--dh-primary);
   background: var(--dh-primary-soft);
-}
-
-.dh-secondary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 16px;
-}
-
-.dh-calendar {
-  padding: 12px;
-  border-radius: 12px;
-  border: 1px solid var(--dh-border);
-  background: var(--dh-soft);
-}
-
-/* カレンダーリマインダーの操作部品（ハブ内と設定モーダルで共用） */
-
-.dh-cal {
-  --dh-cal-ink: var(--dh-ink, var(--color-text, #1f2937));
-  --dh-cal-ink-2: var(--dh-ink-2, var(--color-text-secondary, #4b5563));
-  --dh-cal-border: var(--dh-border-strong, var(--color-input-border, #d1d5db));
-  --dh-cal-bg: var(--dh-card, var(--color-input-bg, #ffffff));
-  display: grid;
-  gap: 8px;
-  color: var(--dh-cal-ink);
-  font-size: 13px;
-}
-
-.dh-cal-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.dh-cal-label {
-  font-weight: 700;
-}
-
-.dh-cal-time {
-  min-height: 40px;
-  padding: 4px 10px;
-  border-radius: 10px;
-  border: 1.5px solid var(--dh-cal-border);
-  background: var(--dh-cal-bg);
-  color: var(--dh-cal-ink);
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-}
-
-.dh-cal-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 6px 12px;
-  border-radius: 10px;
-  border: 1.5px solid var(--dh-cal-border);
-  background: var(--dh-cal-bg);
-  color: var(--dh-cal-ink);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.dh-cal-btn:hover {
-  border-color: #6366f1;
-}
-
-.dh-cal-btn svg {
-  width: 15px;
-  height: 15px;
-  flex-shrink: 0;
-}
-
-.dh-cal-hint,
-.dh-cal-status {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--dh-cal-ink-2);
-}
-
-.dh-cal-status:empty {
-  display: none;
 }
 
 /* XP が浮かぶ演出（位置は絶対配置。レイアウトは動かさない） */

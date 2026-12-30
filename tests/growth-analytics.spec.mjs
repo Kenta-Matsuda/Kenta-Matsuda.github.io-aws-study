@@ -19,7 +19,7 @@ test.describe('growth analytics contract', () => {
 
   test('allows only documented events and primitive, non-PII parameters', () => {
     expect(Object.keys(ANALYTICS_EVENTS).sort()).toEqual([
-      'calendar_reminder_add', 'daily_bonus_claim', 'daily_question_answered',
+      'daily_bonus_claim', 'daily_question_answered',
       'daily_ritual_complete', 'dojo_complete', 'dojo_open', 'dojo_run', 'exam_view',
       'feature_vote', 'feedback_sent', 'lesson_item_answered', 'lesson_open',
       'lesson_session_complete', 'nps_submit', 'pulse_prompt', 'pulse_rating',

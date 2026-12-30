@@ -30,7 +30,6 @@ export const ANALYTICS_EVENTS = Object.freeze({
   daily_bonus_claim: ['day', 'streak'],
   daily_question_answered: ['is_correct', 'exam_id'],
   daily_ritual_complete: ['streak'],
-  calendar_reminder_add: ['method'],
   // Feedback pulse (docs/issues/feedback-pulse.md): ids and buckets only. What a
   // visitor writes is never an analytics parameter.
   pulse_rating: ['context', 'rating', 'exam_id', 'mode'],
@@ -54,8 +53,6 @@ const CHANNEL_MEDIUM = Object.freeze({
   twitter: 'social',
   newsletter: 'email',
   site: 'internal',
-  // Link inside the daily calendar reminder a learner adds to their own calendar.
-  calendar: 'reminder',
 });
 
 function cleanString(value, maxLength = 120) {

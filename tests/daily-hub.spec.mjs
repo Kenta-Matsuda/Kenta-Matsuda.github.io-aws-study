@@ -37,10 +37,6 @@ import {
   dismissWeeklyRecap,
   pickMascotMood,
   normalizeReminderTime,
-  escapeIcsText,
-  foldIcsLine,
-  buildDailyReminderIcs,
-  buildGoogleCalendarUrl,
 } from '../js/dailyRitual.js';
 import {
   QUESTION_LEVELS,
@@ -439,96 +435,12 @@ test.describe('daily hub – mascot mood', () => {
   });
 });
 
-test.describe('daily hub – calendar reminder (.ics / Google Calendar)', () => {
-  const details = {
-    title: 'AWS学習: 今日の1問, ルーティン',
-    description: '毎日2〜3分。今日の1問と3ステップのルーティンで学習を続けましょう; 無理なく。\n2行目',
-    url: 'https://example.com/app/?utm_source=calendar&utm_medium=reminder',
-    time: '21:30',
-    startDay: '2026-12-24',
-  };
-  const build = (over = {}) => buildDailyReminderIcs({
-    ...details,
-    now: new Date(Date.UTC(2026, 11, 24, 3, 4, 5)),
-    language: 'ja',
-    uid: 'test-uid@example.com',
-    ...over,
-  });
-  const unfold = (ics) => ics.replace(/\r\n /g, '');
-
-  test('reminder time is normalised to HH:MM with a safe default', () => {
-    expect(normalizeReminderTime('07:05')).toBe('07:05');
-    expect(normalizeReminderTime('23:59')).toBe('23:59');
-    expect(normalizeReminderTime('25:00')).toBe('21:00');
-    expect(normalizeReminderTime('')).toBe('21:00');
-    expect(normalizeReminderTime(undefined)).toBe('21:00');
-  });
-
-  test('text values are escaped', () => {
-    expect(escapeIcsText('a,b;c\\d\ne')).toBe('a\\,b\\;c\\\\d\\ne');
-  });
-
-  test('long lines are folded at 75 octets without splitting a character', () => {
-    const line = `DESCRIPTION:${'あ'.repeat(60)}`;
-    const folded = foldIcsLine(line);
-    const parts = folded.split('\r\n');
-    expect(parts.length).toBeGreaterThan(1);
-    for (const part of parts) {
-      expect(Buffer.byteLength(part, 'utf8')).toBeLessThanOrEqual(75);
-      expect(part).not.toContain('\uFFFD');
-    }
-    for (const part of parts.slice(1)) expect(part.startsWith(' ')).toBe(true);
-    expect(unfold(folded)).toBe(line);
-    expect(foldIcsLine('SUMMARY:short')).toBe('SUMMARY:short');
-  });
-
-  test('builds a daily recurring event in floating local time with an alarm', () => {
-    const ics = build();
-    // CRLF only.
-    expect(ics.endsWith('\r\n')).toBe(true);
-    expect(ics.replace(/\r\n/g, '')).not.toMatch(/[\r\n]/);
-    const physical = ics.split('\r\n');
-    for (const line of physical) expect(Buffer.byteLength(line, 'utf8')).toBeLessThanOrEqual(75);
-
-    const lines = unfold(ics).split('\r\n');
-    expect(lines[0]).toBe('BEGIN:VCALENDAR');
-    expect(lines).toContain('VERSION:2.0');
-    expect(lines).toContain('BEGIN:VEVENT');
-    expect(lines).toContain('UID:test-uid@example.com');
-    expect(lines).toContain('DTSTAMP:20261224T030405Z');
-    // Floating time: no "Z" and no TZID, so it rings at 21:30 wherever the learner is.
-    expect(lines).toContain('DTSTART:20261224T213000');
-    expect(lines).toContain('DTEND:20261224T214500');
-    expect(lines).toContain('RRULE:FREQ=DAILY');
-    expect(lines).toContain('SUMMARY:AWS学習: 今日の1問\\, ルーティン');
-    expect(lines).toContain(`URL:${details.url}`);
-    expect(lines).toContain('BEGIN:VALARM');
-    expect(lines).toContain('ACTION:DISPLAY');
-    expect(lines).toContain('TRIGGER:PT0M');
-    expect(lines).toContain('END:VALARM');
-    expect(lines).toContain('END:VEVENT');
-    expect(lines[lines.length - 2]).toBe('END:VCALENDAR');
-
-    const description = lines.find((l) => l.startsWith('DESCRIPTION:毎日'));
-    expect(description).toContain('続けましょう\\; 無理なく。\\n2行目');
-    expect(description).toContain(details.url);
-  });
-
-  test('an event that crosses midnight ends on the next day', () => {
-    const lines = unfold(build({ time: '23:55' })).split('\r\n');
-    expect(lines).toContain('DTSTART:20261224T235500');
-    expect(lines).toContain('DTEND:20261225T001000');
-  });
-
-  test('Google Calendar link carries the same event', () => {
-    const url = new URL(buildGoogleCalendarUrl({ ...details, durationMinutes: 15 }));
-    expect(url.origin + url.pathname).toBe('https://calendar.google.com/calendar/render');
-    expect(url.searchParams.get('action')).toBe('TEMPLATE');
-    expect(url.searchParams.get('text')).toBe(details.title);
-    expect(url.searchParams.get('dates')).toBe('20261224T213000/20261224T214500');
-    expect(url.searchParams.get('recur')).toBe('RRULE:FREQ=DAILY');
-    expect(url.searchParams.get('details')).toContain(details.url);
-  });
+test('daily hub – the reminder time is normalised to HH:MM with a safe default', () => {
+  expect(normalizeReminderTime('07:05')).toBe('07:05');
+  expect(normalizeReminderTime('23:59')).toBe('23:59');
+  expect(normalizeReminderTime('25:00')).toBe('21:00');
+  expect(normalizeReminderTime('')).toBe('21:00');
+  expect(normalizeReminderTime(undefined)).toBe('21:00');
 });
 
 test.describe('daily hub – locale strings', () => {
@@ -761,7 +673,7 @@ test.describe('daily hub – in the page [browser]', () => {
     expect(layout.scrollWidth).toBeLessThanOrEqual(layout.clientWidth);
   });
 
-  test('returning learner on a Monday: name, weekly recap + share event, dismiss, calendar file', async ({ page }) => {
+  test('returning learner on a Monday: name, weekly recap + share event, dismiss', async ({ page }) => {
     test.setTimeout(180000);
     const answer = (day, isCorrect, i) => ({
       examId: 'clf-c02', domainId: 1, taskId: '', isCorrect, xpEarned: 10,
@@ -844,23 +756,6 @@ test.describe('daily hub – in the page [browser]', () => {
 
     await page.click('#dhRecap [data-dh-action="recap-dismiss"]');
     await expect(page.locator('#dhRecap')).toBeHidden();
-
-    // Calendar reminder: a daily .ics at the chosen time.
-    await page.click('#dhCalendarToggle');
-    await expect(page.locator('#dhCalendarPanel')).toBeVisible();
-    await page.fill('#dhCalendarPanel [data-dh-cal-time]', '07:30');
-    const [download] = await Promise.all([
-      page.waitForEvent('download'),
-      page.click('#dhCalendarPanel [data-dh-cal-action="ics"]'),
-    ]);
-    expect(download.suggestedFilename()).toBe('aws-study-daily-reminder.ics');
-    const ics = readFileSync(await download.path(), 'utf8').replace(/\r\n /g, '');
-    expect(ics).toContain('RRULE:FREQ=DAILY');
-    expect(ics).toContain('DTSTART:20261228T073000');
-    expect(ics).toContain('BEGIN:VALARM');
-    expect(ics).toContain('utm_source=calendar');
-    const stored = await readStorage(page);
-    expect(stored.daily.reminder.time).toBe('07:30');
 
     // The recap stays dismissed after a reload.
     await reloadHub(page);
