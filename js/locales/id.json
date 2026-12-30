@@ -706,20 +706,54 @@
     "you": "semuanya"
   },
   "mascot": {
-    "name": "Navisuke",
-    "alt": "Navisuke, maskot Study Navigator",
-    "intro": "Navisuke: jarum kompas di kepalanya bergerak mengikuti suasana hatinya. Navisuke menemani Anda selangkah demi selangkah hingga lulus.",
-    "mood": {
-      "idle": "Navisuke",
-      "happy": "Navisuke gembira",
-      "cheer": "Navisuke merayakan",
-      "think": "Navisuke berpikir",
-      "sleepy": "Navisuke mengantuk",
-      "wave": "Navisuke melambaikan tangan",
-      "surprise": "Navisuke terkejut",
-      "oops": "Navisuke meringis",
-      "proud": "Navisuke bangga",
-      "sage": "Navisuke berdandan sebagai orang bijak agung"
+    "name": "Navimaru",
+    "alt": "Navimaru, maskot Study Navigator",
+    "intro": "Navimaru: pemandu Anda sampai lulus, dengan buku terbuka sebagai topi. Ketuk untuk mendengar ucapannya.",
+    "talk": "Bicara dengan Navimaru",
+    "pickerTitle": "Warna Navimaru",
+    "colors": {
+      "sky": {
+        "name": "Langit",
+        "trait": "Tekun dan pekerja keras.",
+        "line1": "Mari selesaikan bagian hari ini bersama.",
+        "line2": "Soal yang salah justru paling mudah diingat.",
+        "line3": "Anda benar-benar sedang maju."
+      },
+      "honey": {
+        "name": "Madu",
+        "trait": "Santai dan hangat.",
+        "line1": "Pelan-pelan saja. Satu soal pun sudah cukup.",
+        "line2": "Kalau lelah, istirahat juga strategi.",
+        "line3": "Satu soal lagi, bersama?"
+      },
+      "sakura": {
+        "name": "Sakura",
+        "trait": "Pandai memuji dan sedikit manja.",
+        "line1": "Senang sekali Anda datang!",
+        "line2": "Hebat hari ini! Sungguh hebat!",
+        "line3": "Saya menantikan pertemuan berikutnya."
+      },
+      "tomato": {
+        "name": "Tomat",
+        "trait": "Penuh semangat dan tidak suka kalah.",
+        "line1": "Ayo, hari ini kita menang juga!",
+        "line2": "Soal yang lolos tadi, kita rebut lain kali!",
+        "line3": "Batas lulus ada untuk dilampaui!"
+      },
+      "grape": {
+        "name": "Anggur",
+        "trait": "Banyak tahu dan agak sok dewasa.",
+        "line1": "Hmm. Kalau ragu, lihat dokumentasi resmi.",
+        "line2": "Ehem. Buku ini sudah saya baca semua. Mungkin.",
+        "line3": "Kata yang sulit lebih mudah diingat kalau diucapkan."
+      },
+      "milk": {
+        "name": "Susu",
+        "trait": "Pemalu dan baik hati.",
+        "line1": "Em... terima kasih sudah datang.",
+        "line2": "Semua orang pernah salah. Tidak apa-apa.",
+        "line3": "Diam-diam saya mendukung Anda."
+      }
     }
   },
   "tweet": {

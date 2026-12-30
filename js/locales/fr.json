@@ -706,20 +706,54 @@
     "you": "cher apprenant"
   },
   "mascot": {
-    "name": "Navisuke",
-    "alt": "Navisuke, la mascotte de Study Navigator",
-    "intro": "Navisuke : l'aiguille de boussole sur sa tête bouge selon son humeur. Il vous accompagne pas à pas jusqu'à la réussite.",
-    "mood": {
-      "idle": "Navisuke",
-      "happy": "Navisuke content",
-      "cheer": "Navisuke qui fait la fête",
-      "think": "Navisuke qui réfléchit",
-      "sleepy": "Navisuke qui a sommeil",
-      "wave": "Navisuke qui fait signe de la main",
-      "surprise": "Navisuke surpris",
-      "oops": "Navisuke qui grimace",
-      "proud": "Navisuke tout fier",
-      "sage": "Navisuke déguisé en grand sage"
+    "name": "Navimaru",
+    "alt": "Navimaru, la mascotte de Study Navigator",
+    "intro": "Navimaru : votre guide jusqu’à la réussite, coiffé d’un livre ouvert. Appuyez dessus pour entendre ce qu’il a à dire.",
+    "talk": "Parler à Navimaru",
+    "pickerTitle": "Couleur de Navimaru",
+    "colors": {
+      "sky": {
+        "name": "Ciel",
+        "trait": "Sérieux et travailleur.",
+        "line1": "Faisons ensemble la part du jour.",
+        "line2": "Les questions ratées sont celles que l’on retient le mieux.",
+        "line3": "Vous avancez, vraiment."
+      },
+      "honey": {
+        "name": "Miel",
+        "trait": "Tranquille et chaleureux.",
+        "line1": "Doucement. Une seule question suffit largement.",
+        "line2": "En cas de fatigue, la pause est aussi une stratégie.",
+        "line3": "On en fait encore une ensemble ?"
+      },
+      "sakura": {
+        "name": "Cerisier",
+        "trait": "Prodigue en compliments et un peu câlin.",
+        "line1": "Vous voilà ! Quelle joie !",
+        "line2": "Bravo pour aujourd’hui ! Vraiment bravo !",
+        "line3": "J’ai hâte de vous revoir la prochaine fois."
+      },
+      "tomato": {
+        "name": "Tomate",
+        "trait": "Passionné et mauvais perdant.",
+        "line1": "Allez, aujourd’hui aussi, on gagne !",
+        "line2": "La question qui nous a échappé, on l’aura la prochaine fois !",
+        "line3": "Le seuil de réussite est fait pour être dépassé !"
+      },
+      "grape": {
+        "name": "Raisin",
+        "trait": "Savant, et joue un peu au grand.",
+        "line1": "Hum. Dans le doute, la documentation officielle.",
+        "line2": "Hum, hum. J’ai lu ce livre en entier. Probablement.",
+        "line3": "Les mots difficiles se retiennent mieux à voix haute."
+      },
+      "milk": {
+        "name": "Lait",
+        "trait": "Timide et gentil.",
+        "line1": "Euh... merci de votre visite.",
+        "line2": "Tout le monde se trompe. Ce n’est rien.",
+        "line3": "Je vous encourage tout bas."
+      }
     }
   },
   "tweet": {

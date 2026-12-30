@@ -706,20 +706,54 @@
     "you": "estudiante"
   },
   "mascot": {
-    "name": "Navisuke",
-    "alt": "Navisuke, la mascota de Study Navigator",
-    "intro": "Navisuke: la aguja de brújula que lleva en la cabeza se mueve según su estado de ánimo. Lo acompaña paso a paso hasta aprobar.",
-    "mood": {
-      "idle": "Navisuke",
-      "happy": "Navisuke contento",
-      "cheer": "Navisuke celebrando",
-      "think": "Navisuke pensando",
-      "sleepy": "Navisuke con sueño",
-      "wave": "Navisuke saludando",
-      "surprise": "Navisuke sorprendido",
-      "oops": "Navisuke con cara de apuro",
-      "proud": "Navisuke orgulloso",
-      "sage": "Navisuke disfrazado de gran sabio"
+    "name": "Navimaru",
+    "alt": "Navimaru, la mascota de Study Navigator",
+    "intro": "Navimaru: su guía hasta el aprobado, con un libro abierto por sombrero. Púlselo para oír lo que tiene que decir.",
+    "talk": "Hablar con Navimaru",
+    "pickerTitle": "Color de Navimaru",
+    "colors": {
+      "sky": {
+        "name": "Cielo",
+        "trait": "Aplicado y trabajador.",
+        "line1": "Hagamos juntos lo de hoy.",
+        "line2": "Las preguntas que se fallan son las que mejor se recuerdan.",
+        "line3": "De verdad que está avanzando."
+      },
+      "honey": {
+        "name": "Miel",
+        "trait": "Tranquilo y cariñoso.",
+        "line1": "Con calma. Una sola pregunta ya es suficiente.",
+        "line2": "Si hay cansancio, descansar también es una estrategia.",
+        "line3": "¿Hacemos una más juntos?"
+      },
+      "sakura": {
+        "name": "Cerezo",
+        "trait": "Siempre elogia y es un poco mimoso.",
+        "line1": "¡Qué alegría que haya venido!",
+        "line2": "¡Muy bien hoy! ¡De verdad, muy bien!",
+        "line3": "Tengo ganas de que nos veamos la próxima vez."
+      },
+      "tomato": {
+        "name": "Tomate",
+        "trait": "Apasionado y no le gusta perder.",
+        "line1": "¡Venga, hoy también a ganar!",
+        "line2": "¡La pregunta que se nos escapó caerá la próxima vez!",
+        "line3": "¡La nota de corte está para superarla!"
+      },
+      "grape": {
+        "name": "Uva",
+        "trait": "Sabe mucho y se hace un poco el mayor.",
+        "line1": "Hum. En caso de duda, la documentación oficial.",
+        "line2": "Ejem. Este libro lo he leído entero. Probablemente.",
+        "line3": "Las palabras difíciles se recuerdan mejor en voz alta."
+      },
+      "milk": {
+        "name": "Leche",
+        "trait": "Tímido y amable.",
+        "line1": "Eh... gracias por venir.",
+        "line2": "Todo el mundo se equivoca. No pasa nada.",
+        "line3": "Le animo en silencio."
+      }
     }
   },
   "tweet": {

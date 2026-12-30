@@ -706,20 +706,54 @@
     "you": "liebe Lernende"
   },
   "mascot": {
-    "name": "Navisuke",
-    "alt": "Navisuke, das Maskottchen des Study Navigator",
-    "intro": "Navisuke: Die Kompassnadel auf dem Kopf bewegt sich je nach Stimmung. Navisuke begleitet Sie Schritt für Schritt bis zum Bestehen.",
-    "mood": {
-      "idle": "Navisuke",
-      "happy": "Navisuke freut sich",
-      "cheer": "Navisuke feiert",
-      "think": "Navisuke denkt nach",
-      "sleepy": "Navisuke ist müde",
-      "wave": "Navisuke winkt",
-      "surprise": "Navisuke ist überrascht",
-      "oops": "Navisuke verzieht das Gesicht",
-      "proud": "Navisuke ist stolz",
-      "sage": "Navisuke als großer Weiser verkleidet"
+    "name": "Navimaru",
+    "alt": "Navimaru, das Maskottchen des Study Navigator",
+    "intro": "Navimaru: Mit einem aufgeschlagenen Buch als Hut begleitet Navimaru Sie bis zum Bestehen. Tippen Sie darauf, um zu hören, was es zu sagen hat.",
+    "talk": "Mit Navimaru sprechen",
+    "pickerTitle": "Navimarus Farbe",
+    "colors": {
+      "sky": {
+        "name": "Himmel",
+        "trait": "Gewissenhaft und fleißig.",
+        "line1": "Erledigen wir das heutige Pensum gemeinsam.",
+        "line2": "Gerade die falsch beantworteten Fragen bleiben hängen.",
+        "line3": "Es geht voran, wirklich."
+      },
+      "honey": {
+        "name": "Honig",
+        "trait": "Gemütlich und herzlich.",
+        "line1": "Nur mit der Ruhe. Eine Frage reicht völlig.",
+        "line2": "Bei Müdigkeit ist eine Pause auch eine Strategie.",
+        "line3": "Machen wir noch eine zusammen?"
+      },
+      "sakura": {
+        "name": "Kirschblüte",
+        "trait": "Lobt gern und ist ein wenig anhänglich.",
+        "line1": "Wie schön, dass Sie da sind!",
+        "line2": "Toll gemacht heute! Wirklich toll!",
+        "line3": "Ich freue mich schon auf das nächste Mal."
+      },
+      "tomato": {
+        "name": "Tomate",
+        "trait": "Hitzig und verliert ungern.",
+        "line1": "Los, heute gewinnen wir auch!",
+        "line2": "Die knifflige Frage holen wir uns beim nächsten Mal!",
+        "line3": "Die Bestehensgrenze ist dazu da, übertroffen zu werden!"
+      },
+      "grape": {
+        "name": "Traube",
+        "trait": "Weiß viel und tut gern etwas erwachsen.",
+        "line1": "Hm. Im Zweifel hilft die offizielle Dokumentation.",
+        "line2": "Ähem. Dieses Buch habe ich ganz gelesen. Wahrscheinlich.",
+        "line3": "Schwierige Wörter merkt man sich besser, wenn man sie laut ausspricht."
+      },
+      "milk": {
+        "name": "Milch",
+        "trait": "Schüchtern und lieb.",
+        "line1": "Ähm … danke, dass Sie gekommen sind.",
+        "line2": "Fehler macht jeder. Alles gut.",
+        "line3": "Ich drücke Ihnen ganz leise die Daumen."
+      }
     }
   },
   "tweet": {

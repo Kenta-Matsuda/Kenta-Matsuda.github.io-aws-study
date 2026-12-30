@@ -706,20 +706,54 @@
     "you": "你"
   },
   "mascot": {
-    "name": "Navisuke",
-    "alt": "学习导航的吉祥物 Navisuke",
-    "intro": "Navisuke：头上的指南针指针会随心情转动。它会陪您一步一步走到合格。",
-    "mood": {
-      "idle": "Navisuke",
-      "happy": "高兴的 Navisuke",
-      "cheer": "庆祝的 Navisuke",
-      "think": "思考中的 Navisuke",
-      "sleepy": "犯困的 Navisuke",
-      "wave": "挥手的 Navisuke",
-      "surprise": "吃惊的 Navisuke",
-      "oops": "一脸“糟糕”的 Navisuke",
-      "proud": "得意的 Navisuke",
-      "sage": "扮成大贤者的 Navisuke"
+    "name": "Navimaru",
+    "alt": "学习导航的吉祥物 Navimaru",
+    "intro": "Navimaru：把翻开的书当帽子戴的向导，会一路陪您到合格。点一下，它就会说句话。",
+    "talk": "和 Navimaru 说话",
+    "pickerTitle": "Navimaru 的颜色",
+    "colors": {
+      "sky": {
+        "name": "天空",
+        "trait": "认真又努力。",
+        "line1": "今天的份，一起完成吧。",
+        "line2": "越是答错的题，越容易记住。",
+        "line3": "您确实在前进。"
+      },
+      "honey": {
+        "name": "蜂蜜",
+        "trait": "悠闲又宽厚。",
+        "line1": "慢慢来，做一道题也足够了。",
+        "line2": "累了的话，休息也是一种策略。",
+        "line3": "一起再做一道吧？"
+      },
+      "sakura": {
+        "name": "樱花",
+        "trait": "很会夸人，有点爱撒娇。",
+        "line1": "您来了，好开心！",
+        "line2": "今天也很棒！真的很棒！",
+        "line3": "期待下次再见。"
+      },
+      "tomato": {
+        "name": "番茄",
+        "trait": "热血，不服输。",
+        "line1": "好，今天也要赢！",
+        "line2": "可惜的那道题，下次拿回来！",
+        "line3": "合格线就是用来超越的！"
+      },
+      "grape": {
+        "name": "葡萄",
+        "trait": "懂得多，有点装大人。",
+        "line1": "嗯，拿不准的时候，就看官方文档。",
+        "line2": "咳咳，这本书我全读完了。大概。",
+        "line3": "越难的词，念出声来越好记。"
+      },
+      "milk": {
+        "name": "牛奶",
+        "trait": "害羞又温柔。",
+        "line1": "那个……谢谢您能来。",
+        "line2": "谁都会答错的，没关系。",
+        "line3": "我在悄悄为您加油。"
+      }
     }
   },
   "tweet": {

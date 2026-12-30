@@ -706,20 +706,54 @@
     "you": "amico"
   },
   "mascot": {
-    "name": "Navisuke",
-    "alt": "Navisuke, la mascotte di Study Navigator",
-    "intro": "Navisuke: l'ago della bussola che ha in testa si muove in base all'umore. Ti accompagna passo dopo passo fino alla promozione.",
-    "mood": {
-      "idle": "Navisuke",
-      "happy": "Navisuke felice",
-      "cheer": "Navisuke che festeggia",
-      "think": "Navisuke che pensa",
-      "sleepy": "Navisuke assonnato",
-      "wave": "Navisuke che saluta",
-      "surprise": "Navisuke sorpreso",
-      "oops": "Navisuke che fa una smorfia",
-      "proud": "Navisuke orgoglioso",
-      "sage": "Navisuke travestito da grande saggio"
+    "name": "Navimaru",
+    "alt": "Navimaru, la mascotte di Study Navigator",
+    "intro": "Navimaru: la guida fino alla promozione, con un libro aperto come cappello. Toccalo per sentire che cosa ha da dire.",
+    "talk": "Parla con Navimaru",
+    "pickerTitle": "Colore di Navimaru",
+    "colors": {
+      "sky": {
+        "name": "Cielo",
+        "trait": "Serio e gran lavoratore.",
+        "line1": "Facciamo insieme la parte di oggi.",
+        "line2": "Le domande sbagliate sono quelle che si ricordano meglio.",
+        "line3": "Si va avanti, davvero."
+      },
+      "honey": {
+        "name": "Miele",
+        "trait": "Tranquillo e affettuoso.",
+        "line1": "Con calma. Anche una sola domanda basta.",
+        "line2": "Se c’è stanchezza, anche una pausa è una strategia.",
+        "line3": "Ne facciamo un’altra insieme?"
+      },
+      "sakura": {
+        "name": "Ciliegio",
+        "trait": "Bravo a lodare e un po’ coccolone.",
+        "line1": "Che gioia vederti qui!",
+        "line2": "Bravissimo lavoro oggi! Davvero!",
+        "line3": "Non vedo l’ora della prossima volta."
+      },
+      "tomato": {
+        "name": "Pomodoro",
+        "trait": "Focoso, non ama perdere.",
+        "line1": "Forza, si vince anche oggi!",
+        "line2": "La domanda sfuggita la prendiamo la prossima volta!",
+        "line3": "La soglia di superamento è fatta per essere superata!"
+      },
+      "grape": {
+        "name": "Uva",
+        "trait": "Sa molte cose e fa un po’ il grande.",
+        "line1": "Mmh. Nel dubbio, la documentazione ufficiale.",
+        "line2": "Ehm. Questo libro l’ho letto tutto. Probabilmente.",
+        "line3": "Le parole difficili si ricordano meglio a voce alta."
+      },
+      "milk": {
+        "name": "Latte",
+        "trait": "Timido e gentile.",
+        "line1": "Ehm... grazie per la visita.",
+        "line2": "Tutti sbagliano. Va bene così.",
+        "line3": "Faccio il tifo in silenzio."
+      }
     }
   },
   "tweet": {
