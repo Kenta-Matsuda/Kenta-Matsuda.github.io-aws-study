@@ -499,12 +499,12 @@ test.describe('home view (browser)', () => {
 
   test('the pointer of the speech bubble only shows while the mascot stands under the bubble', async ({ page }) => {
     await open(page, { lastExamId: 'saa-c03' });
-    const walker = page.locator('#homeWalker');
-    const pointer = () => walker.evaluate((el) => getComputedStyle(el, '::before').opacity);
-    await walker.evaluate((el) => el.classList.add('is-entering'));
-    expect(await pointer()).toBe('0');
-    await walker.evaluate((el) => el.classList.remove('is-entering'));
-    expect(await pointer()).toBe('1');
+    const [walking, standing] = await page.locator('#homeWalker').evaluate((el) => [true, false].map((on) => {
+      el.classList.toggle('is-entering', on);
+      return getComputedStyle(el, '::before').opacity;
+    }));
+    expect(walking).toBe('0');
+    expect(standing).toBe('1');
   });
 
   test('the motion can be stopped, stays stopped, and starts again', async ({ page }) => {
