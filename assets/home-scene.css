@@ -209,6 +209,8 @@
   border-top: 12px solid var(--home-bubble-bg);
   border-bottom: 0;
 }
+/* 画面の外から歩いてくる間は、ふきだしの下にいないので出さない。 */
+.home-walker.is-entering::before { opacity: 0; }
 .home-mascot {
   position: relative;
   display: block;
