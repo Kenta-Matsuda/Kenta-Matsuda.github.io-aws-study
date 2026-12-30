@@ -33,21 +33,36 @@ export function ogImageFileName(id) {
 const MILESTONE_CARD_STYLE = {
   beginner: { mood: 'wave', line: 'これから一緒に頑張ろう！' },
   rookie: { mood: 'sparkle', line: 'クラウドの知識、ぐんぐん成長中！' },
+  traveler: { mood: 'hum', line: '雲の上へ、旅のはじまり！' },
   architect: { mood: 'cheer', line: 'アーキテクトへの第一歩！' },
+  builder: { mood: 'happy', line: 'つくって、学んで、また一歩！' },
   solution_architect: {
     mood: 'think',
     line: '最適なソリューションを設計せよ！',
     titleLines: ['ソリューション', 'アーキテクト'],
   },
+  guide: { mood: 'wink', line: 'もう、道に迷わない！' },
   senior_architect: { mood: 'cheer', line: '未来のクラウドをリードする、\n真の設計者となれ！' },
+  artisan: { mood: 'idea', line: 'ひらめきも、積み重ねから！' },
   specialist: { mood: 'focus', line: '専門性を武器に、さらなる高みへ！' },
+  navigator: { mood: 'laugh', line: 'ナビ丸と肩を並べる存在に！' },
+  strategist: { mood: 'study', line: '次の一手は、もう見えている！' },
   master: { mood: 'proud', line: '積み重ねた学習が、揺るぎない実力に！' },
+  grandmaster: {
+    mood: 'pass',
+    line: '達人の、そのまた先へ！',
+    titleLines: ['AWS', 'グランドマスター'],
+  },
   king: { mood: 'king', line: '学習の王者、ここに誕生！' },
+  emperor: { mood: 'king', line: '見わたすかぎりの雲を治める！' },
+  wise: { mood: 'sage', line: '問われる前に、答えを知る！' },
   sage: { mood: 'sage', line: 'クラウドの叡智を極めし者よ！' },
+  legend: { mood: 'love', line: '語りつがれる学習者、ここにあり！' },
+  beyond: { mood: 'sparkle', line: 'ここから見る雲は、きれいだね！' },
 };
 
 /**
- * 生成する全カード（称号 9 枚 + サイトの既定カード 1 枚）。
+ * 生成する全カード（称号ごとに 1 枚 + サイトの既定カード 1 枚）。
  * @returns {Array<object>}
  */
 export function getOgCards() {
@@ -161,11 +176,14 @@ function mascotGroup(card) {
 
 function rankPips(card) {
   if (!card.rankCount) return '';
+  const perRow = 10;
+  const rows = Math.ceil(card.rankCount / perRow);
   const pips = [];
   for (let i = 0; i < card.rankCount; i += 1) {
-    pips.push(star(15 + i * 36, 15, 13, i < card.rank ? C.amberLight : '#263755'));
+    pips.push(star(12 + (i % perRow) * 27, 12 + Math.floor(i / perRow) * 26, 11, i < card.rank ? C.amberLight : '#263755'));
   }
-  return `<svg class="pips" width="${card.rankCount * 36}" height="30" viewBox="0 0 ${card.rankCount * 36} 30" aria-hidden="true">${pips.join('')}</svg>`;
+  const [w, h] = [perRow * 27, rows * 26 - 2];
+  return `<svg class="pips" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${pips.join('')}</svg>`;
 }
 
 /**
@@ -175,7 +193,7 @@ function rankPips(card) {
  * @returns {string}
  */
 export function ogCardHtml(card) {
-  const tier = card.kind === 'site' ? 1 : card.rank <= 2 ? 1 : card.rank <= 5 ? 2 : card.rank <= 7 ? 3 : 4;
+  const tier = card.kind === 'site' ? 1 : card.rank <= 4 ? 1 : card.rank <= 9 ? 2 : card.rank <= 14 ? 3 : 4;
   const mark = faviconSvg().replace('<svg ', '<svg class="mark" ').replace(/\s(width|height)="64"/g, '');
   const title = card.titleLines.map((line, i) => `<span class="title-line${card.kind === 'site' && i === 0 ? ' title-line--plain' : ''}">${esc(line)}</span>`).join('');
   return `<!doctype html>

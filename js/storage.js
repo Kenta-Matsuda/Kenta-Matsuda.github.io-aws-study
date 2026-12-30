@@ -1,5 +1,5 @@
 import { getLocale, t } from './i18n.js';
-import { getMilestoneStatus, getNewlyUnlockedMilestones, getMilestoneTitle } from './milestones.js';
+import { getMilestoneStatus, getNewlyUnlockedMilestones, getMilestoneTitle, legacyTitleId } from './milestones.js';
 import {
   computeMissionState,
   recordMissionMetric,
@@ -351,6 +351,8 @@ function ensureXpState(studyState, todayDay) {
   }
 
   state.xp.total = Number(state.xp.total || 0);
+  // The titles got harder in 2026-12: what was earned before stays (js/milestones.js).
+  if (typeof state.xp.keptTitleId !== 'string') state.xp.keptTitleId = legacyTitleId(state.xp.total);
   state.xp.week = ensureWeekRing(state.xp.week, todayDay);
   state.xp.milestonesUnlocked = state.xp.milestonesUnlocked && typeof state.xp.milestonesUnlocked === 'object' ? state.xp.milestonesUnlocked : {};
   state.xp.lastUrlAwardedDay = state.xp.lastUrlAwardedDay && typeof state.xp.lastUrlAwardedDay === 'object' ? state.xp.lastUrlAwardedDay : {};
@@ -452,7 +454,7 @@ export function addXp({ examId, amount, reason, url } = {}) {
   });
   if (ex.recentActions.length > 30) ex.recentActions.length = 30;
 
-  const unlocked = getNewlyUnlockedMilestones(prevTotal, ex.total);
+  const unlocked = getNewlyUnlockedMilestones(prevTotal, ex.total, ex.keptTitleId);
   for (const m of unlocked) {
     if (!ex.milestonesUnlocked[m.id]) {
       ex.milestonesUnlocked[m.id] = {
@@ -482,7 +484,7 @@ export function getXpSummary(examId) {
 
   const weekXp = sumWeekBuckets(ex.week);
   const totalXp = Number(ex.total || 0);
-  const ms = getMilestoneStatus(totalXp);
+  const ms = getMilestoneStatus(totalXp, ex.keptTitleId);
 
   return {
     totalXp,

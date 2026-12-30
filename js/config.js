@@ -22,7 +22,11 @@ export const GEMINI_MODEL_CANDIDATES = [
 // X(Twitter) のカード画像は、URL先のHTMLにあるOG metaを読みます。
 // milestoneごとのOG画像(assets/og/*.png)を用意したIDだけ、/share/{id}.html を用意してください。
 // ここに入っていないIDは share URL を使わず、通常のページURLを投稿します。
-export const MILESTONE_SHARE_PAGE_IDS = ['rookie', 'beginner', 'architect', 'solution_architect', 'senior_architect', 'specialist', 'master', 'king', 'sage'];
+export const MILESTONE_SHARE_PAGE_IDS = [
+	'beginner', 'rookie', 'traveler', 'architect', 'builder', 'solution_architect', 'guide',
+	'senior_architect', 'artisan', 'specialist', 'navigator', 'strategist', 'master', 'grandmaster',
+	'king', 'emperor', 'wise', 'sage', 'legend', 'beyond',
+];
 
 // OpenAI models – tried in order, similar to Gemini candidates.
 // GPT-5 mini is affordable and suitable for 13–17 users who cannot use Google AI Studio.

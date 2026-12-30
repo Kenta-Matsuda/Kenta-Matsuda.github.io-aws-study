@@ -101,7 +101,7 @@
       "offlineExamHintMini": "{{count}}問・{{minutes}}分（同じレベルの試験で共通の問題）"
     },
     "xpCarousel": {
-      "totalXp": "これまでの累積 XP",
+      "totalXp": "累計XP",
       "weekXp": "直近7日間",
       "recent": "直近の獲得"
     },
@@ -452,13 +452,24 @@
   "milestones": {
     "beginner": "ビギナー",
     "rookie": "ルーキー",
+    "traveler": "クラウドの旅人",
     "architect": "見習いアーキテクト",
+    "builder": "クラウドビルダー",
     "solution_architect": "ソリューションアーキテクト",
+    "guide": "クラウドの案内人",
     "senior_architect": "上級アーキテクト",
+    "artisan": "設計の匠",
     "specialist": "AWSスペシャリスト",
+    "navigator": "合格ナビゲーター",
+    "strategist": "クラウドの軍師",
     "master": "AWSマスター",
+    "grandmaster": "AWSグランドマスター",
     "king": "AWSキング",
+    "emperor": "クラウドの皇帝",
+    "wise": "クラウドの賢者",
     "sage": "AWS大賢者",
+    "legend": "生ける伝説",
+    "beyond": "雲の上の存在",
     "unlocked": "称号を解放しました！",
     "toastText": "「{{title}}」を解放（{{xp}} XP）"
   },
@@ -661,7 +672,7 @@
     }
   },
   "tweet": {
-    "template": "{{name}} のAWS学習ログ（{{code}}を勉強中）\n称号：{{title}}\n累積XP：{{total}}（今週+{{week}}）",
+    "template": "{{name}} のAWS学習ログ（{{code}}を勉強中）\n称号：{{title}}\n累計XP：{{total}}（今週+{{week}}）",
     "scoreTemplate": "{{name}} が {{code}} の本番模擬試験で {{accuracy}}%（{{correct}}/{{total}}問正解）を達成！🎉",
     "hashtag": "#AWS #AWS合格ナビゲーター",
     "cta": "完全無料の「AWS合格ナビゲーター」で、効率的に学習しよう！",

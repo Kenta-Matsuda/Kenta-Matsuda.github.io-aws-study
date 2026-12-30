@@ -256,6 +256,14 @@ export const CHANGELOG = Object.freeze([
     ja: 'API キーなしで受けられる本番形式の模擬試験を追加しました。',
     en: 'Added a timed, exam-format practice exam that works without an API key.',
   },
+  {
+    id: 'more-titles',
+    date: '2026-12-30',
+    fromFeedback: false,
+    ref: 'PR #TBD',
+    ja: '称号を9種類から20種類に増やしました。これまでに取った称号は、そのまま残ります。',
+    en: 'There are now 20 titles instead of 9. Titles you already hold stay with you.',
+  },
 ].map((entry) => Object.freeze(entry)));
 
 /** Localised text of an entry ('ja' → Japanese, anything else → English). */

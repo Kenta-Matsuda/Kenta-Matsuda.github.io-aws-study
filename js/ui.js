@@ -4,7 +4,6 @@ import { EXAM_ID_TO_HASH, EXAM_CATEGORIES } from './exams.js';
 import { trackEvent } from './analytics.js';
 import { hydrateMascots, renderMascot, mascotMoodForEmoji, mascotMoodForMilestone } from './mascot.js';
 import { initMascotColor } from './mascotColor.js';
-import { getMilestoneStatus } from './milestones.js';
 import { COMMON_STEPS, COMMON_STEP_TITLES } from './data/common-steps.js';
 import { applyResourceGroupDefaults } from './data/common-defaults.js';
 import {
@@ -3648,7 +3647,7 @@ function showMilestoneToast({ els, unlocked }) {
   const latest = unlocked?.[unlocked.length - 1];
   if (!latest) return;
   const localTitle = t(`milestones.${latest.id}`) !== `milestones.${latest.id}` ? t(`milestones.${latest.id}`) : latest.title;
-  els.milestoneToastText.textContent = t('milestones.toastText', { title: localTitle, xp: latest.xp });
+  els.milestoneToastText.textContent = t('milestones.toastText', { title: localTitle, xp: Number(latest.xp).toLocaleString(getLocale()) });
   renderMascot(els.milestoneToast.querySelector('[data-mascot]'), mascotMoodForMilestone(latest.id), { size: 52, animate: true });
   els.milestoneToast.classList.remove('hidden');
   notifyShareMoment('title', { unlocked });
@@ -3827,7 +3826,7 @@ function renderXpDashboard({ els, exam, state }) {
   const summary = getXpSummary();
 
 
-  if (els.xpTotal) els.xpTotal.textContent = String(summary.totalXp);
+  if (els.xpTotal) els.xpTotal.textContent = summary.totalXp.toLocaleString(getLocale());
   if (els.xpRecentActions) {
     els.xpRecentActions.innerHTML = renderRecentXpActionsHtml(summary.recentActions);
   }
@@ -3837,7 +3836,7 @@ function renderXpDashboard({ els, exam, state }) {
   }
   if (els.xpTitleBadge) els.xpTitleBadge.textContent = summary.title || '-';
   if (els.xpNextTitle) els.xpNextTitle.textContent = summary.nextTitle ? String(summary.nextTitle) : '-';
-  if (els.xpRemaining) els.xpRemaining.textContent = summary.nextTitle ? `${summary.remainingXp} XP` : '-';
+  if (els.xpRemaining) els.xpRemaining.textContent = summary.nextTitle ? `${summary.remainingXp.toLocaleString(getLocale())} XP` : '-';
   const xpPct = Math.max(0, Math.min(1, Number(summary.progress01 || 0))) * 100;
   if (els.xpProgressBar) {
     els.xpProgressBar.style.width = `${xpPct.toFixed(1)}%`;
@@ -3846,9 +3845,10 @@ function renderXpDashboard({ els, exam, state }) {
       track.setAttribute('aria-valuenow', String(Math.round(xpPct)));
     }
   }
-  // The walker dresses up once the highest title is reached.
-  if (getMilestoneStatus(summary.totalXp).current.id === 'sage') {
-    renderMascot(els.xpWalker?.querySelector('[data-mascot]'), 'sage', { size: 40, animate: true });
+  // The walker dresses up for the highest titles (king, sage).
+  const titleMood = mascotMoodForMilestone(summary.milestoneId);
+  if (['king', 'sage'].includes(titleMood)) {
+    renderMascot(els.xpWalker?.querySelector('[data-mascot]'), titleMood, { size: 40, animate: true });
   }
   // RPG walker tracks the same clamped progress position along the bar
   if (els.xpWalker) {
