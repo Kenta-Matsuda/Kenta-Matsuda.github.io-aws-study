@@ -81,7 +81,6 @@
       "beginnerShort": "はじめての受験"
     },
     "feedback": "フィードバックを送る",
-    "defaultGreeting": "学習の総量を積み上げていきましょう。",
     "changeUsername": "ユーザー名変更",
     "tweetBtn": "Xに投稿",
     "mainCta": {
@@ -91,17 +90,15 @@
     "searchCta": "全試験の学習リソースを横断検索する",
     "quizCarousel": {
       "title": "クイズチャレンジ",
-      "subtitle": "全ドメイン横断で実力を試そう",
       "startBtn": "チャレンジ開始",
       "reviewBtn": "過去の問題を見直す",
       "dailyChallengeBtn": "デイリーチャレンジ",
       "dailyChallengeBadge": "APIキー不要",
-      "dailyChallengeHint": "APIキーなしで解ける問題はこちら・設定不要で1日5問",
       "offlineExamBtn": "本番形式（APIキー不要）",
-      "offlineExamHint": "内蔵の問題バンクから本番形式（最大65問・時間制限あり）を出題・APIキー不要",
+      "offlineExamHint": "最大65問・時間制限あり",
       "offlineExamBtnMini": "ミニ模試（APIキー不要）",
-      "offlineExamHintFull": "内蔵の問題バンクから {{count}} 問・{{minutes}} 分。同じレベルの試験で共通の問題です",
-      "offlineExamHintMini": "内蔵の問題は、このレベルではまだ {{count}} 問です（{{minutes}} 分）。本番と同じ問題数の模擬試験は「チャレンジ開始」から作れます（APIキーが必要）"
+      "offlineExamHintFull": "{{count}}問・{{minutes}}分（同じレベルの試験で共通の問題）",
+      "offlineExamHintMini": "{{count}}問・{{minutes}}分（同じレベルの試験で共通の問題）"
     },
     "xpCarousel": {
       "totalXp": "これまでの累積 XP",
@@ -109,7 +106,7 @@
       "recent": "直近の獲得"
     },
     "streak": {
-      "milestoneToast": "🔥 {{days}}日連続達成！この調子で続けよう！",
+      "milestoneToast": "🔥 {{days}}日連続達成！",
       "milestoneToastTitle": "ストリークのマイルストーン達成！",
       "reminderTitle": "AWS Study Navigator",
       "reminderBody": "{{count}}日連続の学習ストリークが途切れそうです。今日も学習して継続しよう！",
@@ -140,7 +137,6 @@
   "examDate": {
     "titleShort": "受験予定日",
     "title": "{{exam}} の受験予定日",
-    "empty": "受験予定日を登録すると、当日までのカウントダウンと応援メッセージが表示されます。",
     "inputLabel": "受験予定日",
     "save": "登録",
     "clear": "削除",
@@ -150,29 +146,29 @@
     "pastShort": "終了",
     "passedStatus": "合格おめでとうございます！ 🎉",
     "passToastTitle": "合格おめでとうございます！",
-    "passToast": "🏆 {{exam}} 合格、おめでとうございます！ここまでの努力は本物です。",
+    "passToast": "🏆 {{exam}} 合格、おめでとうございます！",
     "stage": {
-      "far": "受験予定日まであと{{days}}日。今のうちに基礎をじっくり固めよう。",
-      "soon": "受験予定日まであと{{days}}日。仕上げの復習に入りましょう！",
-      "imminent": "受験まであと{{days}}日！苦手分野を最終チェックしよう 🔥",
-      "today": "いよいよ本番です。落ち着いて、実力を出し切ろう！ 💪",
-      "past": "受験予定日を過ぎました。結果を登録するか、新しい日程を設定しましょう。"
+      "far": "受験予定日まであと{{days}}日",
+      "soon": "受験予定日まであと{{days}}日",
+      "imminent": "受験予定日まであと{{days}}日",
+      "today": "いよいよ本番です。",
+      "past": "受験予定日を過ぎました。結果か、新しい日程を登録してください。"
     }
   },
   "quiz": {
     "modeSelect": "クイズモード選択",
     "quick5": {
       "label": "5問連続",
-      "description": "5問連続出題。コンボを繋げてXPを稼ごう！"
+      "description": "5問連続で出題"
     },
     "speed": {
       "label": "スピードラン",
-      "description": "10問を1問1答形式で。30秒で解ける短問！",
+      "description": "1問1答を10問、1問30秒",
       "timeNote": "⏰ 1問あたり30秒"
     },
     "mock": {
       "label": "本番模擬試験",
-      "description": "本番同等の問題数・制限時間・難易度。AWS公式ドキュメントの引用付き解説。",
+      "description": "本番と同じ問題数・制限時間",
       "formatNote": "📋 試験別の本番形式"
     },
     "single": {
@@ -231,7 +227,7 @@
     "explainBtn": "解説",
     "scheduleReview": "間違えた問題を明日復習する",
     "smartReview": "スマート復習",
-    "smartReviewDesc": "苦手問題・過去の間違いから自動出題。効率的に弱点を克服！"
+    "smartReviewDesc": "間違えた問題・苦手な分野から出題"
   },
   "quizHistory": {
     "seconds": "{{s}}秒",
@@ -248,7 +244,6 @@
     },
     "title": "過去の問題を見直す",
     "empty": "まだ回答履歴がありません。",
-    "emptyHint": "クイズに挑戦すると、ここに問題と回答が記録されます。",
     "reviewModeLabels": {
       "single": "模擬問題",
       "quick5": "5問連続",
@@ -298,7 +293,6 @@
   },
   "feedbackModal": {
     "title": "フィードバック",
-    "description": "ひとことでも大歓迎です。いただいた声は改善に使い、対応できたものは「みなさんの声で改善しました」に載せます。",
     "categoryLabel": "カテゴリ（任意）",
     "categories": {
       "general": "全般",
@@ -425,10 +419,8 @@
       "button": "みなさんの声で改善しました",
       "newBadge": "新着",
       "title": "みなさんの声で改善しました",
-      "lead": "いただいたフィードバックは、実際にこのサイトを変えています。最近の改善をまとめました。",
       "fromFeedback": "みなさんの声から",
-      "showMore": "以前の改善も見る（{{count}}件）",
-      "ctaLead": "気づいたことがあれば、ひとことでも教えてください。"
+      "showMore": "以前の改善も見る（{{count}}件）"
     },
     "form": {
       "publicNote": "送信内容（画像を含む）は公開されます。個人情報や API キーは書かないでください。",
@@ -443,7 +435,7 @@
   "chat": {
     "clear": "会話をクリア",
     "title": "AI チューター",
-    "greeting": "こんにちは！AWS学習について何でも聞いてください。選択中の試験に関する質問に回答します 💡",
+    "greeting": "AWS学習について何でも聞いてください。",
     "suggestions": {
       "keyPoints": "重要ポイント",
       "keyPointsQuery": "この試験の重要ポイントは？",
@@ -515,21 +507,11 @@
       "comeback": "おかえりなさい、{{name}}さん"
     },
     "subline": {
-      "firstEver": "まずは今日の1問からどうぞ。登録もAPIキーもいりません。",
-      "start": "今日のルーティンは3つ。2〜3分で終わります。",
-      "progress": "今日のルーティンは、あと{{count}}つです。",
-      "complete": "今日のルーティンを達成しました。また明日お待ちしています。",
-      "atRisk": "今日の1問に答えると、{{count}}日連続の記録がつながります。",
-      "comeback": "また来てくれてうれしいです。今日の1問から再開しましょう。",
-      "comebackDays": "{{days}}日ぶりですね。今日の1問から、ゆっくり再開しましょう。"
+      "firstEver": "登録もAPIキーもいりません。"
     },
     "streak": {
       "unit": "日連続",
       "aria": "連続学習 {{count}}日",
-      "statusStart": "今日の1問に答えると、連続学習が始まります。",
-      "statusStarted": "今日から連続学習がスタートしました。",
-      "statusDone": "今日の分は達成済みです。",
-      "statusAtRisk": "今日学習すると{{next}}日連続になります。",
       "statusProtected": "昨日はおやすみチケットが連続記録を守りました。",
       "statusEarned": "おやすみチケットを1枚獲得しました。"
     },
@@ -549,10 +531,6 @@
     "stamp": {
       "title": "ログインスタンプ",
       "claim": "今日のスタンプを押す",
-      "hint": "1日1回押せます。7日目は +{{xp}} XP です。",
-      "restarted": "間が空いたので、新しいカードの1日目からです。",
-      "tomorrow": "明日は{{day}}日目（+{{xp}} XP）です。",
-      "cycleDone": "7日分そろいました。明日から新しいカードです。",
       "slotDone": "{{day}}日目: 押印済み",
       "slotNext": "{{day}}日目: 今日押せます（+{{xp}} XP）",
       "slotOpen": "{{day}}日目: +{{xp}} XP"
@@ -568,7 +546,6 @@
       "explanation": "解説",
       "source": "出典: AWS公式サイト",
       "next": "続けてデイリーチャレンジ（5問）",
-      "answeredNote": "今日の1問は回答済みです。明日また新しい問題が届きます。",
       "comebackBonus": "おかえりなさいボーナス +{{xp}} XP",
       "unavailable": "今日の問題を読み込めませんでした。時間をおいて再読み込みしてください。"
     },
@@ -594,8 +571,7 @@
         "practice": "5問に挑戦",
         "explore": "見る"
       },
-      "completeTitle": "デイリーコンプリート！",
-      "completeBody": "今日の3つをすべて達成しました。また明日。"
+      "completeTitle": "デイリーコンプリート！"
     },
     "share": {
       "today": "今日の学習ログをシェア"
@@ -626,7 +602,6 @@
       "accuracy": "正答率",
       "activeDays": "学習した日",
       "daysValue": "{{count}}日",
-      "message": "今週もこの調子で続けましょう。",
       "share": "先週の記録をシェア",
       "dismiss": "先週のふりかえりを閉じる"
     },
@@ -666,24 +641,6 @@
     "iosNote": "iOS / iPadOS 16.4 以降が必要です。ホーム画面のアプリでは、学習記録がブラウザとは別に保存されることがあります。",
     "note": "時刻から 15 分ほど遅れて届くことがあります。2 週間サイトを開かないと自動でお休みし、次に開くと再開します。オフにすると、サーバーに登録した情報は削除されます。",
     "privacyLink": "保存する情報について"
-  },
-  "greeting": {
-    "morning": "おはようございます。",
-    "afternoon": "こんにちは。",
-    "evening": "こんばんは。",
-    "night": "深夜の勉強、無理せずに。",
-    "motivations": [
-      "今日も来てくれて嬉しいです。",
-      "継続は力なり、ですね。",
-      "マイペースで大丈夫ですよ。",
-      "少しずつ前に進んでいますよ。",
-      "続けている自分を褒めましょう。",
-      "きっと実を結びますよ。",
-      "今日も一つ新しいことを覚えましょう。",
-      "知識の積み上げ、着実に。",
-      "あなたなら大丈夫。",
-      "この調子で頑張りましょう。"
-    ]
   },
   "mascot": {
     "name": "ナビ丸",
@@ -961,15 +918,11 @@
   },
   "roadmap": {
     "title": "学習ロードマップ",
-    "description": "{{code}} 試験の学習を上から順に進めていきましょう。",
     "examWide": "ラーニングパス",
     "domainShortcutsTitle": "ドメイン別の学習へ移動",
-    "domainShortcutsHint": "各ドメインの詳しいリソースはドメインタブにまとまっています。学びたいドメインを選んでください。",
     "aiQuizShortcutTitle": "このサイトのAI模擬問題で確認する",
-    "aiQuizShortcutHint": "公式の練習問題に加えて、全ドメイン横断のAI生成問題でも実力を確認できます。",
     "aiQuizShortcutBtn": "AI模擬問題を始める",
     "commonTitle": "共通学習リソース",
-    "commonDescription": "すべてのAWS認定試験に共通する学習ステップ・リソースです。",
     "taskStatement": "Task Statement {{id}}",
     "taskStatementToggle": "タスクステートメント",
     "knowledge": "必要な知識・スキル",
@@ -1015,7 +968,6 @@
       "statMastered": "習得",
       "statReview": "要復習",
       "quickStart": "5問だけやる",
-      "quickHint": "まだ解いていないカード、間違えたカード、しばらく解いていないカードの順に出題します。",
       "review": "間違えたカードを復習する（{{count}}）",
       "tasksHeading": "分野・タスクから選ぶ",
       "taskCount": "習得 {{mastered}} / {{total}}",
@@ -1086,8 +1038,7 @@
       "title": "おつかれさまでした",
       "score": "{{total}} 問中 {{correct}} 問正解",
       "correctLabel": "正解",
-      "allCorrect": "全問正解です。この調子で続けましょう。",
-      "someWrong": "間違えたカードは復習リストに入りました。下の「間違えたカードをもう一度」ですぐに解き直せます。",
+      "someWrong": "間違えたカードは復習リストに入りました。",
       "xp": "獲得 XP",
       "mastery": "習得率",
       "reviewHeading": "復習しておきたいカード",
@@ -1108,7 +1059,6 @@
   "search": {
     "title": "リソースを検索",
     "heading": "リソース横断検索",
-    "description": "全試験に掲載されている学習リソースを横断して検索できます。特定の試験に絞ることも、試験を絞らずにキーワードだけで全試験を検索することもできます。",
     "examFilterLabel": "試験",
     "allExams": "すべての試験",
     "placeholder": "例: QuickSight、S3、セキュリティ",
@@ -1133,9 +1083,7 @@
     },
     "title": "問題セット",
     "open": "問題セット",
-    "hint": "生成された問題は 1 問ごとに保存されるため、途中で中断したセットも開始できます。",
     "empty": "保存された問題セットはまだありません。",
-    "emptyHint": "クイズを生成すると、ここに表示されます。",
     "start": "開始",
     "retry": "再挑戦",
     "confirmDelete": "この問題セットと受験記録を削除しますか？",

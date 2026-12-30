@@ -82,7 +82,7 @@ test.describe('i18n key coverage (static)', () => {
     // A broken regex would make the next test pass vacuously.
     expect(keys.size).toBeGreaterThan(200);
     expect(keys.has('examDate.title')).toBe(true);
-    expect(keys.has('examDate.empty')).toBe(true);
+    expect(keys.has('examDate.save')).toBe(true);
   });
 
   test('every literal key referenced in index.html and js/*.js exists in ja and en', () => {

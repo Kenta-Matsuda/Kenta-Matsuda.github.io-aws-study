@@ -316,7 +316,7 @@ function template() {
       <div class="dh-hello">
         <p class="dh-eyebrow"><span class="dh-eyebrow-tag">${escapeHtml(t('daily.eyebrow'))}</span><span id="dhDate"></span></p>
         <h2 class="dh-greeting" id="dhGreeting" tabindex="-1"></h2>
-        <p class="dh-subline" id="dhSubline"></p>
+        <p class="dh-subline" id="dhSubline" hidden></p>
         <button type="button" class="dh-link dh-name-invite" id="dhNameInvite" data-dh-action="name" hidden>${escapeHtml(t('daily.nameInvite'))}</button>
       </div>
       <div class="dh-streak" id="dhStreak" data-state="off">
@@ -328,7 +328,7 @@ function template() {
         <ol class="dh-week" id="dhWeek" aria-label="${escapeHtml(t('daily.week.label'))}"></ol>
         <div class="dh-streak-foot">
           <button type="button" class="dh-tickets" id="dhTickets" data-dh-action="tickets" aria-expanded="false" aria-controls="dhFreezeHint"></button>
-          <span class="dh-streak-status" id="dhStreakStatus"></span>
+          <span class="dh-streak-status" id="dhStreakStatus" hidden></span>
         </div>
         <p class="dh-freeze-hint" id="dhFreezeHint" hidden></p>
       </div>
@@ -360,7 +360,6 @@ function template() {
         <div class="dh-stat"><dt class="dh-stat-label">${escapeHtml(t('daily.recap.activeDays'))}</dt><dd class="dh-stat-value" id="dhRecapDays">0</dd></div>
       </dl>
       <div class="dh-recap-foot">
-        <span>${escapeHtml(t('daily.recap.message'))}</span>
         <button type="button" class="dh-link" data-dh-action="share-week">${ICON.share}<span>${escapeHtml(t('daily.recap.share'))}</span></button>
       </div>
     </section>
@@ -384,7 +383,6 @@ function template() {
             <a class="dh-link" id="dhSource" target="_blank" rel="noopener noreferrer" data-xp-link="resource">${ICON.external}<span>${escapeHtml(t('daily.question.source'))}</span></a>
             <button type="button" class="dh-btn dh-btn-primary" id="dhNextStep" data-dh-action="next-step"><span>${escapeHtml(t('daily.question.next'))}</span>${ICON.arrow}</button>
           </div>
-          <p class="dh-note">${escapeHtml(t('daily.question.answeredNote'))}</p>
         </div>
       </article>
 
@@ -400,7 +398,6 @@ function template() {
               <span>${escapeHtml(t('daily.stamp.claim'))}</span><span class="dh-btn-xp" id="dhStampBtnXp"></span>
             </button>
           </div>
-          <p class="dh-stamp-msg" id="dhStampMsg"></p>
         </article>
 
         <article class="dh-card dh-ritual" id="dhRitual" aria-labelledby="dhRitualTitle" data-complete="false" tabindex="-1">
@@ -421,7 +418,6 @@ function template() {
           </ul>
           <div class="dh-complete" id="dhComplete" hidden>
             <p class="dh-complete-title"><span>${escapeHtml(t('daily.ritual.completeTitle'))}</span><span class="dh-xp-pill">${escapeHtml(t('daily.xpGain', { xp: DAILY_XP.ritualComplete }))}</span></p>
-            <p class="dh-complete-body">${escapeHtml(t('daily.ritual.completeBody'))}</p>
             <button type="button" class="dh-link" data-dh-action="share-today">${ICON.share}<span>${escapeHtml(t('daily.share.today'))}</span></button>
           </div>
         </article>
@@ -489,7 +485,6 @@ function build() {
     stamps: byId('dhStamps'),
     stampBtn: byId('dhStampBtn'),
     stampBtnXp: byId('dhStampBtnXp'),
-    stampMsg: byId('dhStampMsg'),
     ritual: byId('dhRitual'),
     ring: byId('dhRing'),
     ringBar: byId('dhRingBar'),
@@ -610,28 +605,13 @@ function renderGreeting(dayPart, comebackActive) {
   els.greeting.append(before, unit);
 }
 
-function sublineText({ ritual, comeback, streak, dayPart, questionAnswered }) {
-  if (ritual.complete) return t('daily.subline.complete');
-  if (comeback.active && !questionAnswered) {
-    return comeback.daysAway > 0
-      ? t('daily.subline.comebackDays', { days: comeback.daysAway })
-      : t('daily.subline.comeback');
-  }
-  if (session.firstVisitEver && ritual.doneCount === 0) return t('daily.subline.firstEver');
-  if (streak.atRisk && (dayPart === 'evening' || dayPart === 'night')) {
-    return t('daily.subline.atRisk', { count: streak.current });
-  }
-  if (ritual.doneCount === 0) return t('daily.subline.start');
-  return t('daily.subline.progress', { count: ritual.total - ritual.doneCount });
-}
-
 function emblemIcon(dayPart) {
   if (dayPart === 'night') return ICON.moon;
   if (dayPart === 'evening') return ICON.sunset;
   return ICON.sun;
 }
 
-function renderHero({ nowDate, state, streak, ritual, record }) {
+function renderHero({ nowDate, state, streak, ritual }) {
   const dayPart = getDayPart(nowDate);
   if (root.getAttribute('data-daypart') !== dayPart) root.setAttribute('data-daypart', dayPart);
   if (rendered.emblem !== dayPart && els.emblem) {
@@ -639,13 +619,12 @@ function renderHero({ nowDate, state, streak, ritual, record }) {
     rendered.emblem = dayPart;
   }
 
-  const comeback = {
-    active: Boolean(state.comeback.day) && state.comeback.day === session.day,
-    daysAway: state.comeback.daysAway,
-  };
   setText(els.date, formatDate(nowDate, { month: 'long', day: 'numeric', weekday: 'short' }));
-  renderGreeting(dayPart, comeback.active);
-  setText(els.subline, sublineText({ ritual, comeback, streak, dayPart, questionAnswered: record.answered }));
+  renderGreeting(dayPart, Boolean(state.comeback.day) && state.comeback.day === session.day);
+  // はじめての人にだけ、すぐ始められることを伝える。ほかの日は、下の数字とボタンで分かる。
+  const newcomer = session.firstVisitEver && ritual.doneCount === 0;
+  setHidden(els.subline, !newcomer);
+  setText(els.subline, newcomer ? t('daily.subline.firstEver') : '');
   const named = Boolean(getUserName());
   // 名前を設定した直後は、消える「名前を設定する」ボタンの代わりにあいさつへフォーカスを移す。
   if (named && els.nameInvite && !els.nameInvite.hidden && document.activeElement === els.nameInvite) {
@@ -671,14 +650,11 @@ function renderHero({ nowDate, state, streak, ritual, record }) {
   }
 }
 
+/** おやすみチケットのことだけは、数字を見ても分からないので文で伝える。 */
 function streakStatusText(streak) {
   if (streak.earnedFreezeToday) return t('daily.streak.statusEarned');
-  if (streak.hadActivityToday) {
-    return streak.current >= 2 ? t('daily.streak.statusDone') : t('daily.streak.statusStarted');
-  }
-  if (streak.protectedYesterday) return t('daily.streak.statusProtected');
-  if (streak.atRisk) return t('daily.streak.statusAtRisk', { next: streak.current + 1 });
-  return t('daily.streak.statusStart');
+  if (!streak.hadActivityToday && streak.protectedYesterday) return t('daily.streak.statusProtected');
+  return '';
 }
 
 function weekDayAria(entry) {
@@ -729,7 +705,9 @@ function renderStreak(streak) {
     rendered.tickets = ticketSig;
   }
 
-  setText(els.streakStatus, streakStatusText(streak));
+  const streakStatus = streakStatusText(streak);
+  setHidden(els.streakStatus, !streakStatus);
+  setText(els.streakStatus, streakStatus);
   const hint = streak.nextFreezeIn > 0
     ? `${t('daily.freeze.hint', { max: streak.maxFreezes })} ${t('daily.freeze.next', { days: streak.nextFreezeIn })}`
     : t('daily.freeze.hint', { max: streak.maxFreezes });
@@ -769,19 +747,6 @@ function renderStamp(state, { pop = false } = {}) {
     setText(els.stampBtnXp, t('daily.xpGain', { xp: status.reward }));
     els.stampBtn?.setAttribute('data-attention', 'true');
   }
-
-  let message;
-  if (status.claimable) {
-    message = status.restarted
-      ? t('daily.stamp.restarted')
-      : t('daily.stamp.hint', { xp: status.rewards[STAMP_CYCLE_LENGTH - 1] });
-  } else if (status.filled >= STAMP_CYCLE_LENGTH) {
-    message = t('daily.stamp.cycleDone');
-  } else {
-    const tomorrow = status.filled + 1;
-    message = t('daily.stamp.tomorrow', { day: tomorrow, xp: status.rewards[tomorrow - 1] });
-  }
-  setText(els.stampMsg, message);
 }
 
 /** 試験 ID → その試験の問題。null は読み込み中、空の配列は読み込めなかったとき。 */
@@ -1059,7 +1024,7 @@ function refresh(fx = {}) {
   const ritual = getRitualStatus(state, today);
   const record = getQuestionRecord(state, today);
 
-  renderHero({ nowDate, state, streak, ritual, record });
+  renderHero({ nowDate, state, streak, ritual });
   renderStreak(streak);
   renderRecap(state);
   renderQuestion(state, { pop: fx.popAnswer || '' });

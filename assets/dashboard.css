@@ -145,6 +145,7 @@ html.dark #xpDashboard {
 }
 
 .dash-btn.hidden,
+.dash-note:empty,
 .dash-note.hidden {
   display: none;
 }
