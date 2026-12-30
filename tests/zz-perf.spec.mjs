@@ -22,7 +22,7 @@ test.only('perf', async () => {
     const rows = [];
     for (let run = 0; run < 4; run += 1) {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block', locale: 'ja-JP' });
-      const page = await ctx.newPage();
+      const page = await ctx.newPage(); page.on('pageerror', (e) => console.log('@P ERR ' + e.message)); page.on('console', (m) => { if (m.type() === 'error') console.log('@P CON ' + m.text().slice(0, 200)); });
       const cdp = await ctx.newCDPSession(page);
       await cdp.send('Network.enable');
       const urls = {}; const bytes = {}; const files = [];
@@ -37,7 +37,7 @@ test.only('perf', async () => {
         new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__p.tbt += Math.max(0, e.duration - 50); }).observe({ type: 'longtask', buffered: true });
       });
       await page.goto(`http://localhost:8899/${hash}`, { waitUntil: 'load', timeout: 90_000 });
-      await page.waitForFunction(() => window.__APP_READY__ === true, null, { timeout: 90_000 });
+      await page.waitForFunction(() => window.__APP_READY__ === true, null, { timeout: 40_000 });
       const ready = await page.evaluate(() => Math.round(performance.now()));
       await page.waitForTimeout(2500);
       const p = await page.evaluate(() => ({ ...window.__p, tbt: Math.round(window.__p.tbt), cls: +window.__p.cls.toFixed(3), fcp: Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime || 0) }));

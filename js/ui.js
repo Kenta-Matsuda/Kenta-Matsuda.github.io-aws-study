@@ -2283,6 +2283,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
     examId: defaultExamId,
     currentDomainId: null,
   };
+  let examBeingOpened = null; // the latest choice, while its study content is loading
 
   initAccessibility();
   wireGlobalUiHandlers({ els, state, exams });
@@ -2511,7 +2512,6 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
     setExam(examId);
   }
 
-  let examBeingOpened = null; // the latest choice, while its study content is loading
   async function setExam(examId) {
     examBeingOpened = examId;
     if (isRealExamId(examId) && !isExamLoaded(examId)) {
