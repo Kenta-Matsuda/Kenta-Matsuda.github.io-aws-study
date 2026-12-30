@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
+import { EXAM_FILES } from '../js/examFiles.js';
 import { buildPreloadBlock, listStaticModules, readPreloadBlock } from '../scripts/sync-module-preload.mjs';
 
 // The first visit: how fast the page starts, what it says while it starts, and whether a
@@ -27,9 +28,8 @@ test.describe('modules the app needs to start', () => {
     expect(modules).toContain('js/app.js');
     expect(modules).toContain('js/ui.js');
     expect(modules).toContain('js/exams.js');
-    expect(modules).toContain('js/data/clf-c02.js');
-    // Card files are loaded on demand, one exam at a time.
-    expect(modules.filter((rel) => rel.startsWith('js/data/cards/'))).toEqual([]);
+    // Study content and card files are loaded on demand, one exam at a time.
+    expect(modules.filter((rel) => /^js\/data\/(cards\/|[a-z]{3}-c\d\d\.js)/.test(rel))).toEqual([]);
     for (const rel of modules) expect(fs.existsSync(path.join(ROOT, rel)), rel).toBe(true);
   });
 
@@ -46,6 +46,8 @@ test.describe('modules the app needs to start', () => {
     const files = appShellFiles();
     expect(new Set(files).size).toBe(files.length);
     for (const rel of listStaticModules()) expect(files, rel).toContain(rel);
+    for (const id of Object.keys(EXAM_FILES)) expect(files, id).toContain(`js/data/${id}.js`);
+    for (const rel of ['js/data/common-steps.js', 'js/data/common-defaults.js']) expect(files, rel).toContain(rel);
     // Styles the page links to from the start.
     const stylesheets = [...read('index.html').matchAll(/<link rel="stylesheet" href="\.\/([^"]+)">/g)].map((m) => m[1]);
     expect(stylesheets.length).toBeGreaterThan(3);

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { test, expect } from '@playwright/test';
 import { PUBLIC_EXAM_IDS } from '../js/config.js';
-import { getExamById, getPublicExams, resolveExamFromHash } from '../js/exams.js';
+import { getExamById, getPublicExams, resolveExamFromHash, loadAllExams } from '../js/exams.js';
 import { LIFECYCLE_STATUSES } from '../js/examLifecycle.js';
 import {
   FIRST_EXAM_IDS, buildHomeModel, daysToExam, examHref, examProgressPercent, examStatus, isHomeHash, listExamName, shortExamName, startsAtHome,
@@ -11,6 +11,8 @@ import {
 // The home view: every exam on one page, shown for no hash and #home (docs/issues/exam-home.md).
 import { HOME_ACTS, homeGreeting } from '../js/homeScene.js';
 import { MASCOT_MOODS } from '../js/mascot.js';
+
+await loadAllExams(); // js/exams.js starts with the outlines only
 
 const read = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
 const LOCALES = { ja: JSON.parse(read('js/locales/ja.json')), en: JSON.parse(read('js/locales/en.json')) };

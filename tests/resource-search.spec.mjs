@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { buildResourceIndex, searchResources } from '../js/resourceSearch.js';
-import { ALL_EXAMS } from '../js/exams.js';
+import { ALL_EXAMS, loadAllExams } from '../js/exams.js';
+
+await loadAllExams(); // js/exams.js starts with the outlines only
 
 // Pure-logic spec (no browser) for issue #189: users asked to search across every
 // published resource, either scoped to a single exam (mode 1) or across all exams

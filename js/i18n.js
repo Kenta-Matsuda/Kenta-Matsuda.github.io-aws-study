@@ -32,6 +32,27 @@ let supportedLocales = DEFAULT_SUPPORTED_LOCALES.slice();
 let locales = {}; // { <lang>: {...}, ... }
 let urlMap = {}; // Japanese (base) URL → English URL mapping (js/locales/urls.json)
 let listeners = [];
+let loadDictionary = null; // fetches the dictionary of a locale that was not passed to initI18n
+let wantedLocale = null; // the latest choice, while its dictionary is loading
+
+// A language-specific landing page links here with ?lang=<code>. That explicit choice is
+// the locale for this visit, and initI18n keeps it for the next ones. Regional variants
+// map like browser detection (?lang=zh-HK -> zh-TW).
+function localeFromUrl(codes) {
+  const langParam = new URLSearchParams(globalThis.location?.search || '').get('lang');
+  return langParam ? matchBrowserLocale([langParam], codes) : null;
+}
+
+/** The locale the page starts in: the URL, then the saved choice, then the browser's languages. */
+export function initialLocale(codes) {
+  const requested = localeFromUrl(codes);
+  if (requested) return requested;
+  const saved = localStorage.getItem(LOCALE_STORAGE_KEY);
+  if (saved && codes.includes(saved)) return saved;
+  const nav = typeof navigator !== 'undefined' ? navigator : {};
+  const tags = [...(Array.isArray(nav.languages) ? nav.languages : []), nav.language].filter(Boolean);
+  return matchBrowserLocale(tags, codes) || DEFAULT_LOCALE;
+}
 
 /**
  * Initialize i18n with locale data.
@@ -42,34 +63,19 @@ let listeners = [];
  *
  * @param {{ [lang: string]: object }} localeData
  * @param {object} [urlMapping] - Base (Japanese) URL to alternate-locale URL mapping
+ * @param {{ codes?: string[], loadDictionary?: (locale: string) => Promise<object> }} [options]
+ *   With `codes`, those are the supported locales, and `loadDictionary` fetches the ones
+ *   that `localeData` leaves out when they are chosen.
  */
-export function initI18n(localeData, urlMapping) {
+export function initI18n(localeData, urlMapping, { codes, loadDictionary: loader = null } = {}) {
   locales = localeData || {};
   urlMap = urlMapping || {};
-  const derived = Object.keys(locales);
+  loadDictionary = loader;
+  const derived = codes || Object.keys(locales);
   supportedLocales = derived.length ? derived : DEFAULT_SUPPORTED_LOCALES.slice();
-  // A language-specific landing page links here with ?lang=<code>. Treat that
-  // explicit choice as the locale for this visit and persist it for the app.
-  // Regional variants map like browser detection (?lang=zh-HK -> zh-TW).
-  const langParam = new URLSearchParams(globalThis.location?.search || '').get('lang');
-  const requestedLocale = langParam ? matchBrowserLocale([langParam], supportedLocales) : null;
-  if (requestedLocale) {
-    currentLocale = requestedLocale;
-    localStorage.setItem(LOCALE_STORAGE_KEY, requestedLocale);
-  } else {
-    const saved = localStorage.getItem(LOCALE_STORAGE_KEY);
-    if (saved && supportedLocales.includes(saved)) {
-      currentLocale = saved;
-    } else {
-      // Detect the browser language from navigator.languages (then
-      // navigator.language), mapping regional / script variants onto the
-      // supported set (zh-Hant / zh-HK -> zh-TW, pt -> pt-BR, fr-CA -> fr ...),
-      // otherwise the default locale.
-      const nav = typeof navigator !== 'undefined' ? navigator : {};
-      const tags = [...(Array.isArray(nav.languages) ? nav.languages : []), nav.language].filter(Boolean);
-      currentLocale = matchBrowserLocale(tags, supportedLocales) || DEFAULT_LOCALE;
-    }
-  }
+  const requestedLocale = localeFromUrl(supportedLocales);
+  if (requestedLocale) localStorage.setItem(LOCALE_STORAGE_KEY, requestedLocale);
+  currentLocale = initialLocale(supportedLocales);
   applyLocaleToDocument();
 }
 
@@ -97,9 +103,22 @@ function dropRequestedLocaleFromUrl() {
 /**
  * Set the locale and persist to localStorage.
  * @param {string} locale - must be one of the supported locales
+ * @returns {Promise<void>} settled once the page is in that language; at once when its dictionary is loaded
  */
 export function setLocale(locale) {
-  if (!supportedLocales.includes(locale)) return;
+  if (!supportedLocales.includes(locale)) return Promise.resolve();
+  wantedLocale = locale;
+  if (!locales[locale] && loadDictionary) {
+    return loadDictionary(locale).then((dictionary) => {
+      locales[locale] = dictionary;
+      if (wantedLocale === locale) applyLocale(locale);
+    });
+  }
+  applyLocale(locale);
+  return Promise.resolve();
+}
+
+function applyLocale(locale) {
   currentLocale = locale;
   dropRequestedLocaleFromUrl();
   localStorage.setItem(LOCALE_STORAGE_KEY, locale);

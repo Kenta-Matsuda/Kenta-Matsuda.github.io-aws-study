@@ -1,6 +1,6 @@
 import { callAi, callAiOnce, callAiStream, submitAiBatch, resumeAiBatch, getActiveProvider, getActiveProviderLabel, isAiBatchEligible, markAiBatchUnavailable } from './ai.js';
 import { createAiScheduler } from './aiScheduler.js';
-import { EXAM_ID_TO_HASH, EXAM_CATEGORIES } from './exams.js';
+import { ALL_EXAMS, EXAM_ID_TO_HASH, EXAM_CATEGORIES, isExamLoaded, loadAllExams, loadExam } from './exams.js';
 import { trackEvent } from './analytics.js';
 import { hydrateMascots, renderMascot, mascotMoodForEmoji, mascotMoodForMilestone } from './mascot.js';
 import { initMascotColor } from './mascotColor.js';
@@ -1107,27 +1107,32 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
   // to an all-exams file. The generators accept a single exam OR the full exams array,
   // so every click always produces a download (no silent dead-ends).
   const studyExamSuffix = (exam) => (exam ? exam.id : 'all');
+  const studyContentFor = (exam) => (exam ? loadExam(exam.id) : loadAllExams()).catch(() => {});
 
-  els.studyPackLinksMdBtn?.addEventListener('click', () => {
+  els.studyPackLinksMdBtn?.addEventListener('click', async () => {
     const exam = selectedStudyExam();
+    await studyContentFor(exam);
     const md = buildResourceLinksMarkdown(exam || exams, { locale: getLocale() });
     downloadStudyPackText(md, `resource-links-${studyExamSuffix(exam)}.md`, 'text/markdown;charset=utf-8');
   });
 
-  els.studyPackLinksCsvBtn?.addEventListener('click', () => {
+  els.studyPackLinksCsvBtn?.addEventListener('click', async () => {
     const exam = selectedStudyExam();
+    await studyContentFor(exam);
     const csv = buildResourceLinksCsv(exam || exams, { locale: getLocale() });
     downloadStudyPackText(csv, `resource-links-${studyExamSuffix(exam)}.csv`, 'text/csv;charset=utf-8', { bom: true });
   });
 
-  els.studyPackRouteMdBtn?.addEventListener('click', () => {
+  els.studyPackRouteMdBtn?.addEventListener('click', async () => {
     const exam = selectedStudyExam();
+    await studyContentFor(exam);
     const md = buildStudyRouteMarkdown(exam || exams, { locale: getLocale() });
     downloadStudyPackText(md, `study-route-${studyExamSuffix(exam)}.md`, 'text/markdown;charset=utf-8');
   });
 
-  els.studyPackGlossaryCsvBtn?.addEventListener('click', () => {
+  els.studyPackGlossaryCsvBtn?.addEventListener('click', async () => {
     const exam = selectedStudyExam();
+    await studyContentFor(exam);
     const csv = buildGlossaryCsv(exam || exams, { locale: getLocale() });
     downloadStudyPackText(csv, `resource-glossary-${studyExamSuffix(exam)}.csv`, 'text/csv;charset=utf-8', { bom: true });
   });
@@ -2425,6 +2430,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
 
   // Boot marker for non-JS/module failure detection
   window.__APP_READY__ = true;
+  loadOtherExams(state.examId);
   // The fallback notice in index.html may already be up after a very slow load: the app
   // did start, so take it down.
   document.getElementById('appBootError')?.classList.add('hidden');
@@ -2487,6 +2493,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
 
   /** All exams (`#home` or no hash). The URL is left as it is. */
   function showHome({ focus = false } = {}) {
+    examBeingOpened = null;
     state.view = 'home';
     setVisibleView('home');
     renderHome({ exams });
@@ -2504,7 +2511,13 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
     setExam(examId);
   }
 
-  function setExam(examId) {
+  let examBeingOpened = null; // the latest choice, while its study content is loading
+  async function setExam(examId) {
+    examBeingOpened = examId;
+    if (isRealExamId(examId) && !isExamLoaded(examId)) {
+      await loadExam(examId).catch(() => { /* offline: the page opens without the study content */ });
+      if (examBeingOpened !== examId) return;
+    }
     const fromHome = state.view === 'home';
     state.view = 'exam';
     setVisibleView('exam'); // before rendering: the charts take their size from the page
@@ -2926,9 +2939,10 @@ function wireSettingsModalSwitches({ els }) {
     els.langSelect.addEventListener('change', () => {
       const lang = els.langSelect.value;
       if (lang && lang !== getLocale()) {
-        setLocale(lang);
+        setLocale(lang).catch(updateLangSelect); // offline: back to the language in use
+      } else {
+        updateLangSelect();
       }
-      updateLangSelect();
     });
     // Listen for locale changes from other sources
     onLocaleChange(() => updateLangSelect());
@@ -5876,6 +5890,19 @@ function openSettingsModal(els) {
   recheckPush();
 }
 
+/**
+ * Load the study content of the remaining exams once the page is idle, one at a time, so that
+ * the history, saved question sets and the search find it. The exam in use comes first.
+ */
+function loadOtherExams(currentExamId) {
+  const ids = ALL_EXAMS.map((exam) => exam.id).sort((a, b) => (b === currentExamId) - (a === currentExamId));
+  const run = async () => {
+    for (const id of ids) await loadExam(id).catch(() => {});
+  };
+  if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 5000 });
+  else setTimeout(run, 2000);
+}
+
 // --- Cross-resource search (issue #189) ---
 
 /**
@@ -5885,11 +5912,15 @@ function openSettingsModal(els) {
  */
 let resourceSearchIndex = null;
 
-/** Build (or reuse) the memoized resource index. */
-function getResourceSearchIndex() {
-  if (!resourceSearchIndex) {
-    resourceSearchIndex = buildResourceIndex();
+/** Build (or reuse) the memoized resource index, once every exam is loaded. */
+async function getResourceSearchIndex() {
+  if (resourceSearchIndex) return resourceSearchIndex;
+  try {
+    await loadAllExams();
+  } catch {
+    return buildResourceIndex(); // some exams could not be loaded: search the others, and try again next time
   }
+  resourceSearchIndex ??= buildResourceIndex();
   return resourceSearchIndex;
 }
 
@@ -6074,9 +6105,9 @@ function wireResourceSearchHandlers({ els, exams }) {
   /**
    * Run the keyword search and render results. Returns the matched records so
    * the AI path can reuse them as grounding candidates.
-   * @returns {import('./resourceSearch.js').ResourceRecord[]}
+   * @returns {Promise<import('./resourceSearch.js').ResourceRecord[]>}
    */
-  const runKeywordSearch = () => {
+  const runKeywordSearch = async () => {
     const query = String(els.resourceSearchInput?.value || '').trim();
     const examId = String(els.resourceSearchExam?.value || '').trim() || undefined;
     if (!els.resourceSearchResults) return [];
@@ -6087,7 +6118,7 @@ function wireResourceSearchHandlers({ els, exams }) {
       return [];
     }
 
-    const index = getResourceSearchIndex();
+    const index = await getResourceSearchIndex();
     const results = searchResources(index, query, { examId });
 
     if (results.length === 0) {
@@ -6149,14 +6180,14 @@ function wireResourceSearchHandlers({ els, exams }) {
     // the settings modal on top of the search modal. Matches prior behavior:
     // show whatever plain keyword search finds, then the needs-key notice.
     if (!getApiKey() && !getOpenAiApiKey()) {
-      runKeywordSearch();
+      await runKeywordSearch();
       setStatus(t('search.aiNeedsKey'));
       return;
     }
 
     setStatus(t('search.aiSearching'));
 
-    const index = getResourceSearchIndex();
+    const index = await getResourceSearchIndex();
 
     // Step 1 (HyDE): expand the (possibly vague) query into concrete AWS
     // service names / keywords via the model, then union-search the local

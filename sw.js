@@ -4,7 +4,8 @@
  * 戦略:
  *  - App Shell (HTML / JS モジュール / manifest / ローカル vendor / アイコン) を
  *    インストール時にプリキャッシュする。js/app.js から静的に import されるモジュールは
- *    すべて APP_SHELL に入れる（tests/first-run.spec.mjs が確認する）。
+ *    すべて APP_SHELL に入れる。試験データ (js/data/<試験>.js) は開いたときに読むが、
+ *    オフラインでも使えるよう同じく入れる（tests/first-run.spec.mjs が確認する）。
  *  - fetch は same-origin の GET のみ stale-while-revalidate で処理する。
  *    キャッシュがあれば即返しつつ裏でネットワーク更新するため、オフラインでも動作し、
  *    オンライン時は次回アクセスで最新化される。
@@ -37,6 +38,8 @@ const APP_SHELL = [
   './js/chat.js',
   './js/config.js',
   './js/exams.js',
+  './js/examFiles.js',
+  './js/data/exam-outlines.js',
   './js/cards.js',
   // 試験データ: js/exams.js が起動時にすべて読み込む（オフラインでの起動に必要）。
   './js/data/aib-c01.js',
