@@ -130,7 +130,7 @@ test.describe('exam date panel renders translated text', () => {
       await page.waitForSelector('#examDatePanelTitle', { state: 'attached' });
 
       const expected = LOCALES[locale].examDate;
-      await expect(page.locator('#examDateMessage')).toHaveText(expected.empty);
+      await expect(page.locator('#examDateMessage')).toBeEmpty();
       await expect(page.locator('#examDateSaveBtn')).toHaveText(expected.save);
       await expect(page.locator('#examDatePanelTitle')).not.toContainText('examDate.');
       await expect(page.locator('#examDatePanelTitle')).toContainText('CLF-C02');
