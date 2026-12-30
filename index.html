@@ -1168,6 +1168,8 @@
     <link rel="modulepreload" href="./js/promptGate.js">
     <link rel="modulepreload" href="./js/pulse.js">
     <link rel="modulepreload" href="./js/pulseUi.js">
+    <link rel="modulepreload" href="./js/push.js">
+    <link rel="modulepreload" href="./js/pushUi.js">
     <link rel="modulepreload" href="./js/quiz.js">
     <link rel="modulepreload" href="./js/quizCsv.js">
     <link rel="modulepreload" href="./js/resourceSearch.js">
@@ -1186,6 +1188,7 @@
     <link rel="stylesheet" href="./assets/mascot.css">
     <link rel="stylesheet" href="./assets/lessons.css">
     <link rel="stylesheet" href="./assets/share.css">
+    <link rel="stylesheet" href="./assets/push.css">
     <link rel="stylesheet" href="./assets/daily.css">
     <link rel="stylesheet" href="./assets/pulse.css">
     <link rel="stylesheet" href="./assets/dojo.css">
@@ -1952,8 +1955,11 @@
                     <p id="studyReminderStatus" class="text-gray-500 text-xs mt-2">-</p>
                     <p class="text-gray-400 text-xs mt-1" data-i18n="settings.reminderNote">
                         <i class="fas fa-info-circle mr-1"></i>
-                        This is a local reminder shown while the app is open. Push notifications while the app is closed require a server and are not available.
+                        This reminder shows while the app is open.
                     </p>
+                    <!-- Push notifications while the site is closed (issue #107). Rendered by
+                         js/pushUi.js, only when the backend is ready. -->
+                    <div data-push-slot="settings" hidden></div>
                     <!-- Daily calendar reminder (.ics / Google Calendar): works while the app is closed,
                          no server needed. Rendered by js/dailyHub.js. -->
                     <div id="dailyCalendarSettings" class="mt-3"></div>

@@ -1,4 +1,4 @@
-# フィードバック収集バックエンド（#162 / #167 / #32）
+# フィードバック収集バックエンド（#162 / #167 / #32 / #107）
 
 GitHub アカウント無しのフィードバック送信（#162）と、Good / Bad 投票の集約（#167）、オプトイン制のグローバル XP ランキング（#32）を受け持つ最小構成のサーバレススタックです。
 
@@ -45,6 +45,54 @@ Lambda Function URL（API Gateway は使わない）── CORS / Origin を Git
 - **読み出し**: 期間バケットを Query で全件読み（最大 10 ページ）、Lambda 内で並べ替えて 30 秒キャッシュします。参加者が数万人規模になったら GSI（xp ソート）や定期集計への切り替えを検討してください。
 - **停止スイッチ**: `AcceptSubmissions=false` で XP の書き込みは止まりますが、閲覧と退出（削除）は動き続けます。
 
+## 学習リマインダーのプッシュ通知（#107）
+
+利用者が設定で「スマホに通知する」をオンにした端末にだけ、選んだ時刻に 1 日 1 回、その日にまだ学習していなければ通知を送ります。
+
+```
+ブラウザ ─ /push/* ─▶ FeedbackFunction ─▶ DynamoDB（宛先・時刻）
+EventBridge Scheduler（15 分ごと）─▶ PushSenderFunction ─▶ プッシュサービス（Google / Apple / Mozilla / Microsoft）
+                                        └ SSM の VAPID 秘密鍵を読めるのはこの関数だけ
+```
+
+| ルート | 内容 |
+| --- | --- |
+| `GET /push/key` | `{ enabled, publicKey }`。鍵が未設定または停止中は `enabled: false`（画面にスイッチを出さない） |
+| `POST /push/subscribe` | `{ token, subscription: { endpoint, keys }, time: "HH:MM", timeZone, lang, key, studiedDay? }`。登録と更新 |
+| `POST /push/studied` | `{ token, day }`。その日は送らない |
+| `POST /push/unsubscribe` | `{ token }`。登録を削除（停止中も受け付ける） |
+
+- **鍵は 1 つだけ保存**します。SSM の秘密鍵から送信用の関数が公開鍵を計算し、`push#config` に書きます。クライアントの設定変更は不要です。秘密鍵を入れ替えると、各端末は次にサイトを開いたときに登録し直します。
+- **送信先の制限（SSRF 対策）**: 宛先の URL は利用者から届くので、`fcm.googleapis.com`、`*.push.services.mozilla.com`、`*.push.apple.com`、`*.notify.windows.com` の https（既定ポート）だけを受け付け、リダイレクトには従いません。根拠: [Chrome](https://developer.chrome.com/blog/web-push-interop-wins) / [Mozilla](https://mozilla-services.github.io/autopush-rs/http.html) / [Apple](https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers) / [Microsoft](https://learn.microsoft.com/en-us/windows/apps/design/shell/tiles-and-notifications/firewall-allowlist-config)。
+- **キー設計**（既存の単一テーブルを共用。Scan は使わない）
+
+  | pk | sk | 内容 | TTL |
+  | --- | --- | --- | --- |
+  | `push#sub#<token のハッシュ>` | `sub` | 宛先、鍵、時刻、タイムゾーン、言語、最後に学習した日・開いた日時・送った日 | 最後に開いてから 180 日 |
+  | `push#slot#<UTC の HH:MM>` | token のハッシュ | その 15 分枠で送る相手 | 同上 |
+  | `push#run` | 枠の開始時刻 | 処理し終えた枠 | 2 日 |
+  | `push#config` | `vapid` | 公開鍵 | なし |
+
+- **夏時間**: 処理のたびに次回の時刻を計算し直し、UTC の枠が変わる人だけ移します。
+- **二重に送らない**: 送る前に「その日の分」を条件付き書き込みで確保します。同時に 2 回起動しても、送るのは 1 回です。
+- **失敗したとき**: 429 / 5xx は 1 回の実行で 2 回まで、次の実行でも（予定から 45 分後まで）やり直します。404 / 410 は登録を削除します。応答がなかった場合は、届いた可能性があるのでその日は送り直しません。時間切れで残った人は次の実行で送ります。
+- **自動休止**: 最後にサイトを開いてから 14 日を過ぎると送るのをやめ、次に開くと再開します。
+- **同時実行数の予約はしていません。** 予約には、予約なしの同時実行数を 100 残す必要があり（[Lambda のドキュメント](https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html)）、上限の小さいアカウントではデプロイが失敗するためです。タイムアウト（120 秒）は起動間隔より短く、重なっても上の確保で二重送信を防ぎます。
+- **ログ**: `/aws/lambda/<スタック名>-push-sender`（14 日保持）。毎回 `push_run` に件数を出します。宛先の URL は記録しません。
+
+  | `counts` | 意味 |
+  | --- | --- |
+  | `sent` | 送信した |
+  | `skipped` | 今日は学習済み、または送信済み |
+  | `retry` | 混雑や一時的な障害。次の実行でやり直す |
+  | `gone` | 宛先が無効になっていたので登録を削除した |
+  | `paused` | 14 日開いていないので休止した |
+  | `old_key` | 以前の鍵で登録されている。端末が次に開いたときに更新される |
+  | `no_answer` / `rejected` | 応答なし / 拒否（`push_rejected` に状態コード） |
+  | `moved` / `stale` | 枠の移動 / 古い行の掃除 |
+
+鍵の作成からスマホでの確認まで、止め方・戻し方は [`docs/action-required/streak-push-notifications.md`](../../docs/action-required/streak-push-notifications.md) にまとめています。
+
 ## コスト
 
 このサイトの規模なら **AWS の常時無料枠内**に収まる想定です（すべて 2026-10 時点）。
@@ -58,6 +106,12 @@ Lambda Function URL（API Gateway は使わない）── CORS / Origin を Git
 | S3 + CloudFront | CloudFront は月 1 TB 転送 / 1,000 万リクエスト（常時無料） | S3 保存は約 $0.025/GB 月。スクリーンショット数千枚でも月数セント |
 
 - **ランキング**: XP 送信 1 回 = 6 アイテムのトランザクション（約 12 WRU）。クライアントは最大約 2 分に 1 回にまとめて送ります。例: 参加者 300 人 × 月 15 日 × 1 日 8 回 ≒ 3.6 万リクエスト ≒ 43 万 WRU ≒ **月 $0.6 程度**（東京リージョン単価）。閲覧は 30 秒キャッシュのため読み取りはごくわずかです。
+- **プッシュ通知**: 300 人が毎日サイトを開く場合で**月 $0.05 程度**、3,000 人でも月 $0.4 程度の見込みです（東京リージョン、2026-12-29 時点の単価）。
+  - DynamoDB: 1 人 1 日あたり書き込み約 6 回（登録の更新 3・学習の記録 2・送信の確保 1）→ 300 人 × 30 日 × 6 ≒ 5.4 万 WRU ≒ $0.04。読み取りは約 2.5 万 RRU で $0.01 未満（100 万件あたり書き込み $0.715 / 読み取り $0.1425）
+  - EventBridge Scheduler: 月 2,976 回。[月 1,400 万回まで無料](https://aws.amazon.com/eventbridge/pricing)
+  - Lambda: 256 MB × 平均 3 秒 × 2,976 回 ≒ 2,200 GB 秒。[月 40 万 GB 秒・100 万リクエストまで無料](https://aws.amazon.com/lambda/pricing/)（API 側の呼び出しも同じ枠）
+  - SSM は Standard なので無料。復号の KMS リクエストは月 2,976 回（[月 2 万回まで無料、超えると 1 万回 $0.03](https://aws.amazon.com/kms/pricing/)）
+  - 東京リージョンの単価は AWS Price List の公開データ（[DynamoDB](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/current/ap-northeast-1/index.json)）で確認
 - `BudgetEmail` パラメータを渡すと月 $1 の予算アラートも作成します（AWS Budgets は 2 個まで無料）。
 - 濫用でコストが出そうなときは `AcceptSubmissions=false` で再デプロイすれば即停止できます。
 
@@ -127,7 +181,7 @@ Lambda Function URL（API Gateway は使わない）── CORS / Origin を Git
 
 ## 運用
 
-- **停止**: `sam deploy ... --parameter-overrides AcceptSubmissions=false`
+- **停止**: `sam deploy ... --parameter-overrides AcceptSubmissions=false`（プッシュ通知だけを止めるときは `PushEnabled=false`）
 - **集計**: `node scripts/export-feedback.mjs` で `feedback-export/` に CSV（自由記述 / 投票イベント / 対象ごとの Good・Bad 集計）を書き出します。問題単位の学習イベント（`POST /events`、issue #225 §9: 生成・回答・セット完了。問題文は含まず ID のみ）は `node scripts/export-learning-events.mjs` で `learning-events.csv` と `unit-summary.csv`（試験 × 出題単位ごとの回答数・正答率）を書き出します。表計算ソフトや Amazon Quick（後述）にそのまま渡せます。
 - **データ保持**: フィードバックは約 400 日、投票は約 800 日で TTL により自動削除。IP は生値を保存せず、スタック固有のソルト付きハッシュのみ保持します。ランキングの日 / 週 / 月バケットは期間終了から 2 / 7 / 31 日後に自動削除。累計（`lb#all`）は参加者が退出するまで残ります（退出しないまま端末のデータを消した参加者の累計行は残り続けるため、必要なら手動で削除してください）。
 - **ログ**: `/aws/lambda/<関数名>`（14 日保持）。GitHub 投稿失敗は `github_issue_failed`（HTTP エラー）/ `github_issue_error`（タイムアウト等）、トークン未設定は `github_issue_skipped` で出力されます。

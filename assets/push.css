@@ -1,0 +1,170 @@
+/*
+ * push.css — 学習リマインダーのプッシュ通知の設定（js/pushUi.js, issue #107）。
+ *
+ * 設定ダイアログとデイリーハブの両方で同じ部品を使う。Tailwind に依存しない。
+ * 押せるものは高さ 44px 以上、文字のコントラストは 4.5:1 以上（ライト / ダークとも）。
+ */
+
+.push-box {
+  --push-ink: #1f2937;
+  --push-ink-2: #4b5563;
+  --push-border: #6b7280;
+  --push-bg: #ffffff;
+  --push-on: #4338ca;
+  --push-link: #4338ca;
+
+  display: grid;
+  gap: 4px;
+  color: var(--push-ink);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+html.dark .push-box {
+  --push-ink: #e5e5e5;
+  --push-ink-2: #b3b3b3;
+  --push-border: #8f8f8f;
+  --push-bg: #262626;
+  --push-on: #6366f1;
+  --push-link: #a5b4fc;
+}
+
+.push-box[hidden],
+.push-box [hidden] {
+  display: none;
+}
+
+.push-box[data-push-slot='settings'] {
+  margin-top: 12px;
+}
+
+.push-switch,
+.push-time {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.push-switch {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.push-switch input {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 48px;
+  height: 28px;
+  margin: 0;
+  border: 2px solid var(--push-border);
+  border-radius: 999px;
+  background: var(--push-bg);
+  cursor: pointer;
+}
+
+.push-switch input::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--push-border);
+}
+
+.push-switch input:checked {
+  border-color: var(--push-on);
+  background: var(--push-on);
+}
+
+.push-switch input:checked::before {
+  transform: translateX(20px);
+  background: #ffffff;
+}
+
+.push-switch input[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .push-switch input::before {
+    transition: transform 0.15s ease-out;
+  }
+}
+
+/* ハイコントラストでは、色で描いたスイッチが消えるので標準のチェックボックスに戻す */
+@media (forced-colors: active) {
+  .push-switch input {
+    appearance: auto;
+    width: 24px;
+    height: 24px;
+  }
+
+  .push-switch input::before {
+    content: none;
+  }
+}
+
+.push-time input {
+  min-height: 44px;
+  padding: 4px 10px;
+  border: 1.5px solid var(--push-border);
+  border-radius: 10px;
+  background: var(--push-bg);
+  color: var(--push-ink);
+  font: inherit;
+  font-size: 16px; /* 16px 未満だと iOS が入力時に画面を拡大する */
+  font-variant-numeric: tabular-nums;
+}
+
+html.dark .push-time input {
+  color-scheme: dark;
+}
+
+.push-status,
+.push-note,
+.push-ios p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--push-ink-2);
+}
+
+.push-note {
+  font-size: 12px;
+}
+
+.push-note a {
+  color: var(--push-link);
+  text-decoration: underline;
+}
+
+.push-retry {
+  justify-self: start;
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 1.5px solid var(--push-border);
+  border-radius: 10px;
+  background: var(--push-bg);
+  color: var(--push-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.push-ios summary {
+  display: list-item;
+  padding: 10px 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.push-ios ol {
+  margin: 0 0 8px;
+  padding-left: 1.5em;
+  list-style: decimal;
+}

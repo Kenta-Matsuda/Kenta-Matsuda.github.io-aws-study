@@ -311,7 +311,9 @@ html.dark #xpDashboard {
   font-size: 16px; /* 16px 未満だと、iPhone は入力のときに画面を拡大する */
 }
 
-html.dark .dash-date__input {
+/* 暗い表示では、チェックボックスや時刻・日付のアイコンも暗い配色で描かせる
+   （指定がないと、白いままの四角と、背景に沈む黒いアイコンになる）。 */
+html.dark :is(input, select, textarea) {
   color-scheme: dark;
 }
 
