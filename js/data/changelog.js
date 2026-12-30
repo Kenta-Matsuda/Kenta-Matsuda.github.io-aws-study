@@ -65,6 +65,14 @@ export const CHANGELOG = Object.freeze([
     en: 'The study dashboard no longer slides sideways: it is now a simple column of cards that is easier to read on a phone.',
   },
   {
+    id: 'case-lessons-options',
+    date: '2026-12-30',
+    fromFeedback: false,
+    ref: 'case-lessons / #324',
+    ja: '「ケースで学ぶ」の選択肢を短くそろえ、文の長さで正解が分からないようにしました。',
+    en: 'Case lessons now show short options of similar length, so the length no longer gives the answer away.',
+  },
+  {
     id: 'case-lessons',
     date: '2026-12-25',
     fromFeedback: false,

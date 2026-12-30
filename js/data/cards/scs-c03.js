@@ -49,6 +49,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: '検出結果の重要度をどう評価して優先順位を付けるか',
           chosen: 'Security Hub の露出検出結果を使い、複数のトレイト（脆弱性、インターネット到達性、機密データへのアクセスなど）を相関させた文脈付きの重要度で優先する',
+          chosenShort: '複数のトレイトを相関させた Security Hub の露出検出結果で優先度を決める',
           why: '脆弱なリソースがインターネットから到達可能、または機密データにアクセスできる場合は、単独評価より高い重要度になりうるため',
           rejected: [
             { option: '各サービスの検出結果を個別に（単独で）評価して優先度を決める', why: '要素を単独で見ると本当の優先度と影響を判断しにくい' },
@@ -61,6 +62,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: '複数サービスのシグナルの相関を自前で作るか、ネイティブ機能を使うか',
           chosen: 'Security Hub のネイティブな相関（露出検出結果）を使う',
+          chosenShort: 'Security Hub の露出検出結果を使う',
           why: 'ログの収集・集約のオーバーヘッドがなく、アナリストの工数と保守が少なく、重要な関係の見落としも減る',
           rejected: [
             { option: '独自の相関ソリューションを構築する', why: '多大なアナリスト工数と保守が必要で、重要な関係を見落とすリスクがある' },
@@ -74,6 +76,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: '検出結果を外部ツール（AWS 外を含む）と連携する形式をどうするか',
           chosen: 'OCSF（Open Cybersecurity Schema Framework）形式の検出結果を使い、必要に応じて OCSF でエクスポートする',
+          chosenShort: 'OCSF 形式の検出結果を使う',
           why: 'オープンで標準化されたスキーマでフィールド名が一貫しており、AWS 外のツールを含めて相互運用しやすい',
           rejected: [
             { option: '独自形式に変換してからサードパーティツールに渡す', why: '記事は OCSF の利点として標準化と相互運用性を挙げており、独自形式の変換は統合を難しくする' },
@@ -86,6 +89,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: '優先度の高い露出の修正作業をどう起票・追跡するか',
           chosen: '「チケットを作成」で Jira Service Management / ServiceNow に連携するか、オートメーションルールで自動起票する',
+          chosenShort: 'Jira などとの連携やオートメーションルールでチケットを起票する',
           why: '手作業の起票を減らして修正までの時間を短縮し、作業を追跡可能にするため',
           rejected: [
             { option: 'コンソールで検出結果を見て手作業でチケットを起票する', why: '起票の手間と修正までの時間が増える' },
@@ -121,6 +125,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: '検出結果の内部更新（重要度の引き上げ・チケット起票）と外部アクション（Lambda・SNS）を何で実装するか',
           chosen: '検出結果自体の更新やサードパーティのチケット起票はオートメーションルール、Lambda や SNS などの外部アクションは EventBridge ルールで行う',
+          chosenShort: '更新と起票はオートメーションルール、外部アクションは EventBridge ルールで行う',
           why: 'オートメーションルールは EventBridge ルールより先に適用されるため、更新済みの重要度などを後段のアクションが使える',
           rejected: [
             { option: 'すべてを EventBridge + Lambda で実装し、検出結果のフィールド更新もコードで行う', why: '記事は内部の更新はオートメーションルール、外部アクションは EventBridge という役割分担を示している' },
@@ -133,6 +138,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'リージョン集約を構成している組織で、オートメーションルールをどのアカウント・リージョンに作るか',
           chosen: 'Security Hub の管理者アカウントで、ホームリージョン（集約リージョン）にだけ作成する',
+          chosenShort: '管理者アカウントのホームリージョンにだけ作る',
           why: 'ルールの作成・編集・削除・参照ができるのは管理者アカウントのみで、リージョン集約時はホームリージョンのルールがリンクされたリージョンに適用される',
           rejected: [
             { option: 'リンクされていないリージョンでルールを作る', why: 'そのリージョンにしか適用されない' },
@@ -146,6 +152,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: '複数のオートメーションルールが同じ検出結果に一致する場合の評価順をどう設計するか',
           chosen: 'ルール順序の値を明示的に設計する（小さい値が先に適用され、同値なら最後に編集したルールが最後に適用される）',
+          chosenShort: 'ルール順序の値を明示的に決める',
           why: 'ルールは順番に評価されるため、順序の衝突で最終結果が変わる',
           rejected: [
             { option: '順序を気にせずルールを追加していく', why: '順序の衝突により意図しない最終値になる' },
@@ -158,6 +165,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: '業務上重要なアプリケーションの検出結果をどう扱い分けるか',
           chosen: '重要アプリケーションの台帳（業務上の文脈）を用意し、該当リソースの検出結果の重要度を引き上げて適切な担当や ITSM にルーティングする',
+          chosenShort: '重要アプリケーションの台帳をもとに重要度を引き上げて担当へ回す',
           why: '同じ技術的重要度でも、決済アプリなど業務影響が大きいリソースを優先できる',
           rejected: [
             { option: 'ベンダーが付けた重要度だけで一律に処理する', why: '業務上の文脈が反映されず、重要なワークロードの対応が埋もれる' },
@@ -170,6 +178,7 @@ export const CARDS_SCS_C03 = {
           id: 'd5',
           question: '優先度の低い検出結果のノイズをどう減らすか',
           chosen: '抑制ルールで低優先度の検出結果を抑制し、そのルールを定期的に見直す',
+          chosenShort: '抑制ルールを作り定期的に見直す',
           why: '態勢の変化に合わせて抑制が妥当であり続ける必要があるため',
           rejected: [
             { option: '抑制ルールを一度作ったら見直さない', why: '本来対応すべき検出結果を隠してしまう' },
@@ -208,6 +217,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'GuardDuty・Security Hub・Config・Macie・Inspector などの組織全体の管理をどのアカウントで行うか',
           chosen: 'Security Tooling アカウントを各セキュリティサービスの委任管理者にする',
+          chosenShort: 'Security Tooling アカウントを委任管理者にする',
           why: 'Organizations の管理アカウントを日常のセキュリティ運用から切り離すため',
           rejected: [
             { option: 'Organizations の管理アカウントから直接管理する', why: '絶対に必要な場合を除き避けるべきとされる' },
@@ -220,6 +230,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: '組織の CloudTrail 証跡をどこで作成し、ログをどこに保存するか',
           chosen: 'Security Tooling アカウント（委任管理者）から組織の証跡を作成し、ログは Log Archive アカウントの中央 S3 バケットに保存する。データイベントは重要リソースに絞って有効化する',
+          chosenShort: '委任管理者から組織の証跡を作り、Log Archive に保存する',
           why: 'CloudTrail の管理権限とログ保存の権限を分離できる。データイベントは量が多くコストがかかるため既定では記録されない',
           rejected: [
             { option: '管理アカウントで証跡を作成・管理する', why: '委任管理者が使える場合は管理アカウントの利用を限定すべき' },
@@ -233,6 +244,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'Security Hub CSPM の設定を組織全体でどう統一するか',
           chosen: '委任管理者からホームリージョンを指定した中央設定を使い、OU / アカウント単位の柔軟性を持たせる。既存の標準（PCI DSS など）があればマネージド標準、独自標準は AWS Config の適合パックを使う',
+          chosenShort: '委任管理者がホームリージョンから中央設定で統一する',
           why: '一貫した適用ができ、必要な差異も OU / アカウント単位で許容できる',
           rejected: [
             { option: '各アカウント・各リージョンで個別に設定する（自己管理）', why: '一貫性が下がる' },
@@ -245,6 +257,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: 'GuardDuty の検出結果を 90 日を超えて保持するにはどうするか',
           chosen: 'Organizations で全アカウントに GuardDuty を有効化し、アクティブな検出結果を Log Archive アカウントの KMS 暗号化された S3 バケットへエクスポートする',
+          chosenShort: 'Log Archive アカウントの S3 バケットへエクスポートする',
           why: '検出結果を 90 日を超えて保持するため',
           rejected: [
             { option: 'GuardDuty コンソール上の検出結果だけに頼る', why: '90 日を超えた検出結果を保持できない' },
@@ -257,6 +270,7 @@ export const CARDS_SCS_C03 = {
           id: 'd5',
           question: 'KMS キーを 1 アカウントに集中させるか、利用アカウントに分散させるか',
           chosen: 'キーは使われるアカウントに置く分散モデルにし、用途ごとにキーを分け、必要に応じて暗号化／復号の権限を分ける',
+          chosenShort: '利用アカウントに分散させ、用途ごとにキーを分ける',
           why: '影響範囲（blast radius）を限定し、API スロットリングやサービス上限を避け、監査も単純になる',
           rejected: [
             { option: '1 アカウントでキーを集中管理する', why: 'スロットリング、アカウント上限、セキュリティチームの運用負荷というトレードオフがある' },
@@ -270,6 +284,7 @@ export const CARDS_SCS_C03 = {
           id: 'd6',
           question: 'AWS Private CA の階層をアカウント間でどう配置するか',
           chosen: 'ルート CA を Security Tooling アカウントに置き、下位 CA と証明書発行は AWS RAM でアプリケーションアカウントに共有する（理想的にはルートと下位 CA は別アカウント）',
+          chosenShort: '下位 CA を AWS RAM で共有する',
           why: 'PKI の基盤を強く統制しつつ、アカウントごとに CA を持たずに済みコスト効率がよい',
           rejected: [
             { option: 'アカウントごとに CA を作成する', why: 'コスト効率が悪い' },
@@ -283,6 +298,7 @@ export const CARDS_SCS_C03 = {
           id: 'd7',
           question: 'Firewall Manager の管理者をどう構成するか',
           chosen: 'Security Tooling アカウントにフルスコープの管理者を 1 つ置く。管理役割を分けたい場合は、スコープを絞った複数の管理者にする',
+          chosenShort: 'Security Tooling アカウントにフルスコープの管理者を置く',
           why: '複数管理者は異なる管理役割に最小権限を適用できる',
           rejected: [
             { option: 'メンバーアカウント側で個別にファイアウォールを管理するだけにする', why: '中央ポリシーで統一できない。メンバーは中央ポリシーに追加の統制（WAF ルールやセキュリティグループ）を足す位置付け' },
@@ -295,6 +311,7 @@ export const CARDS_SCS_C03 = {
           id: 'd8',
           question: 'メンバーアカウントのセキュリティイベントを対応ワークフローにどう流すか',
           chosen: 'Security Tooling アカウントにセキュリティ用のイベントバスを作り、メンバーアカウントからイベントを受けて Lambda のレスポンダーやチケット／SIEM に振り分ける',
+          chosenShort: '中央のイベントバスに集めて振り分ける',
           why: 'ワークフローはチケットや SIEM の連携で管理すべきとされる',
           rejected: [
             { option: 'メール通知と静的なレポートに頼る', why: '推奨されない。ワークフローはチケット／SIEM 連携で管理する' },
@@ -307,6 +324,7 @@ export const CARDS_SCS_C03 = {
           id: 'd9',
           question: 'IAM Access Analyzer のアナライザーをどの範囲で作るか',
           chosen: 'Security Tooling に組織レベルのアナライザーを置き、さらに各メンバーアカウントにアカウントレベルのアナライザーを置く',
+          chosenShort: '組織レベルとアカウントレベルの両方に置く',
           why: '組織レベルの可視化に加えて、アカウント単位の検出結果を各アカウントで扱えるようにするため',
           rejected: [
             { option: '組織レベルのアナライザーだけにする', why: 'アカウントにスコープした検出結果をメンバーアカウント側で扱えない' },
@@ -342,6 +360,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: '長期保存と即時分析のためのログをどこにどれだけ持つか',
           chosen: 'Security Lake を長期の一次保存先とし、OpenSearch には直近（例: 15 日）のログだけを保持する。古いログは OpenSearch の Zero-ETL 統合で Security Lake を直接クエリする',
+          chosenShort: '長期は Security Lake、直近だけ OpenSearch に置く',
           why: 'ほぼリアルタイムの検出を支えつつストレージコストを最適化できる',
           rejected: [
             { option: 'すべてのログを長期間 OpenSearch に保持する', why: '古いログのストレージコストが膨らむ（記事は直近だけ保持してコストを抑える方針）' },
@@ -354,6 +373,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'OpenSearch クラスター（Security Lake のサブスクライバー）をどのアカウントに置くか',
           chosen: 'Audit / Security Tooling アカウントに置く',
+          chosenShort: 'Security Tooling アカウントに置く',
           why: 'セキュリティのベストプラクティス上、Log Archive アカウントは頻繁にアクセスすべきではないため',
           rejected: [
             { option: 'ログが保存されている Log Archive アカウントに分析クラスターを置く', why: 'Log Archive アカウントへの頻繁なアクセスは避けるべき' },
@@ -366,6 +386,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'サブスクライバーとクラスターをどのリージョンに置くか',
           chosen: 'Security Lake のロールアップリージョンと同じリージョンにサブスクライバーとクラスターを置く',
+          chosenShort: 'Security Lake のロールアップリージョンにそろえる',
           why: 'データへアクセスするために同一リージョンである必要がある',
           rejected: [
             { option: '利用者に近い任意のリージョンにクラスターを置く', why: 'ロールアップリージョンと異なるとデータにアクセスできない' },
@@ -378,6 +399,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: 'ログ分析基盤をマネージドサービスにするか自前で組むか',
           chosen: 'Amazon OpenSearch Service と OpenSearch Ingestion を使う',
+          chosenShort: 'マネージドの OpenSearch Service を使う',
           why: '記事は自前の ELK スタックではインフラの構築・展開・管理を自分で行う必要があると述べる',
           rejected: [
             { option: '自前で ELK スタックを構築・運用する', why: 'インフラの構築・展開・管理をすべて自分で担う必要がある' },
@@ -390,6 +412,7 @@ export const CARDS_SCS_C03 = {
           id: 'd5',
           question: 'VPC 内の OpenSearch ダッシュボードへの利用者アクセスをどう保護するか',
           chosen: '公開プロキシの送信元 IP を社内の IP 範囲に限定し、Cognito で認証する。本番では自己署名証明書を社内 PKI か AWS Private CA の信頼できる証明書に置き換える（VPN も代替として挙げられる）',
+          chosenShort: '社内 IP に限定し Cognito で認証する',
           why: '記事は 0.0.0.0/0 も設定可能だがインターネット全体に公開することになるとし、制限を勧める。自己署名証明書は本番に不適',
           rejected: [
             { option: 'プロキシの送信元を 0.0.0.0/0 にする', why: 'ダッシュボードをインターネット全体に公開する' },
@@ -426,6 +449,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: '多数の VPC・アカウントに DNS Firewall のルールを展開するにはどうするか',
           chosen: '大規模環境では AWS Firewall Manager で中央からルールを展開する（記事の例は単一 VPC のため手作業）',
+          chosenShort: 'AWS Firewall Manager で展開する',
           why: '管理者が 1 か所からルールを展開できる',
           rejected: [
             { option: '各 VPC でコンソールから個別に設定する', why: '記事は単一 VPC の例としてのみ用い、大規模展開には Firewall Manager を推奨する' },
@@ -438,6 +462,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'ブロックされた DNS クエリの発生源（どの送信元 IP が多いか）をどう特定するか',
           chosen: 'CloudWatch Contributor Insights のカスタムルールで、firewall_rule_action が BLOCK のログを srcaddr ごとに COUNT 集計する（ドメインリスト別・VPC 別はサンプルルールで確認）',
+          chosenShort: 'Contributor Insights で BLOCK のログを srcaddr ごとに集計する',
           why: '上位の送信元 IP を特定できる',
           rejected: [
             { option: 'サンプルルール（DNS Firewall Blocked Queries）だけで送信元を特定しようとする', why: 'サンプルルールはドメインリスト別・VPC 別のブロック状況を示すもので、上位送信元 IP の特定にはカスタムルールを使う' },
@@ -450,6 +475,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'DNS クエリ量の異常（流出などの兆候）をどう検知して通知するか',
           chosen: 'VPCFirewallQueryVolume メトリクスに CloudWatch 異常検出アラームを設定し、SNS で通知する。性能試験など既知の異常期間は学習から除外する',
+          chosenShort: '既知の異常期間を除外した異常検出アラーム',
           why: '正常なクエリ量と外れ値を区別できる',
           rejected: [
             { option: '固定の静的しきい値アラームを使う', why: '記事は異常検出を、傾向やパターンのあるメトリクスに向く手段として位置付けている' },
@@ -463,6 +489,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: 'ブロックされたクエリをログ上・利用者側で識別しやすくするにはどうするか',
           chosen: 'カスタムのブロック応答メッセージを設定する（利用者向けには S3 静的サイトへの CNAME で説明ページを出す方法もある）',
+          chosenShort: 'カスタムのブロック応答を設定する',
           why: 'ログ上でブロックされたドメインを識別しやすくなる',
           rejected: [
             { option: '既定の応答だけにする', why: '記事はカスタム応答を、ブロックの識別を容易にする手段として紹介している' },
@@ -498,6 +525,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'セキュリティログの S3 バケットの暗号化をどうするか',
           chosen: 'すべてのセキュリティ用 S3 バケットで、管理する KMS キーによる SSE-KMS を使う',
+          chosenShort: '管理する KMS キーで SSE-KMS にする',
           why: '既定の SSE-S3 ではアクセス制御が IAM ポリシーだけになる。SSE-KMS ならログを読むには S3 の読み取り権限とキーポリシーによる復号権限の両方が必要になり、2 段目のアクセス制御になる',
           rejected: [
             { option: '既定の SSE-S3 のままにする', why: '保存時の保護にはなるが、アクセス制御は IAM ポリシーのみ' },
@@ -510,6 +538,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'CloudTrail ログが配信後に改ざん・削除されていないことをどう保証・検証するか',
           chosen: 'CloudTrail のログファイル整合性検証を有効にし、S3 Object Lock で保護する。可用性はオブジェクトのバージョニングとライフサイクルでも担保する',
+          chosenShort: '整合性検証を有効にし、S3 Object Lock で保護する',
           why: '整合性検証で配信後の変更・削除を判定でき、Object Lock で改変を防げる',
           rejected: [
             { option: 'S3 のアクセス制御だけに頼り、整合性の検証手段を持たない', why: '配信後に変更・削除されたかを判定できない' },
@@ -522,6 +551,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'ログ基盤そのものを無効化・改変されないようにどう統制するか',
           chosen: 'AWSCloudTrail_FullAccess の付与をごく少数に限定し、AWS Config や IAM Access Analyzer の検出的統制で権限の想定外の変更を監視・通知・修復する。設定変更は開発パイプライン経由に限定し、コンソール / CLI からの変更を防ぐ',
+          chosenShort: 'フルアクセスの付与を絞り、変更はパイプライン経由に限定する',
           why: 'この管理ポリシーを持つ利用者は最も重要な監査機能を無効化・再設定できる',
           rejected: [
             { option: '運用担当者に広く AWSCloudTrail_FullAccess を付与する', why: '監査機能を無効化・再設定できる人が増える' },
@@ -535,6 +565,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: 'ログデータを分析したい利用者にどうアクセスさせるか',
           chosen: '利用者は Log Archive（または Monitoring）アカウントに直接アクセスせず、Security Tooling アカウントから（CloudWatch のクロスアカウントオブザーバビリティ、Security Lake のクエリアクセスサブスクライバー等で）アクセスさせる',
+          chosenShort: 'Security Tooling アカウントからアクセスさせる',
           why: '保存アカウントへの直接アクセスを避け、統制された仕組み経由に限るため',
           rejected: [
             { option: '分析者に Log Archive アカウントへの直接のアクセス権を与える', why: 'ログを利用する利用者は Log Archive アカウントに直接アクセスすべきではない' },
@@ -547,6 +578,7 @@ export const CARDS_SCS_C03 = {
           id: 'd5',
           question: '組織全体の集中ログ収集・分析の基盤として何を選ぶか',
           chosen: 'Security OU 内の専用 Monitoring アカウントに CloudWatch（Unified Data Experience、Pipelines と集中化ルール、OCSF 変換）を置く一次案。長期の不変保存は Log Archive の S3（S3 Tables / Object Lock）へ送る',
+          chosenShort: '専用 Monitoring アカウントの CloudWatch に集める',
           why: '運用・セキュリティ・コンプライアンスのデータを 1 つのサービスに統合でき、複数のデータストアや複雑な ETL が不要になる',
           rejected: [
             { option: '新規導入でも Security Lake を一次の集中基盤にする', why: 'SRA は Security Lake を既存投資やサブスクライバー型アクセスが必要な場合の二次選択肢と位置付けている' },
@@ -586,6 +618,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: '検出したイベントに対して自動で修復まで行うか、通知に留めるか',
           chosen: '許容リスクに応じて決める。可用性への影響が大きい場合は自動では通知のみ行い、人が調査してから修復する',
+          chosenShort: '許容リスクに応じて、影響が大きければ通知に留める',
           why: 'インスタンス終了・認証情報の失効・セキュリティグループ変更などはアプリケーションの可用性に悪影響を与えうる',
           rejected: [
             { option: 'すべての検出に対して常に完全な自動修復を行う', why: '完全な修復が常に適切とは限らず、可用性を損なうことがある' },
@@ -598,6 +631,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: '証跡を改ざん・停止されにくくするにはどの種類の証跡を使うか',
           chosen: 'AWS Organizations の組織の証跡を使う',
+          chosenShort: 'Organizations の組織の証跡',
           why: '組織の証跡は子アカウントから変更できず、ログの削除や改ざんを防げる',
           rejected: [
             { option: 'アカウントごとの単独の証跡', why: '許容されるが、アカウント側で停止・改変されうる' },
@@ -610,6 +644,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: '停止された証跡に対する対応を速さと調査の深さの両面でどう設計するか',
           chosen: '即時ワークフロー（Lambda が待たずに証跡を再開し担当者へ通知）と、調査ワークフロー（多層防御として深い分析）の 2 本を用意する。単純な処理は Lambda 1 つ、複雑なロジックは Step Functions',
+          chosenShort: '即時の再開と詳しい調査の 2 本立てにする',
           why: '迅速な復旧と詳細な調査を両立できる',
           rejected: [
             { option: '調査が終わるまで証跡の再開を保留する', why: '記事の即時ワークフローは速さのため待たずに再開する' },
@@ -622,6 +657,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: '完全自動化したくない検出結果への対応をどう提供するか',
           chosen: 'Security Hub のカスタムアクションで、アナリストが選んだ検出結果に対して対応処理を起動できるようにする',
+          chosenShort: 'Security Hub のカスタムアクションで起動する',
           why: 'すべての検出結果を完全自動で処理したくない場合があるため（カスタムアクションは最大 50 個）',
           rejected: [
             { option: 'すべて EventBridge ルールで自動実行する', why: '人の判断を挟みたい検出結果まで自動処理される' },
@@ -634,6 +670,7 @@ export const CARDS_SCS_C03 = {
           id: 'd5',
           question: '自動化を自作するスキルや人手が足りないチームはどう始めるか',
           chosen: 'Automated Security Response on AWS ソリューションのプレイブック（Systems Manager Automation ドキュメントによるワンクリック修復）を使う',
+          chosenShort: 'AWS ソリューションのプレイブックを使う',
           why: '多くの運用チームには自動化を構築するスキルや人的規模がないかもしれないため',
           rejected: [
             { option: 'すべての修復をゼロから自作する', why: 'スキル・人手の不足するチームには負担が大きい' },
@@ -668,6 +705,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: '調査用ノートブックをどこで動かすか',
           chosen: 'SageMaker のノートブックインスタンスでホストする',
+          chosenShort: 'SageMaker で動かす',
           why: 'コンピュートを柔軟に選べ、CodeCommit / GitHub と統合でき、IAM ロールの一時認証情報を使え、Athena クエリのレイテンシーも下がる',
           rejected: [
             { option: 'アナリストのローカル PC で動かす', why: '記事は SageMaker を選んだ理由として一時認証情報やソース管理統合を挙げている（ローカルでは長期認証情報に頼りがち）' },
@@ -680,6 +718,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'CloudTrail ログを Athena でクエリするテーブルをどう作るか',
           chosen: 'Security Analytics Bootstrap で作成する（強く推奨）',
+          chosenShort: 'Security Analytics Bootstrap で作成する',
           why: '複数種類の AWS ログに対応し、Organizations と Log Archive アカウントを使う場合にアカウント横断でクエリできる',
           rejected: [
             { option: 'CloudTrail コンソールからテーブルを作成する', why: 'セットアップは速いが、Bootstrap のような複数ログ種別・アカウント横断の範囲はない' },
@@ -692,6 +731,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: '認証情報侵害の封じ込めでフェデレーションユーザーにどう対処するか',
           chosen: 'IAM ポリシーと SCP で、引き受けたロールのセッションを失効させる。以降は長期の IAM 認証情報を避けて IAM ロールの一時認証情報を使う',
+          chosenShort: '引き受けたロールのセッションを失効させる',
           why: 'アクセスキーのような長期認証情報はリスクが高い',
           rejected: [
             { option: '長期のアクセスキーを使い続ける', why: '長期認証情報はリスクが高い' },
@@ -704,6 +744,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: 'プレイブックの自動化をどこまで進めるか',
           chosen: 'まず基本のプレイブックを人が理解し、関係者・リソース所有者のレビューを経て判断する。自動封じ込めはその後に検討する段階とする',
+          chosenShort: 'まず人が理解しレビューを経て判断する',
           why: '自動化だけでは判断できず人の判断が不可欠。拒否された API 呼び出しも誤検知の可能性がある',
           rejected: [
             { option: '最初から封じ込めを完全自動化する', why: '記事は自動封じ込めを後で検討するステップとして位置付けている' },
@@ -738,6 +779,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'インシデント対応の有効性を、コンポーネントごとのプレイブック作成だけでなくどう検証するか',
           chosen: 'カオスエンジニアリングで、脅威モデルを起点にした現実的なイベントを注入し、対応の流れ全体を実験する',
+          chosenShort: 'カオスエンジニアリングで流れ全体を実験する',
           why: 'サイロ化した計画は既知の未知を考慮せず、未知の未知を明らかにできない',
           rejected: [
             { option: 'コンポーネントごとにプレイブックを作るだけにする', why: '既知の未知・未知の未知を明らかにできない' },
@@ -750,6 +792,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: '実験の定常状態を何で定義するか',
           chosen: '出力メトリクス（例: 利用者がパーソナライズ情報を取得するレイテンシー）を定常状態とし、検出までの時間（TTD）と修復までの時間（TTR）も追う',
+          chosenShort: 'レイテンシーなどの出力メトリクス',
           why: 'システム内部の属性ではなく利用者への影響で対応の良し悪しを測れる',
           rejected: [
             { option: 'CPU 使用率などシステム内部の属性を定常状態にする', why: '記事は内部属性ではなく出力メトリクスに注目するよう述べる' },
@@ -762,6 +805,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'セキュリティイベントのカオス実験をどの環境から始め、どう安全に止めるか',
           chosen: '本番に合わせたステージングから始め、信頼が高まってから本番へ広げる。FIS は Systems Manager Automation ドキュメントでセキュリティシナリオを実行し、CloudWatch アラームで実験を自動停止する',
+          chosenShort: 'ステージングから始め、アラームで自動停止する',
           why: 'すぐ本番で実験する必要はなく、範囲を限定して信頼を築ける。アラームで影響が出たら止められる',
           rejected: [
             { option: '最初から本番で実験する', why: '記事は「すぐに本番で実験する必要はない」とする' },
@@ -775,6 +819,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: '実験結果をどう振り返り改善につなげるか',
           chosen: '非難ではなく支援の文化で振り返り、プレイブックの更新・手作業の自動化・予防的統制の追加を行う。修正の優先付けにはリーダーシップの合意を得る',
+          chosenShort: '非難ではなく支援の文化で振り返り改善する',
           why: '人の対応（自信、リソースへのアクセス、エスカレーション経路）も含めて改善点を洗い出すため',
           rejected: [
             { option: '担当者の責任を追及する形で振り返る', why: '記事は支援の文化を求めている' },
@@ -809,6 +854,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: '通常のインシデント対応で対応者の権限をどう昇格させるか',
           chosen: 'ID フェデレーションと一時的な権限昇格（承認者の承認後に一時認証情報を発行）を使い、AWS STS とセッションポリシーでアクセスをスコープする',
+          chosenShort: 'ID フェデレーションと承認を経た一時認証情報を使う',
           why: '長期認証情報はリスクが高く運用負荷も増える',
           rejected: [
             { option: '既存のユーザー／ロールに IAM ポリシーを追加して一時的に昇格させる', why: 'インシデント中に誰がどのアクセスを持っていたか不明確になり、昇格した権限が取り消されないリスクがある' },
@@ -821,6 +867,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'IdP が使えない場合の緊急（break glass）アクセスをどう用意するか',
           chosen: '専用のセキュリティアカウントに、既存のフェデレーション／SSO で管理しない対応者ごとの名前付き IAM ユーザーを作り、強いパスワードポリシーと MFA を強制し、他アカウントの対応用ロールを引き受ける権限だけを与える',
+          chosenShort: '専用アカウントに対応者ごとの IAM ユーザーを作る',
           why: '依存関係をできるだけ減らし、最も多くの障害シナリオでアクセスできるようにするため',
           rejected: [
             { option: 'break glass 用ユーザーも既存のフェデレーション／SSO で管理する', why: 'IdP の障害時に使えない' },
@@ -835,6 +882,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'コンソールだけで対応するプレイブックの場合、対応者ユーザーのアクセスキーをどう扱うか',
           chosen: 'アクセスキーを設定せず、IAM ポリシーまたは SCP でアクセスキーの作成を明示的に禁止する',
+          chosenShort: 'アクセスキーを設定せず、IAM ポリシーか SCP で作成も禁止する',
           why: 'コンソールアクセスしか必要ないなら長期認証情報を持たせる理由がない',
           rejected: [
             { option: '念のため対応者ユーザーにアクセスキーを発行しておく', why: '不要な長期認証情報になる' },
@@ -847,6 +895,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: '他アカウントのインシデント対応用ロールをどう保護・監視するか',
           chosen: 'ロールはセキュリティアカウントのユーザーだけが引き受けられ、信頼関係で MFA 認証を必須にする。AssumeRole を CloudTrail に記録し、CloudWatch のメトリクスフィルタで利用時に広い宛先へアラートする。名前は BREAK-GLASS-ROLE のように識別しやすくする',
+          chosenShort: 'MFA を必須にし、利用時にアラートする',
           why: '対応用ロールは高い権限を持つため、利用を確実に把握し迅速に対処する必要がある',
           rejected: [
             { option: '対応用ロールの利用を通知しない', why: '高権限ロールの利用に気付けない' },
@@ -859,6 +908,7 @@ export const CARDS_SCS_C03 = {
           id: 'd5',
           question: '対応者が EC2 インスタンスやデータベースにアクセスする手段をどうするか',
           chosen: 'EC2 への管理アクセスは SSH / RDP ではなく Systems Manager Session Manager を使い、手順の一部は Run Command で自動化する。データベースやサードパーティツールの認証情報は Secrets Manager に置き、対応用ロールにアクセスを許可する',
+          chosenShort: 'Session Manager と Secrets Manager を使う',
           why: 'Session Manager は IAM で制御でき安全かつ監査可能。Run Command で人的ミスを減らし復旧時間を短縮できる',
           rejected: [
             { option: 'SSH / RDP などネイティブプロトコルで直接接続する', why: 'IAM による制御・監査ができない（Session Manager の利用が強く推奨されている）' },
@@ -871,6 +921,7 @@ export const CARDS_SCS_C03 = {
           id: 'd6',
           question: 'インシデント対応用ロールの IAM ポリシーをどう最小権限で作るか',
           chosen: '本番以外のアカウントで対応用ロールに管理者権限を与えてプレイブックを実行し、IAM Access Analyzer で CloudTrail ログからポリシーを生成する。プレイブックごとに別ポリシーにしてもよい',
+          chosenShort: 'Access Analyzer でログから生成する',
           why: '実際に行った操作だけを許可するポリシーにでき、管理と監査もしやすい',
           rejected: [
             { option: '対応用ロールに恒常的に管理者権限を与える', why: '必要最小限の権限で構築すべきとされる' },
@@ -905,6 +956,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'どのようなシナリオについてプレイブックを作るか',
           chosen: '想定されるインシデント（DoS、ランサムウェア、認証情報侵害など）と、既知の検出結果・アラート（GuardDuty の検出結果など）について作る。概要・前提条件・連絡とエスカレーション・検出／分析／封じ込め／根絶／復旧の手順・期待される結果を含める',
+          chosenShort: '想定されるインシデントと既知の検出結果',
           why: '明確な構造と手順があれば対応が単純になり人的ミスが減る。検出結果ごとに手順があればアラートの誤処理や無視を防げる',
           rejected: [
             { option: 'インシデント発生時にその場で手順を考える', why: '人的ミスが増え、アラートの誤処理や無視が起きる' },
@@ -917,6 +969,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'シミュレーションの種類をどう選ぶか',
           chosen: '成熟度に応じて、テーブルトップ演習（議論ベースでプロセス・人・連携に焦点）から始め、パープルチーム（検出の仕組み・ツール・SOP に焦点）、レッドチーム（防御側が範囲や期間を知らない現実的な評価）へ進める',
+          chosenShort: '成熟度に応じてテーブルトップ演習から段階的に進める',
           why: '演習の種類ごとに得られる利点が異なり、複雑さとコストも異なる',
           rejected: [
             { option: '最初からレッドチーム演習だけを行う', why: '複雑でコストが高く侵襲的になりうる。成熟度に応じて段階的に進めることが推奨' },
@@ -930,6 +983,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: '繰り返し発生する通常のアラートへの対応負荷をどう下げるか',
           chosen: '定型のアラートを処理する自動化を段階的に増やし、人は機微で特異なインシデントに集中する。GuardDuty、CloudTrail Insights、CloudWatch 異常検出を組み込み、しきい値ベースのアラートの負担を減らす',
+          chosenShort: '定型のアラートの処理を段階的に自動化する',
           why: '同じ対応を続けるとアラート疲れで処理ミスや見落としが起きる',
           rejected: [
             { option: '人がすべてのアラートを手作業で処理し続ける', why: 'アラート疲れを招く' },
@@ -942,6 +996,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: '対応時にリソースの業務上の文脈（目的・所有者・扱うデータ）を素早く得るにはどうするか',
           chosen: '組織で一貫したタグ戦略を定義し、タグポリシーと SCP で実装・強制する。タグは対応の自動化のトリガーにも使う',
+          chosenShort: '一貫したタグ戦略を定義し、タグポリシーと SCP で強制する',
           why: '組織的な文脈を調べる時間を減らし、対応を速められる',
           rejected: [
             { option: 'インシデント発生後に担当者へ聞き取って文脈を集める', why: '文脈の把握に時間がかかり対応が遅れる' },
@@ -978,6 +1033,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'フォレンジック用アカウントを組織構造のどこに置くか',
           chosen: 'Security OU とは別にフォレンジック専用の OU とアカウントを用意し、SCP で最大権限を統制する。環境を作ってから制限的な SCP の OU に移す',
+          chosenShort: 'フォレンジック専用の OU とアカウントを用意する',
           why: 'フォレンジックチームが別組織の場合や法的制約、セキュリティチームのメンバー自身が調査対象になる可能性があるため。侵害アカウントと分ければクォータ枯渇で調査用 EC2 を起動できない事態も避けられる',
           rejected: [
             { option: 'セキュリティツーリングアカウント内でフォレンジックも行う', why: '別の主体として扱うべきとされる（責任の一部重複は可）' },
@@ -991,6 +1047,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'フォレンジックアカウントをリージョンごとに持つか単一にするか',
           chosen: '運用するリージョンごとにフォレンジックアカウントを持つ（単一の管轄区域内なら、1 リージョンに再作成可能な単一アカウントも可）',
+          chosenShort: '運用するリージョンごとにフォレンジックアカウントを持つ',
           why: 'データの近くで調査しレイテンシーを下げ、データの越境移転による規制問題を避けられる。リージョンごとならリージョン外へのリソース作成をブロックできる',
           rejected: [
             { option: '複数リージョンの証拠を 1 つのアカウントにコピーして集約する', why: 'データ主権要件に反するおそれがあり慎重さが必要' },
@@ -1004,6 +1061,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'フォレンジック環境のネットワークをどう分離するか',
           chosen: 'インターネットゲートウェイのない専用 VPC を使い、S3 へは VPC エンドポイント経由、VPC フローログを有効化、セキュリティグループは必要なポートだけを許可。接続は踏み台か Session Manager 経由にしてログを CloudWatch / S3 に記録する',
+          chosenShort: 'インターネットゲートウェイのない専用 VPC を使う',
           why: 'すべての接続とアクティビティを監査可能にし、証拠環境を外部から隔離する',
           rejected: [
             { option: 'インターネットに直接出られるサブネットで調査ツールを動かす', why: '隔離されず、証拠環境が外部にさらされる' },
@@ -1016,6 +1074,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: '調査用インスタンスのイメージをどう用意するか',
           chosen: '承認済み OS をハードニング（不要パッケージ削除、パッチ、ホストファイアウォール / IDS、ディスク暗号化）したゴールデン AMI を EC2 Image Builder で作り、少なくとも毎月再ビルドする（自前で維持しない場合は Marketplace の CIS ベンチマーク AMI）',
+          chosenShort: 'ハードニングしたゴールデン AMI を定期的に再ビルドする',
           why: '脆弱性やパッチの遅れを防ぐため',
           rejected: [
             { option: '一度作った調査用 AMI を更新せずに使い続ける', why: '古いイメージは脆弱性を抱える' },
@@ -1028,6 +1087,7 @@ export const CARDS_SCS_C03 = {
           id: 'd5',
           question: '取得した証拠の完全性をどう保つか',
           chosen: '取得直後にハッシュを取り、EBS スナップショットはフォレンジックアカウントに共有して読み取り専用でマウントする。保存先は S3 Object Lock・MFA Delete・バージョニング・Glacier Vault Lock などで改変不可にし、CloudTrail のログファイル整合性検証も有効化する',
+          chosenShort: '取得直後にハッシュを取り、読み取り専用でマウントする',
           why: '後の転送やアクセスの後でも完全性を検証できる',
           rejected: [
             { option: '侵害ボリュームを読み書き可能でマウントして調査する', why: '証拠を変更してしまう（Linux は読み取り専用マウント、Windows は書き込みブロックを使う）' },
@@ -1040,6 +1100,7 @@ export const CARDS_SCS_C03 = {
           id: 'd6',
           question: '対応チームの連絡手段と作業環境をどう確保するか',
           chosen: '通常のチャネルとは別の連絡手段（Amazon WorkMail や Amazon Chime など）を用意し、オンプレミスが危険にさらされる場合に備えて Amazon WorkSpaces などの代替作業環境を用意する',
+          chosenShort: '別の連絡手段と代替の作業環境を用意する',
           why: '通常の環境自体が侵害されている可能性があるため',
           rejected: [
             { option: '普段の社内メール・チャットで対応を連絡する', why: '侵害された環境で攻撃者に対応を知られるおそれがある' },
@@ -1074,6 +1135,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'どの検出結果を自動で調査し、それ以外をどう扱うか',
           chosen: 'Security Hub のオートメーションルールで、GuardDuty かつ重要度 CRITICAL / HIGH / MEDIUM かつリソースが AwsIamUser / AwsIamRole のものを自動調査し、それ以外はカスタムアクションで必要に応じて調査する。同じ Lambda を両方から呼ぶ',
+          chosenShort: '条件に合うものだけ自動、他はカスタムアクションで調査する',
           why: '最も重要度の高い検出結果の調査を手作業なしで速められ、自動の条件から漏れたものもカバーできる',
           rejected: [
             { option: 'すべての検出結果を一律に自動調査する', why: 'Detective は IAM エンティティしか調査できず、対象外のリソースには意味がない' },
@@ -1086,6 +1148,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: '調査対象の絞り込み条件をどこで管理するか',
           chosen: 'Lambda のコードではなく Security Hub コンソールのオートメーションルールの条件として管理する',
+          chosenShort: 'オートメーションルールの条件として管理する',
           why: 'コード変更なしで調査対象の検出結果を変えられる',
           rejected: [
             { option: 'Lambda コード内のフィルタで条件を管理する', why: '条件を変えるたびにコード変更が必要になる' },
@@ -1098,6 +1161,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: '検出結果が更新されるたびに同じ調査が繰り返されるのをどう防ぐか',
           chosen: 'オートメーションルールに「investigate が complete と等しくない」という条件を加える',
+          chosenShort: '調査が complete でないという条件をルールに加える',
           why: '検出結果の更新ごとに調査が再実行されるのを避けるため',
           rejected: [
             { option: '条件を加えずに更新イベントのたびに調査させる', why: '同じ検出結果の調査が繰り返し実行される' },
@@ -1110,6 +1174,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: '複数の検出結果・複数サービスを扱う必要が出たらどう拡張するか',
           chosen: 'Step Functions や SQS を組み合わせてアーキテクチャを拡張する（サンプルは 1 呼び出し 1 検出結果の簡略版）',
+          chosenShort: 'Step Functions や SQS を組み合わせる',
           why: 'サンプルは 1 回の実行で最初の検出結果しか処理しない',
           rejected: [
             { option: 'サンプルの Lambda をそのまま大量の検出結果に使う', why: '最初の検出結果しか処理せず、15 分の上限もある' },
@@ -1144,6 +1209,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: '侵害が疑われる EC2 インスタンスを、証拠を残したままネットワークからどう隔離するか',
           chosen: 'インスタンスは起動したまま、セキュリティグループを制限的な封じ込め用セキュリティグループに置き換える（AWSSupport-ContainEC2Instance）。可逆で、インシデント解決後に元に戻せる',
+          chosenShort: '起動したまま封じ込め用セキュリティグループに替える',
           why: 'インスタンスをそのまま保全しつつ、VPC 内外との新たな通信を止められる',
           rejected: [
             { option: 'すぐにインスタンスを終了する', why: '証拠が失われ、封じ込めの可逆性もなくなる' },
@@ -1157,6 +1223,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: '侵害された IAM ユーザー／ロールをどう封じ込めるか',
           chosen: 'プリンシパルは IAM に残したまま、すべてを拒否するポリシーをアタッチする（AWSSupport-ContainIAMPrincipal）',
+          chosenShort: 'すべてを拒否するポリシーをアタッチする',
           why: 'プリンシパルが操作する能力を実質的に失効させつつ、フォレンジックのためにプリンシパルを保全できる',
           rejected: [
             { option: 'IAM ユーザー／ロールを削除する', why: 'フォレンジックのレビュー対象を失い、元に戻せない' },
@@ -1169,6 +1236,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: '外部に露出した S3 バケットをどう封じ込めるか',
           chosen: 'オブジェクトはバケットに残したまま、アクセスポリシーを変更して外部からのアクセスをすべて拒否する（AWSSupport-ContainS3Resource）',
+          chosenShort: '外部からのアクセスをポリシーで拒否する',
           why: 'データを保全したまま露出を止められ、可逆である',
           rejected: [
             { option: 'バケットやオブジェクトを削除する', why: '証拠とデータが失われ不可逆' },
@@ -1181,6 +1249,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: '封じ込めをどのような段階で進めるか',
           chosen: '短期の封じ込め（ネットワーク隔離・認証情報の失効などで即座に脅威を止める）と、長期の封じ込め（根本原因に対処して再発を防ぐ）の段階的アプローチをとる。主要なイベント種別ごとにリスク許容度に合った戦略と判断基準を事前に文書化する',
+          chosenShort: '短期と長期の段階に分けて進める',
           why: '事前に戦略と手順があれば、システム停止・隔離・失効などの判断が容易になる',
           rejected: [
             { option: 'イベント発生時にその場で封じ込め方法を決める', why: '判断基準がないと影響や可逆性を考慮した判断が難しい' },
@@ -1193,6 +1262,7 @@ export const CARDS_SCS_C03 = {
           id: 'd5',
           question: '封じ込め後の根絶・復旧をどう進めるか',
           chosen: '段階的に進め、初期段階では数日〜数週間で全体のセキュリティを高める価値の高い変更を優先し、後の段階でインフラ変更など長期的な対策を行う。システムは再イメージ化してハードニングするか、新しいインスタンスに置き換えてクリーンなベースラインにする（フォレンジックの要否も確認する）',
+          chosenShort: '価値の高い変更から段階的に進め、クリーンな環境に置き換える',
           why: '影響を受けたすべてのリソースに一様な修復を適用し、再発を防ぐため',
           rejected: [
             { option: '感染したインスタンスからマルウェアだけを手で削除して使い続ける', why: '残存物の除去とハードニングが不確実。再イメージ化か置き換えでクリーンなベースラインにすることが検討事項として挙げられている' },
@@ -1229,6 +1299,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'SSE-KMS を有効にした証跡のログが配信されない。キーポリシーに最低限何が必要か',
           chosen: 'cloudtrail.amazonaws.com に kms:GenerateDataKey*（ログファイル・ダイジェストファイルの暗号化）、kms:DescribeKey（キーのプロパティの参照）を許可し、ログを読む利用者に kms:Decrypt を許可する',
+          chosenShort: 'CloudTrail にデータキーの生成とキーの参照を許可する',
           why: 'キーをコンソール / CLI で作成した場合、CloudTrail がそのキーを使うためのステートメントは自動では追加されない',
           rejected: [
             { option: 'S3 バケットポリシーだけを修正する', why: 'キーポリシーで CloudTrail にキーの使用が許可されていなければ、暗号化されたログは配信できない' },
@@ -1242,6 +1313,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'キーを特定の証跡だけが使えるように限定するにはどの条件キーを使うか',
           chosen: 'aws:SourceArn に証跡の ARN（または ARN の配列）を指定する。暗号化ステートメントでは kms:EncryptionContext:aws:cloudtrail:arn で暗号化を許すアカウントも絞る',
+          chosenShort: 'aws:SourceArn に証跡の ARN を指定する',
           why: 'aws:SourceArn により、CloudTrail がそのキーを特定の証跡にだけ使うことを保証できる（セキュリティのベストプラクティス）',
           rejected: [
             { option: 'aws:SourceAccount で限定する', why: 'サポートはされるが推奨されない（値は証跡所有者、組織の証跡では管理アカウントの ID）' },
@@ -1255,6 +1327,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'S3 の読み取り権限はあるのに、監査担当者が暗号化された CloudTrail ログを読めない。どう直すか',
           chosen: 'キーポリシーにその利用者（またはロール）への kms:Decrypt を追加し、条件 Null: kms:EncryptionContext:aws:cloudtrail:arn = false で CloudTrail のログに限定する',
+          chosenShort: 'キーポリシーで利用者に kms:Decrypt を許可する',
           why: 'SSE-KMS では S3 の読み取り権限に加えてキーの復号権限が必要',
           rejected: [
             { option: 'S3 の読み取り権限（s3:GetObject）をさらに広げる', why: '復号権限がないため読めないままになる' },
@@ -1268,6 +1341,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: '別アカウントの利用者に、自アカウントのバケットにある暗号化ログを読ませるにはどうするか',
           chosen: '自アカウントに復号権限を持つロール（例: CloudTrailReadRole）を作ってキーポリシーで kms:Decrypt を許可し、相手アカウントにそのロールの引き受けを許可する（バケットが相手側にある場合は、キーポリシーで相手アカウントに復号を許可し、相手の IAM ポリシーでもキーの kms:Decrypt を許可する）',
+          chosenShort: '復号権限を持つロールを自アカウントに作り、引き受けさせる',
           why: 'クロスアカウントのキー利用には、キーポリシーと相手側の権限の両方が必要',
           rejected: [
             { option: '相手アカウントの IAM ポリシーだけで kms:Decrypt を許可する', why: 'キーポリシーで許可されていなければクロスアカウントで復号できない' },
@@ -1303,6 +1377,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'ルールは動いた（TriggeredRules は増えた）のに Lambda 関数が呼ばれない。何を確認・修正するか',
           chosen: 'Lambda のリソースベースポリシー（aws lambda get-policy）に events.amazonaws.com からの lambda:InvokeFunction 許可があるか確認し、なければ add-permission で追加する。SourceAccount フィールドがあれば削除する',
+          chosenShort: 'Lambda のリソースベースポリシーに呼び出し許可を追加する',
           why: '権限がない、または SourceAccount 設定があると EventBridge は関数を呼び出せない',
           rejected: [
             { option: 'Lambda 関数のタイムアウトやメモリを増やす', why: '呼び出し自体が権限で拒否されており、関数の設定では解決しない' },
@@ -1316,6 +1391,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'IAM の API 呼び出し（例: CreateUser）を検知するルールを東京リージョンに作ったが動かない。なぜか',
           chosen: 'IAM や Route 53 などグローバルサービスの API 呼び出しイベントは米国東部（バージニア北部）リージョンでのみ利用できるため、us-east-1 にルールを作る',
+          chosenShort: 'us-east-1 にルールを作る',
           why: 'グローバルサービスの API 呼び出しイベントはそのリージョンでしか発生しない',
           rejected: [
             { option: '東京リージョンのルールのイベントパターンを修正する', why: 'イベント自体が東京リージョンに届かない' },
@@ -1328,6 +1404,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: '暗号化された SQS キュー／SNS トピックをターゲットにしたところ、メッセージが届かない。どう直すか',
           chosen: 'カスタマー管理の KMS キーで暗号化し、そのキーポリシーで events.amazonaws.com に kms:Decrypt と kms:GenerateDataKey を許可する（SNS の場合はトピックポリシーで events.amazonaws.com に sns:Publish も許可）',
+          chosenShort: 'カスタマー管理キーのポリシーで EventBridge に許可する',
           why: 'EventBridge が暗号化されたキュー／トピックにメッセージを送るにはキーの使用権限が必要',
           rejected: [
             { option: 'AWS マネージドキーのまま運用する', why: 'ドキュメントは、暗号化キューにはカスタマー管理キーを作成し、そのキーポリシーに許可を入れる必要があるとしている' },
@@ -1341,6 +1418,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: 'ターゲットに配信できなかったイベントを失わず、ルールの故障に気付くにはどうするか',
           chosen: 'ルールのターゲットに DLQ を設定し、FailedInvocations メトリクスに CloudWatch アラームを設定して SNS で通知する。パターンは EventBridge Sandbox や TestEventPattern で検証する',
+          chosenShort: 'DLQ を設定し、FailedInvocations にアラームを付ける',
           why: 'EventBridge は最大 24 時間再試行した後に配信を諦め FailedInvocations を発行する。ターゲットが長時間スロットリングされると再試行しないこともある',
           rejected: [
             { option: 'EventBridge の再試行に任せて何も設定しない', why: '24 時間を過ぎたイベントや再試行されないイベントが失われる' },
@@ -1353,6 +1431,7 @@ export const CARDS_SCS_C03 = {
           id: 'd5',
           question: 'S3 バケットの ACL 変更を検知して自動修復するルールが、何度も繰り返し実行されてしまう。どう直すか',
           chosen: 'ルールを書き直し、修復処理の結果のイベントが同じルールに一致しないようにする（例: 不正な状態の ACL だけに一致させる）。予算アラートも設定する',
+          chosenShort: '修復結果のイベントに一致しないルールに直す',
           why: '修復による変更がまた同じルールに一致すると無限ループになり、急激な課金につながる',
           rejected: [
             { option: 'Lambda の同時実行数を制限するだけにする', why: 'ループの原因（パターンが自分の変更に一致する）を解消しない' },
@@ -1388,6 +1467,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'CloudWatch エージェントが起動しない。まずどこを確認するか',
           chosen: '設定の検証結果が書かれる configuration-validation.log（Linux では /opt/aws/amazon-cloudwatch-agent/logs/ 配下）を確認する。詳細は amazon-cloudwatch-agent.log（必要なら debug を true）を見る',
+          chosenShort: 'configuration-validation.log の検証結果を見る',
           why: '起動失敗は設定の問題であることがあり、その情報は configuration-validation.log に記録される',
           rejected: [
             { option: 'IAM ロールに CloudWatchAgentServerPolicy を付け直すだけで様子を見る', why: '起動しない原因が設定ファイルの誤りの場合は解決しない' },
@@ -1400,6 +1480,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'エージェントは動いているのにメトリクスがコンソールで見つからない。何を確認するか',
           chosen: '正しい名前空間を見ているか確認する（既定は CWAgent。設定ファイルの metrics セクションの namespace で変えている場合がある）',
+          chosenShort: 'CWAgent など、設定した名前空間を見ているか確認する',
           why: 'エージェントが収集したメトリクスは既定で CWAgent 名前空間に入る',
           rejected: [
             { option: 'AWS/EC2 名前空間でメトリクスを探す', why: 'エージェントが収集したメトリクスは既定で CWAgent に入る' },
@@ -1412,6 +1493,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: '設定ファイルを更新したのに新しいログやメトリクスが出てこない。どうするか',
           chosen: 'エージェントを fetch-config オプション付きで起動し直す（amazon-cloudwatch-agent-ctl -a fetch-config -s -m ec2 -c file:<path>）',
+          chosenShort: 'fetch-config オプション付きで起動し直す',
           why: '更新した設定は次回起動時に fetch-config で読み込む必要がある',
           rejected: [
             { option: '設定ファイルを置き換えるだけで反映されるのを待つ', why: 'fetch-config しないと新しい設定が読み込まれない' },
@@ -1424,6 +1506,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: 'コンテナ内で動かすエージェントが EC2 のメタデータを取得できず、ホップ制限のエラーを記録する。どう直すか',
           chosen: 'インスタンスメタデータオプションで IMDSv2 のホップ制限を 2 に上げる',
+          chosenShort: 'ホップ制限を 2 に上げる',
           why: 'コンテナ内から適切なホップ制限なしに IMDSv2 のメタデータを取得しようとすると失敗する',
           rejected: [
             { option: 'IMDSv1 を有効に戻す', why: 'ドキュメントの対処はホップ制限の引き上げであり、セキュリティ上も IMDSv2 を弱める必要はない（記事は IMDSv1 への切り戻しには言及していない）' },
@@ -1458,6 +1541,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'ステージでログを有効にしたのに CloudWatch Logs にログが出ない。何が足りないか',
           chosen: 'apigateway.amazonaws.com を信頼するエンティティとし AmazonAPIGatewayPushToCloudWatchLogs を付けた IAM ロールを作り、その ARN をアカウントの cloudWatchRoleArn に、ログを有効にする各リージョンで設定する',
+          chosenShort: 'ログ出力用ロールの ARN を各リージョンの cloudWatchRoleArn に設定する',
           why: 'API Gateway がアカウントの CloudWatch Logs に書き込むための権限が必要で、その設定はリージョンごと',
           rejected: [
             { option: '1 つのリージョンで cloudWatchRoleArn を設定すれば全リージョンに効くと考える', why: 'リージョンごとに個別に設定する必要がある' },
@@ -1471,6 +1555,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'cloudWatchRoleArn の設定時にエラーになる。何を確認するか',
           chosen: 'そのリージョンで AWS STS が有効になっているか（アカウントの STS 設定）を確認する',
+          chosenShort: 'そのリージョンで AWS STS が有効か確認する',
           why: 'API Gateway はロールを引き受けるために STS を呼び出す',
           rejected: [
             { option: 'ロールの権限ポリシーを AdministratorAccess に広げる', why: '原因が STS の無効化であれば権限を広げても解決せず、最小権限にも反する' },
@@ -1483,6 +1568,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: '「誰が・どのように API にアクセスしたか」を記録したい。どのログを使うか',
           chosen: 'アクセスログを有効にし、自分で作ったロググループに、必要な $context 変数を含む形式で出力する（リクエスト処理のエラーや実行トレースは実行ログ）',
+          chosenShort: '$context 変数を含むアクセスログを使う',
           why: 'アクセスログは誰がどうアクセスしたかを記録し、実行ログは API Gateway がリクエストを処理した動作を記録する',
           rejected: [
             { option: '実行ログだけでアクセス元の監査も賄う', why: '実行ログは処理の動作やエラーの記録で、アクセス元の記録はアクセスログの役割' },
@@ -1520,6 +1606,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'SQL インジェクションや XSS のようなアプリケーション固有の攻撃をどう防ぐか',
           chosen: 'AWS WAF の Web ACL を CloudFront / ALB / API Gateway / AppSync に関連付け、AWS マネージドルールとカスタムルールで防ぐ',
+          chosenShort: 'AWS WAF の Web ACL を関連付ける',
           why: 'WAF は L7 でリクエストの本文・ヘッダー・URL パラメータを検査し、カスタムルールで細かく制御できる',
           rejected: [
             { option: 'Shield Standard に任せる', why: 'Shield は L3 / L4 の DDoS 向けで、HTTP/S の内容を検査しない' },
@@ -1532,6 +1619,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: '大規模な DDoS 攻撃時に 24 時間 365 日の専門家の支援、詳細な攻撃診断、攻撃中のコスト保護が必要。何を選ぶか',
           chosen: 'Shield Advanced を対象リソースで有効にする（DRT へのアクセス、高度な診断、コスト保護を含む）。L7 の保護には WAF の Web ACL を関連付け、アプリケーション層 DDoS の自動緩和を有効にできる',
+          chosenShort: 'Shield Advanced を対象リソースで有効にする',
           why: 'Shield Standard は自動・設定不可の基本保護のみで、DRT やコスト保護は Shield Advanced のサブスクリプションに含まれる',
           rejected: [
             { option: 'Shield Standard だけで DRT の支援を受ける', why: 'DRT は Shield Advanced の機能' },
@@ -1545,6 +1633,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: '1 つの IP アドレスからの過剰なリクエストを制限したい。どう実装するか',
           chosen: 'AWS WAF のレートベースルールを使う（必要に応じて Lambda と統合した高度な検査も可能）',
+          chosenShort: 'AWS WAF のレートベースルールを使う',
           why: 'WAF は単一 IP からのリクエスト数を制限するレートベースルールを設定できる',
           rejected: [
             { option: 'Shield Advanced のカスタマイズでリクエスト数の上限を設定する', why: 'Shield のカスタマイズは限定的で、ユーザー定義ルールではなく自動の DDoS 保護が中心' },
@@ -1577,6 +1666,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: '自己申告しない高度なボットへの対策として Bot Control のどの保護レベルを使うか',
           chosen: 'Targeted 保護レベル（ブラウザの問い合わせ、フィンガープリント、行動ヒューリスティクスで検出し、レート制限や CAPTCHA / Challenge アクション、リクエストトークンを使った動的レート制限で緩和）',
+          chosenShort: 'Targeted 保護レベル',
           why: 'Common レベルは自己申告ボットと高信頼のシグネチャが対象で、高度なボットの検出は Targeted が追加する',
           rejected: [
             { option: 'Common 保護レベルだけを使う', why: '自己申告しない高度なボットは検出対象外' },
@@ -1589,6 +1679,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'ログインページへのアカウント乗っ取りの試行をどう検出・管理するか',
           chosen: 'AWS WAF Fraud Control のアカウント乗っ取り防止（ATP）ルールグループを使う',
+          chosenShort: 'アカウント乗っ取り防止（ATP）ルールグループを使う',
           why: 'ログインエンドポイントへの試行と、それに対するアプリケーションの応答も検査して成功率・失敗率を追跡できる',
           rejected: [
             { option: 'Bot Control だけで乗っ取りを防ぐ', why: 'ログイン試行と応答の追跡は ATP の機能' },
@@ -1601,6 +1692,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'キャンペーン特典を悪用する偽アカウントの大量作成をどう監視・制御するか',
           chosen: 'AWS WAF Fraud Control のアカウント作成詐欺防止（ACFP、AWSManagedRulesACFPRuleSet）をアプリケーション統合 SDK とともに使う',
+          chosenShort: 'アカウント作成詐欺防止（ACFP）を使う',
           why: '偽アカウントは評判や金銭的な詐欺被害につながるため、作成試行を監視・制御する',
           rejected: [
             { option: 'ATP ルールグループで偽アカウント作成を防ぐ', why: 'ATP はログインの乗っ取り対策で、アカウント作成詐欺は ACFP の対象' },
@@ -1635,6 +1727,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'AWS WAF をどこに置くか（Network アカウントの CloudFront か、各アプリケーションアカウントか）',
           chosen: 'SRA では Network アカウントの CloudFront に WAF を統合し、ルール処理をエッジロケーションで行う。アプリケーションアカウントに CloudFront や公開 ALB、API Gateway がある場合は各アカウントに WAF を置き、Security Tooling の Firewall Manager で一元管理する',
+          chosenShort: 'Network アカウントの CloudFront に統合し、エッジで処理する',
           why: 'エッジで処理すると利用者に近い場所で悪意あるトラフィックを除去でき、コアネットワークへの流入を防げる',
           rejected: [
             { option: '各アプリケーションアカウントの WAF を個別に手作業で管理する', why: '分散配置する場合は Firewall Manager で中央から管理すべきとされる' },
@@ -1647,6 +1740,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: '利用者が CloudFront を迂回してカスタムオリジン（ALB）に直接アクセスするのをどう防ぐか',
           chosen: 'CloudFront でカスタムヘッダーを付け、オリジン側の AWS WAF でそのヘッダーを検証する（ヘッダー値は Secrets Manager で管理）。代替として ALB のセキュリティグループで CloudFront のプレフィックスリストだけを許可する',
+          chosenShort: 'CloudFront が付けるカスタムヘッダーをオリジン側の WAF で検証する',
           why: 'CDN 経由のアクセスだけを許可し、エッジの WAF やキャッシュの制御を迂回されないようにする',
           rejected: [
             { option: 'ALB をインターネットに公開したまま CloudFront の WAF だけで守る', why: 'オリジンに直接アクセスされると CloudFront の保護を迂回される' },
@@ -1659,6 +1753,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'CloudFront の背後に ALB があるデータフローで、Shield Advanced の保護対象をどれにするか',
           chosen: 'データフローの入口のリソース（CloudFront）だけを保護対象にする。CloudWatch アラームで DDoS 検出時に SNS 通知し、疑わしい場合は Enterprise Support に最優先でケースを起票する',
+          chosenShort: '入口の CloudFront だけを保護対象にする',
           why: '2 つのリソースで Shield のデータ転送（DTO）料金を二重に払わないため',
           rejected: [
             { option: 'CloudFront と ALB の両方を保護対象にする', why: 'DTO 料金を二重に支払うことになる' },
@@ -1671,6 +1766,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: 'Bot Control や ATP（インテリジェント脅威緩和）を導入するかどうかをどう判断するか',
           chosen: 'まず AWS WAF コンソールの無料のボット管理・アカウント乗っ取りダッシュボードでトラフィックを監視し、必要と判断してからインテリジェント階層のルールグループを使う',
+          chosenShort: '無料のダッシュボードで監視してから判断する',
           why: 'これらのルールグループにはサブスクリプション料金とトラフィック検査料金がかかる',
           rejected: [
             { option: 'すべての Web ACL に最初から Bot Control と ATP を有効にする', why: '必要性を確認せずに料金が発生する' },
@@ -1683,6 +1779,7 @@ export const CARDS_SCS_C03 = {
           id: 'd5',
           question: 'S3 のウェブサイトエンドポイントをオリジンにした CloudFront で、エンドツーエンドの HTTPS を要件にされた。どう考えるか',
           chosen: 'S3 のウェブサイトエンドポイントは HTTPS をサポートしないため、CloudFront とオリジン間を HTTPS にできない（ビューワーと CloudFront 間は HTTPS を強制できる）。ELB などをオリジンにする場合は ACM の証明書か ACM にインポートした第三者 CA の証明書を使う',
+          chosenShort: 'HTTPS 非対応のため、CloudFront とオリジン間は暗号化できない',
           why: 'オリジンが HTTPS 証明書をインストールできるかどうかでエンドツーエンド暗号化の可否が決まる',
           rejected: [
             { option: 'S3 ウェブサイトエンドポイントのオリジンでもオリジンプロトコルを HTTPS にすれば暗号化できる', why: 'S3 のウェブサイトエンドポイントは HTTPS をサポートしない' },
@@ -1717,6 +1814,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: '数十〜数百の VPC とオンプレミスを接続する方式を何にするか',
           chosen: 'Transit Gateway のハブアンドスポーク（大半のネットワークの既定）。VPC が 10 未満で双方が統制されていれば VPC ピアリング、一方向に特定サービスだけを提供する場合や IP が重複する場合は PrivateLink',
+          chosenShort: 'Transit Gateway のハブアンドスポークを既定にする',
           why: '数十〜数百の VPC をピアリングで結ぶと数百〜数千の接続のメッシュになり管理・拡張が難しい。PrivateLink はクライアント VPC 内の ENI を使うため IP の重複が問題にならない',
           rejected: [
             { option: 'すべての VPC を VPC ピアリングのフルメッシュで接続する', why: '大規模ではピアリング接続が爆発的に増え管理できない' },
@@ -1730,6 +1828,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: '検査 VPC をどう運用するか',
           chosen: 'VPC 間のすべてのトラフィックが検査 VPC を通るようにし、検査 VPC は他のワークロードに使わない。Network Firewall のサブネットに他のサービスを置かない',
+          chosenShort: '検査専用にし、VPC 間の全トラフィックを通す',
           why: 'Network Firewall はファイアウォールサブネット内の送信元・宛先のトラフィックを検査できない',
           rejected: [
             { option: '検査 VPC に共有サービスのワークロードも同居させる', why: '検査 VPC は他のワークロードに使わないことが推奨されている' },
@@ -1742,6 +1841,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'アプリケーションからの DNS を使ったデータ流出と、ドメインベースの通信制御をどう組み合わせるか',
           chosen: 'Route 53 Resolver を通る VPC からのアウトバウンド DNS クエリは Route 53 Resolver DNS Firewall で、ネットワーク層とアプリケーション層のトラフィックは Network Firewall でドメインフィルタリングする（両者を併用）',
+          chosenShort: 'DNS は DNS Firewall、他は Network Firewall で制御する',
           why: '両者は異なる経路のトラフィックを対象とし、Network Firewall は Route 53 Resolver のクエリを見えない',
           rejected: [
             { option: 'Network Firewall のドメインリストだけで DNS 流出も防ぐ', why: 'Network Firewall は Route 53 Resolver が行うクエリを可視化できない' },
@@ -1754,6 +1854,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: '多数のアカウントの VPC に Network Firewall を一貫して展開・更新するにはどうするか',
           chosen: 'AWS Firewall Manager の Network Firewall ポリシーで中央から構成する（指定したアカウント・VPC にファイアウォールとルールを自動作成し、パブリックサブネットのある各 AZ の専用サブネットにエンドポイントを置き、中央のルール変更を下流に自動反映）',
+          chosenShort: 'AWS Firewall Manager のポリシーで中央から構成する',
           why: '組織全体で Network Firewall のルールを中央から構成・展開できる',
           rejected: [
             { option: '各アカウントでファイアウォールを手作業で作りルールを個別に更新する', why: 'ルールの一貫性を保てず、変更の反映も手作業になる' },
@@ -1766,6 +1867,7 @@ export const CARDS_SCS_C03 = {
           id: 'd5',
           question: 'インターネットから到達可能なリソースや、ファイアウォール・NAT を通らないネットワーク経路をどう検出するか',
           chosen: 'Network Access Analyzer で Network Access Scope を定義し、自動推論で意図しない経路を検出する（EC2 のインターネット到達性に特化した検出は Amazon Inspector の Network Reachability）',
+          chosenShort: 'Network Access Analyzer で意図しない経路を検出する',
           why: 'パケットを送らない静的解析で、セグメンテーションや全経路のネットワーク統制を検証できる',
           rejected: [
             { option: 'VPC フローログで実際の通信があった経路だけを確認する', why: 'まだ通信がない潜在的な到達経路を検証できない' },
@@ -1778,6 +1880,7 @@ export const CARDS_SCS_C03 = {
           id: 'd6',
           question: '多数のワークロードアカウントの社内アプリケーションに、VPN なしでゼロトラストのアクセスを提供するにはどう構成するか',
           chosen: 'Network アカウントに Verified Access を置き、中央 IT が信頼プロバイダー（IdP・デバイス）とグループ・グループレベルのポリシーを設定して AWS RAM でワークロードアカウントに共有し、アプリケーションチームはエンドポイントを管理する。似たセキュリティ要件のアプリはグループにまとめ、例外はアプリケーションレベルのポリシーで扱う',
+          chosenShort: 'Network アカウントに Verified Access を置き、RAM で共有する',
           why: '各アクセス要求を ID とデバイスの状態に基づいてリアルタイムに評価し、ポリシー管理を単純化しつつスケールできる',
           rejected: [
             { option: '各ワークロードアカウントで個別に Verified Access と信頼プロバイダーを構成する', why: 'RAM で共有すれば他チームの負担なくスケールできる' },
@@ -1814,6 +1917,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: '複数種類のコンテンツを配信する CloudFront で HSTS をどこで付与するか',
           chosen: 'CloudFront のレスポンスヘッダーポリシーで付与する（オリジンオーバーライドの有無で、オリジンのヘッダーを置き換えるか、未設定時のみ追加するかを選ぶ）',
+          chosenShort: 'CloudFront のレスポンスヘッダーポリシーで付与する',
           why: 'コンテンツ種別を問わず一貫して適用でき、一元管理・エッジでの強制が可能で、オリジンの変更も不要',
           rejected: [
             { option: '各オリジン（バックエンド）のアプリケーションコードでヘッダーを付ける', why: 'バックエンドごとに責任が分散し、一貫性を保ちにくい' },
@@ -1826,6 +1930,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'ALB 配下の多様なバックエンドに一律で HSTS を適用するにはどうするか',
           chosen: 'HTTPS リスナーのレスポンスヘッダー変更を有効にして Strict-Transport-Security を設定する',
+          chosenShort: 'HTTPS リスナーのレスポンスヘッダー変更で設定する',
           why: '単一の適用点でバックエンドの変更なしに、バックエンド技術にかかわらず一律に保護できる',
           rejected: [
             { option: 'バックエンドのフレームワークごとに設定する', why: '技術ごとに設定が必要で漏れが生じうる' },
@@ -1838,6 +1943,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'HSTS を設定すれば HTTP から HTTPS へのリダイレクトは不要か',
           chosen: 'HSTS は多層防御として HTTPS リダイレクトと併用し、置き換えない。クライアントの種類にかかわらず HTTPS を強制する',
+          chosenShort: '多層防御としてリダイレクトと併用する',
           why: '最初のリクエストは傍受されうるうえ、ブラウザ以外のクライアントは HSTS を無視する',
           rejected: [
             { option: 'HSTS を設定したので HTTP→HTTPS リダイレクトを削除する', why: '初回リクエストやプログラムからのクライアントが保護されない' },
@@ -1850,6 +1956,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: 'max-age・includeSubDomains・preload をどう決めるか',
           chosen: 'max-age は段階的に伸ばす（初期テスト 300 秒 → 開発 1 日 → ステージング約 30 日 → 本番 1 年）。includeSubDomains は全サブドメインが有効な証明書で HTTPS 対応してから、preload は長期の HTTPS 継続を確約できる場合だけ使う',
+          chosenShort: 'max-age は段階的に伸ばし、includeSubDomains は全サブドメインの対応後に付ける',
           why: '長い max-age はその期間ブラウザを HTTPS に固定する。includeSubDomains / preload は HTTPS 非対応のサブドメインを壊し、preload の取り消しには数か月かかる',
           rejected: [
             { option: '最初から max-age を 1 年にして preload を申請する', why: '問題があっても長期間・取り消し困難な形で固定される' },
@@ -1887,6 +1994,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: '脅威モデリングをライフサイクルのいつ行うか',
           chosen: '設計時、最も早い段階から始め、機能や変更ごとに繰り返す',
+          chosenShort: '設計時から始め、機能や変更のたびに繰り返す',
           why: '緩和策は早い段階ほど低コストで実装できる',
           rejected: [
             { option: 'コードレビュー・静的／動的解析・侵入テストに頼る', why: 'これらはライフサイクルの後段で行うもので、設計時の脅威モデリングの代わりにはならない' },
@@ -1899,6 +2007,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: '脅威モデルの作成を誰が担うか',
           chosen: '各機能を設計するチームが分散して所有し、AppSec の専門家はモデレーター・アドバイザーとして関わる。参加者はビジネス・開発者・攻撃者・防御者・AppSec の 5 つの視点を揃える',
+          chosenShort: '設計するチームが所有し、AppSec の専門家は助言役に回る',
           why: 'チームが学びを直接適用でき、プロセスがスケールする',
           rejected: [
             { option: '中央のセキュリティ部署がすべての脅威モデルを作成する', why: 'ボトルネックになり、実装チームの主体性を損なう' },
@@ -1911,6 +2020,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: '脅威モデルの粒度をどうするか',
           chosen: 'ワークロード全体ではなくワークロードの機能単位でモデル化する（最低限、1 つの資産・1 つのエントリポイント・2 つのコンポーネント）',
+          chosenShort: 'ワークロードの機能単位でモデル化する',
           why: '追跡が細かくでき、再利用でき、リリースのブロックも機能単位に限定できる',
           rejected: [
             { option: 'ワークロード全体を 1 つの脅威モデルにする', why: '1 つの未緩和の脅威でリリース全体が止まる' },
@@ -1924,6 +2034,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: '繰り返し必要になる共通の統制をどう適用するか',
           chosen: 'ベースライン統制を定義し、サービス設定や SCP などでプラットフォームレベルで強制する。脅威が当てはまらない場合や補完的統制がある場合は逸脱を認める',
+          chosenShort: 'ベースライン統制をプラットフォームレベルで強制する',
           why: '一貫性とスケールのため。統制は責任共有モデルに対応づけ、実際のコード・IAM ポリシー・IaC を脅威モデルから参照する',
           rejected: [
             { option: '各チームが毎回ゼロから同じ統制を実装する', why: '一貫性がなくスケールしない' },
@@ -1958,6 +2069,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: '強い暗号スイートだけを許可するために API Gateway のエンドポイント構成をどうするか',
           chosen: 'リージョンエンドポイントの前に自分で管理する CloudFront ディストリビューションを置き、カスタム証明書と代替ドメイン名（CNAME）を設定する',
+          chosenShort: '前段に自分で管理する CloudFront を置く',
           why: 'CloudFront のセキュリティポリシーと暗号を自分で制御でき、CloudFront の追加機能も使える',
           rejected: [
             { option: 'エッジ最適化エンドポイントを使う', why: 'TLS 1.3 は使えるが、管理された CloudFront はカスタマイズできず弱い暗号が残る' },
@@ -1971,6 +2083,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'CloudFront のビューワー向けセキュリティポリシーに何を選ぶか',
           chosen: 'TLSv1.2_2021（TLS 1.3 と TLS 1.2 をサポートし、暗号スイートを強いものに限定）。CloudFront からオリジンへの最小 SSL プロトコルは別に設定する',
+          chosenShort: 'TLSv1.2_2021',
           why: 'カスタム証明書向けの推奨ポリシーで、強い暗号だけに限定できる',
           rejected: [
             { option: '「TLSv1」などの古いセキュリティポリシー', why: '弱いものを含む多くの暗号スイートを許可し、厳格なコンプライアンスに不向き' },
@@ -1983,6 +2096,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'クライアントが CloudFront を迂回して API Gateway に直接アクセスするのをどう防ぐか',
           chosen: 'REST API（リージョン）は CloudFront が付ける秘密のカスタムヘッダー（X-Origin-Verify）を AWS WAF で検証する。HTTP API は Lambda オーソライザーで検証する',
+          chosenShort: '秘密のカスタムヘッダーを AWS WAF などで検証する',
           why: '直接アクセスされると暗号ポリシーを迂回される',
           rejected: [
             { option: 'リージョンエンドポイントを公開したままにする', why: 'クライアントが CloudFront と暗号ポリシーを迂回できる' },
@@ -2017,6 +2131,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'プライベートサブネットの EC2 へのインターネットからの管理アクセス経路を何にするか',
           chosen: 'EC2 Instance Connect Endpoint（ID を認識する TCP プロキシ）を使う。IGW・パブリック IP・踏み台・エージェントが不要',
+          chosenShort: 'EC2 Instance Connect Endpoint',
           why: '攻撃対象領域を減らし、踏み台のパッチ適用などの運用作業もなくせる',
           rejected: [
             { option: 'パブリック IP を持つ踏み台ホスト', why: 'パブリック IP と継続的なパッチ・保守が必要で、通常は長期の鍵に依存する' },
@@ -2030,6 +2145,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'Session Manager と EC2 Instance Connect Endpoint をどう使い分けるか',
           chosen: 'エージェントをインストールできるリソースには Session Manager、サードパーティアプライアンスなどエージェントレスのリソースには EC2 Instance Connect Endpoint を使う',
+          chosenShort: 'エージェントを入れられれば前者、エージェントレスなら後者にする',
           why: '記事は Session Manager をエージェントを導入できる環境に向くとし、EIC Endpoint をエージェントレスのリソース向けとしている',
           rejected: [
             { option: 'エージェントを入れられないアプライアンスにも Session Manager を使う', why: 'Session Manager は SSM Agent が前提' },
@@ -2042,6 +2158,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'SSH の認証情報をどう扱うか',
           chosen: 'EC2 Instance Connect で短期の SSH 鍵をインスタンスにプッシュする',
+          chosenShort: '短期の SSH 鍵をインスタンスにプッシュする',
           why: '動的で頻繁にローテーションされる認証情報の方が一般に安全',
           rejected: [
             { option: '長期の SSH 鍵を配布して使い続ける', why: 'サポートはされるが、長期の鍵はセキュリティを弱める' },
@@ -2054,6 +2171,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: 'エンドポイントを作る権限と、それを使って接続する権限をどう分けるか',
           chosen: 'コントロールプレーン（エンドポイントの作成）とデータプレーン（トンネルを開いて接続）の IAM 権限を分ける。エンドポイントを作った管理者でも EC2 Instance Connect の権限がなければ使えない',
+          chosenShort: '作成と接続の IAM 権限を分ける',
           why: '最小権限を実現できる',
           rejected: [
             { option: '接続するエンジニアにエンドポイントの作成権限も与える', why: '接続に必要ない権限まで付与することになる' },
@@ -2066,6 +2184,7 @@ export const CARDS_SCS_C03 = {
           id: 'd5',
           question: 'セキュリティグループをクライアントのパブリック IP で絞りたい。エンドポイントのどの設定が必要か',
           chosen: 'クライアント IP の保持を有効にする（既定はオフで、送信元はエンドポイントのプライベート IP）',
+          chosenShort: 'クライアント IP の保持を有効にする',
           why: '既定ではエンドポイントのプライベート IP が送信元になり、ルーティングの柔軟性は高いがクライアント IP でのフィルタができない',
           rejected: [
             { option: '既定のままクライアントのパブリック IP でセキュリティグループを絞る', why: '送信元がエンドポイントのプライベート IP になるため一致しない' },
@@ -2101,6 +2220,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: '文書に隠されたテキスト（見えない文字など）をナレッジベースに取り込まないようにするにはどうするか',
           chosen: 'ファイルを PDF に変換してから Amazon Textract の OCR でテキストを抽出し、プレーンテキストをナレッジベースに保存する（文書形式の破壊）',
+          chosenShort: 'PDF に変換し、OCR でテキストを抽出して保存する',
           why: 'OCR はページを画像として扱うため、見えないテキストや非テキスト要素が落ちる',
           rejected: [
             { option: '形式の変換をせずにそのままパースして取り込む', why: '隠しコンテンツがそのまま残る' },
@@ -2113,6 +2233,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: '悪意ある・誤解を招く内容を分類するフィルタに何を使うか',
           chosen: '社内にリソースがあれば BERT などをファインチューニングした小さな分類器を使う（汎用 LLM によるフィルタも選択肢）',
+          chosenShort: 'ファインチューニングした小さな分類器',
           why: '汎用 LLM はこうした試行に特化していないため、攻撃者により大きな攻撃面を与える',
           rejected: [
             { option: '汎用 LLM だけでフィルタする', why: 'インジェクション対策に調整されておらず、攻撃面が広い' },
@@ -2125,6 +2246,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'エンコードされたデータや、毒性・PII を含む内容をどう検出するか',
           chosen: 'Amazon Comprehend の DetectDominantLanguage で言語判定の信頼度が低い文書（例: 85% 未満）を人のレビューに回し、毒性検出と PII 検出で有害・機微な内容を取り込み前に除去する',
+          chosenShort: 'Amazon Comprehend で検査し、取り込み前に除去する',
           why: '取り込み前に有害・機微な内容を取り除くため',
           rejected: [
             { option: 'ナレッジベースに取り込んだ後で応答時にだけフィルタする', why: '記事は取り込み前の除去を推奨している' },
@@ -2137,6 +2259,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: '疑わしいファイルをどう扱うワークフローにするか',
           chosen: 'S3 へのアップロードを EventBridge で検知して Step Functions を起動し、エンコード検査と SageMaker の分類モデルで判定し、疑わしいファイルだけを人のレビュー用の別バケットに移す',
+          chosenShort: '疑わしいファイルだけを人のレビューに回す',
           why: 'クリーンなファイルはそのまま残り、不要な書き換えとコストを避けられる',
           rejected: [
             { option: 'すべてのファイルを毎回書き換え・再取り込みする', why: '不要な書き換えとコストが発生する' },
@@ -2149,6 +2272,7 @@ export const CARDS_SCS_C03 = {
           id: 'd5',
           question: '回答の根拠となった出典を利用者に表示すれば、インジェクション対策として十分か',
           chosen: '出典の表示は利用者が回答を検証する助けとして併用し、信頼できるソースからの取り込み、LLM を信頼しない前提での最小権限（データソースやプラグイン / API へのアクセス制限）、継続的な評価と組み合わせる',
+          chosenShort: '出典の表示だけに頼らず、最小権限などの対策と組み合わせる',
           why: '記事は出典表示を「予防の手法ではない」とし、複雑な内容では検証に手間がかかり効果が下がるとしている',
           rejected: [
             { option: '出典の表示だけでインジェクションを防げると考える', why: '出典表示は予防策ではない' },
@@ -2182,6 +2306,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'チャットボットへの入力によるインジェクションやデータ改ざんをどう防ぐか',
           chosen: '許可リスト方式、長さや文字種の制限、Bedrock Guardrails、AWS WAF、データフローの検証を組み合わせる',
+          chosenShort: '入力の制限や Bedrock Guardrails、AWS WAF を組み合わせる',
           why: 'インジェクションやデータ改ざんを防ぐため',
           rejected: [
             { option: '入力のサニタイズ・バリデーションを行わない（アンチパターン）', why: 'インジェクションやデータ改ざんの余地を残す' },
@@ -2194,6 +2319,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'コンポーネント間の通信をどう保護するか',
           chosen: 'PrivateLink でプライベートに通信し、ACM で TLS 証明書を管理し、セキュリティグループと NACL でセグメント化する',
+          chosenShort: 'PrivateLink と TLS で保護する',
           why: '傍受や改ざんを防ぐため',
           rejected: [
             { option: '安全でない通信チャネル（アンチパターン）を使う', why: '通信の傍受や改ざんにさらされる' },
@@ -2206,6 +2332,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: '利用状況の追跡性と否認防止をどう確保するか',
           chosen: 'CloudTrail・CloudWatch Logs・AWS Config で記録し、ログの整合性検証と S3 Object Lock・バージョニングで改ざんを防ぐ',
+          chosenShort: 'CloudTrail などで記録し、ログの改ざんを防ぐ',
           why: '追跡性と説明責任を確保するため',
           rejected: [
             { option: 'ロギング・監査が不十分なまま運用する（アンチパターン）', why: '不正や問題の追跡・否認防止ができない' },
@@ -2218,6 +2345,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: '生成 AI に有害な出力をさせない・個人情報を返さないためにどうするか',
           chosen: 'Bedrock Guardrails の拒否トピック・コンテンツフィルター・PII の編集を使い、モデルの監視・レート制限・ジェイルブレイク耐性テストを行う',
+          chosenShort: 'Bedrock Guardrails を使い、モデルの監視やテストも行う',
           why: 'モデルの改ざん、有害な出力、サービス拒否を防ぎ、責任ある AI のガバナンスを保つため',
           rejected: [
             { option: 'FM・生成 AI コンポーネントの安全対策をしない（アンチパターン）', why: '有害出力や情報漏えい、サービス拒否のリスクがある' },
@@ -2254,6 +2382,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'VPC 間（east-west）とオンプレミスの通信も検査したい。どの展開モデルにするか',
           chosen: 'Transit Gateway に接続した検査 VPC に Network Firewall を置く集中型モデル（一部の VPC が独自のインターネット入出力を持つなら集中型と分散型の組み合わせ）',
+          chosenShort: '検査 VPC に Network Firewall を置く集中型',
           why: '分散型では east-west やオンプレミス（VPN / Direct Connect）の検査ができない。集中型は管理点が 1 つで送信元・宛先 IP も保持される',
           rejected: [
             { option: '各 VPC にファイアウォールを置く分散型', why: '影響範囲は最小だが east-west とオンプレミスの検査ができず、エンドポイント数に比例してコストが増える' },
@@ -2266,6 +2395,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: '集中型の検査で戻りのトラフィックが別の AZ のエンドポイントに届き、ステートフル検査が壊れる。どう直すか',
           chosen: '検査 VPC の Transit Gateway アタッチメントでアプライアンスモードを有効にし、AZ ごとの Transit Gateway ルートテーブルで同じ AZ のエンドポイントへ既定ルートを向ける',
+          chosenShort: 'アプライアンスモードを有効にし、同じ AZ に揃える',
           why: 'ステートフル検査には同じエンドポイントを通る対称なトラフィックが必要で、アプライアンスモードで戻りも同じ AZ に保たれる',
           rejected: [
             { option: 'ファイアウォールのルールを緩めて非対称なトラフィックも通す', why: '原因はルーティングの非対称性で、検査の意味がなくなる' },
@@ -2278,6 +2408,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'インターネット向けのトラフィックの検査コストを抑えつつ east-west も検査するにはどうするか',
           chosen: '検査 VPC は east-west 専用にし、egress VPC に別のファイアウォールを置く組み合わせ型の変種にする',
+          chosenShort: '検査 VPC は east-west 専用にし、egress VPC に別のファイアウォールを置く',
           why: 'インターネット向けのトラフィックが検査 VPC を通らないためデータ処理料金を減らせる',
           rejected: [
             { option: 'インターネット向けを含むすべてのトラフィックを 1 つの検査 VPC に通す', why: 'インターネット向けトラフィックの分もデータ処理料金がかかる' },
@@ -2290,6 +2421,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: '集中型にしたのに、他の VPC やオンプレミスからの通信がルールに一致しない。何を確認するか',
           chosen: 'ステートフルルールの HOME_NET 変数に、検査対象のすべての VPC とオンプレミスの CIDR を含める',
+          chosenShort: 'HOME_NET 変数に対象のすべての CIDR を含める',
           why: 'HOME_NET の既定は検査 VPC の CIDR で、他の範囲が検査対象から外れる',
           rejected: [
             { option: 'ファイアウォールのエンドポイントを増やす', why: '原因はルールの変数の範囲で、エンドポイント数ではない' },
@@ -2323,6 +2455,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'アプライアンス群を Transit Gateway にどう接続するか',
           chosen: 'Transit Gateway に接続したアプライアンス VPC に GWLB・GWLB エンドポイント・アプライアンス・NAT ゲートウェイをまとめ、GWLB エンドポイントをルートテーブルのネクストホップにする',
+          chosenShort: 'アプライアンス VPC に GWLB とまとめて接続する',
           why: 'GWLB がスケーリングとヘルスチェックを担い、検査と出口制御を 1 か所に集約できる',
           rejected: [
             { option: 'アプライアンスを VPC アタッチメントで直接 Transit Gateway に接続する', why: '独自のフェイルオーバーとルートテーブル変更が必要' },
@@ -2336,6 +2469,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'スポーク間の通信を必ず検査させるルーティングをどう組むか',
           chosen: 'Transit Gateway に 2 つのルートテーブルを作る。スポーク用は既定ルートをアプライアンス VPC のアタッチメントへ、アプライアンス VPC 用は各スポークの CIDR を対応するアタッチメントへ向ける',
+          chosenShort: 'スポーク用とアプライアンス VPC 用にルートテーブルを分ける',
           why: 'ルートテーブルを分けることでトラフィックをセグメント化し、検査を強制できる',
           rejected: [
             { option: '1 つのルートテーブルにすべてのアタッチメントを関連付ける', why: 'スポーク間が直接ルーティングされ検査を迂回しうる' },
@@ -2348,6 +2482,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'AZ をまたぐフローの対称性をどう確保するか',
           chosen: 'アプライアンス VPC のアタッチメントで Transit Gateway のアプライアンスモードを有効にする',
+          chosenShort: 'Transit Gateway のアプライアンスモードを有効にする',
           why: 'AZ にかかわらずフローの対称性が保たれ、ファイアウォールで送信元 NAT をして対称性を保つ必要がなくなる。アカウントや AZ 間でアタッチメントを揃える手間も不要になる',
           rejected: [
             { option: 'アプライアンスで送信元 NAT を行って対称性を保つ', why: 'アプライアンスモードにより不要になる' },
@@ -2361,6 +2496,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: 'GWLB はどのようにしてステートフルなアプライアンスに一貫したフローを渡すか',
           chosen: 'GWLB は 5 タプルまたは 3 タプルでフローの存続期間中は同じアプライアンスを選び（フローの固定）、GENEVE（UDP 6081）でカプセル化して全 IP トラフィックを渡す',
+          chosenShort: 'フローを同じアプライアンスに固定し、GENEVE で渡す',
           why: 'ポートごとのリスナーなしで全トラフィックを届け、ステートフルなアプライアンスがフローを一貫して処理できる',
           rejected: [
             { option: 'ALB / NLB の背後にアプライアンスを置く', why: '記事はポートごとのリスナーなしに全 IP トラフィックを透過的に渡す仕組みとして GWLB を選んでいる（ALB / NLB との比較は記事は言及していない）' },
@@ -2396,6 +2532,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'リモート利用者のオンプレミスアプリへのアクセスを VPN にするか Verified Access にするか',
           chosen: 'AWS Verified Access を使う',
+          chosenShort: 'AWS Verified Access を使う',
           why: 'VPN が不要になり、利用者のリモートアクセスが簡単になり管理作業も減る',
           rejected: [
             { option: 'クライアント VPN を配布して社内ネットワークに入れる', why: '記事は Verified Access で VPN を不要にできるとしている' },
@@ -2408,6 +2545,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'Verified Access のエンドポイントをオンプレミスのサーバーにどう接続するか',
           chosen: 'エンドポイントを内部 NLB にアタッチし、TCP ターゲットグループの IP ターゲットとしてオンプレミスの IP アドレスを指定する（AWS とは Site-to-Site VPN、または同等機能の Direct Connect で接続）',
+          chosenShort: '内部 NLB にアタッチし、オンプレミスの IP をターゲットにする',
           why: 'NLB ならオンプレミス上の IP アドレスをターゲットにできる',
           rejected: [
             { option: 'エンドポイントを ENI に直接アタッチする', why: 'この方法ではオンプレミスのサーバーに届かない' },
@@ -2420,6 +2558,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'NLB への到達を Verified Access からだけに限定するにはどうするか',
           chosen: 'NLB のセキュリティグループで、Verified Access エンドポイントのセキュリティグループだけを送信元として許可する',
+          chosenShort: 'Verified Access のセキュリティグループだけを許可する',
           why: 'Verified Access から NLB への通信だけを制御された形で許可できる',
           rejected: [
             { option: 'NLB のセキュリティグループで VPC の CIDR 全体を許可する', why: 'Verified Access を経由しない経路も許してしまう' },
@@ -2432,6 +2571,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: 'アクセスを許可する利用者をどう判定するか',
           chosen: '信頼プロバイダー（例: IAM Identity Center）で利用者の ID とデバイスの状態を扱い、アクセスポリシーで条件（例: 特定のメールドメインの利用者だけ）を定義する',
+          chosenShort: 'ID とデバイスの状態をポリシーで評価する',
           why: '各リクエストを ID の情報に基づいて評価できる',
           rejected: [
             { option: 'ネットワークの送信元 IP だけで許可する', why: '記事は ID ベースのポリシーで許可を判定している' },
@@ -2469,6 +2609,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: '利用者の操作がないシステム間（M2M）の通信にどのフローを使うか',
           chosen: 'Client Credentials フロー（クライアント ID とシークレットでアクセストークンを取得し、受け側は Cognito でトークンを検証）',
+          chosenShort: 'Client Credentials フロー',
           why: 'ユーザー操作のないアプリケーション間通信向けの最も短いフローで、同意の手順が不要',
           rejected: [
             { option: 'ユーザー操作がありうる通信に Client Credentials フローを使う', why: 'ユーザー操作がありうる通信には使うべきでない' },
@@ -2481,6 +2622,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'SPA やモバイルアプリの認証にどのフローを使うか',
           chosen: 'PKCE 付きの Authorization Code フロー',
+          chosenShort: 'PKCE 付きの Authorization Code フロー',
           why: 'Implicit フローの後継で、PKCE が横取りされた認可コードの交換を防ぐため安全',
           rejected: [
             { option: 'Implicit フロー', why: 'OAuth 2.1 以降、セキュリティ上の理由で非推奨' },
@@ -2494,6 +2636,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'サーバー側でレンダリングする従来型の Web アプリ（.NET Core、JSP など）の認証にどのフローを使うか',
           chosen: 'Authorization Code フロー（バックエンドがトークンの交換と保存をすべて扱い、ブラウザは実際のトークンを見ない）',
+          chosenShort: 'Authorization Code フロー',
           why: 'アプリケーションコードがサーバー上で動くため、シークレットがブラウザに露出しない',
           rejected: [
             { option: 'バックエンドが認証を扱うのに PKCE 付きの SPA 向けフローを使う', why: 'パターンは、バックエンドが認証を扱う場合は PKCE フローを使うべきでないとしている' },
@@ -2506,6 +2649,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: 'リダイレクトを扱えず、独自のログインフォームを持つ既存アプリをどう扱うか',
           chosen: 'Resource Owner Password フローは、直接認証（Basic / Digest 認証など）の既存クライアントを OAuth に移行する場合など、絶対に必要な場合に限って使う',
+          chosenShort: '既存クライアントの移行など、絶対に必要な場合だけ Resource Owner Password フローを使う',
           why: 'フェデレーションはブラウザのリダイレクトが必要なため、このフローでは使えない',
           rejected: [
             { option: 'フェデレーションを使いたいアプリに Resource Owner Password フローを使う', why: 'フェデレーションはこのフローでは利用できない' },
@@ -2542,6 +2686,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: '公開クライアントで認可コードを横取りされるリスクにどう対処するか',
           chosen: '認可コードグラントに PKCE を付ける（コードベリファイアと SHA-256 のコードチャレンジ。Cognito がサポートする方式は S256 のみ）',
+          chosenShort: '認可コードグラントに PKCE を付ける',
           why: 'フローを開始したクライアントだけがコードを交換でき、横取りされたコードの利用を防げる',
           rejected: [
             { option: 'PKCE なしの認可コードグラントを公開クライアントで使う', why: '横取りされたコードを交換されうる' },
@@ -2554,6 +2699,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'バックエンドを構築できないブラウザアプリで Implicit グラントを使ってよいか',
           chosen: 'Implicit は非推奨であり PKCE 付き認可コードグラントを使う。どうしても使う場合はバックエンドを作れない場合に限り、アクセストークンの有効期間を短くする',
+          chosenShort: '非推奨なので、PKCE 付き認可コードグラントを使う',
           why: 'Implicit はリダイレクト URL のフラグメントでトークンを直接返すため、ブラウザ履歴や傍受、端末上の他アプリに露出する。リフレッシュトークンも返らない',
           rejected: [
             { option: 'Implicit グラントで有効期間の長いアクセストークンを発行する', why: 'Implicit のトークンは失効できず、期限切れまで有効なまま' },
@@ -2566,6 +2712,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'クライアントクレデンシャルグラントをどのクライアントに使えるか',
           chosen: 'アプリクライアントのシークレットを安全に保持できる機密クライアントだけが、M2M 認証に使う（アクセストークンのみ返り、要求できるのはカスタムスコープのみ）',
+          chosenShort: 'シークレットを安全に保持できる機密クライアントだけで使う',
           why: 'クライアントシークレットが必要で、他のグラントが当てはまらない高信頼のシナリオ向け',
           rejected: [
             { option: 'SPA などの公開クライアントでクライアントクレデンシャルグラントを使う', why: '機密クライアントだけが使うべきで、公開クライアントはシークレットを守れない' },
@@ -2602,6 +2749,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'クライアント側でのトークンキャッシュを強制できない場合、/token への冗長なリクエストをどう減らすか',
           chosen: '/token エンドポイントの前に API Gateway のプロキシを置いてキャッシュし、キャッシュキーを Authorization ヘッダーと scope クエリパラメータ（いずれも必須）にし、TTL はトークンの有効期間より数分短くする',
+          chosenShort: 'API Gateway のプロキシで、有効期間より短くキャッシュする',
           why: '冗長なトークン要求を減らし、レイテンシー・可用性・コストを改善できる。TTL を短くすれば期限切れ間近のトークンを返さない',
           rejected: [
             { option: 'キャッシュの TTL をトークンの有効期間と同じにする', why: '期限切れのトークンを返しうる' },
@@ -2614,6 +2762,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'プロキシを迂回して /token を直接呼ばれないようにするにはどうするか',
           chosen: 'API Gateway の統合リクエストで秘密のカスタムヘッダーを付け、ユーザープールに関連付けた WAF でそのヘッダーを許可するルール（優先度 0）とすべてをブロックするルール（優先度 1）を置く。ヘッダーは Lambda・EventBridge・Secrets Manager でローテーションする',
+          chosenShort: '秘密のカスタムヘッダーを WAF で検証する',
           why: 'プロキシ経由のリクエストだけを許可できる',
           rejected: [
             { option: '/token エンドポイントを直接呼べるままにする', why: 'クライアントがプロキシを迂回できる' },
@@ -2626,6 +2775,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'マルチテナントの M2M で、各トークンがアクセスできる範囲をどう絞るか',
           chosen: 'アプリクライアントごとに最小権限のスコープを与え、テナントごとに 1 つのアプリクライアントとテナント固有のカスタムスコープを使う',
+          chosenShort: 'テナントごとに専用のアプリクライアントと最小権限のカスタムスコープを与える',
           why: '各トークンでアクセスできる範囲を限定できる',
           rejected: [
             { option: '複数のテナントで 1 つのアプリクライアントと広いスコープを共有する', why: '最小権限が弱まる' },
@@ -2638,6 +2788,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: 'リソースサーバー側でアクセストークンをどう検証するか',
           chosen: 'API Gateway の組み込み Cognito オーソライザー、カスタムロジックが必要なら aws-jwt-verify を使う Lambda オーソライザー、きめ細かな認可判断には Amazon Verified Permissions を使い、署名・有効期限・クレーム・スコープを検証する',
+          chosenShort: 'オーソライザーで署名・有効期限・スコープなどを検証する',
           why: '外部のリソースサーバーも、データを返す前にトークンを検証する必要がある',
           rejected: [
             { option: 'トークンが提示されたことだけを確認してデータを返す', why: '署名・有効期限・スコープを検証しなければ保護にならない' },
@@ -2650,6 +2801,7 @@ export const CARDS_SCS_C03 = {
           id: 'd5',
           question: 'M2M クライアントのクライアントシークレットをどう保管するか',
           chosen: 'AWS 上では Secrets Manager（AWS 外では同等のボールト）に保管し、実行時に取得する',
+          chosenShort: 'Secrets Manager に保管し実行時に取得する',
           why: 'ハードコードされた認証情報を避けるため',
           rejected: [
             { option: 'クライアントシークレットを設定ファイルやコードにハードコードする', why: '漏えいリスクが高い' },
@@ -2687,6 +2839,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'Client VPN の利用者認証方式に何を選ぶか',
           chosen: 'SAML 2.0 フェデレーション（相互証明書認証、Active Directory と並ぶ 3 つ目の選択肢）',
+          chosenShort: 'SAML 2.0 連携',
           why: '中央の ID ストアで利用者が 1 組の認証情報を各サービスで使い回せ、利用者体験と管理の両方が改善する',
           rejected: [
             { option: '相互証明書認証', why: '記事は選択肢として挙げるのみで比較はしていない。中央の ID ストアの再利用という SAML の利点は得られない' },
@@ -2699,6 +2852,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'VPN 接続後にアクセスできる範囲を特定のグループに限定するにはどうするか',
           chosen: 'SAML のグループクレームを使った認可ルールで、グループごとに宛先 IP 範囲を許可する',
+          chosenShort: 'SAML グループ別の認可ルールで宛先を絞る',
           why: '特定のグループにきめ細かな IP ベースの権限を与えられる',
           rejected: [
             { option: '認証済みのすべての利用者にアクセスを許可する', why: 'グループ単位の制限ができない' },
@@ -2711,6 +2865,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'VPN 利用者の MFA をどこで強制するか',
           chosen: 'IdP 側で MFA を強制する',
+          chosenShort: '接続先の Client VPN ではなく IdP 側で強制する',
           why: 'SAML 認証の場合、MFA は Client VPN ではなく IdP のレベルで構成する',
           rejected: [
             { option: 'Client VPN エンドポイントの設定で MFA を有効にする', why: 'SAML 認証では MFA は IdP で構成する' },
@@ -2723,6 +2878,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: 'VPN に通すトラフィックの範囲をどうするか',
           chosen: 'スプリットトンネルを有効にし、VPC の CIDR 宛ての通信だけを VPN に通す',
+          chosenShort: 'スプリットトンネルで VPC 宛ての通信だけを通す',
           why: 'ストリーミングなど他の通信は利用者自身の回線を使える',
           rejected: [
             { option: 'フルトンネルですべての通信を VPN に通す', why: '記事はスプリットトンネルを選んでいる（フルトンネルのセキュリティ上の意味は記事は言及していない）' },
@@ -2758,6 +2914,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'あるアプリケーション（Blue）の証明書で別のアプリケーションのロールを引き受けられないようにするにはどうするか',
           chosen: 'アプリケーションごとに IAM ロールを作り、信頼ポリシーで証明書の属性（例: aws:PrincipalTag/x509Subject/CN）を条件にし、aws:SourceArn を特定の信頼アンカーに限定する',
+          chosenShort: 'ロールを分け、信頼ポリシーで証明書の属性を条件にする',
           why: '信頼された CA の証明書なら条件がない限り広く引き受けを許してしまう',
           rejected: [
             { option: '信頼ポリシーに証明書属性の条件を付けずに IAM Roles Anywhere を信頼する', why: '信頼アンカー配下のどの証明書でもロールを引き受けられる' },
@@ -2770,6 +2927,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: '信頼アンカーに PKI のどの階層の CA を使うか',
           chosen: 'PKI に合わせて決める。ルートや上位の中間 CA は下位 CA のローテーションに柔軟だが想定より多くの証明書を受け入れうる。下位の発行 CA は厳格だが使える証明書が限られる',
+          chosenShort: '柔軟さと厳格さを比べ、自社の PKI に合わせて決める',
           why: '信頼アンカーを広くするとローテーションの摩擦は減るがアクセスが広がるトレードオフがある',
           rejected: [
             { option: '常にルート CA を信頼アンカーにすれば安全', why: '意図しない多くの証明書を受け入れうる' },
@@ -2782,6 +2940,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: '既存の PKI を使うか AWS Private CA を使うか',
           chosen: 'すでに PKI を運用し証明書を配布しているならそれを再利用する。オンプレミスで CA を運用したくない場合は AWS Private CA（信頼アンカーの自動ローテーション、スケーラビリティ、リージョン間の回復性、API による発行）',
+          chosenShort: '運用中の PKI があれば再利用する',
           why: 'Private CA には費用がかかるが、記事はその利点で相殺できうるとしている',
           rejected: [
             { option: 'パブリック CA の証明書を信頼アンカーにする', why: 'パブリック CA は信頼アンカーに使えない' },
@@ -2794,6 +2953,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: '証明書の失効をどう扱うか',
           chosen: 'CRL を ImportCrl（import-crl）で IAM Roles Anywhere に取り込み、サービスが保持するコピーで照合させる（信頼アンカーの証明書に CRL Sign のキー使用法が必要）',
+          chosenShort: 'CRL を取り込んで照合させる',
           why: 'CRL エンドポイントに到達できないときに、全アクセスが止まるか失効した証明書が通ってしまうという DoS のリスクを緩和できる',
           rejected: [
             { option: 'CRL 配布ポイントや OCSP へのコールバックに頼る', why: 'IAM Roles Anywhere は CDP や OCSP へのコールバックに対応しておらず、CRL を取り込む方式' },
@@ -2806,6 +2966,7 @@ export const CARDS_SCS_C03 = {
           id: 'd5',
           question: '証明書と秘密鍵をワークロードにどう配置するか',
           chosen: 'ワークロードのインスタンスごとに一意の証明書と鍵を発行し、秘密鍵はホストに置く（TPM、Windows / macOS の証明書ストア、ファイルシステム、PKCS #11 経由の HSM）',
+          chosenShort: 'インスタンスごとに一意の証明書と鍵を発行し、秘密鍵はホストに置く',
           why: '鍵をネットワーク越しにコピーせずに済み、CloudTrail で各インスタンスまで追跡できる',
           rejected: [
             { option: '1 つの鍵と証明書を分散した多数のインスタンスで共有する', why: '鍵が露出するリスクが高まり、どのインスタンスの操作か追跡できない' },
@@ -2818,6 +2979,7 @@ export const CARDS_SCS_C03 = {
           id: 'd6',
           question: 'プロファイルをロールごとに作るか共有するか',
           chosen: 'IAM ロールごとに 1 つのプロファイルを作る。セッションポリシーはインラインではなくマネージドポリシーの ARN を参照する（例: 想定する IP 範囲にセッションを限定）',
+          chosenShort: 'IAM ロールごとに 1 つ作る',
           why: 'セッションポリシーや変更の影響を 1 つのアプリケーションに限定できる。マネージドポリシーならポリシーの容量に余裕ができる',
           rejected: [
             { option: '1 つのプロファイルを多数のロールで共有する', why: '設定は減り共通のセッションポリシーも強制できるが、変更がそのプロファイルを使う全ロールに影響する' },
@@ -2853,6 +3015,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'オンプレミスのサーバーが AWS API を呼ぶための認証情報をどう用意するか',
           chosen: 'IAM Roles Anywhere で X.509 証明書を一時認証情報と交換し、credential_process とクレデンシャルヘルパーで ~/.aws/config から人手を介さず取得する。用途専用のロール（例: 対象バケットへの s3:PutObject のみ）を使う',
+          chosenShort: 'IAM Roles Anywhere で証明書を一時認証情報と交換する',
           why: '長期アクセスキーの配布・保管・ローテーションの運用負荷をなくし、セキュリティを高められる',
           rejected: [
             { option: 'IAM ユーザーの長期アクセスキーをサーバーに配置する', why: '保管・配布・ローテーションの負担が大きく、セキュリティ上も劣る' },
@@ -2865,6 +3028,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: '侵害の疑いがあるとき、新しいセッションの発行を即座に止めるにはどうするか',
           chosen: '信頼アンカーを無効にする（個々の証明書は CRL をアップロードして失効させる）',
+          chosenShort: '信頼アンカーそのものを無効にする',
           why: '信頼アンカーを無効にすれば新しいセッションの発行を即座に止められる',
           rejected: [
             { option: 'オンプレミスの CA 側で証明書を失効させるだけにする', why: 'IAM Roles Anywhere は CDP / OCSP を参照しないため、CRL をアップロードしない限り反映されない' },
@@ -2877,6 +3041,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'どのオンプレミスのサーバーが操作したかを CloudTrail で追跡するにはどうするか',
           chosen: 'CloudTrail の CreateSession と各 API 呼び出しを確認する。sourceIdentity には証明書の CN が入り、ロールセッション名には証明書のシリアル番号が含まれる',
+          chosenShort: 'sourceIdentity の証明書 CN で見分ける',
           why: '証明書の属性からセッションを発行したワークロードを特定できる',
           rejected: [
             { option: '複数のサーバーで同じ証明書を使い回す', why: 'どのサーバーの操作か区別できなくなる' },
@@ -2915,6 +3080,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: '既存 VPC で転送中の暗号化を強制するまでの進め方をどうするか',
           chosen: 'まずモニターモードで暗号化されていない経路を可視化して修復し、その後で強制モードに切り替える（新規 VPC は作成時から強制モードにもできる）',
+          chosenShort: 'モニターモードで修復してから強制モードに切り替える',
           why: 'モニターモードは通信をドロップせずに平文の経路を明らかにできる',
           rejected: [
             { option: '既存 VPC でいきなり強制モードを有効にする', why: '既存 VPC は最初から強制モードにできず、準拠していないリソースがあると有効化できない' },
@@ -2927,6 +3093,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'インターネットゲートウェイや NAT ゲートウェイの通信は強制の対象にできるか',
           chosen: 'IGW と NAT ゲートウェイは除外として設定する。その他の強制を妨げるリソースは除外できず、準拠させる必要がある',
+          chosenShort: 'IGW と NAT ゲートウェイは除外として設定する',
           why: 'IGW / NAT の通信は AWS ネットワークの外に出るため、そこでは暗号化できない',
           rejected: [
             { option: '準拠していない旧世代の EC2 インスタンスを除外に入れる', why: '除外できるのは IGW と NAT ゲートウェイだけ' },
@@ -2939,6 +3106,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: '強制を妨げている旧世代インスタンスをどう準拠させるか',
           chosen: 'Nitro ベースのインスタンスに移行する（アプリケーション変更なしに AES-256-GCM でハードウェア暗号化）。移行できない場合はアプリケーション層で TLS を構成する。NLB・ALB・Fargate・EKS は自動で移行される',
+          chosenShort: 'Nitro ベースに移行し、無理ならアプリケーション層で TLS を使う',
           why: 'Nitro の暗号化は性能への影響がなく、アプリケーションの変更も不要',
           rejected: [
             { option: '旧世代インスタンスのまま暗号化なしで強制モードに入れる', why: '強制モードでは暗号化されていない通信がドロップされる' },
@@ -2951,6 +3119,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: '強制モードに入る前に、どの通信が暗号化されているかをどう監査するか',
           chosen: 'VPC フローログのフォーマットに ${encryption-status} フィールドを追加して確認する（0 = 平文、1 = Nitro（L3）、2 = TLS（L7、TCP 443）、3 = 両方）',
+          chosenShort: 'フローログに encryption-status フィールドを加える',
           why: '強制モードを有効にする前に平文の通信を特定できる',
           rejected: [
             { option: '既定のフローログフィールドだけで暗号化状態を判断する', why: '暗号化状態は ${encryption-status} を追加しないと記録されない' },
@@ -2963,6 +3132,7 @@ export const CARDS_SCS_C03 = {
           id: 'd5',
           question: 'Transit Gateway を経由する VPC 間通信も暗号化を保証するにはどうするか',
           chosen: 'Transit Gateway で暗号化を手動で有効にし（既存の通信は中断しない）、ゲートウェイと接続されたすべての VPC を除外なしの強制モードにする',
+          chosenShort: 'Transit Gateway でも有効にし、全 VPC を除外なしの強制モードにする',
           why: 'リンク全体での暗号化には、ゲートウェイと全 VPC が強制モードである必要がある',
           rejected: [
             { option: 'VPC 側のエンクリプションコントロールだけで Transit Gateway 経由も暗号化されると考える', why: 'Transit Gateway の暗号化は手動で有効化が必要' },
@@ -3000,6 +3170,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: '高帯域で一貫した性能の専用線接続を暗号化するにはどうするか',
           chosen: 'Direct Connect の専用接続（10 / 100 / 400 Gbps の対応ロケーション）で MACsec を使い、より端から端に近い保護のために L3 / L4 / L7 の暗号化を重ねる',
+          chosenShort: 'MACsec を使い、上位層の暗号化も重ねる',
           why: 'MACsec はオンプレミスの機器から Direct Connect ロケーションまでのリンクを暗号化するが、それ以遠はカバーしない',
           rejected: [
             { option: 'MACsec だけでアプリケーションまでエンドツーエンドに暗号化されると考える', why: 'MACsec は 1 ホップの保護' },
@@ -3013,6 +3184,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'MACsec に対応する機器がない場合に、Direct Connect の低レイテンシーを生かしつつ暗号化するにはどうするか',
           chosen: 'Direct Connect 上で Site-to-Site VPN（IPsec）を張り、VPC または Transit Gateway まで暗号化する',
+          chosenShort: 'Direct Connect 上で Site-to-Site VPN（IPsec）を張る',
           why: 'IPsec による暗号化と Direct Connect の低レイテンシー・一貫した性能を組み合わせられる',
           rejected: [
             { option: 'Site-to-Site VPN の 1 トンネルで大容量の帯域を賄う', why: '標準トンネルは最大 1.25 Gbps、大容量トンネルでも最大 5 Gbps で、スループットに上限がある' },
@@ -3025,6 +3197,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: '特に機微なデータを、AWS を含む第三者に平文で見せないようにするにはどうするか',
           chosen: 'データが社内ネットワークを出る前にクライアント側で暗号化する（AWS Encryption SDK、AWS Database Encryption SDK、Amazon S3 Encryption Client。暗号プロバイダーに KMS や CloudHSM）',
+          chosenShort: '社内ネットワークを出る前にクライアント側で暗号化する',
           why: '平文がどの第三者にも露出しない',
           rejected: [
             { option: 'サーバー側暗号化と TLS だけで第三者から平文を隠せると考える', why: 'サービス側では平文が扱われる。最も機微なデータにはクライアント側暗号化が推奨される' },
@@ -3037,6 +3210,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: 'S3 へのアクセスで HTTPS を必ず使わせるにはどうするか',
           chosen: 'バケットポリシーなどで aws:SecureTransport 条件を使い、HTTPS 以外のリクエストを拒否する',
+          chosenShort: 'バケットポリシーの aws:SecureTransport 条件で HTTPS 以外を拒否する',
           why: 'S3 や DynamoDB は平文の HTTP も受け付けるため、顧客側で強制する必要がある',
           rejected: [
             { option: 'AWS のサービスエンドポイントは既定で HTTPS なので何もしない', why: '一部のサービスは HTTP も受け付けるため、強制しなければ平文で通信されうる' },
@@ -3072,6 +3246,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'Direct Connect の暗号化に MACsec と IPsec VPN のどちらを使うか',
           chosen: 'ラインレートの暗号化が必要なら MACsec（L2、ASIC / PHY のハードウェア暗号化で ARP・DHCP・LLDP・BGP などの制御トラフィックも保護）',
+          chosenShort: 'ラインレートが必要なら MACsec',
           why: 'ハードウェア暗号化でリンク速度またはそれに近い速度で動作する',
           rejected: [
             { option: 'Direct Connect 上の IPsec VPN', why: 'スループットが暗号ハードウェアとパケットサイズに大きく依存し、増える帯域需要に追いつけない' },
@@ -3085,6 +3260,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: '100 Gbps のリンクでどの暗号スイートを使うか',
           chosen: 'GCM-AES-XPN-256（既定）',
+          chosenShort: 'GCM-AES-XPN-256',
           why: '拡張パケット番号付けにより高速でもパケット番号が枯渇しない。32 ビットのパケット番号では 100G リンクで約 5 分ごとに新しいセキュリティアソシエーションが必要になりうる',
           rejected: [
             { option: 'GCM-AES-128 / GCM-AES-256', why: '記事は 10G で利用可能な選択肢として挙げるのみで、XPN-256 より優先する理由は示していない' },
@@ -3097,6 +3273,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'MACsec の CKN / CAK をどう保管し、ローテーションするか',
           chosen: 'AWS Secrets Manager に保管する（既存シークレットの ARN を参照するか、値を渡して AWS に作らせる）。ローテーションは最大 3 組を持てるキーチェーンで新しい組を関連付けてから顧客機器にも同じ組を設定し、無停止で切り替える',
+          chosenShort: 'Secrets Manager に保管し、キーチェーンで切り替える',
           why: '安全な保管・配布・ローテーションのため。新しいキーが一致しなければ以前の有効なキーにフォールバックする',
           rejected: [
             { option: '関連付け済みのキーの値を編集してローテーションする', why: 'キーは関連付け後に変更できない' },
@@ -3110,6 +3287,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: '暗号化モード should_encrypt と must_encrypt をどう選ぶか',
           chosen: 'セキュリティを可用性より優先するなら must_encrypt（暗号化されたフレームだけを通し、MKA 失敗時は回線を落として再認証）。可用性を優先するなら既定の should_encrypt（MKA 失敗時は暗号化なしの通信を許可）',
+          chosenShort: 'セキュリティ優先なら must_encrypt にする',
           why: 'should_encrypt はリンクを維持する代わりに保護が弱まり、must_encrypt は保護を保つ代わりに停止しうる（記事はどちらかを明示的には推奨していない）',
           rejected: [
             { option: 'should_encrypt にすれば常に暗号化が保証される', why: 'MKA が失敗すると暗号化なしの通信が許可される' },
@@ -3122,6 +3300,7 @@ export const CARDS_SCS_C03 = {
           id: 'd5',
           question: '既存の VIF を MACsec 対応の接続に移行するにはどうするか',
           chosen: 'MACsec 接続上に新しい VIF を作り、Resiliency Toolkit を使ってルーティングを変更してトラフィックを移す',
+          chosenShort: 'MACsec 接続上に新しい VIF を作り、ルーティングを変えて移す',
           why: '既存 VIF を AssociateVIF で移すとダウンタイムが発生する',
           rejected: [
             { option: '既存の VIF を AssociateVIF で MACsec 接続に移す', why: 'ダウンタイムが発生する' },
@@ -3156,6 +3335,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'S3 と DynamoDB へのプライベートアクセスに何を使い、どう絞るか',
           chosen: 'ゲートウェイエンドポイントを使い、エンドポイントポリシーとリソースポリシーで細かく制御する（例: 特定の DynamoDB テーブルへのアクセスに限定）',
+          chosenShort: 'ゲートウェイエンドポイントとポリシーで制御する',
           why: 'エンドポイントでのアクセス制御とリソース側のアクセス制御を分けて重ねられる',
           rejected: [
             { option: 'NAT ゲートウェイ経由でインターネット越しにアクセスする', why: 'NAT とデータ転送のコストがかかり、パブリックなインターネットに依存する' },
@@ -3168,6 +3348,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'マルチアカウントのハブアンドスポークで、インターフェイスエンドポイントをどこに置くか',
           chosen: '共有のエンドポイントは共有サービス VPC に集中配置して管理負荷とコストを下げ、ワークロード固有のセキュリティ・性能要件があるものはスポーク VPC に分散配置する（組み合わせ）',
+          chosenShort: '共有分は共有サービス VPC に集め、固有要件のあるものは分散する',
           why: '集中配置は管理とコストを減らし、分散配置は個別要件に応えられる',
           rejected: [
             { option: 'すべてのスポーク VPC に同じインターフェイスエンドポイントを一律に作る', why: '管理するエンドポイントとコストが増える' },
@@ -3180,6 +3361,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'ファイアウォールや IDS/IPS などの検査アプライアンスにトラフィックを通すエンドポイントは何か',
           chosen: 'Gateway Load Balancer エンドポイント',
+          chosenShort: 'Gateway Load Balancer エンドポイントを使う',
           why: '仮想アプライアンスの展開・スケール・管理ができる',
           rejected: [
             { option: 'インターフェイスエンドポイントで検査アプライアンスに流す', why: 'インターフェイスエンドポイントは PrivateLink サービスへのアクセス用' },
@@ -3216,6 +3398,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: '削除から守るバックアップの保管先をどうするか',
           chosen: 'ワークロードアカウントの論理的にエアギャップされたボールト（プライマリバックアップ）を主経路にする。コンプライアンスモードでロックされ、保持期間中は root や侵害された管理者を含め誰も復旧ポイントを削除できない',
+          chosenShort: '論理的にエアギャップされたボールトを主経路にする',
           why: 'コピーは 1 つで同一アカウント・リージョン、追加の保管コストがなく、分離はサービス所有のストレージで得られる',
           rejected: [
             { option: '別の復旧／バックアップ用アカウントに 2 つ目のコピーを作る', why: 'ガバナンスとコントロールプレーンの分離は増えるが、同じリージョンに 2 つ目のコピーができコストが増える' },
@@ -3228,6 +3411,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'AWS Backup で保護できない S3 データ（SSE-C オブジェクト、Glacier Flexible Retrieval / Deep Archive、ディレクトリバケット）の不変性をどう確保するか',
           chosen: 'S3 Object Lock のコンプライアンスモードと S3 バージョニングを使う',
+          chosenShort: 'S3 Object Lock のコンプライアンスモードとバージョニング',
           why: '同等の不変性を得られる',
           rejected: [
             { option: 'S3 Object Lock で論理エアギャップボールトと同じアカウント分離も得られると考える', why: 'データは顧客のバケット・アカウントに残るため、アカウント分離は得られない' },
@@ -3240,6 +3424,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: '組織の管理アカウントが侵害されても復元の承認を迂回されないようにするにはどうするか',
           chosen: '承認権限を主組織の外に置く 2 組織モデル（復旧用組織の IAM Identity Center で承認チームを定義し、Organizations でマルチパーティ承認を構成）。承認対象は個々の復元ではなく、復元アクセス用バックアップボールトの作成とする',
+          chosenShort: '承認権限を主組織の外の復旧用組織に置く',
           why: '承認チームがボールト所有者と同じ組織にいると、侵害された管理アカウントが承認を無効化・迂回しうる。復元アクセス用ボールトは読み取り専用のマウントでデータコピーが不要',
           rejected: [
             { option: '単一組織で AWS RAM 共有だけにする', why: '組織内の ID を信頼できる運用上の復旧には十分だが、管理アカウントの侵害時には承認を守れない' },
@@ -3253,6 +3438,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: '復元したワークロードをどこで立ち上げ、使う前にどう検証するか',
           chosen: '本番との信頼関係・VPC ピアリング・インターネット向けリソースを持たず、AWS API へは PrivateLink の VPC エンドポイントでアクセスする分離復旧環境（クリーンルームアカウント）で、Restore Testing のカスタム検証フック、GuardDuty Malware Protection、整合性チェック、ログレビューを重ねて検証する',
+          chosenShort: '分離復旧環境に立ち上げ、複数の検査で確かめる',
           why: '復元した脅威が広がる先がない。復元できただけではバックアップが読めたことしか示さない',
           rejected: [
             { option: '本番環境にそのまま復元して稼働させる', why: '汚染されたデータや脅威を本番に持ち込むおそれがある' },
@@ -3266,6 +3452,7 @@ export const CARDS_SCS_C03 = {
           id: 'd5',
           question: 'どの復旧ポイントから、どのように環境を戻すか',
           chosen: 'イベントの境界から時系列を逆にたどってクリーンな復旧ポイントを選び、インフラはバージョン管理された IaC から再構築、業務データは検証済みバックアップから復元し、露出した可能性のある認証情報はすべて再発行する',
+          chosenShort: 'クリーンな復旧ポイントと IaC で環境を戻す',
           why: '攻撃者は検出前から潜伏していた可能性があり、最新のバックアップにも同じ問題が含まれうる。レビュー済みのコードから構成すれば影響を受けた設定を持ち越さない',
           rejected: [
             { option: '常に最新のバックアップから復元する', why: '最新のバックアップにも侵害が含まれている可能性がある' },
@@ -3301,6 +3488,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: '保持期間中は root ユーザーを含め誰にも削除させたくない。どの保持モードを使うか',
           chosen: 'コンプライアンスモード（保持モードの変更や保持期間の短縮も不可）',
+          chosenShort: 'コンプライアンスモード',
           why: '保持期間中、どのユーザーもオブジェクトバージョンを上書き・削除できない',
           rejected: [
             { option: 'ガバナンスモード', why: 's3:BypassGovernanceRetention 権限を持つユーザーは保持設定を変更・削除できる' },
@@ -3313,6 +3501,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: '大半のユーザーからは保護しつつ、特別な権限を持つ一部のユーザーには保持設定の変更や削除を許したい。また本番の保持設定を事前に試したい。どうするか',
           chosen: 'ガバナンスモードを使う（上書きには s3:BypassGovernanceRetention 権限と x-amz-bypass-governance-retention:true ヘッダーが必要）。コンプライアンスモードの保持期間を作る前のテストにも使える',
+          chosenShort: 'ガバナンスモードで保護し、テストにも使う',
           why: '大半のユーザーから保護しつつ必要な場合の柔軟性を残せる',
           rejected: [
             { option: 'テストのためにいきなりコンプライアンスモードを設定する', why: '設定を誤っても保持期間の短縮やモード変更ができない' },
@@ -3325,6 +3514,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: '外部監査が終わるまで、期間を決めずにオブジェクトを不変にしておきたい。どうするか',
           chosen: 'リーガルホールドを置く（有効期限がなく、s3:PutObjectLegalHold 権限を持つユーザーが明示的に外すまで有効。保持期間とは独立）',
+          chosenShort: 'リーガルホールドを置く',
           why: 'どれだけの期間不変にすべきか分からない場合に向く',
           rejected: [
             { option: '十分長い固定の保持期間を設定する', why: '監査が早く終わっても期間満了まで削除できず、期間の短縮もできない場合がある' },
@@ -3360,6 +3550,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'KMS キーをどの単位で分けるか',
           chosen: 'データ分類レベルごとに少なくとも 1 つのキーを持つ（さらにサービスごとや削除時期ごとに分けてもよい）。キーポリシーが 32 KB に近づくならグラントやキーの分割を使う',
+          chosenShort: 'データ分類レベルごとに 1 つ以上のキーを持つ',
           why: '各分類レベルのキーを使える利用者を、認可された者だけに限定できる',
           rejected: [
             { option: 'すべてのデータを 1 つのキーで暗号化する', why: '分類ごとのアクセス制御ができず、キーポリシーも複雑・肥大化する' },
@@ -3372,6 +3563,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'S3 バケットのすべての新規オブジェクトに SSE-KMS を強制するにはどうするか',
           chosen: 'バケットポリシーに暗号化を要求する条件を付け、SSE-KMS 以外のアップロードを拒否する',
+          chosenShort: 'バケットポリシーで SSE-KMS 以外のアップロードを拒否する',
           why: '既定の暗号化は SSE-S3 で、呼び出し側が明示すれば別の方式も指定できるため、SSE-KMS の強制にはポリシーが必要',
           rejected: [
             { option: 'S3 の既定の暗号化（SSE-S3）があるので何もしない', why: 'SSE-KMS は強制されない' },
@@ -3384,6 +3576,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: '大量のオブジェクトを SSE-KMS で扱うバケットで KMS のコストを下げるにはどうするか。その際のトレードオフは',
           chosen: 'S3 バケットキーを設定する。ただし S3 のオブジェクトアクセスと KMS の API 呼び出しが 1 対 1 で CloudTrail に残らなくなることを監査上考慮する',
+          chosenShort: 'S3 バケットキーを設定し、CloudTrail の記録が減る点を考慮する',
           why: 'GenerateDataKey と Decrypt の呼び出しが大幅に減り、KMS のコストを大きく下げられる',
           rejected: [
             { option: 'バケットキーを使っても、オブジェクトごとの KMS 呼び出しが CloudTrail で追跡できると考える', why: 'バケットキーがデータキーを暗号化するため、1 対 1 の対応がなくなる' },
@@ -3396,6 +3589,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: 'データベースの暗号化を KMS 統合のストレージ暗号化にするか、クライアント側のフィールド暗号化にするか',
           chosen: 'AWS のデータベースサービスの KMS 統合の暗号化を基本とし、機微なデータフィールドには AWS Database Encryption SDK などのクライアント側暗号化を検討する（結合やインデックス作成への影響を考慮）',
+          chosenShort: 'KMS 統合の暗号化を基本にする',
           why: 'KMS 統合の暗号化ではインデックス生成など平文が必要な機能がそのまま動く。クライアント側暗号化では OS もデータベースも暗号文しか見ないが、暗号化フィールドに対する高次の機能は動かない',
           rejected: [
             { option: 'すべての列をクライアント側で暗号化する', why: 'インデックス作成や SQL の結合など、平文が必要な機能が動かなくなる' },
@@ -3408,6 +3602,7 @@ export const CARDS_SCS_C03 = {
           id: 'd5',
           question: '組織全体の CloudTrail ログを暗号化するキーをどう管理するか',
           chosen: '組織の証跡（またはイベントデータストア）で、ログ用アカウントの 1 つの S3 バケットと 1 つの KMS キーを指定し、キーポリシーで CloudTrail に必要な権限を与え、復号はセキュリティチーム・インシデント対応者・監査人などに限る',
+          chosenShort: '組織の証跡にログ用アカウントの 1 つのキーを指定する',
           why: 'すべてのメンバーアカウントに適用され、キー管理のオーバーヘッドを減らせる',
           rejected: [
             { option: 'メンバーアカウントごとにキーとバケットを作る', why: 'キー管理のオーバーヘッドが増える' },
@@ -3443,6 +3638,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'シークレットを中央のアカウントに集めて保管するか、各アプリケーションアカウントに置くか',
           chosen: '分散保管（アカウント境界でセグメント化し、共有しないシークレットは AWS マネージドキーも選べ、権限をアプリ所有者に委任できる）。クロスアカウント監査の難しさは集中監視で補う',
+          chosenShort: '各アカウントに分散保管し、監視を集中させる',
           why: '集中保管は監視は単純になるが、共有シークレットごとのリソースポリシー、カスタマー管理キーのコストとポリシー管理、機微データの集中、アカウントクォータの問題がある',
           rejected: [
             { option: 'すべてのシークレットを中央アカウントに集中保管する', why: 'リソースポリシーと KMS の負担が増え、機微データが集中して影響範囲が広がる。サービス管理のシークレットを集めるにはリソースも集める必要がある' },
@@ -3455,6 +3651,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'シークレットを別アカウントと共有する場合に必要なものは何か',
           chosen: '送信元アカウントのシークレットのリソースポリシーと、送信先アカウントの IAM ポリシーの両方で許可し、シークレットはカスタマー管理の KMS キーで暗号化する',
+          chosenShort: '両側のポリシーで許可し、カスタマー管理の KMS キーで暗号化する',
           why: 'クロスアカウントのアクセスには両方のポリシーが必要で、共有にはカスタマー管理キーが必要',
           rejected: [
             { option: 'AWS マネージドキーで暗号化したシークレットをリソースポリシーだけで共有する', why: 'クロスアカウント共有にはカスタマー管理キーが必要' },
@@ -3467,6 +3664,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'ローテーション関数を中央チームが持つか、シークレットと同じアカウントに置くか',
           chosen: 'シークレットと同じアカウントにローテーション関数を置く分散型（より一般的）。ログは集中化またはフェデレーションする',
+          chosenShort: 'シークレットと同じアカウントに置く分散型',
           why: 'テンプレートをカスタマイズでき、クロスアカウントアクセスが不要',
           rejected: [
             { option: '中央チームの再利用可能なローテーション Lambda で全アカウントを回す', why: 'アプリケーションアカウントのシークレットを作成・更新・削除・読み取るクロスアカウント権限が必要で、規模によっては Lambda のクォータにも当たる' },
@@ -3479,6 +3677,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: 'マルチアカウント環境でのシークレットの監視・監査をどうするか',
           chosen: '他の選択にかかわらず集中型にする（Organizations と Security Hub、IAM Access Analyzer、AWS Config、GuardDuty、委任管理者アカウントに送る CloudTrail の組織の証跡）',
+          chosenShort: 'Organizations と委任管理者で集中的に行う',
           why: '組織全体の可視性を得つつ、各チームも自分のアカウントの態勢を見られる',
           rejected: [
             { option: '各チームが自分のアカウントだけを監視する', why: '作業が重複し、アカウント横断の調査が難しくなる' },
@@ -3513,6 +3712,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'RDS のマスターユーザーのパスワードをパイプラインでどう扱うか',
           chosen: 'CloudFormation で ManageMasterUserPassword: true を指定し、Secrets Manager にパスワードを作成・管理させる。アプリは Secrets Store CSI ドライバー（AWS プロバイダー）と SecretProviderClass で動的に取得する',
+          chosenShort: 'Secrets Manager に作成・管理させ、動的に取得する',
           why: 'パスワードを平文で扱わず、シークレットがどこにも記録されない',
           rejected: [
             { option: 'パイプラインのパラメータや環境変数にパスワードを渡す', why: 'パイプラインやクラスターに平文のシークレットが残る（記事の目的はどこにも書き残さないこと）' },
@@ -3525,6 +3725,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'KMS キーポリシーで職務分離をどう実現するか',
           chosen: '管理系のアクション（Create・Describe・Enable・List・Put など）と利用系のアクション（Decrypt・GenerateDataKey・DescribeKey）を別のプリンシパルに分けて許可し、データ分類ごとに別のカスタマー管理キーを使う',
+          chosenShort: '管理と利用のアクションを別のプリンシパルに許可する',
           why: '職務分離を強制できる',
           rejected: [
             { option: '同じロールにキーの管理と利用の両方を許可する', why: '職務分離ができない' },
@@ -3537,6 +3738,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'アプリケーションからデータベースへの通信を必ず暗号化させるにはどうするか',
           chosen: 'RDS のパラメータグループで require_secure_transport = 1 を設定し、クライアントは RDS の CA バンドルを使って SSL で接続する',
+          chosenShort: 'require_secure_transport を 1 に設定する',
           why: 'サーバー側で暗号化されていない接続を拒否できる',
           rejected: [
             { option: 'クライアントの設定で SSL を使うだけにする', why: 'サーバー側で強制しなければ暗号化なしの接続も受け付けてしまう' },
@@ -3549,6 +3751,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: 'CloudFront と ALB の TLS 証明書をどう用意・設定するか',
           chosen: 'ACM の証明書を DNS 検証でコードとしてプロビジョニングし、CloudFront のビューワー証明書は SNI のみ・最小プロトコル TLSv1.2_2021、CloudFront からオリジン（ALB）へは HTTPS のみにする。侵害・未使用の証明書の失効、HSTS、暗号スイートの制限も行う',
+          chosenShort: 'ACM の証明書を使い、オリジンへの通信も HTTPS のみにする',
           why: '証明書の更新を ACM に任せつつ、ビューワーとオリジンの両区間を暗号化できる',
           rejected: [
             { option: 'CloudFront からオリジンへの通信を HTTP のままにする', why: 'オリジン区間が暗号化されない' },
@@ -3583,6 +3786,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'ルート CA をどこに置き、どう保護するか',
           chosen: '他の用途に使わない専用アカウントにルート CA を置き、フェデレーションされた ID からのみアクセスさせ、CloudTrail でルート CA の作成・更新・削除にアラートを設定する',
+          chosenShort: '他の用途に使わない専用アカウントに置く',
           why: 'アカウントレベルでアクセスを限定し、影響範囲を小さくできる',
           rejected: [
             { option: 'ルート CA をワークロードや下位 CA と同じアカウントに置く', why: 'アクセスの限定と影響範囲の縮小ができない（記事はルート CA 専用アカウントを推奨）' },
@@ -3595,6 +3799,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'サプライヤーに CA の管理権限を与えずに証明書を発行させるにはどうするか',
           chosen: '下位 CA の階層全体をメーカーの 1 アカウントに置き（サプライヤーごと、必要ならモジュールごとに下位 CA）、AWS RAM でサプライヤーのアカウントに共有する。RAM のマネージドアクセス許可で共有を必要な証明書テンプレート（例: エンドエンティティのクライアント認証の発行のみ）に限定する',
+          chosenShort: '下位 CA を AWS RAM で共有し、使えるテンプレートを限定する',
           why: 'サプライヤーは階層を変更・削除できず、サプライヤーが変わればメーカーが共有を取り消せる。テンプレートを限定すれば失効の権限はメーカーに残る',
           rejected: [
             { option: 'サプライヤーに CA 管理者の IAM 権限を付与する', why: '階層の変更・削除ができてしまう' },
@@ -3607,6 +3812,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'ルート CA の削除のような高権限の操作に二人制の統制をかけるにはどうするか',
           chosen: '日常の CA 管理者ロール（ルート CA を削除できない）と特権ロール（削除はできるが更新はできない）に権限を分け、ルート CA の削除には両方のロールを必要とする',
+          chosenShort: '権限を 2 つのロールに分け、削除には両方を必要とする',
           why: 'ローテーションには 2 人の異なる担当者が必要になる',
           rejected: [
             { option: '1 つの管理者ロールに無効化と削除の両方を許可する', why: '1 人で削除まで実行でき、二人制にならない' },
@@ -3619,6 +3825,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: '階層が大きくなっても、サプライヤーの発行権限をポリシーの増殖なしに管理するにはどうするか',
           chosen: 'プリンシパルタグとリソースタグを照合する 1 つのポリシー（ABAC、例: access-project / access-team）を使い、サプライヤーの IdP 属性をタグにマッピングする。CA 作成時のタグを組織レベルで強制し、SCP でタグを保護する',
+          chosenShort: 'タグを照合する 1 つの ABAC ポリシーを使う',
           why: 'チームや CA ごとに別のポリシーを作らずに済む',
           rejected: [
             { option: 'チームや CA ごとに個別の IAM ポリシーを作る', why: '階層の拡大とともに保守が難しくなる' },
@@ -3653,6 +3860,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'シークレット管理の進め方の基本方針は何か',
           chosen: '削除（remove）→ 置換（replace）→ ローテーション（rotate）の順で考える。不要な認証情報は削除し、長期の認証情報は一時的な認証情報に置き換え、どうしても残るものは Secrets Manager で保管・定期ローテーションする',
+          chosenShort: '削除、置換、ローテーションの順で考える',
           why: '最も安全な認証情報は保存・管理・取り扱いの必要がないものだから',
           rejected: [
             { option: 'すべての認証情報をそのまま Secrets Manager に移す', why: '削除や一時認証情報への置換で、そもそも保管不要にできるものがある' },
@@ -3665,6 +3873,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'ワークロードに埋め込まれた IAM アクセスキーをどう置き換えるか',
           chosen: 'EC2 / Lambda / ECS タスク / EKS ノードの IAM ロール、モバイルは Cognito ID プール、AWS 外は IAM Roles Anywhere か Systems Manager のハイブリッドアクティベーション、サードパーティにはクロスアカウントロールを委任する',
+          chosenShort: '実行環境に応じて IAM ロールや IAM Roles Anywhere を使う',
           why: '一時的な（短期の）認証情報で置き換えられる',
           rejected: [
             { option: 'サードパーティに IAM ユーザーを作ってシークレットアクセスキーを送る', why: 'ロールへのアクセス委任を優先すべきとされる' },
@@ -3678,6 +3887,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'EC2 にログインするための SSH 鍵をどう扱うか',
           chosen: 'Systems Manager（Session Manager）や EC2 Instance Connect で IAM ロールに基づく人とプログラムのアクセスに置き換える',
+          chosenShort: 'Session Manager や EC2 Instance Connect に置き換える',
           why: 'SSH の長期の秘密鍵を保管・配布する必要がなくなる',
           rejected: [
             { option: 'SSH 秘密鍵を Secrets Manager に保管して共有する', why: 'SSH 鍵は置換の対象とされている' },
@@ -3690,6 +3900,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: 'ソースコードにハードコードされた認証情報をどう見つけ、再発を防ぐか',
           chosen: 'Amazon CodeGuru でリポジトリをスキャンして Type=Secrets で絞り込み（検出した認証情報から Secrets Manager のシークレットを作成可能）、定期的に再スキャンし、git-secrets などでコミットを防ぐ',
+          chosenShort: 'CodeGuru で定期的にスキャンする',
           why: '開発中にソースコードへシークレットが埋め込まれていないことを継続的に確認するため',
           rejected: [
             { option: '人手のコードレビューだけで発見する', why: '自動ツールによる継続的なスキャンと再発防止が推奨されている' },
@@ -3727,6 +3938,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: '組織外のプリンシパルから組織の S3 バケットへのアクセスを、バケットポリシーの内容にかかわらず防ぐには SCP と RCP のどちらを使うか',
           chosen: 'RCP を使う。aws:PrincipalOrgID が組織 ID と一致しない（StringNotEqualsIfExists）リクエストを Deny し、aws:PrincipalIsAWSService（BoolIfExists）で CloudTrail などの AWS サービスは除外する',
+          chosenShort: 'RCP で組織外を Deny し、AWS サービスは除外する',
           why: 'RCP はリソースに付与される権限を制限し、誰が要求したかにかかわらず評価される。SCP は組織内のプリンシパルの権限しか制限できない',
           rejected: [
             { option: 'SCP だけで外部プリンシパルからのアクセスを防ぐ', why: 'SCP はプリンシパル（IAM ロールなど）に付与される権限を制限するもので、組織外のプリンシパルには効かない' },
@@ -3740,6 +3952,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'RCP をどう展開するか',
           chosen: 'まずテスト用のアカウントや OU に付けて影響を十分に検証し、IaC と CI/CD パイプラインで管理する（Control Tower で RCP ベースの統制とドリフト検出も可能）。SCP と RCP を組み合わせて多層防御にする',
+          chosenShort: 'テスト用の OU で検証し、IaC で管理する',
           why: '組織全体に適用する前に意図しない拒否を見つけられる',
           rejected: [
             { option: '検証せずにいきなり組織のルートに付ける', why: '想定外のアクセス拒否が全アカウントに広がりうる' },
@@ -3752,6 +3965,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'RCP を付けた後も、開発者が広いバケットポリシーを保存できてしまう。これは RCP が機能していないということか',
           chosen: 'RCP は寛容なリソースベースポリシーの保存は止めないが、認可時にそのリクエストをブロックする。保存された寛容なポリシーは IAM Access Analyzer など別の手段で検出する',
+          chosenShort: '保存は止めないが、認可時にブロックするので機能している',
           why: 'RCP は認可時のガードレールであり、ポリシーの書き込みを禁止する仕組みではない',
           rejected: [
             { option: 'RCP が機能していないので SCP に切り替える', why: 'RCP は認可時に正しくブロックしており、SCP では外部プリンシパルを制限できない' },
@@ -3786,6 +4000,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: '組織全体の Config ルール・適合パックの管理をどのアカウントで行うか',
           chosen: 'セキュリティ・監査・コンプライアンスチームのメンバーアカウントを委任管理者に登録し、そこから put-organization-conformance-pack で組織の適合パックを展開する',
+          chosenShort: '委任管理者アカウントから展開する',
           why: 'チームが自分のアカウントから組織全体の Config を管理でき、管理アカウントを請求とガバナンスに限定できる',
           rejected: [
             { option: '管理アカウントから展開する', why: '当初の唯一の方法だったが、管理アカウントを一括請求専用にしたい組織には合わない' },
@@ -3798,6 +4013,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: '委任管理者を変更・登録解除するときに注意すべきことは何か',
           chosen: '登録を解除すると、その委任管理者が作った組織の適合パックが全メンバーアカウントから削除されることを前提に計画する（クリーンアップは適合パック削除 → 登録解除の順）',
+          chosenShort: '解除で組織の適合パックが消える前提で計画する',
           why: '登録解除で評価が組織全体から消え、コンプライアンスの可視性が失われる',
           rejected: [
             { option: '委任管理者を解除しても適合パックはメンバーに残ると考える', why: '組織の適合パックは全メンバーアカウントから削除される' },
@@ -3810,6 +4026,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: '新しく組織に参加したアカウントにも同じコンプライアンスチェックを適用するにはどうするか',
           chosen: '組織の適合パックを使う（新しいアカウントに自動で展開され、組織を離れたアカウントからは削除される）',
+          chosenShort: '組織の適合パックで自動展開する',
           why: 'アカウントの追加ごとに手作業で展開する必要がない',
           rejected: [
             { option: '新しいアカウントごとに手作業で Config ルールを作る', why: '漏れが生じ、一貫性が保てない' },
@@ -3842,6 +4059,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'OU とアカウントの構造を何に基づいて設計するか',
           chosen: 'ワークロードの機能と、ワークロードに適用する共通のセキュリティ統制に基づいて設計する。最初から完全な構造は作らず、基盤 OU から始めて必要に応じてワークロード OU を追加する',
+          chosenShort: 'ワークロードの機能と共通のセキュリティ統制',
           why: '複数アカウントで業務とセキュリティの機能を設計上分離でき、スケールに対応できる',
           rejected: [
             { option: '会社の組織図（レポートライン）をそのまま OU にする', why: '設計上の考慮事項として明示的に避けるべきとされている' },
@@ -3855,6 +4073,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: '単一アカウントでプロトタイプ中のスタートアップは、いつマルチアカウントに移行すべきか',
           chosen: '製品を市場に出す前、初期の本番ワークロードを計画した時点でできるだけ早く移行する',
+          chosenShort: '初期の本番を計画した時点で早めに移行する',
           why: '最初は不要な作業に見えても、迅速かつ安全にスケールするための投資になる',
           rejected: [
             { option: '本番運用が軌道に乗ってから移行する', why: 'できるだけ早くマルチアカウント戦略を採るべきとされる' },
@@ -3867,6 +4086,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'アカウントを作った後、人とマシンのアクセスをどう提供するか',
           chosen: 'まず従業員向けの ID 管理（ワークフォース IAM）戦略を立て、IAM Identity Center で SSO を一元管理し、人にもマシンにも IAM ユーザーではなく IAM ロールを使う。IAM Access Analyzer と IAM アクセスアドバイザーで最小権限に近づける',
+          chosenShort: 'IAM Identity Center と IAM ロールを使う',
           why: 'チームがアプリケーションを構築・移行できるよう、ワークフォース IAM を先に整える必要がある',
           rejected: [
             { option: '各アカウントに IAM ユーザーを作って配る', why: '常に IAM ユーザーではなく IAM ロールを使うべきとされる' },
@@ -3879,6 +4099,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: 'セキュリティイベントへの備えはいつから始め、限られたリソースでどう優先付けするか',
           chosen: 'クラウド導入の最初から準備を始め、AWS リソースにデータと業務の重要度を割り当てておき、検出時に重要度に基づいてトリアージと対応を優先する。各フェーズは並行して反復的に進める',
+          chosenShort: '導入の最初から準備し、業務の重要度で優先付けする',
           why: '限られたリソースを有効に使うため',
           rejected: [
             { option: '他のフェーズがすべて完了してからインシデント対応を準備する', why: 'フェーズは逐次的だが、完了を待たずに並行して進めることが推奨されている' },
@@ -3891,6 +4112,7 @@ export const CARDS_SCS_C03 = {
           id: 'd5',
           question: '中央のセキュリティチームがすべてのアプリケーションの挙動を理解できない中で、多層防御の統制をどうスケールさせるか',
           chosen: 'アプリケーションチームに自分のアプリに適した統制を特定・設計する責任を持たせ、中央チームはツールと助言の提供に集中する',
+          chosenShort: '各アプリケーションチームに統制の責任を持たせ、中央は助言に集中する',
           why: '中央チームには全アプリを把握する帯域も理解もない',
           rejected: [
             { option: '中央のセキュリティチームが全アプリケーションの統制を設計する', why: 'スケールしない' },
@@ -3926,6 +4148,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'サブネットを共有できるアカウントをネットワークアカウントだけに限定するにはどうするか',
           chosen: 'aws:PrincipalAccount がネットワークアカウントでなく、ram:RequestedResourceType が ec2:Subnet の場合に ram:CreateResourceShare と ram:AssociateResourceShare を Deny する SCP を付ける',
+          chosenShort: 'ネットワークアカウント以外のサブネット共有を SCP で Deny する',
           why: '共有を中央に集約し、職務分離を強制できる',
           rejected: [
             { option: 'ユーザーごとの IAM ポリシーで RAM へのアクセスを制限する', why: '多数の OU・アカウントにまたがると管理が煩雑になる' },
@@ -3938,6 +4161,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'サブネットの共有先を承認された OU やアカウントだけに限定するにはどうするか',
           chosen: '2 つ目の SCP で、ram:Principal が承認された OU または指定アカウントと一致しない（ForAnyValue:StringNotEquals）共有を Deny する',
+          chosenShort: '承認外の宛先への共有を SCP で Deny する',
           why: '共有を受け取れる参加者を承認された範囲に限定できる',
           rejected: [
             { option: '共有元を制限するだけで共有先は制限しない', why: 'ネットワークアカウントからでも承認されていない OU に共有できてしまう' },
@@ -3950,6 +4174,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: 'これらの SCP をどこに付けるか',
           chosen: '組織のルートに付けてすべての OU とアカウントに適用する（特定の OU に付けることも可能）。ただし十分にテストしてから付ける',
+          chosenShort: '十分にテストしてルートに付ける',
           why: 'ルートなら全体をカバーできるが、締め出しのリスクも大きい',
           rejected: [
             { option: 'テストせずにルートへ付ける', why: 'AWS は十分なテストなしにルートへ SCP を付けないよう強く推奨している' },
@@ -3985,6 +4210,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: '組織全体に統制を展開する StackSets の権限モデルをどうするか',
           chosen: 'Organizations の信頼されたアクセスとすべての機能を有効にし、サービスマネージド型のアクセス許可を使う。自動デプロイを有効にして新しいアカウントにも適用し、アカウントが OU を離れてもスタックを保持する',
+          chosenShort: 'サービスマネージド型のアクセス許可',
           why: '管理アカウントと委任管理者が組織向けにスタックセットを管理でき、新しいアカウントにも自動で適用される',
           rejected: [
             { option: 'セルフマネージド型のアクセス許可', why: '組織外のアカウントやセルフサービス向けで、組織全体への自動展開には向かない' },
@@ -3997,6 +4223,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: '組織全体の EBS バックアップで、既存のバックアップとの重複をどう避けるか',
           chosen: 'Amazon Data Lifecycle Manager の既定ポリシーを使う（最近のバックアップがない場合にだけスナップショットや AMI を作成）',
+          chosenShort: 'Data Lifecycle Manager の既定ポリシー',
           why: '他の方法で既にバックアップされているリソースをスキップし、重複とコストを避けられる',
           rejected: [
             { option: '組織全体に一律のバックアップポリシーを適用する', why: '重複バックアップとストレージコストが発生しうる' },
@@ -4009,6 +4236,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: '一部のアカウントに既にポリシーがあっても展開を止めないためにどう設定するか',
           chosen: '失敗許容数を引き上げ（例: 既存ポリシーのアカウントが多ければ 40）、同時実行アカウント数を設定し、リージョンは並列、同時実行モードはソフト失敗許容にする',
+          chosenShort: '失敗許容数を引き上げる',
           why: '既にポリシーがあるアカウントの失敗で展開全体が止まらないようにするため',
           rejected: [
             { option: '失敗許容数を 0 のままにする', why: '既存ポリシーのあるアカウントの想定内の失敗で展開が止まる' },
@@ -4044,6 +4272,7 @@ export const CARDS_SCS_C03 = {
           id: 'd1',
           question: 'Security Hub をどのリージョンで有効にするか',
           chosen: '許可された活動があるすべてのリージョンで有効にする（利用が少ないリージョンも含めて継続監視）。運用すべきでないリージョンは SCP で活動自体をブロックする',
+          chosenShort: '活動を許可したすべてのリージョン',
           why: '利用の少ないリージョンも含めて継続的に監視するため',
           rejected: [
             { option: '主に使う 1 リージョンだけで有効にする', why: '他リージョンでの活動が監視されない' },
@@ -4056,6 +4285,7 @@ export const CARDS_SCS_C03 = {
           id: 'd2',
           question: 'CIS などのコンプライアンスチェックが機能するための前提は何か',
           chosen: 'AWS Config を有効にしてグローバルリソースを含むサポート対象リソースを記録し、CIS 標準を有効のままにする',
+          chosenShort: 'AWS Config でグローバルリソースを含めて記録する',
           why: '多くのチェックは Config のサービスリンクルールを使うため、Config の記録が必要',
           rejected: [
             { option: 'コストを抑えるため AWS Config を無効にしたまま Security Hub を使う', why: 'Config の記録がないとチェックが機能しない' },
@@ -4068,6 +4298,7 @@ export const CARDS_SCS_C03 = {
           id: 'd3',
           question: '検出結果のアーカイブ・解決・修復を誰に許可するか',
           chosen: '読み取り専用のアクセスは広く与え、Write アクションは少数のグループに限定する。AWS マネージドポリシーから始めてカスタマー管理ポリシーに調整し、SecurityHub::Hub リソースのタグで本番の Hub を管理できる人を限定する',
+          chosenShort: '書き込みは少数に絞り、読み取りは広く与える',
           why: '許可された利用者だけが検出結果を変更できるようにするため',
           rejected: [
             { option: 'Write 権限を広く付与する', why: '多くの利用者が検出結果を変更できてしまう' },
@@ -4081,6 +4312,7 @@ export const CARDS_SCS_C03 = {
           id: 'd4',
           question: '人の介入が不要な検出結果の修復をどう扱うか',
           chosen: 'EventBridge（当時の CloudWatch Events）・Systems Manager Automation・Step Functions で修復プレイブックを作って自動で解決し、選んだ検出結果はカスタムアクションでチケット・チャット・修復システムへ送る',
+          chosenShort: '修復プレイブックで自動化し、選んだものはカスタムアクションで送る',
           why: 'セキュリティチームが定型の修復ではなく環境の強化に集中できる',
           rejected: [
             { option: 'すべての検出結果をセキュリティチームが手作業で修復する', why: '定型作業に追われ、環境の強化に時間を割けない' },
