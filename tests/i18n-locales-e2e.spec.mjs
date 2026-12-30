@@ -84,7 +84,7 @@ test.describe('LLM-translated locales (#197)', () => {
     await page.goto('/');
     await page.waitForFunction(() => window.__APP_READY__ === true);
     await expect(page.locator('#homeTitle')).toHaveText(ko.home.title);
-    await expect(page.locator('#homeStart h2')).toHaveText(ko.home.firstTitle);
+    await expect(page.locator('#homeStart button')).toHaveText(ko.home.choose);
     await expect(page.locator('#homeMore a')).toHaveText(ko.home.beginnerGuide);
     await expect(page.locator('#mtNotice')).toBeVisible();
     await expect(page).toHaveTitle(ko.home.docTitle);
