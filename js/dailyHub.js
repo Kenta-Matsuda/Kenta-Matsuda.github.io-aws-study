@@ -66,8 +66,9 @@ import {
   toDayString,
 } from './dailyRitual.js';
 import { DEFAULT_QUESTION_LEVEL, getQuestionOfTheDay } from './dailyQuestion.js';
+import { getActiveMascotColor, mascotImageSrc } from './mascot.js';
+import { MASCOT_COLOR_EVENT } from './mascotColor.js';
 
-const MASCOT_DIR = './assets/mascot';
 const MASCOT_MOODS = ['idle', 'happy', 'cheer', 'think', 'sleepy', 'wave', 'oops'];
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 const RING_RADIUS = 27;
@@ -649,11 +650,13 @@ function renderHero({ nowDate, state, streak, ritual, record }) {
     firstVisitToday: session.firstVisitToday && ritual.doneCount === 0,
     doneCount: ritual.doneCount,
   });
-  if (rendered.mood !== mood && els.mascot && els.mascotImg && MASCOT_MOODS.includes(mood)) {
+  const color = getActiveMascotColor();
+  if ((rendered.mood !== mood || rendered.mascotColor !== color) && els.mascot && els.mascotImg && MASCOT_MOODS.includes(mood)) {
     els.mascot.setAttribute('data-mood', mood);
     // 画像が無いと分かったあとは、気分が変わるたびに 404 を増やさない（エンブレムのまま）。
-    if (!mascotUnavailable) els.mascotImg.setAttribute('src', `${MASCOT_DIR}/mascot-${mood}.svg`);
+    if (!mascotUnavailable) els.mascotImg.setAttribute('src', mascotImageSrc(mood, color));
     rendered.mood = mood;
+    rendered.mascotColor = color;
   }
 }
 
@@ -1498,6 +1501,8 @@ export function initDailyHub(options = {}) {
     build();
     refresh();
   });
+
+  document.addEventListener(MASCOT_COLOR_EVENT, () => refresh());
 
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) refresh();

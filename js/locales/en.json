@@ -706,20 +706,54 @@
     "you": "there"
   },
   "mascot": {
-    "name": "Navisuke",
-    "alt": "Navisuke, the Study Navigator mascot",
-    "intro": "Navisuke: the compass needle on its head moves with its mood. It walks with you all the way to a pass.",
-    "mood": {
-      "idle": "Navisuke",
-      "happy": "Navisuke looking happy",
-      "cheer": "Navisuke celebrating",
-      "think": "Navisuke thinking",
-      "sleepy": "Navisuke looking sleepy",
-      "wave": "Navisuke waving",
-      "surprise": "Navisuke looking surprised",
-      "oops": "Navisuke wincing",
-      "proud": "Navisuke looking proud",
-      "sage": "Navisuke dressed up as a great sage"
+    "name": "Navimaru",
+    "alt": "Navimaru, the Study Navigator mascot",
+    "intro": "Navimaru: your guide to a pass, wearing an open book as a hat. Tap it to hear what it has to say.",
+    "talk": "Talk to Navimaru",
+    "pickerTitle": "Navimaru's color",
+    "colors": {
+      "sky": {
+        "name": "Sky",
+        "trait": "Earnest and hard-working.",
+        "line1": "Let's get today's part done together.",
+        "line2": "The ones you miss are the ones you'll remember.",
+        "line3": "You're moving forward, really."
+      },
+      "honey": {
+        "name": "Honey",
+        "trait": "Easygoing and warm.",
+        "line1": "Take it easy. One question is plenty.",
+        "line2": "If you're tired, a break is a strategy too.",
+        "line3": "Shall we do one more together?"
+      },
+      "sakura": {
+        "name": "Sakura",
+        "trait": "Full of praise and a bit clingy.",
+        "line1": "You came! I'm so happy!",
+        "line2": "You did great today. Truly great!",
+        "line3": "I'm looking forward to seeing you next time."
+      },
+      "tomato": {
+        "name": "Tomato",
+        "trait": "Hot-blooded and hates losing.",
+        "line1": "All right, let's win today too!",
+        "line2": "The one that got away? We'll get it next time!",
+        "line3": "A passing score is there to be beaten!"
+      },
+      "grape": {
+        "name": "Grape",
+        "trait": "Knows a lot and acts a little grown-up.",
+        "line1": "Hmm. When in doubt, the official docs.",
+        "line2": "Ahem. I have read this whole book. Probably.",
+        "line3": "Hard words stick better when you say them aloud."
+      },
+      "milk": {
+        "name": "Milk",
+        "trait": "Shy and kind.",
+        "line1": "Um... thank you for coming.",
+        "line2": "Everyone gets some wrong. It's okay.",
+        "line3": "I'm quietly cheering for you."
+      }
     }
   },
   "tweet": {

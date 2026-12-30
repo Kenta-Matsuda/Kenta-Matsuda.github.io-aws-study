@@ -5,7 +5,7 @@
  * AWS Study Navigator のアプリアイコン（SVG マスター + PWA 用ラスター PNG）を生成する。
  *
  * アートの原本はコード側にある:
- *   - マスコット「ナビ助」本体 … js/mascot.js
+ *   - マスコット「ナビ丸」本体 … js/mascot.js
  *   - タイル・構図・favicon 用の簡略マーク … scripts/lib/brand-icon.mjs
  * このスクリプトは (1) そこから SVG マスターを書き出し、(2) devDependency の Playwright
  * （Chromium）でラスタライズして PNG を作る。追加の画像ライブラリは不要で、何度でも
@@ -15,9 +15,9 @@
  *   node scripts/generate-icons.mjs
  *
  * 生成物 (すべて assets/ 配下):
- *   - icon.svg                512x512  透過角丸 (purpose any)       全身のナビ助
+ *   - icon.svg                512x512  透過角丸 (purpose any)       全身のナビ丸
  *   - icon-maskable.svg       512x512  全面塗り (purpose maskable)  セーフゾーン内モチーフ
- *   - favicon.svg             64x64    16〜48px 専用の簡略マーク（顔 + コンパス星）
+ *   - favicon.svg             64x64    16〜48px 専用の簡略マーク（顔 + 本）
  *   - icon-192.png            192x192  ← icon.svg
  *   - icon-512.png            512x512  ← icon.svg
  *   - icon-maskable-512.png   512x512  ← icon-maskable.svg

@@ -2,9 +2,9 @@
 /*
  * scripts/generate-mascot.mjs
  *
- * マスコット「ナビ助」の独立 SVG ファイルを書き出す。
+ * マスコット「ナビ丸」の独立 SVG ファイルを書き出す。
  *
- * アートの原本は js/mascot.js の `mascotSvg(mood)`（全ムードで体のジオメトリを共有する）。
+ * アートの原本は js/mascot.js の `mascotSvg(mood)`（全ムードで体のジオメトリを共有する。ファイルは基本の色だけ）。
  * このスクリプトはその出力を assets/mascot/mascot-<mood>.svg にそのまま保存するだけなので、
  * デザインを変えるときは js/mascot.js を編集してから再実行する。Playwright などの依存は不要。
  *
