@@ -65,7 +65,14 @@ import {
   syncLogFromRing,
   toDayString,
 } from './dailyRitual.js';
-import { DEFAULT_QUESTION_LEVEL, getQuestionOfTheDay } from './dailyQuestion.js';
+import {
+  DEFAULT_QUESTION_LEVEL,
+  examIdOfQuestionSource,
+  getExamQuestionOfTheDay,
+  getQuestionOfTheDay,
+  normalizeQuestionLocale,
+} from './dailyQuestion.js';
+import { loadLessonItems } from './caseLessons.js';
 import { getActiveMascotColor, mascotImageSrc } from './mascot.js';
 import { MASCOT_COLOR_EVENT } from './mascotColor.js';
 
@@ -366,8 +373,10 @@ function template() {
           <span class="dh-xp-pill" id="dhComebackChip" hidden>${escapeHtml(t('daily.question.comebackBonus', { xp: DAILY_XP.comeback }))}</span>
           <span class="dh-countdown">${ICON.clock}<span>${escapeHtml(t('daily.question.countdownLabel'))}</span><span class="dh-mono" id="dhCountdown">--:--:--</span></span>
         </header>
+        <p class="dh-q-situation" id="dhQuestionSituation" hidden></p>
+        <p class="dh-q-lead" id="dhQuestionLead" hidden></p>
         <p class="dh-q-text" id="dhQuestionText"></p>
-        <div class="dh-choices" id="dhChoices" role="group" aria-labelledby="dhQuestionText"></div>
+        <div class="dh-choices" id="dhChoices" role="group" aria-labelledby="dhQuestionLead dhQuestionText"></div>
         <div class="dh-feedback" id="dhFeedback" hidden>
           <p class="dh-result" id="dhResult" role="status" tabindex="-1"></p>
           <p class="dh-explain"><span class="dh-explain-label">${escapeHtml(t('daily.question.explanation'))}</span><span id="dhExplanation"></span></p>
@@ -466,6 +475,8 @@ function build() {
     questionLevel: byId('dhQuestionLevel'),
     comebackChip: byId('dhComebackChip'),
     countdown: byId('dhCountdown'),
+    questionSituation: byId('dhQuestionSituation'),
+    questionLead: byId('dhQuestionLead'),
     questionText: byId('dhQuestionText'),
     choices: byId('dhChoices'),
     feedback: byId('dhFeedback'),
@@ -773,15 +784,61 @@ function renderStamp(state, { pop = false } = {}) {
   setText(els.stampMsg, message);
 }
 
+/** 試験 ID → その試験の問題。null は読み込み中、空の配列は読み込めなかったとき。 */
+const examItems = new Map();
+
+/** その試験の問題。まだ無ければ読み込みを始めて null を返し、届いたら描き直す。 */
+function examQuestionItems(examId) {
+  if (!examItems.has(examId)) {
+    examItems.set(examId, null);
+    loadLessonItems(examId).catch(() => []).then((items) => {
+      examItems.set(examId, items || []);
+      renderQuestion(loadDailyState());
+    });
+  }
+  return examItems.get(examId);
+}
+
+/**
+ * 今日出す 1 問。回答済みなら、答えたときと同じ問題を返す（あとで試験や言語を変えても変わらない）。
+ * @returns {object|null|undefined} undefined は読み込み中
+ */
+function todaysQuestion(record) {
+  const answeredFrom = record.answered ? record.level : '';
+  const examId = answeredFrom ? examIdOfQuestionSource(answeredFrom) : currentExamId();
+  const useExam = answeredFrom
+    ? Boolean(examId)
+    : isRealExam(examId) && normalizeQuestionLocale(getLocale()) === 'ja';
+  if (useExam) {
+    const items = examQuestionItems(examId);
+    if (!items) return undefined;
+    const q = getExamQuestionOfTheDay({ day: session.day, examId, items });
+    if (q || answeredFrom) return q;
+  }
+  return getQuestionOfTheDay({ day: session.day, level: answeredFrom || currentLevel(), locale: getLocale() });
+}
+
+/** 試験ごとの問題で、何を聞いているか。判断の問題は問題文だけで分かるので出さない。 */
+function questionLead(q) {
+  if (q.variant === 'identify') return t('lessons.player.askIdentify');
+  if (q.variant === 'statement') return t('lessons.player.askStatement');
+  if (q.variant === 'principle') return t('lessons.player.askPrinciple');
+  return '';
+}
+
 function renderQuestion(state, { pop = '' } = {}) {
   if (!els.choices) return;
   const record = getQuestionRecord(state, session.day);
-  const level = record.answered && record.level ? record.level : currentLevel();
-  const q = getQuestionOfTheDay({ day: session.day, level, locale: getLocale() });
-  currentQuestion = q;
+  const q = todaysQuestion(record);
+  currentQuestion = q || null;
+  setHidden(els.questionSituation, !q?.situation);
+  setText(els.questionSituation, q?.situation || '');
+  const lead = q ? questionLead(q) : '';
+  setHidden(els.questionLead, !lead);
+  setText(els.questionLead, lead);
 
   if (!q) {
-    setText(els.questionText, t('daily.question.unavailable'));
+    setText(els.questionText, t(q === undefined ? 'common.loading' : 'daily.question.unavailable'));
     els.choices.innerHTML = '';
     setHidden(els.feedback, true);
     setHidden(els.questionLevel, true);
@@ -799,7 +856,8 @@ function renderQuestion(state, { pop = '' } = {}) {
 
   setHidden(els.questionLevel, false);
   setText(els.questionLevel, q.sourceLevel);
-  els.questionLevel?.setAttribute('title', t('daily.question.levelLabel', { level: q.sourceLevel }));
+  if (examIdOfQuestionSource(q.level)) els.questionLevel?.removeAttribute('title');
+  else els.questionLevel?.setAttribute('title', t('daily.question.levelLabel', { level: q.sourceLevel }));
   setText(els.questionText, q.question);
 
   els.choices.innerHTML = q.choices.map((text, index) => {
@@ -1142,7 +1200,7 @@ function answerQuestion(choice) {
       taskId: '',
       isCorrect: correct,
       xpEarned: recorded.xp,
-      question: q.question,
+      question: [q.situation, questionLead(q), q.question].filter(Boolean).join('\n\n'),
       choices: q.choices.map((text, index) => `${LETTERS[index]}. ${text}`),
       correctIndex: q.correctIndex,
       explanation: q.reference ? `${q.explanation}\n\n${sourceLabel}: ${q.reference}` : q.explanation,

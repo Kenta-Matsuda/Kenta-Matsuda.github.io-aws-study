@@ -49,6 +49,14 @@ export const CHANGELOG = Object.freeze([
     en: 'Added a top page that lists every exam. You can also pick up the exam you studied last from there in one tap.',
   },
   {
+    id: 'daily-question-exam',
+    date: '2026-12-30',
+    fromFeedback: true,
+    ref: 'daily-hub / #328',
+    ja: '「今日の1問」に、選んでいる試験の問題が出るようになりました（日本語表示のとき）。',
+    en: 'In Japanese, the question of the day now comes from the exam you selected.',
+  },
+  {
     id: 'daily-hub',
     date: '2026-12-25',
     fromFeedback: false,

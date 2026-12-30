@@ -807,6 +807,19 @@ html.dark .dh[data-daypart='night'] {
 
 /* 今日の 1 問 */
 
+.dh-q-situation,
+.dh-q-lead {
+  margin-bottom: 8px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--dh-ink-2);
+  overflow-wrap: anywhere;
+}
+
+#dhExplanation {
+  white-space: pre-line;
+}
+
 .dh-q-text {
   font-size: 15px;
   font-weight: 600;
