@@ -1221,7 +1221,7 @@ button.dh-pill:hover {
 
 @media (min-width: 640px) {
   .dh {
-    min-height: 820px;
+    min-height: 790px;
   }
 
   .dh-hero {
@@ -1272,7 +1272,7 @@ button.dh-pill:hover {
 
 @media (min-width: 1280px) {
   .dh {
-    min-height: 620px;
+    min-height: 600px;
   }
 
   .dh-body {
