@@ -283,12 +283,22 @@ test.describe('in the page', () => {
     await openSettings(page);
     await expect(page.locator('[data-push-slot]')).toHaveCount(2);
     for (const slot of await page.locator('[data-push-slot]').all()) await expect(slot).toBeHidden();
-    await expect(page.locator('#dailyCalendarSettings')).toBeVisible();
-    // The answer is remembered for a while.
+    // Opening the settings asks again. Otherwise the answer is remembered for a while.
+    await expect.poll(() => server.count('/push/key'), SLOW).toBe(2);
     await reload(page);
     await page.waitForTimeout(2500);
-    expect(server.calls.map((c) => c.path)).toEqual(['/push/key']);
+    expect(server.calls.map((c) => c.path)).toEqual(['/push/key', '/push/key']);
     expect(await session(page, 'fake_asked')).toBeNull();
+  });
+
+  test('set up a moment ago: opening the settings shows the switch without waiting', async ({ page }) => {
+    const server = await mockBackend(page, { enabled: false });
+    await boot(page);
+    await expect.poll(async () => (await pushState(page))?.server?.key, SLOW).toBe('');
+    server.enabled = true;
+    const box = await openSettings(page);
+    await expect(box.getByRole('switch')).toBeVisible(SLOW);
+    await expect(page.locator('[data-push-slot="hub"]')).not.toHaveAttribute('hidden');
   });
 
   test('a backend deployed before this feature answers 404: hidden as well', async ({ page }) => {

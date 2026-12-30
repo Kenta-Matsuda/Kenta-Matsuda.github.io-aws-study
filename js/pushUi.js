@@ -2,7 +2,7 @@
  * Controls for the study-reminder push notifications (js/push.js, issue #107).
  *
  * The same small control is drawn into every `[data-push-slot]`: "settings" (settings
- * dialog) and "hub" (daily hub, next to the calendar reminder). A slot is empty and
+ * dialog) and "hub" (daily hub). A slot is empty and
  * hidden while the backend is not ready, so nothing looks broken before the owner has
  * set it up. The DOM is built once per language and then only updated, so focus and
  * the live region survive a change.
@@ -79,8 +79,7 @@ function render() {
   const text = statusText(status);
   for (const slot of slots()) {
     const compact = slot.getAttribute('data-push-slot') === 'hub';
-    // The hub offers the calendar right beside it: it does not keep telling people what
-    // their browser cannot do, or that they blocked notifications (unless just now).
+    // The hub does not keep telling people what their browser cannot do, or that they blocked notifications (unless just now).
     const quiet = view === 'unsupported' || (view === 'denied' && notice !== 'denied');
     const show = view !== 'hidden' && !(compact && quiet);
     slot.hidden = !show;

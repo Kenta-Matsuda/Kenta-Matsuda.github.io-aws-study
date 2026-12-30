@@ -561,17 +561,6 @@
       "exam": "Days until your {{exam}} exam: {{days}}",
       "examToday": "Your {{exam}} exam is today"
     },
-    "calendar": {
-      "open": "Add a daily reminder to your calendar",
-      "timeLabel": "Reminder time",
-      "ics": "Download .ics",
-      "google": "Open in Google Calendar",
-      "hint": "This adds an event that repeats every day. Your calendar app sends the notification, so it works even when this site is closed.",
-      "done": "File saved. Open it to add the event to your calendar.",
-      "googleOpened": "Google Calendar opened in a new tab. Press Save there to add the event.",
-      "eventTitle": "Time to study AWS (question of the day)",
-      "eventDescription": "Answer today's question and keep your study streak going."
-    },
     "recap": {
       "title": "Last week in review",
       "range": "{{from}} – {{to}}",
@@ -610,7 +599,7 @@
     "dismissed": "Notifications were not allowed, so this stays off.",
     "denied": "Notifications are blocked. Open the site information in the address bar (lock or sliders icon) and allow notifications, then turn them on here.",
     "deniedIos": "Notifications are off. On your iPhone or iPad, open Settings → Notifications and allow them for this app, then turn them on here.",
-    "unsupported": "This browser does not support push notifications. You can use the calendar reminder instead.",
+    "unsupported": "This browser does not support push notifications.",
     "retry": "Try again",
     "iosTitle": "How to get notifications on iPhone and iPad",
     "iosStep1": "Tap the browser's Share button (a square with an arrow pointing up).",

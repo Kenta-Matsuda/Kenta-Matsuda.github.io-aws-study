@@ -14,7 +14,6 @@
  *   学習できなかった日を 1 日につき 1 枚で自動的に埋める）
  * - おかえりなさい判定（3 日以上あいたとき）
  * - 週次ふりかえり（先週の XP・回答数・正答率・学習日数）
- * - カレンダー用リマインダー（.ics / Google カレンダーのリンク）
  *
  * 保存形（localStorage `asn_daily_v1`）は `createDailyState()` を参照。読み書きは
  * `js/dailyStore.js`、画面は `js/dailyHub.js` が担当する。
@@ -248,7 +247,7 @@ export function seededShuffle(list, seedText) {
  * - comeback: おかえりなさい状態。day が今日のあいだだけ有効。
  * - recap   : 週次ふりかえり。week / day = その ISO 週に最初に来た日（ふりかえりはその日だけ出す）、
  *             dismissedWeek = 閉じた週（ISO 週キー）。
- * - reminder: カレンダーリマインダーで最後に選んだ時刻。
+ * - reminder: 通知の時刻の初期値（js/push.js）。以前のカレンダー用リマインダーで選んだ時刻が残っている。
  * - log     : 日別ログ `{ 'YYYY-MM-DD': { xp, bonus } }`。xp = その日に得た XP の合計、
  *             bonus = そのうち「学習を伴わない」XP（ログインスタンプ）。ストリークの判定では
  *             xp − bonus を学習分とみなす（スタンプを押しただけでは連続学習にしない）。
@@ -913,11 +912,7 @@ export function pickMascotMood(ctx = {}) {
   return 'idle';
 }
 
-// ─── カレンダー用リマインダー（.ics / Google カレンダー） ─────
-//
-// プッシュ通知（js/push.js）が使えない環境や、通知を許可したくない人のために、
-// 「毎日くり返す予定」をユーザー自身のカレンダーに入れる方法も用意する。予定の通知は
-// カレンダーアプリが出すため、このサイトを閉じていても届く。
+// ─── 通知の時刻 ──────────────────────────────────────────────
 
 /**
  * `H:MM` / `HH:MM` を `HH:MM` に正規化する。不正な値は 21:00。
@@ -931,168 +926,4 @@ export function normalizeReminderTime(value) {
   const min = Number(m[2]);
   if (h < 0 || h > 23 || min < 0 || min > 59) return DEFAULT_REMINDER_TIME;
   return `${pad2(h)}:${pad2(min)}`;
-}
-
-/**
- * iCalendar（RFC 5545 §3.3.11）の TEXT 値として安全になるようエスケープする。
- * @param {string} text
- * @returns {string}
- */
-export function escapeIcsText(text) {
-  return String(text ?? '')
-    .replace(/\\/g, '\\\\')
-    .replace(/\r\n|\r|\n/g, '\\n')
-    .replace(/;/g, '\\;')
-    .replace(/,/g, '\\,');
-}
-
-function utf8Length(ch) {
-  const cp = ch.codePointAt(0);
-  if (cp <= 0x7f) return 1;
-  if (cp <= 0x7ff) return 2;
-  if (cp <= 0xffff) return 3;
-  return 4;
-}
-
-/**
- * 1 行を 75 オクテット以内に折り返す（RFC 5545 §3.1）。継続行は半角スペース 1 つで始める。
- * マルチバイト文字（日本語など）の途中では切らない。
- * @param {string} line
- * @returns {string} CRLF で連結した文字列（末尾の CRLF は付けない）
- */
-export function foldIcsLine(line) {
-  const chars = Array.from(String(line ?? ''));
-  const parts = [];
-  let current = '';
-  let bytes = 0;
-  let limit = 75;
-  for (const ch of chars) {
-    const len = utf8Length(ch);
-    if (bytes + len > limit) {
-      parts.push(current);
-      current = '';
-      bytes = 0;
-      limit = 74; // 継続行は先頭のスペース 1 オクテットぶん短くする
-    }
-    current += ch;
-    bytes += len;
-  }
-  parts.push(current);
-  return parts.join('\r\n ');
-}
-
-function compactDay(day) {
-  return String(day).replace(/-/g, '');
-}
-
-function compactTime(time) {
-  return `${normalizeReminderTime(time).replace(':', '')}00`;
-}
-
-function endOfReminder(startDay, time, durationMinutes) {
-  const [h, m] = normalizeReminderTime(time).split(':').map(Number);
-  const total = h * 60 + m + Math.max(1, toInt(durationMinutes, 15));
-  const dayShift = Math.floor(total / 1440);
-  const rest = total % 1440;
-  return {
-    day: dayShift > 0 ? addDays(startDay, dayShift) : startDay,
-    time: `${pad2(Math.floor(rest / 60))}:${pad2(rest % 60)}`,
-  };
-}
-
-function utcStamp(date) {
-  const d = date instanceof Date && !Number.isNaN(date.getTime()) ? date : new Date(0);
-  return `${d.getUTCFullYear()}${pad2(d.getUTCMonth() + 1)}${pad2(d.getUTCDate())}T${pad2(d.getUTCHours())}${pad2(d.getUTCMinutes())}${pad2(d.getUTCSeconds())}Z`;
-}
-
-/**
- * 毎日くり返すリマインダー予定の .ics（iCalendar）を作る。
- *
- * - DTSTART / DTEND は TZID も Z も付けない「フローティング時刻」（端末のローカル時刻として
- *   解釈される）。旅行などでタイムゾーンが変わっても「その土地の HH:MM」に鳴る。
- * - `RRULE:FREQ=DAILY` で毎日くり返す。
- * - VALARM（DISPLAY）で予定の時刻に通知する。
- * - UID は固定。時刻を変えて入れ直したときに、対応しているカレンダーでは予定が重複せず
- *   更新される（SEQUENCE は作成時刻から単調増加させる）。
- * - 行末は CRLF、75 オクテットで折り返し、TEXT 値はエスケープ済み。
- *
- * @param {{ title: string, description?: string, url?: string, time?: string, startDay: string, durationMinutes?: number, alarmMinutesBefore?: number, uid?: string, now: Date, language?: string }} input
- * @returns {string}
- */
-export function buildDailyReminderIcs({
-  title,
-  description = '',
-  url = '',
-  time = DEFAULT_REMINDER_TIME,
-  startDay,
-  durationMinutes = 15,
-  alarmMinutesBefore = 0,
-  uid = 'daily-study-reminder@aws-study-navigator',
-  now,
-  language = 'ja',
-} = {}) {
-  const day = isValidDay(startDay) ? startDay : '1970-01-01';
-  const end = endOfReminder(day, time, durationMinutes);
-  const stamp = utcStamp(now);
-  const stampMs = now instanceof Date && !Number.isNaN(now.getTime()) ? now.getTime() : 0;
-  const before = Math.max(0, toInt(alarmMinutesBefore));
-  const details = [description, url].filter(Boolean).join('\n');
-  const lang = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(String(language)) ? String(language).toUpperCase() : 'JA';
-
-  const lines = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    `PRODID:-//AWS Study Navigator//Daily Study Reminder//${lang}`,
-    'CALSCALE:GREGORIAN',
-    'METHOD:PUBLISH',
-    'BEGIN:VEVENT',
-    `UID:${escapeIcsText(uid)}`,
-    `DTSTAMP:${stamp}`,
-    `LAST-MODIFIED:${stamp}`,
-    `SEQUENCE:${Math.max(0, Math.floor(stampMs / 60000))}`,
-    `DTSTART:${compactDay(day)}T${compactTime(time)}`,
-    `DTEND:${compactDay(end.day)}T${compactTime(end.time)}`,
-    'RRULE:FREQ=DAILY',
-    `SUMMARY:${escapeIcsText(title)}`,
-  ];
-  if (details) lines.push(`DESCRIPTION:${escapeIcsText(details)}`);
-  if (url) lines.push(`URL:${String(url).replace(/[\r\n]/g, '')}`);
-  lines.push(
-    'TRANSP:TRANSPARENT',
-    'BEGIN:VALARM',
-    'ACTION:DISPLAY',
-    `DESCRIPTION:${escapeIcsText(title)}`,
-    `TRIGGER:${before > 0 ? `-PT${before}M` : 'PT0M'}`,
-    'END:VALARM',
-    'END:VEVENT',
-    'END:VCALENDAR',
-  );
-  return `${lines.map(foldIcsLine).join('\r\n')}\r\n`;
-}
-
-/**
- * Google カレンダーの「予定を作成」画面を、毎日くり返す予定として事前入力して開く URL。
- * dates はタイムゾーン無しのローカル時刻（＝ユーザーのカレンダーのタイムゾーンで解釈される）。
- *
- * @param {{ title: string, description?: string, url?: string, time?: string, startDay: string, durationMinutes?: number }} input
- * @returns {string}
- */
-export function buildGoogleCalendarUrl({
-  title,
-  description = '',
-  url = '',
-  time = DEFAULT_REMINDER_TIME,
-  startDay,
-  durationMinutes = 15,
-} = {}) {
-  const day = isValidDay(startDay) ? startDay : '1970-01-01';
-  const end = endOfReminder(day, time, durationMinutes);
-  const params = new URLSearchParams();
-  params.set('action', 'TEMPLATE');
-  params.set('text', String(title || ''));
-  params.set('dates', `${compactDay(day)}T${compactTime(time)}/${compactDay(end.day)}T${compactTime(end.time)}`);
-  params.set('recur', 'RRULE:FREQ=DAILY');
-  const details = [description, url].filter(Boolean).join('\n');
-  if (details) params.set('details', details);
-  return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }

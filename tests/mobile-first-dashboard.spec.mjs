@@ -232,7 +232,7 @@ test.describe('folds and shortcuts', () => {
           if (a === 1) return [r, g, b];
           return backdrop(el.parentElement).map((under, i) => [r, g, b][i] * a + under * (1 - a));
         };
-        const ids = ['#dhStampBtn', '#dhStampBtnXp', '#dhNextStep', '#dhCalendarToggle', '#dashboardReviewBtn', '#examDateSaveBtn',
+        const ids = ['#dhStampBtn', '#dhStampBtnXp', '#dhNextStep', '#dashboardReviewBtn', '#examDateSaveBtn',
           '#examDateCountdown', '#openLeaderboardBtn', '#pwaInstallBtn', '.dash-badge', '.dash-mission__status'];
         return ids.map((selector) => {
           const el = document.querySelector(selector);
