@@ -19,6 +19,8 @@
  * Pure module except `renderMascot` / `hydrateMascots` / `refreshMascots`, which touch the DOM they are given.
  */
 
+import { MASCOT_ITEMS } from './mascotItems.js';
+
 export const MASCOT_MOODS = Object.freeze([
   'idle', 'happy', 'laugh', 'cheer', 'wave', 'wink', 'sparkle', 'love', 'shy', 'hum',
   'think', 'idea', 'study', 'focus', 'surprise', 'oops', 'nervous', 'teary', 'cry', 'sulk',
@@ -162,13 +164,13 @@ function leg(side, p) {
  * 帽子の本。背を上にして屋根のようにかぶる。`pose` は [横, 縦, 回転]。
  * しおり（`.mascot-ribbon`）は CSS でゆれるので、位置は内側のパスに持たせる。
  */
-function bookHat([x, y, r], p) {
+function bookHat([x, y, r], p, extra = '') {
   const at = x || y || r ? ` transform="translate(${x} ${y}) rotate(${r} 120 60)"` : '';
   return `<g class="mascot-hat" id="mascot-hat"><g${at}>
         <path d="M120 48L46 76Q44 84 52 88L120 62 188 88Q196 84 194 76Z" fill="${C.white}" ${LINE}/>
         <g class="mascot-ribbon" id="mascot-ribbon"><path d="M176 69L194 77V110L185 102 176 108Z" fill="${p.cheek}" ${line(4)}/></g>
-        <path d="M120 18Q116 18 34 52Q28 56 31 63L38 76Q42 82 49 79L120 51 191 79Q198 82 202 76L209 63Q212 56 206 52Q124 18 120 18Z" fill="${p.accent}" ${LINE}/>
-        <path d="M120 19V50" fill="none" ${line(4)}/>
+        <path d="M120 18Q116 18 34 52Q28 56 31 63L38 76Q42 82 49 79L120 51 191 79Q198 82 202 76L209 63Q212 56 206 52Q124 18 120 18Z" fill="${p.book || p.accent}" ${LINE}/>
+        <path d="M120 19V50" fill="none" ${line(4)}/>${extra}
       </g></g>`;
 }
 
@@ -385,9 +387,9 @@ const MOOD_SPECS = {
  * @param {string} [color] one of MASCOT_COLOR_IDS (unknown values render `sky`)
  * @returns {string}
  */
-export function mascotSvg(mood, color = MASCOT_DEFAULT_COLOR) {
+export function mascotSvg(mood, color = MASCOT_DEFAULT_COLOR, look = {}) {
   const name = normalizeMascotMood(mood);
-  const { defs, shadow, figure, fx } = mascotParts(name, color);
+  const { defs, shadow, figure, fx } = mascotParts(name, color, look);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MASCOT_VIEWBOX}" width="240" height="240" data-mood="${name}" data-color="${normalizeMascotColor(color)}">
   ${defs}
   ${shadow}
@@ -403,26 +405,32 @@ export function mascotSvg(mood, color = MASCOT_DEFAULT_COLOR) {
  * @param {string} [color]
  * @returns {{ defs: string, shadow: string, figure: string, fx: string }}
  */
-export function mascotParts(mood, color = MASCOT_DEFAULT_COLOR) {
+export function mascotParts(mood, color = MASCOT_DEFAULT_COLOR, look = {}) {
   const spec = MOOD_SPECS[normalizeMascotMood(mood)];
-  const p = MASCOT_PALETTES[normalizeMascotColor(color)];
+  const p = { ...MASCOT_PALETTES[normalizeMascotColor(color)], ...(look.book ? { book: look.book } : {}) };
+  const items = (look.items || []).map((id) => MASCOT_ITEMS[id]);
+  const worn = (slot) => items.filter((i) => i.slot === slot).map((i) => i.draw()).join('');
   const [armL, armR] = spec.arms || ['down', 'down'];
   const front = spec.front || '';
   const arms = [['l', armL], ['r', armR]];
   const hat = spec.hat === undefined ? FLAT : spec.hat;
   const pose = spec.tilt ? ` transform="rotate(${spec.tilt} 120 226)"` : '';
   const parts = [
+    worn('back'),
     leg('l', p),
     leg('r', p),
     ...arms.filter(([side]) => !front.includes(side)).map(([side, at]) => arm(side, at, p)),
     body(p),
+    worn('wear'),
     `<g class="mascot-face">
       ${[cheeks(spec.cheeks, p), EYES[spec.eyes], spec.brows && brows(spec.brows), MOUTHS[spec.mouth]].filter(Boolean).join('\n      ')}
     </g>`,
     ...(spec.under || []).map((name) => PROPS[name](p)),
-    hat && bookHat(hat, p),
+    !(spec.under || []).includes('glasses') && worn('face'),
+    hat && bookHat(hat, p, (spec.over || []).includes('crown') ? '' : worn('hat')),
     ...(spec.over || []).map((name) => PROPS[name](p)),
     ...arms.filter(([side]) => front.includes(side)).map(([side, at]) => arm(side, at, p)),
+    worn('side'),
   ].filter(Boolean).join('\n    ');
   return {
     defs: `<defs><clipPath id="mascot-clip"><path d="${BODY_PATH}"/></clipPath></defs>`,
