@@ -283,6 +283,7 @@ test.describe('in the page', () => {
     await openSettings(page);
     await expect(page.locator('[data-push-slot]')).toHaveCount(2);
     for (const slot of await page.locator('[data-push-slot]').all()) await expect(slot).toBeHidden();
+    await expect(page.locator('#studyReminderToggle')).toBeVisible();
     // Opening the settings asks again. Otherwise the answer is remembered for a while.
     await expect.poll(() => server.count('/push/key'), SLOW).toBe(2);
     await reload(page);
@@ -299,6 +300,8 @@ test.describe('in the page', () => {
     const box = await openSettings(page);
     await expect(box.getByRole('switch')).toBeVisible(SLOW);
     await expect(page.locator('[data-push-slot="hub"]')).not.toHaveAttribute('hidden');
+    // The older reminder, which needs the page to be open, steps aside.
+    await expect(page.locator('#studyReminderToggle')).toBeHidden();
   });
 
   test('a backend deployed before this feature answers 404: hidden as well', async ({ page }) => {
