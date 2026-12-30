@@ -1155,6 +1155,7 @@
     <link rel="modulepreload" href="./js/gemini.js">
     <link rel="modulepreload" href="./js/geminiBatch.js">
     <link rel="modulepreload" href="./js/home.js">
+    <link rel="modulepreload" href="./js/homeScene.js">
     <link rel="modulepreload" href="./js/i18n.js">
     <link rel="modulepreload" href="./js/leaderboard.js">
     <link rel="modulepreload" href="./js/leaderboardUi.js">
@@ -1186,6 +1187,7 @@
     <!-- modulepreload:end -->
     <link rel="stylesheet" href="./assets/a11y.css">
     <link rel="stylesheet" href="./assets/home.css">
+    <link rel="stylesheet" href="./assets/home-scene.css">
     <link rel="stylesheet" href="./assets/mascot.css">
     <link rel="stylesheet" href="./assets/lessons.css">
     <link rel="stylesheet" href="./assets/share.css">
@@ -1310,12 +1312,32 @@
 
     <!-- Home: all exams (js/home.js, assets/home.css, docs/issues/exam-home.md). Shown for no hash and #home. -->
     <main id="homeMain" class="home" hidden>
-        <div class="home-hero">
-            <div class="home-sky" aria-hidden="true"><i class="home-stars"></i><i class="home-stars home-stars--far"></i><i class="home-shooting"></i><i class="home-hill"></i></div>
+        <div id="homeHero" class="home-hero">
+            <!-- 飾り。動きは assets/home-scene.css -->
+            <div class="home-sky" aria-hidden="true">
+                <i class="home-glow"></i><i class="home-glow home-glow--b"></i>
+                <div class="home-starfield"><i class="home-stars"></i><i class="home-stars home-stars--far"></i></div>
+                <i class="home-spark"></i><i class="home-spark"></i><i class="home-spark"></i><i class="home-spark"></i><i class="home-spark"></i>
+                <i class="home-moon"></i>
+                <i class="home-shooting"></i><i class="home-shooting home-shooting--b"></i>
+                <span class="home-flyer"><svg class="home-book" viewBox="0 0 48 32"><g class="home-book__l"><path d="M24 9C18 3 9 2 2 5V22C9 19 18 20 24 27Z" fill="#fff" stroke="#ffb938" stroke-width="2.5" stroke-linejoin="round"/><path d="M7 11Q14 9.5 19 13M7 16Q14 14.5 19 18" fill="none" stroke="#b9c3d6" stroke-width="1.5"/></g><g class="home-book__r"><path d="M24 9C30 3 39 2 46 5V22C39 19 30 20 24 27Z" fill="#fff6e6" stroke="#ffb938" stroke-width="2.5" stroke-linejoin="round"/><path d="M41 11Q34 9.5 29 13M41 16Q34 14.5 29 18" fill="none" stroke="#b9c3d6" stroke-width="1.5"/></g></svg></span>
+                <i class="home-cloud"></i><i class="home-cloud home-cloud--b"></i>
+                <i class="home-hill home-hill--back"></i>
+                <svg class="home-flag" viewBox="0 0 48 92"><path d="M10 6V92" stroke="#efeaff" stroke-width="4" stroke-linecap="round"/><path class="home-flag__cloth" d="M12 9Q22 3 31 9T46 9V31Q38 37 29 31T12 31Z" fill="#ffb938"/><circle cx="10" cy="6" r="5" fill="#ffe2a8"/></svg>
+                <span class="home-flyer home-flyer--b"><svg class="home-book" viewBox="0 0 48 32"><g class="home-book__l"><path d="M24 9C18 3 9 2 2 5V22C9 19 18 20 24 27Z" fill="#fff" stroke="#ffb938" stroke-width="2.5" stroke-linejoin="round"/><path d="M7 11Q14 9.5 19 13M7 16Q14 14.5 19 18" fill="none" stroke="#b9c3d6" stroke-width="1.5"/></g><g class="home-book__r"><path d="M24 9C30 3 39 2 46 5V22C39 19 30 20 24 27Z" fill="#fff6e6" stroke="#ffb938" stroke-width="2.5" stroke-linejoin="round"/><path d="M41 11Q34 9.5 29 13M41 16Q34 14.5 29 18" fill="none" stroke="#b9c3d6" stroke-width="1.5"/></g></svg></span>
+                <span class="home-flyer home-flyer--c"><svg class="home-book" viewBox="0 0 48 32"><g class="home-book__l"><path d="M24 9C18 3 9 2 2 5V22C9 19 18 20 24 27Z" fill="#fff" stroke="#ffb938" stroke-width="2.5" stroke-linejoin="round"/><path d="M7 11Q14 9.5 19 13M7 16Q14 14.5 19 18" fill="none" stroke="#b9c3d6" stroke-width="1.5"/></g><g class="home-book__r"><path d="M24 9C30 3 39 2 46 5V22C39 19 30 20 24 27Z" fill="#fff6e6" stroke="#ffb938" stroke-width="2.5" stroke-linejoin="round"/><path d="M41 11Q34 9.5 29 13M41 16Q34 14.5 29 18" fill="none" stroke="#b9c3d6" stroke-width="1.5"/></g></svg></span>
+                <i class="home-hill"></i>
+                <i class="home-fly"></i><i class="home-fly"></i><i class="home-fly"></i><i class="home-fly"></i><i class="home-fly"></i><i class="home-fly"></i>
+            </div>
             <h1 id="homeTitle" class="home-h1" data-i18n="home.title">AWS認定 合格ナビゲーター</h1>
-            <p class="home-lead" data-i18n="home.lead">試験を選んで、今日の1問から始めよう。</p>
             <div id="homeStart" class="home-start"></div>
-            <span class="mascot-slot home-hero__mascot" data-mascot="wave" data-mascot-animate="true"></span>
+            <div class="home-stage">
+                <p id="homeGreeting" class="home-bubble" aria-live="polite" data-i18n="home.lead">試験を選んで、今日の1問から始めよう。</p>
+                <div id="homeWalker" class="home-walker">
+                    <button id="homeMascotBtn" type="button" class="home-mascot" aria-label="ナビ丸に話しかける" data-i18n-aria="mascot.talk"><span id="homeMascot" class="mascot-slot home-hero__mascot" data-mascot="wave" data-mascot-animate="true"></span></button>
+                </div>
+            </div>
+            <button id="homeMotionBtn" type="button" class="home-motion" hidden></button>
         </div>
         <div class="home-list">
             <h2 id="homeListTitle" class="home-h2" data-i18n="home.navLabel">すべての試験</h2>
