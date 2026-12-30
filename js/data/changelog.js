@@ -260,7 +260,7 @@ export const CHANGELOG = Object.freeze([
     id: 'more-titles',
     date: '2026-12-30',
     fromFeedback: false,
-    ref: 'PR #TBD',
+    ref: 'PR #339',
     ja: '称号を9種類から20種類に増やしました。これまでに取った称号は、そのまま残ります。',
     en: 'There are now 20 titles instead of 9. Titles you already hold stay with you.',
   },

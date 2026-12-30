@@ -12,7 +12,7 @@
  */
 
 import { MILESTONES } from '../../js/milestones.js';
-import { MASCOT_COLORS, mascotParts } from '../../js/mascot.js';
+import { MASCOT_COLORS, mascotParts, scopeSvgIds } from '../../js/mascot.js';
 import { faviconSvg } from './brand-icon.mjs';
 
 export const OG_WIDTH = 1200;
@@ -47,7 +47,7 @@ const MILESTONE_CARD_STYLE = {
   specialist: { mood: 'focus', line: '専門性を武器に、さらなる高みへ！' },
   navigator: { mood: 'laugh', line: 'ナビ丸と肩を並べる存在に！' },
   strategist: { mood: 'study', line: '次の一手は、もう見えている！' },
-  master: { mood: 'proud', line: '積み重ねた学習が、揺るぎない実力に！' },
+  master: { mood: 'proud', line: '積み重ねた学習が、\n揺るぎない実力に！' },
   grandmaster: {
     mood: 'pass',
     line: '達人の、そのまた先へ！',
@@ -57,7 +57,7 @@ const MILESTONE_CARD_STYLE = {
   emperor: { mood: 'king', line: '見わたすかぎりの雲を治める！' },
   wise: { mood: 'sage', line: '問われる前に、答えを知る！' },
   sage: { mood: 'sage', line: 'クラウドの叡智を極めし者よ！' },
-  legend: { mood: 'love', line: '語りつがれる学習者、ここにあり！' },
+  legend: { mood: 'love', line: '語りつがれる学習者、\nここにあり！' },
   beyond: { mood: 'sparkle', line: 'ここから見る雲は、きれいだね！' },
 };
 
@@ -194,7 +194,8 @@ function rankPips(card) {
  */
 export function ogCardHtml(card) {
   const tier = card.kind === 'site' ? 1 : card.rank <= 4 ? 1 : card.rank <= 9 ? 2 : card.rank <= 14 ? 3 : 4;
-  const mark = faviconSvg().replace('<svg ', '<svg class="mark" ').replace(/\s(width|height)="64"/g, '');
+  // The mark and the big mascot share ids (clip path): keep them apart.
+  const mark = scopeSvgIds(faviconSvg(), 'mark').replace('<svg ', '<svg class="mark" ').replace(/\s(width|height)="64"/g, '');
   const title = card.titleLines.map((line, i) => `<span class="title-line${card.kind === 'site' && i === 0 ? ' title-line--plain' : ''}">${esc(line)}</span>`).join('');
   return `<!doctype html>
 <html lang="ja">

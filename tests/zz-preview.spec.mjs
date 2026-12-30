@@ -3,7 +3,7 @@ import { execSync } from 'node:child_process';
 import { getOgCards, ogCardHtml } from '../scripts/lib/og-cards.mjs';
 test.only('og', async ({ page }) => {
   test.setTimeout(400000);
-  execSync('sudo apt-get install -y -q fonts-noto-cjk fonts-noto-cjk-extra >/dev/null 2>&1 && fc-cache -f');
+  try { console.log('APT', execSync('(sudo apt-get update -q && sudo apt-get install -y -q fonts-noto-cjk fonts-noto-cjk-extra) 2>&1 | tail -4; fc-cache -f; fc-list | grep -i "cjk jp" | head -12; fc-match "Noto Sans CJK JP:weight=210"').toString()); } catch (e) { console.log('APTERR', String(e).slice(0, 500)); }
   await page.setViewportSize({ width: 1200, height: 630 });
   for (const card of getOgCards()) {
     await page.setContent(ogCardHtml(card).replace("'Noto Sans JP'", "'Noto Sans CJK JP'"), { waitUntil: 'load' });
