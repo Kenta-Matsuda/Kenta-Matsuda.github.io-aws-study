@@ -379,8 +379,10 @@
       "title": "Report this question",
       "questionLabel": "Question",
       "lead": "What is wrong with it? One tap sends the report.",
+      "leadAfterBad": "Bad recorded. What was wrong with it? Optional; one tap sends the reason.",
       "reasons": {
         "wrongAnswer": "The answer looks wrong",
+        "unclearExplanation": "The explanation is unclear",
         "ambiguous": "Ambiguous choices",
         "outdated": "Outdated information",
         "typo": "Typo or wording",

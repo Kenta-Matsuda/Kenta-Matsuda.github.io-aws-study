@@ -379,8 +379,10 @@
       "title": "この問題を報告",
       "questionLabel": "対象の問題",
       "lead": "気になった点を選んでください（1タップで送信されます）",
+      "leadAfterBad": "Bad を記録しました。気になった点も教えてください（任意・1タップで送信されます）",
       "reasons": {
         "wrongAnswer": "正解が違うと思う",
+        "unclearExplanation": "解説が分かりにくい",
         "ambiguous": "選択肢があいまい",
         "outdated": "情報が古い",
         "typo": "誤字・表現",
