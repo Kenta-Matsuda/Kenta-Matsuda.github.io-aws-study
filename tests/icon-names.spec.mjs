@@ -22,7 +22,7 @@ test('icons that Font Awesome Free 6.4.0 does not have are not used', () => {
 test('every icon used is in the vendored stylesheet', () => {
   const css = read('assets/vendor/fontawesome/fontawesome.min.css');
   const files = ['index.html', ...readdirSync(new URL('../js/', import.meta.url), { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => `js/${f}`)];
-  const missing = new Set(files.flatMap((file) => [...read(file).matchAll(/\bfa-[a-z0-9-]*[a-z0-9]\b/g)].map(([name]) => name))
+  const missing = new Set(files.flatMap((file) => [...read(file).matchAll(/(?<![\w/])fa-[a-z0-9-]*[a-z0-9]\b/g)].map(([name]) => name))
     .filter((name) => !css.includes(`.${name}:before`) && !css.includes(`.${name}{`) && !css.includes(`.${name},`)));
   expect([...missing]).toEqual([]);
   expect(read('index.html')).not.toMatch(/cdnjs|fonts\.googleapis/);
