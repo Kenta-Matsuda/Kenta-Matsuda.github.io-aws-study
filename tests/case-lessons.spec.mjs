@@ -138,7 +138,12 @@ test.describe('case lessons: items from every card file', () => {
         }
         // ...and the correct option is the card's own answer (or its opening sentence).
         const answer = item.options.find((o) => o.correct);
-        if (item.kind === 'case') expect(answer.text).toBe(norm(d.chosen));
+        if (item.kind === 'case') {
+          // Offered in its short form; the full decision is kept for the feedback.
+          expect(norm(d.chosenShort).length, `${item.id} chosenShort`).toBeGreaterThan(0);
+          expect(answer.text).toBe(norm(d.chosenShort));
+          expect(answer.fullText || answer.text).toBe(norm(d.chosen));
+        }
         else if (item.variant === 'identify') {
           // The term without its category prefix and parenthetical gloss; the full term is kept for the feedback.
           expect(withoutParens(d.term).endsWith(answer.text), `${item.id}: "${answer.text}" is the card's term`).toBe(true);
@@ -146,6 +151,26 @@ test.describe('case lessons: items from every card file', () => {
         }
         else expect(norm(d.definition || d.summary).startsWith(answer.text), `${item.id} lead is a prefix`).toBe(true);
       }
+    });
+
+    test(`${examId}: the length of the options does not give a decision's answer away`, async () => {
+      const decisions = buildLessonItems(await loadCards(examId), { examId })
+        .filter((item) => item.variant === 'decision' && item.mode === 'choice');
+      test.skip(!decisions.length, 'no case cards');
+      let longest = 0;
+      let shortest = 0;
+      let chance = 0;
+      for (const { options } of decisions) {
+        const answer = options.find((o) => o.correct).text.length;
+        const others = options.filter((o) => !o.correct).map((o) => o.text.length);
+        if (answer > Math.max(...others)) longest += 1;
+        if (answer < Math.min(...others)) shortest += 1;
+        chance += 1 / options.length;
+      }
+      // "Pick the longest" / "pick the shortest" must do about as well as guessing.
+      const limit = chance / decisions.length + 0.1;
+      expect(longest / decisions.length, 'answer is the longest option').toBeLessThanOrEqual(limit);
+      expect(shortest / decisions.length, 'answer is the shortest option').toBeLessThanOrEqual(limit);
     });
 
     test(`${examId}: option order is deterministic and not answer-first`, async () => {
@@ -246,6 +271,24 @@ test.describe('case lessons: item building rules', () => {
 
     // A rejected option identical to the chosen one (or blank) is dropped.
     expect(dupes.mode).toBe('reveal');
+  });
+
+  test('a decision with chosenShort offers it and keeps the full text for the feedback', () => {
+    const data = { cards: [caseCard('case-s', ['1.1'], [
+      { chosenShort: ' 短い採用案 ' },
+      { chosenShort: 'case-s の採用案 2' },
+      { chosenShort: '却下 A', rejected: [{ option: '却下 A', why: '' }, { option: '却下 B', why: '' }] },
+    ])] };
+    const [short, same, clash] = buildLessonItems(data, { examId: 'x' });
+    const answerOf = (item) => item.options.find((o) => o.correct);
+
+    expect(answerOf(short)).toMatchObject({ text: '短い採用案', fullText: 'case-s の採用案 1', role: 'chosen' });
+    expect(short.answer).toBe('case-s の採用案 1');
+    expect(answerOf(same)).toMatchObject({ text: 'case-s の採用案 2' });
+    expect(answerOf(same)).not.toHaveProperty('fullText');
+    // Two options never read the same.
+    expect(clash.options.map((o) => o.text).sort()).toEqual(['却下 A', '却下 B']);
+    expect(lessonItemProblems(clash)).toEqual([]);
   });
 
   test('a concept with name-like confusables asks which term a definition describes', () => {
