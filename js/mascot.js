@@ -587,6 +587,10 @@ export function mascotMoodForEmoji(emoji) {
   return MOOD_BY_HIGHLIGHT_EMOJI[emoji] || MASCOT_DEFAULT_MOOD;
 }
 
+const MOOD_BY_MILESTONE = Object.freeze({
+  master: 'proud', grandmaster: 'proud', king: 'king', emperor: 'king', wise: 'sage', sage: 'sage', legend: 'sparkle', beyond: 'sparkle',
+});
+
 /**
  * Mood that celebrates a milestone title (js/milestones.js). The higher titles make
  * ナビ丸 act grown-up: 大賢者 wears a hat that is too big and a false beard.
@@ -594,6 +598,5 @@ export function mascotMoodForEmoji(emoji) {
  * @returns {string}
  */
 export function mascotMoodForMilestone(milestoneId) {
-  if (milestoneId === 'sage' || milestoneId === 'king') return milestoneId;
-  return milestoneId === 'master' ? 'proud' : 'cheer';
+  return MOOD_BY_MILESTONE[milestoneId] || 'cheer';
 }
