@@ -75,7 +75,7 @@ import {
   buildStudyRouteMarkdown,
   buildGlossaryCsv,
 } from './studyPack.js';
-import { escapeHtml, escapeRegExp } from './utils.js';
+import { escapeHtml, escapeRegExp, labelFill } from './utils.js';
 import { includesMessage } from './i18n.js';
 import {
   parseQuizResponse,
@@ -4836,7 +4836,7 @@ function renderContent({ els, exam, state }) {
     const domainHeader = document.createElement('div');
     domainHeader.innerHTML = `
       <div class="flex items-center gap-2 mb-4">
-        <span class="px-3 py-1 rounded text-xs font-bold text-white" style="background-color: ${domain.color}">Domain ${domain.id}</span>
+        <span class="px-3 py-1 rounded text-xs font-bold text-white" style="background-color: ${labelFill(domain.color)}">Domain ${domain.id}</span>
         <h2 class="text-xl font-bold text-gray-800">${escapeHtml(localizedTitle(domain))}</h2>
       </div>
       <p class="text-gray-600 mb-6 bg-gray-50 p-4 rounded-lg border-l-4" style="border-color: ${domain.color}">
@@ -4990,7 +4990,7 @@ function renderExamResources({ els, exam, state }) {
   const headerEl = document.createElement('div');
   headerEl.innerHTML = `
     <div class="flex items-center gap-2 mb-4">
-      <span class="px-3 py-1 rounded text-xs font-bold text-white bg-orange-500">${t('roadmap.examWide')}</span>
+      <span class="px-3 py-1 rounded text-xs font-bold text-white" style="background-color: ${labelFill('#f97316')}">${t('roadmap.examWide')}</span>
       <h2 class="text-xl font-bold text-gray-800">${t('roadmap.title')}</h2>
     </div>
   `;
@@ -5052,7 +5052,7 @@ function buildStepShortcuts({ step, exam }) {
 
       const badge = document.createElement('span');
       badge.className = 'px-2 py-0.5 rounded text-white text-[10px] font-bold flex-shrink-0';
-      badge.style.backgroundColor = domain.color || '#6b7280';
+      badge.style.backgroundColor = labelFill(domain.color || '#6b7280');
       badge.textContent = `Domain ${domain.id}`;
       btn.appendChild(badge);
 
@@ -5109,7 +5109,7 @@ function renderStepCard({ els, step, stepIndex, state, term, exam }) {
   header.className = 'p-5 border-b border-gray-100 bg-gradient-to-r from-orange-50 to-white';
   header.innerHTML = `
     <div class="flex items-center gap-3">
-      <span class="flex items-center justify-center w-9 h-9 rounded-full bg-orange-500 text-white font-bold text-sm flex-shrink-0 shadow-sm">${escapeHtml(stepIndex)}</span>
+      <span class="flex items-center justify-center w-9 h-9 rounded-full text-white font-bold text-sm flex-shrink-0 shadow-sm" style="background-color: ${labelFill('#f97316')}">${escapeHtml(stepIndex)}</span>
       <div class="flex-1 min-w-0">
         <div class="text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Step ${escapeHtml(stepIndex)}</div>
         <h3 class="text-lg font-bold text-gray-900">${escapeHtml(localizedTitle(step))}</h3>
@@ -5190,7 +5190,7 @@ function renderBeginnerGuide({ els, state }) {
   const headerEl = document.createElement('div');
   headerEl.innerHTML = `
     <div class="flex items-center gap-2 mb-4">
-      <span class="px-3 py-1 rounded text-xs font-bold text-white bg-blue-500"><i class="fas fa-graduation-cap mr-1"></i>${t('roadmap.commonTitle')}</span>
+      <span class="px-3 py-1 rounded text-xs font-bold text-white bg-blue-600"><i class="fas fa-graduation-cap mr-1"></i>${t('roadmap.commonTitle')}</span>
       <h2 class="text-xl font-bold text-gray-800">${t('roadmap.commonTitle')}</h2>
     </div>
   `;
