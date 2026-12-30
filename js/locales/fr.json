@@ -400,8 +400,10 @@
       "title": "Signaler cette question",
       "questionLabel": "Question",
       "lead": "Quel est le problème ? Un appui envoie le signalement.",
+      "leadAfterBad": "Vote Bad enregistré. Qu'est-ce qui n'allait pas ? Facultatif : un appui envoie le motif.",
       "reasons": {
         "wrongAnswer": "La réponse semble fausse",
+        "unclearExplanation": "L'explication n'est pas claire",
         "ambiguous": "Choix ambigus",
         "outdated": "Informations obsolètes",
         "typo": "Faute ou formulation",

@@ -400,8 +400,10 @@
       "title": "回報此題",
       "questionLabel": "對應題目",
       "lead": "哪裡有問題？按一下即可傳送回報。",
+      "leadAfterBad": "已記錄 Bad。哪裡有問題？可選填，點一下即可送出原因。",
       "reasons": {
         "wrongAnswer": "答案似乎有誤",
+        "unclearExplanation": "解析不清楚",
         "ambiguous": "選項含糊",
         "outdated": "資訊過時",
         "typo": "錯字或用詞",

@@ -400,8 +400,10 @@
       "title": "이 문제 신고",
       "questionLabel": "대상 문제",
       "lead": "무엇이 잘못되었나요? 한 번 누르면 신고가 전송됩니다.",
+      "leadAfterBad": "Bad로 기록했습니다. 어떤 점이 아쉬웠나요? 선택 사항이며, 한 번 누르면 이유가 전송됩니다.",
       "reasons": {
         "wrongAnswer": "정답이 틀린 것 같음",
+        "unclearExplanation": "해설이 이해하기 어려움",
         "ambiguous": "선택지가 모호함",
         "outdated": "정보가 오래됨",
         "typo": "오타 또는 표현",

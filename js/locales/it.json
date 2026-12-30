@@ -400,8 +400,10 @@
       "title": "Segnala questa domanda",
       "questionLabel": "Domanda",
       "lead": "Cosa c'è che non va? Un tocco invia la segnalazione.",
+      "leadAfterBad": "Voto Bad registrato. Cosa non andava? Facoltativo: un tocco invia il motivo.",
       "reasons": {
         "wrongAnswer": "La risposta sembra sbagliata",
+        "unclearExplanation": "La spiegazione non è chiara",
         "ambiguous": "Opzioni ambigue",
         "outdated": "Informazioni obsolete",
         "typo": "Refuso o formulazione",

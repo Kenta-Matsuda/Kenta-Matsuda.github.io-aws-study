@@ -400,8 +400,10 @@
       "title": "Relatar esta questão",
       "questionLabel": "Questão",
       "lead": "O que há de errado? Um toque envia o relato.",
+      "leadAfterBad": "Bad registrado. O que estava errado? Opcional: um toque envia o motivo.",
       "reasons": {
         "wrongAnswer": "A resposta parece errada",
+        "unclearExplanation": "A explicação não está clara",
         "ambiguous": "Alternativas ambíguas",
         "outdated": "Informação desatualizada",
         "typo": "Erro de digitação ou redação",
