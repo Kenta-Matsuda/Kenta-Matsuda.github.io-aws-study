@@ -28,7 +28,7 @@ const loadedExams = new Map(); // examId -> Promise
 const readyExams = new Set();
 
 /** Load the study content of one exam. Repeated calls share one request; a failed one can be tried again. */
-export function loadExam(examId) {
+export async function loadExam(examId) {
   const exam = getExamById(examId);
   if (!loadedExams.has(exam.id)) {
     loadedExams.set(exam.id, loadExamFile(exam.id).then(

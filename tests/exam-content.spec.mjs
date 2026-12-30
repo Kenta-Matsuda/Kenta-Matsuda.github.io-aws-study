@@ -3,8 +3,9 @@
  * dictionary of the language in use is loaded (js/i18n.js).
  */
 import { test, expect } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { ALL_EXAMS, getExamById, isExamLoaded, loadAllExams, loadExam } from '../js/exams.js';
+import { ALL_EXAMS, loadAllExams } from '../js/exams.js';
 import { SAP_C03 } from '../js/data/sap-c03.js';
 import { buildOutlines } from '../scripts/sync-exam-outlines.mjs';
 
@@ -13,17 +14,25 @@ test('the outlines match the exam files (node scripts/sync-exam-outlines.mjs)', 
 });
 
 test('an exam starts as an outline and is filled in place', async () => {
-  const exam = getExamById('sap-c03');
-  expect(isExamLoaded('sap-c03')).toBe(false);
-  expect(exam.steps).toEqual([]);
-  expect(exam.domains.map((d) => [d.id, d.title, d.tasks.length])).toEqual(SAP_C03.domains.map((d) => [d.id, d.title, d.tasks.length]));
-  expect(exam.domains[0].tasks[0].resources).toEqual([]);
+  // In a process of its own: other specs in this one may have loaded the exams already.
+  const script = `
+    import { getExamById, isExamLoaded, loadExam } from ${JSON.stringify(new URL('../js/exams.js', import.meta.url).href)};
+    const exam = getExamById('sap-c03');
+    const before = [isExamLoaded('sap-c03'), JSON.parse(JSON.stringify(exam))];
+    const same = (await loadExam('sap-c02')) === exam; // the replaced version loads its successor
+    const unknown = await loadExam('__beginner__').then(() => 'loaded', () => 'rejected');
+    console.log(JSON.stringify({ before, same, loaded: isExamLoaded('sap-c03'), exam, unknown }));`;
+  const run = JSON.parse(execFileSync(process.execPath, ['--no-warnings', '--input-type=module', '-e', script], { maxBuffer: 1e8 }));
+  const [loadedBefore, outline] = run.before;
+  expect(loadedBefore).toBe(false);
+  expect(outline.steps).toEqual([]);
+  expect(outline.domains.map((d) => [d.id, d.title, d.tasks.length])).toEqual(SAP_C03.domains.map((d) => [d.id, d.title, d.tasks.length]));
+  expect(outline.domains[0].tasks[0].resources).toEqual([]);
+  expect(run).toMatchObject({ same: true, loaded: true, unknown: 'rejected' });
+  expect(run.exam).toEqual(JSON.parse(JSON.stringify(SAP_C03)));
+});
 
-  // The ID of the replaced version loads its successor.
-  expect(await loadExam('sap-c02')).toBe(exam);
-  expect(isExamLoaded('sap-c03')).toBe(true);
-  expect(exam).toEqual(SAP_C03);
-
+test('every exam has its study content once loaded', async () => {
   await loadAllExams();
   for (const { id, domains, steps } of ALL_EXAMS) {
     expect(steps.length, id).toBeGreaterThan(0);
