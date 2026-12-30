@@ -4,10 +4,11 @@
  * js/mascot.js の renderMascot() / hydrateMascots() がインライン展開した SVG
  * （<svg class="mascot mascot--<mood> [mascot--animate]">）に適用する。
  * アートの色は SVG 側の属性で決まるので、ライト / ダークどちらの背景でもそのまま読める
- * （紺の体には明るい縁取りを入れてある）。ここでは配置と動きだけを扱う。
+ * （どの色の体も、濃い輪郭で囲んである）。ここでは配置と動きだけを扱う。
  *
  * 動きは `.mascot--animate` が付いたときだけ。prefers-reduced-motion では止める。
- * 座標は SVG のユーザー単位（viewBox 0 0 240 240）。だるまの底は (120, 214)。
+ * 座標は SVG のユーザー単位（viewBox 0 0 240 240）。足の裏は y=226。手・本・しおりは
+ * 縮小した枠（js/mascot.js の FRAME）の中にあるので、支点もその中の座標で書く。
  */
 
 .mascot {
@@ -79,10 +80,10 @@ html.dark .mascot-toast__badge {
 
 /* ── アニメーション ── */
 
-/* だるまらしく、底を支点にゆっくり揺れる（起き上がり小法師） */
+/* 足もとを支点に、体をゆっくり左右に揺らす */
 .mascot--animate .mascot-figure {
   transform-box: view-box;
-  transform-origin: 120px 214px;
+  transform-origin: 120px 226px;
   animation: mascot-sway 4.8s ease-in-out infinite;
 }
 .mascot--animate .mascot-shadow {
@@ -91,19 +92,17 @@ html.dark .mascot-toast__badge {
   animation: mascot-shadow 4.8s ease-in-out infinite;
 }
 /* まばたき（目を開けているムードだけ） */
-.mascot--animate.mascot--idle .mascot-eyes,
-.mascot--animate.mascot--wave .mascot-eyes,
-.mascot--animate.mascot--think .mascot-eyes {
+.mascot--animate:is(.mascot--idle, .mascot--wave, .mascot--think, .mascot--idea, .mascot--study, .mascot--teary, .mascot--sulk, .mascot--sage) .mascot-eyes {
   transform-box: fill-box;
   transform-origin: 50% 50%;
   animation: mascot-blink 5.6s ease-in-out infinite;
 }
 
 /* cheer: 小さく跳ねて、きらめきが瞬く */
-.mascot--animate.mascot--cheer .mascot-figure {
+.mascot--animate:is(.mascot--cheer, .mascot--pass) .mascot-figure {
   animation: mascot-hop 1.3s cubic-bezier(0.3, 0, 0.3, 1) infinite;
 }
-.mascot--animate.mascot--cheer .mascot-shadow {
+.mascot--animate:is(.mascot--cheer, .mascot--pass) .mascot-shadow {
   animation: mascot-shadow-hop 1.3s cubic-bezier(0.3, 0, 0.3, 1) infinite;
 }
 .mascot--animate.mascot--cheer .mascot-fx > * {
@@ -115,6 +114,32 @@ html.dark .mascot-toast__badge {
 .mascot--animate.mascot--cheer .mascot-fx > :nth-child(3) { animation-delay: -0.8s; }
 .mascot--animate.mascot--cheer .mascot-fx > :nth-child(4) { animation-delay: -1.2s; }
 
+/* 帽子の本: 体の動きから少し遅れてふわっと浮く。しおりは付け根を支点にゆれる */
+.mascot--animate .mascot-hat {
+  animation: mascot-hat 3.2s ease-in-out infinite;
+}
+.mascot--animate .mascot-ribbon {
+  transform-box: view-box;
+  transform-origin: 185px 72px;
+  animation: mascot-ribbon 3.2s ease-in-out infinite;
+}
+.mascot--animate:is(.mascot--happy, .mascot--laugh, .mascot--cheer, .mascot--wave, .mascot--pass) :is(.mascot-hat, .mascot-ribbon) { animation-duration: 1.2s; }
+/* pass: 本を高く放り上げる / surprise: 本も跳び上がる */
+.mascot--animate.mascot--pass .mascot-hat { animation-name: mascot-toss; animation-duration: 1.6s; }
+.mascot--animate:is(.mascot--sleepy, .mascot--sleep) .mascot-hat { animation: none; }
+
+/* 足踏み（テクテク）: 左右の足を交互に上げる。XP バーの上では、いつも歩いている */
+.mascot--animate.mascot--happy .mascot-leg,
+.xp-walker .mascot--animate .mascot-leg {
+  animation: mascot-step 0.7s ease-in-out infinite;
+}
+.mascot--animate.mascot--happy .mascot-leg--r,
+.xp-walker .mascot--animate .mascot-leg--r { animation-delay: -0.35s; }
+
+/* surprise: びくっと跳び上がる / oops: ぷるぷる首をふる */
+.mascot--animate.mascot--surprise .mascot-figure { animation: mascot-startle 2.4s ease-out infinite; }
+.mascot--animate:is(.mascot--oops, .mascot--nervous) .mascot-figure { animation: mascot-shake 2.4s ease-in-out infinite; }
+
 /* happy: 少し速めにご機嫌で揺れる */
 .mascot--animate.mascot--happy .mascot-figure {
   animation-duration: 2.4s;
@@ -123,10 +148,10 @@ html.dark .mascot-toast__badge {
   animation-duration: 2.4s;
 }
 
-/* wave: 肩（体の右上の縁）を支点に手を振る */
+/* wave: 手の付け根（体の右の縁）を支点に手を振る */
 .mascot--animate.mascot--wave .mascot-arm--r {
   transform-box: view-box;
-  transform-origin: 186px 112px;
+  transform-origin: 204px 118px;
   animation: mascot-wave 0.9s ease-in-out infinite;
 }
 .mascot--animate.mascot--wave .mascot-fx {
@@ -140,22 +165,52 @@ html.dark .mascot-toast__badge {
 .mascot--animate.mascot--think .mascot-fx > :nth-child(2) { animation-delay: 0.25s; }
 .mascot--animate.mascot--think .mascot-fx > :nth-child(3) { animation-delay: 0.5s; }
 
-/* sleepy: こっくりこっくり。Z が順に浮かぶ */
-.mascot--animate.mascot--sleepy .mascot-figure {
+/* love / shine 系: 飾りがゆっくり明滅する */
+.mascot--animate:is(.mascot--love, .mascot--wink, .mascot--proud, .mascot--king, .mascot--sage, .mascot--hum, .mascot--focus, .mascot--idea) .mascot-fx {
+  animation: mascot-pulse 2.4s ease-in-out infinite;
+}
+
+/* sleepy / sleep: こっくりこっくり。sleep は Z が順に浮かぶ */
+.mascot--animate:is(.mascot--sleepy, .mascot--sleep) .mascot-figure {
   animation: mascot-nod 5.2s ease-in-out infinite;
 }
-.mascot--animate.mascot--sleepy .mascot-shadow {
+.mascot--animate:is(.mascot--sleepy, .mascot--sleep) .mascot-shadow {
   animation: none;
 }
-.mascot--animate.mascot--sleepy .mascot-fx > * {
+.mascot--animate.mascot--sleep .mascot-fx > * {
   animation: mascot-zzz 3.6s ease-in-out infinite;
 }
-.mascot--animate.mascot--sleepy .mascot-fx > :nth-child(2) { animation-delay: 0.5s; }
-.mascot--animate.mascot--sleepy .mascot-fx > :nth-child(3) { animation-delay: 1s; }
+.mascot--animate.mascot--sleep .mascot-fx > :nth-child(2) { animation-delay: 0.5s; }
+.mascot--animate.mascot--sleep .mascot-fx > :nth-child(3) { animation-delay: 1s; }
 
 @keyframes mascot-sway {
   0%, 100% { transform: rotate(-2.2deg); }
   50% { transform: rotate(2.2deg); }
+}
+@keyframes mascot-hat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes mascot-ribbon {
+  0%, 100% { transform: rotate(-9deg); }
+  50% { transform: rotate(11deg); }
+}
+@keyframes mascot-toss {
+  0%, 100% { transform: translateY(20px); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes mascot-step {
+  0%, 50%, 100% { transform: translateY(0); }
+  25% { transform: translateY(-9px); }
+}
+@keyframes mascot-startle {
+  0%, 30%, 100% { transform: translateY(0); }
+  8% { transform: translateY(-14px) scale(0.98, 1.03); }
+}
+@keyframes mascot-shake {
+  0%, 40%, 100% { transform: rotate(0deg); }
+  8%, 24% { transform: rotate(-3deg); }
+  16%, 32% { transform: rotate(3deg); }
 }
 @keyframes mascot-shadow {
   0%, 100% { transform: translateX(-1.5px); }
@@ -201,8 +256,139 @@ html.dark .mascot-toast__badge {
   .mascot--animate .mascot-shadow,
   .mascot--animate .mascot-eyes,
   .mascot--animate .mascot-arm,
+  .mascot--animate .mascot-leg,
+  .mascot--animate .mascot-hat,
+  .mascot--animate .mascot-ribbon,
   .mascot--animate .mascot-fx,
   .mascot--animate .mascot-fx > * {
     animation: none !important;
   }
+}
+
+/* ── 話しかけられるナビ丸（「今日のハイライト」） ── */
+.mascot-talk {
+  display: block;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  cursor: pointer;
+}
+.mascot-line:empty {
+  display: none;
+}
+.mascot-line {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: #4338ca;
+  overflow-wrap: anywhere;
+}
+html.dark .mascot-line {
+  color: #c7d2fe;
+}
+
+/* ── 設定: ナビ丸の色 ── */
+.mascot-picker {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.mascot-picker__preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 92px;
+  margin-bottom: 10px;
+}
+.mascot-picker__art {
+  width: 84px;
+  height: 84px;
+}
+.mascot-picker__trait {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #4b5563;
+}
+html.dark .mascot-picker__trait {
+  color: #c5c5c5;
+}
+.mascot-picker__colors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.mascot-picker__color {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 4px 8px;
+  border: 1.5px solid #6b7280;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #374151;
+  cursor: pointer;
+}
+html.dark .mascot-picker__color {
+  border-color: #8a8a8a;
+  color: #e5e5e5;
+}
+.mascot-picker__color input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.mascot-picker__color > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mascot-picker__dot {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #3a2f4a;
+  border-radius: 999px;
+}
+html.dark .mascot-picker__dot {
+  border-color: #f3f4f6;
+}
+/* 選んでいる色: 枠を太くして、丸の中に印を出す（色だけに頼らない） */
+.mascot-picker__color:has(input:checked) {
+  border-color: #4338ca;
+  box-shadow: inset 0 0 0 1.5px #4338ca;
+  background: #eef2ff;
+}
+html.dark .mascot-picker__color:has(input:checked) {
+  border-color: #a5b4fc;
+  box-shadow: inset 0 0 0 1.5px #a5b4fc;
+  background: #2f2f45;
+}
+.mascot-picker__color input:checked + .mascot-picker__dot::after {
+  content: '';
+  display: block;
+  width: 6px;
+  height: 11px;
+  margin: 1px auto 0;
+  border: solid #3a2f4a;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+.mascot-picker__color:has(input:focus-visible) {
+  outline: 3px solid #b45309;
+  outline-offset: 2px;
+}
+html.dark .mascot-picker__color:has(input:focus-visible) {
+  outline-color: #f59e0b;
 }

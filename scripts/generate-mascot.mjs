@@ -4,7 +4,7 @@
  *
  * マスコット「ナビ丸」の独立 SVG ファイルを書き出す。
  *
- * アートの原本は js/mascot.js の `mascotSvg(mood)`（全ムードで体のジオメトリを共有する）。
+ * アートの原本は js/mascot.js の `mascotSvg(mood)`（全ムードで体のジオメトリを共有する。ファイルは基本の色だけ）。
  * このスクリプトはその出力を assets/mascot/mascot-<mood>.svg にそのまま保存するだけなので、
  * デザインを変えるときは js/mascot.js を編集してから再実行する。Playwright などの依存は不要。
  *
@@ -12,7 +12,7 @@
  *   node scripts/generate-mascot.mjs          # 書き出し
  *   node scripts/generate-mascot.mjs --check  # 差分があれば exit 1（書き込まない）
  *
- * 生成物: assets/mascot/mascot-{idle,happy,cheer,think,sleepy,wave}.svg
+ * 生成物: assets/mascot/mascot-<mood>.svg（MASCOT_MOODS の全ムード）
  *   viewBox="0 0 240 240"・透過背景・各 8KB 以下・外部参照なし
  *   （tests/brand-assets.spec.mjs が検査する）。
  */
