@@ -81,7 +81,6 @@
       "beginnerShort": "Erste Prüfung"
     },
     "feedback": "Feedback senden",
-    "defaultGreeting": "Bauen wir Ihren Lernfortschritt weiter aus.",
     "changeUsername": "Benutzernamen ändern",
     "tweetBtn": "Auf X posten",
     "mainCta": {
@@ -91,17 +90,15 @@
     "searchCta": "Lernressourcen aller Prüfungen durchsuchen",
     "quizCarousel": {
       "title": "Quiz-Challenge",
-      "subtitle": "Testen Sie Ihr Können in allen Domänen",
       "startBtn": "Challenge starten",
       "reviewBtn": "Frühere Fragen wiederholen",
       "dailyChallengeBtn": "Tägliche Challenge",
       "dailyChallengeBadge": "Ohne API-Schlüssel",
-      "dailyChallengeHint": "Fragen ohne API-Schlüssel lösen · 5 pro Tag, keine Einrichtung",
       "offlineExamBtn": "Übungsprüfung (ohne API-Schlüssel)",
-      "offlineExamHint": "Vollständige Prüfung im Originalformat (bis zu 65 Fragen mit Zeitlimit) aus einem integrierten Fragenkatalog · ohne API-Schlüssel",
+      "offlineExamHint": "Bis zu 65 Fragen mit Zeitlimit",
       "offlineExamBtnMini": "Mini-Prüfung (ohne API-Schlüssel)",
-      "offlineExamHintFull": "{{count}} Fragen in {{minutes}} Minuten aus einem integrierten Fragenpool, den alle Prüfungen dieser Stufe gemeinsam nutzen",
-      "offlineExamHintMini": "Der integrierte Fragenpool enthält für diese Stufe bisher nur {{count}} Fragen ({{minutes}} Minuten). Für eine Prüfung in voller Länge nutzen Sie „Challenge starten“ (API-Schlüssel erforderlich)"
+      "offlineExamHintFull": "{{count}} Fragen in {{minutes}} Minuten (gemeinsam für Prüfungen derselben Stufe)",
+      "offlineExamHintMini": "{{count}} Fragen in {{minutes}} Minuten (gemeinsam für Prüfungen derselben Stufe)"
     },
     "xpCarousel": {
       "totalXp": "XP gesamt",
@@ -109,7 +106,7 @@
       "recent": "Neueste"
     },
     "streak": {
-      "milestoneToast": "🔥 {{days}}-Tage-Serie erreicht! Weiter so!",
+      "milestoneToast": "🔥 {{days}}-Tage-Serie!",
       "milestoneToastTitle": "Serien-Meilenstein erreicht!",
       "reminderTitle": "AWS Study Navigator",
       "reminderBody": "Ihre {{count}}-Tage-Serie droht zu reißen. Lernen Sie heute, um sie fortzusetzen!",
@@ -140,7 +137,6 @@
   "examDate": {
     "titleShort": "Prüfungstermin",
     "title": "Prüfungstermin für {{exam}}",
-    "empty": "Tragen Sie Ihren geplanten Prüfungstermin ein, um einen Countdown und Motivation zu erhalten.",
     "inputLabel": "Geplanter Prüfungstermin",
     "save": "Speichern",
     "clear": "Entfernen",
@@ -150,12 +146,12 @@
     "pastShort": "Vorbei",
     "passedStatus": "Herzlichen Glückwunsch zum Bestehen! 🎉",
     "passToastTitle": "Herzlichen Glückwunsch!",
-    "passToast": "🏆 Herzlichen Glückwunsch zum Bestehen von {{exam}}! Ihre harte Arbeit hat sich gelohnt.",
+    "passToast": "🏆 Herzlichen Glückwunsch zum Bestehen von {{exam}}!",
     "stage": {
-      "far": "Noch {{days}} Tage bis zur Prüfung. Nehmen Sie sich Zeit für ein solides Fundament.",
-      "soon": "Noch {{days}} Tage bis zur Prüfung. Zeit für die abschließende Wiederholung!",
-      "imminent": "Nur noch {{days}} Tage! Prüfen Sie ein letztes Mal Ihre Schwachstellen 🔥",
-      "today": "Heute ist Prüfungstag. Bleiben Sie ruhig und geben Sie Ihr Bestes! 💪",
+      "far": "Noch {{days}} Tage bis zur Prüfung",
+      "soon": "Noch {{days}} Tage bis zur Prüfung",
+      "imminent": "Noch {{days}} Tage bis zur Prüfung",
+      "today": "Heute ist es so weit.",
       "past": "Ihr Prüfungstermin ist vorbei. Tragen Sie Ihr Ergebnis ein oder legen Sie einen neuen Termin fest."
     }
   },
@@ -163,16 +159,16 @@
     "modeSelect": "Quizmodus auswählen",
     "quick5": {
       "label": "5 Fragen",
-      "description": "5 Fragen am Stück. Bauen Sie Combos auf, um mehr XP zu verdienen!"
+      "description": "5 Fragen am Stück"
     },
     "speed": {
       "label": "Speedrun",
-      "description": "10 schnelle Fragen. 30 Sekunden pro Frage!",
+      "description": "10 schnelle Fragen, je 30 Sekunden",
       "timeNote": "⏰ 30 Sekunden pro Frage"
     },
     "mock": {
       "label": "Übungsprüfung",
-      "description": "Fragenanzahl, Zeitlimit und Schwierigkeit wie in der echten Prüfung. Erklärungen mit Quellenangaben aus der AWS-Dokumentation.",
+      "description": "Fragenanzahl und Zeitlimit wie in der echten Prüfung",
       "formatNote": "📋 Echtes Prüfungsformat je Zertifizierung"
     },
     "single": {
@@ -231,7 +227,7 @@
     "explainBtn": "Erklären",
     "scheduleReview": "Falsch beantwortete Fragen morgen wiederholen",
     "smartReview": "Smarte Wiederholung",
-    "smartReviewDesc": "Automatisch aus Schwachstellen und früheren Fehlern erstellt. Überwinden Sie Schwächen effizient!",
+    "smartReviewDesc": "Aus falsch beantworteten Fragen und Schwachstellen",
     "smartReviewEmpty": "Noch keine Fragen zum Wiederholen. Probieren Sie zuerst ein Quiz!",
     "smartReviewTitle": "Smarte Wiederholung",
     "smartReviewModalTitle": "Smarte Wiederholung ({{count}} Fragen)",
@@ -268,7 +264,6 @@
     },
     "title": "Frühere Fragen wiederholen",
     "empty": "Noch kein Antwortverlauf.",
-    "emptyHint": "Machen Sie ein Quiz – Ihre Fragen und Antworten werden hier gespeichert.",
     "reviewModeLabels": {
       "single": "Quiz",
       "quick5": "5 Fragen",
@@ -318,7 +313,6 @@
   },
   "feedbackModal": {
     "title": "Feedback",
-    "description": "Schon eine Zeile hilft. Wir nutzen Ihr Feedback, um die Website zu verbessern, und führen Umgesetztes unter „Dank Ihres Feedbacks verbessert“ auf.",
     "categoryLabel": "Kategorie (optional)",
     "categories": {
       "general": "Allgemein",
@@ -445,10 +439,8 @@
       "button": "Dank Ihres Feedbacks verbessert",
       "newBadge": "Neu",
       "title": "Dank Ihres Feedbacks verbessert",
-      "lead": "Ihr Feedback verändert diese Website wirklich. Das wurde zuletzt verbessert.",
       "fromFeedback": "Aus Ihrem Feedback",
-      "showMore": "{{count}} frühere Verbesserungen anzeigen",
-      "ctaLead": "Ist Ihnen etwas aufgefallen? Schon eine Zeile hilft."
+      "showMore": "{{count}} frühere Verbesserungen anzeigen"
     },
     "form": {
       "publicNote": "Was Sie senden (einschließlich Bilder), wird öffentlich. Geben Sie keine persönlichen Daten oder API-Schlüssel an.",
@@ -463,7 +455,7 @@
   "chat": {
     "clear": "Unterhaltung löschen",
     "title": "KI-Tutor",
-    "greeting": "Hallo! Fragen Sie mich alles rund ums AWS-Lernen. Ich beantworte Fragen zur ausgewählten Prüfung 💡",
+    "greeting": "Fragen Sie mich alles rund ums AWS-Lernen.",
     "suggestions": {
       "keyPoints": "Wichtige Punkte",
       "keyPointsQuery": "Was sind die wichtigsten Punkte dieser Prüfung?",
@@ -535,21 +527,11 @@
       "comeback": "Willkommen zurück, {{name}}"
     },
     "subline": {
-      "firstEver": "Beginnen Sie mit der Frage des Tages. Ohne Anmeldung und ohne API-Schlüssel.",
-      "start": "Die heutige Routine hat drei Schritte und dauert 2–3 Minuten.",
-      "progress": "Noch {{count}} bis zum Abschluss der heutigen Routine.",
-      "complete": "Die heutige Routine ist geschafft. Bis morgen.",
-      "atRisk": "Beantworten Sie die Frage des Tages, um Ihre Serie von {{count}} Tagen fortzusetzen.",
-      "comeback": "Schön, dass Sie wieder da sind. Machen Sie mit der Frage des Tages weiter.",
-      "comebackDays": "Es ist {{days}} Tage her. Steigen Sie mit der Frage des Tages entspannt wieder ein."
+      "firstEver": "Ohne Anmeldung und ohne API-Schlüssel."
     },
     "streak": {
       "unit": "Tage in Folge",
       "aria": "Lernserie: {{count}} Tage",
-      "statusStart": "Beantworten Sie die Frage des Tages, um eine Serie zu beginnen.",
-      "statusStarted": "Ihre Serie beginnt heute.",
-      "statusDone": "Der heutige Tag zählt bereits.",
-      "statusAtRisk": "Lernen Sie heute, um Tag {{next}} zu erreichen.",
       "statusProtected": "Ein Ruheticket hat Ihre Serie gestern geschützt.",
       "statusEarned": "Sie haben ein Ruheticket erhalten."
     },
@@ -569,10 +551,6 @@
     "stamp": {
       "title": "Anmeldestempel",
       "claim": "Heutigen Stempel setzen",
-      "hint": "Ein Stempel pro Tag. Tag 7 bringt +{{xp}} XP.",
-      "restarted": "Ein Tag wurde ausgelassen, daher beginnt eine neue Karte bei Tag 1.",
-      "tomorrow": "Morgen ist Tag {{day}} (+{{xp}} XP).",
-      "cycleDone": "Alle 7 gesammelt. Morgen beginnt eine neue Karte.",
       "slotDone": "Tag {{day}}: gestempelt",
       "slotNext": "Tag {{day}}: heute stempelbar (+{{xp}} XP)",
       "slotOpen": "Tag {{day}}: +{{xp}} XP"
@@ -580,7 +558,6 @@
     "question": {
       "title": "Frage des Tages",
       "levelLabel": "Frage auf Stufe {{level}}",
-      "countdownLabel": "Nächste Frage in",
       "correct": "Richtig!",
       "wrong": "Nicht ganz. Die Antwort ist {{letter}}.",
       "correctAnswer": "Richtige Antwort",
@@ -588,7 +565,6 @@
       "explanation": "Erklärung",
       "source": "Quelle: AWS-Website",
       "next": "Weitermachen: Tägliche Challenge (5 Fragen)",
-      "answeredNote": "Sie haben die Frage des Tages beantwortet. Morgen kommt eine neue.",
       "comebackBonus": "Willkommen-zurück-Bonus +{{xp}} XP",
       "unavailable": "Die Frage des Tages konnte nicht geladen werden. Bitte laden Sie die Seite gleich neu."
     },
@@ -599,44 +575,11 @@
       "dojo": "Architektur-Dojo",
       "dojoNote": "Entwerfen und dann gegen Ausfälle testen"
     },
-    "ritual": {
-      "title": "Heutige Routine",
-      "bonusHint": "+{{xp}} XP für alle drei",
-      "progressAria": "Heutige Routine: {{done}} von {{total}} erledigt",
-      "done": "erledigt",
-      "steps": {
-        "question": "Die Frage des Tages beantworten",
-        "practice": "Einen Übungssatz abschließen",
-        "explore": "Wiederholen oder ein Lernmaterial öffnen"
-      },
-      "actions": {
-        "question": "Antworten",
-        "practice": "Starten",
-        "explore": "Ansehen"
-      },
-      "completeTitle": "Tagesziel erreicht!",
-      "completeBody": "Sie haben heute alle drei Schritte geschafft. Bis morgen."
-    },
-    "share": {
-      "today": "Heutiges Lernprotokoll teilen"
-    },
     "waiting": {
-      "label": "Wartet auf Sie",
       "reviews": "Zu wiederholen: {{count}}",
       "missions": "Offene Tagesmissionen: {{count}}",
       "exam": "Tage bis zu Ihrer {{exam}}-Prüfung: {{days}}",
       "examToday": "Heute ist Ihre {{exam}}-Prüfung"
-    },
-    "calendar": {
-      "open": "Tägliche Erinnerung zum Kalender hinzufügen",
-      "timeLabel": "Uhrzeit der Erinnerung",
-      "ics": ".ics herunterladen",
-      "google": "In Google Kalender öffnen",
-      "hint": "Es wird ein täglich wiederkehrender Termin hinzugefügt. Die Benachrichtigung kommt von Ihrer Kalender-App und funktioniert daher auch, wenn diese Website geschlossen ist.",
-      "done": "Datei gespeichert. Öffnen Sie sie, um den Termin zum Kalender hinzuzufügen.",
-      "googleOpened": "Google Kalender wurde in einem neuen Tab geöffnet. Klicken Sie dort auf „Speichern“, um den Termin hinzuzufügen.",
-      "eventTitle": "Zeit, AWS zu lernen (Frage des Tages)",
-      "eventDescription": "Beantworten Sie die Frage des Tages und halten Sie Ihre Lernserie aufrecht."
     },
     "recap": {
       "title": "Rückblick auf letzte Woche",
@@ -646,7 +589,6 @@
       "accuracy": "Trefferquote",
       "activeDays": "Aktive Tage",
       "daysValue": "{{count}}",
-      "message": "Machen wir diese Woche so weiter.",
       "share": "Letzte Woche teilen",
       "dismiss": "Rückblick auf letzte Woche schließen"
     },
@@ -677,7 +619,7 @@
     "dismissed": "Benachrichtigungen wurden nicht erlaubt, daher bleibt die Funktion aus.",
     "denied": "Benachrichtigungen sind blockiert. Öffnen Sie die Website-Informationen in der Adressleiste (Schloss- oder Reglersymbol), erlauben Sie Benachrichtigungen und schalten Sie sie dann hier ein.",
     "deniedIos": "Benachrichtigungen sind aus. Öffnen Sie auf Ihrem iPhone oder iPad „Einstellungen“ → „Mitteilungen“, erlauben Sie sie für diese App und schalten Sie sie dann hier ein.",
-    "unsupported": "Dieser Browser unterstützt keine Push-Benachrichtigungen. Sie können stattdessen die Kalendererinnerung verwenden.",
+    "unsupported": "Dieser Browser unterstützt keine Push-Benachrichtigungen.",
     "retry": "Erneut versuchen",
     "iosTitle": "So erhalten Sie Benachrichtigungen auf iPhone und iPad",
     "iosStep1": "Tippen Sie auf die Teilen-Taste des Browsers (Quadrat mit Pfeil nach oben).",
@@ -686,26 +628,6 @@
     "iosNote": "Erfordert iOS / iPadOS 16.4 oder neuer. Die App auf dem Home-Bildschirm speichert Ihren Lernverlauf möglicherweise getrennt vom Browser.",
     "note": "Die Benachrichtigung kann bis zu etwa 15 Minuten später kommen. Wenn Sie die Website zwei Wochen lang nicht öffnen, werden die Erinnerungen pausiert und beim nächsten Besuch fortgesetzt. Beim Ausschalten werden die auf dem Server registrierten Daten gelöscht.",
     "privacyLink": "Was gespeichert wird"
-  },
-  "greeting": {
-    "morning": "Guten Morgen.",
-    "afternoon": "Guten Tag.",
-    "evening": "Guten Abend.",
-    "night": "Lernen bis spät in die Nacht? Übernehmen Sie sich nicht.",
-    "motivations": [
-      "Schön, dass Sie heute da sind.",
-      "Beständigkeit ist Stärke.",
-      "Lernen Sie in Ihrem eigenen Tempo.",
-      "Auch kleine Fortschritte zählen.",
-      "Toll, dass Sie dranbleiben!",
-      "Das zahlt sich ganz sicher aus.",
-      "Lernen wir heute etwas Neues.",
-      "Wissen wächst Schritt für Schritt.",
-      "Sie schaffen das!",
-      "Bleiben Sie dran, Sie kommen ans Ziel."
-    ],
-    "withName": "{{greeting}}, {{name}}!",
-    "you": "liebe Lernende"
   },
   "mascot": {
     "name": "Navimaru",
@@ -992,15 +914,11 @@
   },
   "roadmap": {
     "title": "Lern-Roadmap",
-    "description": "Folgen Sie den Lernschritten für die Prüfung {{code}} von oben nach unten.",
     "examWide": "Lernpfad",
     "domainShortcutsTitle": "Zu einer Domäne",
-    "domainShortcutsHint": "Detaillierte Ressourcen für jede Domäne finden Sie in den Domänen-Tabs. Wählen Sie die Domäne, die Sie lernen möchten.",
     "aiQuizShortcutTitle": "Testen Sie Ihr Wissen mit den KI-Fragen dieser Website",
-    "aiQuizShortcutHint": "Zusätzlich zum offiziellen Übungsfragensatz können Sie sich mit KI-generierten Fragen aus allen Domänen testen.",
     "aiQuizShortcutBtn": "KI-Fragen starten",
     "commonTitle": "Gemeinsame Lernressourcen",
-    "commonDescription": "Lernschritte und Ressourcen, die für alle AWS-Zertifizierungsprüfungen gelten.",
     "taskStatement": "Aufgabenstellung {{id}}",
     "taskStatementToggle": "Aufgabenstellung",
     "knowledge": "Erforderliche Kenntnisse und Fähigkeiten",
@@ -1046,7 +964,6 @@
       "statMastered": "Mastered",
       "statReview": "To review",
       "quickStart": "Just 5 questions",
-      "quickHint": "Cards come up in this order: not yet studied, answered wrong, then not seen for a while.",
       "review": "Review cards you missed ({{count}})",
       "tasksHeading": "Pick a domain or task",
       "taskCount": "Mastered {{mastered}} / {{total}}",
@@ -1117,8 +1034,7 @@
       "title": "Nice work",
       "score": "{{correct}} of {{total}} correct",
       "correctLabel": "correct",
-      "allCorrect": "All correct. Keep it going.",
-      "someWrong": "The cards you missed are on your review list. Use \"Retry the cards you missed\" below to go over them right away.",
+      "someWrong": "The cards you missed are now in your review list.",
       "xp": "XP earned",
       "mastery": "Mastery",
       "reviewHeading": "Cards worth reviewing",
@@ -1130,16 +1046,13 @@
     }
   },
   "learningStatus": {
-    "selected": "Ausgewählt",
     "progress": "Fortschritt:",
-    "accuracy": "Trefferquote:",
-    "nextAction": "Nächster Schritt"
+    "accuracy": "Trefferquote:"
   },
   "aiDisclaimer": "Hinweis: KI-generierte Ergebnisse sind nicht immer korrekt (sie können Fehler enthalten). Überprüfen Sie wichtige Entscheidungen anhand von Primärquellen wie der offiziellen AWS-Dokumentation.",
   "search": {
     "title": "Ressourcen durchsuchen",
     "heading": "Ressourcenübergreifende Suche",
-    "description": "Durchsuchen Sie die Lernressourcen aller Prüfungen. Sie können die Suche auf eine Prüfung eingrenzen oder per Stichwort über alle Prüfungen hinweg suchen.",
     "examFilterLabel": "Prüfung",
     "allExams": "Alle Prüfungen",
     "placeholder": "z. B. QuickSight, S3, Sicherheit",
@@ -1165,9 +1078,7 @@
     },
     "title": "Fragensätze",
     "open": "Fragensätze",
-    "hint": "Fragen werden gespeichert, sobald sie generiert sind, sodass auch unterbrochene Sätze gestartet werden können.",
     "empty": "Noch keine gespeicherten Fragensätze.",
-    "emptyHint": "Generieren Sie ein Quiz, dann erscheint es hier.",
     "start": "Starten",
     "retry": "Erneut versuchen",
     "confirmDelete": "Diesen Fragensatz und seine Versuche löschen?",
@@ -1360,15 +1271,6 @@
   "beginner": {
     "title": "Erste AWS-Zertifizierung",
     "subtitle": "Grundlegende Informationen und gemeinsame Lernressourcen für AWS-Zertifizierungen"
-  },
-  "nextAction": {
-    "start": "Starten Sie mit dem Lernen für {{code}}",
-    "onARoll": "Sie sind in Fahrt! Probieren Sie eine neue Domäne",
-    "focusWeak": "Konzentrieren Sie sich auf Ihre Schwachstelle: \"{{name}}\"",
-    "startToday": "Starten Sie Ihre heutige Lerneinheit!",
-    "aim20": "Peilen Sie 20 Fragen an, um ein Fundament aufzubauen",
-    "deepen": "Vertiefen Sie Ihr Verständnis von \"{{name}}\"",
-    "allDomains": "Fordern Sie sich in allen Domänen heraus"
   },
   "highlight": {
     "streak7": "{{days}} Tage Lernserie! Ihre Beständigkeit ebnet den Weg zum Erfolg.",

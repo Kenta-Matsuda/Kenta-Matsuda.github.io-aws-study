@@ -81,7 +81,6 @@
       "beginnerShort": "首次考試"
     },
     "feedback": "傳送意見回饋",
-    "defaultGreeting": "一起累積學習進度吧。",
     "changeUsername": "變更使用者名稱",
     "tweetBtn": "在 X 上發文",
     "mainCta": {
@@ -91,17 +90,15 @@
     "searchCta": "跨所有考試搜尋學習資源",
     "quizCarousel": {
       "title": "測驗挑戰",
-      "subtitle": "在所有領域檢驗你的實力",
       "startBtn": "開始挑戰",
       "reviewBtn": "回顧過去的題目",
       "dailyChallengeBtn": "每日挑戰",
       "dailyChallengeBadge": "免 API 金鑰",
-      "dailyChallengeHint": "不需 API 金鑰即可作答 · 每天 5 題，免設定",
       "offlineExamBtn": "模擬考試（免 API 金鑰）",
-      "offlineExamHint": "從內建題庫出題的完整正式格式考試（最多 65 題、限時）· 免 API 金鑰",
+      "offlineExamHint": "最多 65 題，限時",
       "offlineExamBtnMini": "迷你模擬考試（免 API 金鑰）",
-      "offlineExamHintFull": "從內建題庫出 {{count}} 題，限時 {{minutes}} 分鐘。同等級的考試共用這些題目",
-      "offlineExamHintMini": "此等級的內建題庫目前只有 {{count}} 題（{{minutes}} 分鐘）。若要與正式考試題數相同的模擬考試，請使用「開始挑戰」（需要 API 金鑰）"
+      "offlineExamHintFull": "{{count}} 題，{{minutes}} 分鐘（同等級考試共用）",
+      "offlineExamHintMini": "{{count}} 題，{{minutes}} 分鐘（同等級考試共用）"
     },
     "xpCarousel": {
       "totalXp": "總 XP",
@@ -109,7 +106,7 @@
       "recent": "最近"
     },
     "streak": {
-      "milestoneToast": "🔥 達成連續 {{days}} 天！繼續保持！",
+      "milestoneToast": "🔥 連續 {{days}} 天！",
       "milestoneToastTitle": "達成連續學習里程碑！",
       "reminderTitle": "AWS Study Navigator",
       "reminderBody": "你連續 {{count}} 天的紀錄即將中斷。今天學習一下來延續吧！",
@@ -140,7 +137,6 @@
   "examDate": {
     "titleShort": "考試日期",
     "title": "{{exam}} 考試日期",
-    "empty": "登錄預定考試日期，即可查看倒數與鼓勵訊息。",
     "inputLabel": "預定考試日期",
     "save": "儲存",
     "clear": "清除",
@@ -150,12 +146,12 @@
     "pastShort": "已結束",
     "passedStatus": "恭喜通過！🎉",
     "passToastTitle": "恭喜！",
-    "passToast": "🏆 恭喜通過 {{exam}}！你的努力得到了回報。",
+    "passToast": "🏆 恭喜通過 {{exam}}！",
     "stage": {
-      "far": "距離考試還有 {{days}} 天。慢慢打好扎實的基礎吧。",
-      "soon": "距離考試還有 {{days}} 天。該開始最後衝刺複習了！",
-      "imminent": "只剩 {{days}} 天！最後檢查一下弱點領域 🔥",
-      "today": "今天就是考試日。保持冷靜，全力以赴！💪",
+      "far": "距離考試還有 {{days}} 天",
+      "soon": "距離考試還有 {{days}} 天",
+      "imminent": "距離考試還有 {{days}} 天",
+      "today": "今天就是考試日。",
       "past": "考試日期已過。請記錄結果或設定新的日期。"
     }
   },
@@ -163,16 +159,16 @@
     "modeSelect": "選擇測驗模式",
     "quick5": {
       "label": "5 題",
-      "description": "連續 5 題。累積連擊可獲得更多 XP！"
+      "description": "連續 5 題"
     },
     "speed": {
       "label": "快問快答",
-      "description": "10 題快速問答。每題 30 秒！",
+      "description": "10 題快答，每題 30 秒",
       "timeNote": "⏰ 每題 30 秒"
     },
     "mock": {
       "label": "模擬考試",
-      "description": "與正式考試相同的題數、時間限制與難度。解說附有 AWS 文件引用。",
+      "description": "題數與時間限制和正式考試相同",
       "formatNote": "📋 依各認證的正式考試格式"
     },
     "single": {
@@ -231,7 +227,7 @@
     "explainBtn": "解說",
     "scheduleReview": "明天複習答錯的題目",
     "smartReview": "智慧複習",
-    "smartReviewDesc": "根據弱點領域與過去的錯題自動出題。有效率地克服弱點！",
+    "smartReviewDesc": "從錯題與弱點領域出題",
     "smartReviewEmpty": "目前沒有可複習的題目。先試試測驗吧！",
     "smartReviewTitle": "智慧複習",
     "smartReviewModalTitle": "智慧複習（{{count}} 題）",
@@ -268,7 +264,6 @@
     },
     "title": "回顧過去的題目",
     "empty": "尚無作答紀錄。",
-    "emptyHint": "試試測驗，你的題目與答案就會記錄在這裡。",
     "reviewModeLabels": {
       "single": "測驗",
       "quick5": "5 題",
@@ -318,7 +313,6 @@
   },
   "feedbackModal": {
     "title": "意見回饋",
-    "description": "只寫一句話也歡迎。我們會依據您的意見改善網站，並在「感謝您的意見，我們已改善」列出已處理的內容。",
     "categoryLabel": "類別（選填）",
     "categories": {
       "general": "一般",
@@ -445,10 +439,8 @@
       "button": "感謝您的意見，我們已改善",
       "newBadge": "新",
       "title": "感謝您的意見，我們已改善",
-      "lead": "您的意見確實在改變本網站。以下是最近的改善。",
       "fromFeedback": "來自您的意見",
-      "showMore": "顯示先前的 {{count}} 項改善",
-      "ctaLead": "發現了什麼嗎？一句話也有幫助。"
+      "showMore": "顯示先前的 {{count}} 項改善"
     },
     "form": {
       "publicNote": "您傳送的內容（包括圖片）會公開。請勿包含個人資訊或 API 金鑰。",
@@ -463,7 +455,7 @@
   "chat": {
     "clear": "清除對話",
     "title": "AI 導師",
-    "greeting": "嗨！關於 AWS 學習的任何問題都可以問我。我會回答與所選考試相關的問題 💡",
+    "greeting": "關於 AWS 學習的任何問題都可以問我。",
     "suggestions": {
       "keyPoints": "重點",
       "keyPointsQuery": "這個考試的重點是什麼？",
@@ -535,21 +527,11 @@
       "comeback": "歡迎回來，{{name}}"
     },
     "subline": {
-      "firstEver": "先從今天的一題開始吧。不必註冊，也不需要 API 金鑰。",
-      "start": "今天的例行學習有三步，只需 2～3 分鐘。",
-      "progress": "再完成 {{count}} 項，今天的例行學習就結束了。",
-      "complete": "今天的例行學習已完成。明天見。",
-      "atRisk": "回答今天的一題，就能延續 {{count}} 天的連續紀錄。",
-      "comeback": "很高興再次見到您。從今天的一題重新開始吧。",
-      "comebackDays": "已經 {{days}} 天沒來了。從今天的一題慢慢重新開始吧。"
+      "firstEver": "不必註冊，也不需要 API 金鑰。"
     },
     "streak": {
       "unit": "天連續",
       "aria": "連續學習 {{count}} 天",
-      "statusStart": "回答今天的一題，開始連續學習。",
-      "statusStarted": "您的連續學習從今天開始。",
-      "statusDone": "今天已達成。",
-      "statusAtRisk": "今天學習就能達到連續 {{next}} 天。",
       "statusProtected": "昨天休息券守住了您的連續紀錄。",
       "statusEarned": "您獲得了一張休息券。"
     },
@@ -569,10 +551,6 @@
     "stamp": {
       "title": "登入印章",
       "claim": "蓋上今天的印章",
-      "hint": "每天可蓋一次。第 7 天可獲得 +{{xp}} XP。",
-      "restarted": "中間有間斷，因此從新卡片的第 1 天開始。",
-      "tomorrow": "明天是第 {{day}} 天（+{{xp}} XP）。",
-      "cycleDone": "7 天已集滿。明天開始新的卡片。",
       "slotDone": "第 {{day}} 天：已蓋章",
       "slotNext": "第 {{day}} 天：今天可蓋章（+{{xp}} XP）",
       "slotOpen": "第 {{day}} 天：+{{xp}} XP"
@@ -580,7 +558,6 @@
     "question": {
       "title": "每日一題",
       "levelLabel": "{{level}} 等級題目",
-      "countdownLabel": "距離下一題",
       "correct": "答對了！",
       "wrong": "差一點！正確答案是 {{letter}}。",
       "correctAnswer": "正確答案",
@@ -588,7 +565,6 @@
       "explanation": "解說",
       "source": "來源：AWS 官方網站",
       "next": "繼續：每日挑戰（5 題）",
-      "answeredNote": "您已回答今天的題目。明天會有新的題目。",
       "comebackBonus": "回歸獎勵 +{{xp}} XP",
       "unavailable": "無法載入今天的題目。請稍後重新載入頁面。"
     },
@@ -599,44 +575,11 @@
       "dojo": "架構道場",
       "dojoNote": "動手設計，測試能否承受故障"
     },
-    "ritual": {
-      "title": "今天的例行學習",
-      "bonusHint": "三項全部完成可得 +{{xp}} XP",
-      "progressAria": "今天的例行學習：共 {{total}} 項，已完成 {{done}} 項",
-      "done": "已完成",
-      "steps": {
-        "question": "回答今天的一題",
-        "practice": "完成一組練習",
-        "explore": "複習，或開啟一項學習資源"
-      },
-      "actions": {
-        "question": "作答",
-        "practice": "開始",
-        "explore": "瀏覽"
-      },
-      "completeTitle": "每日任務全部完成！",
-      "completeBody": "今天的三項已全部完成。明天見。"
-    },
-    "share": {
-      "today": "分享今天的學習紀錄"
-    },
     "waiting": {
-      "label": "待辦事項",
       "reviews": "待複習：{{count}} 題",
       "missions": "剩餘每日任務：{{count}}",
       "exam": "距離 {{exam}} 考試還有 {{days}} 天",
       "examToday": "今天是您的 {{exam}} 考試日"
-    },
-    "calendar": {
-      "open": "在行事曆加入每日提醒",
-      "timeLabel": "提醒時間",
-      "ics": "下載 .ics",
-      "google": "在 Google 日曆中開啟",
-      "hint": "將新增為每天重複的行程。通知由您的行事曆應用程式傳送，因此即使關閉本網站也有效。",
-      "done": "檔案已儲存。開啟後即可加入行事曆。",
-      "googleOpened": "已在新分頁開啟 Google 日曆。在該處按「儲存」即可新增行程。",
-      "eventTitle": "AWS 學習時間到（每日一題）",
-      "eventDescription": "回答今天的一題，延續您的連續學習。"
     },
     "recap": {
       "title": "上週回顧",
@@ -646,7 +589,6 @@
       "accuracy": "答對率",
       "activeDays": "學習天數",
       "daysValue": "{{count}}",
-      "message": "這週也繼續保持吧。",
       "share": "分享上週的紀錄",
       "dismiss": "關閉上週回顧"
     },
@@ -677,7 +619,7 @@
     "dismissed": "由於未允許通知，將維持關閉。",
     "denied": "通知已被封鎖。請開啟網址列中的網站資訊（鎖頭或滑桿圖示）並允許通知，然後在這裡開啟。",
     "deniedIos": "通知已關閉。請在 iPhone 或 iPad 的「設定」→「通知」中允許此應用程式傳送通知，然後在這裡開啟。",
-    "unsupported": "此瀏覽器不支援推播通知。您可以改用行事曆提醒。",
+    "unsupported": "此瀏覽器不支援推播通知。",
     "retry": "再試一次",
     "iosTitle": "如何在 iPhone 和 iPad 上接收通知",
     "iosStep1": "點一下瀏覽器的分享按鈕（帶有向上箭頭的方框）。",
@@ -686,26 +628,6 @@
     "iosNote": "需要 iOS / iPadOS 16.4 或以上版本。主畫面應用程式的學習紀錄可能會與瀏覽器分開儲存。",
     "note": "通知最多可能延遲約 15 分鐘。如果兩週沒有開啟本網站，提醒會自動暫停，下次造訪時恢復。關閉後，伺服器上註冊的資訊會被刪除。",
     "privacyLink": "會儲存哪些資訊"
-  },
-  "greeting": {
-    "morning": "早安。",
-    "afternoon": "午安。",
-    "evening": "晚安。",
-    "night": "深夜還在學習？別太勉強喔。",
-    "motivations": [
-      "很高興今天又見到你。",
-      "持續就是力量。",
-      "按照自己的步調前進吧。",
-      "即使只有一點進步也算數。",
-      "持續下去真了不起！",
-      "這一定會有回報的。",
-      "今天來學一件新事物吧。",
-      "一步一步累積知識。",
-      "你一定做得到！",
-      "繼續前進，你會成功的。"
-    ],
-    "withName": "{{greeting}}，{{name}}！",
-    "you": "你"
   },
   "mascot": {
     "name": "Navimaru",
@@ -992,15 +914,11 @@
   },
   "roadmap": {
     "title": "學習路線圖",
-    "description": "請由上而下依序進行 {{code}} 考試的學習步驟。",
     "examWide": "學習路徑",
     "domainShortcutsTitle": "前往領域",
-    "domainShortcutsHint": "各領域的詳細資源位於領域分頁中。請選擇你想學習的領域。",
     "aiQuizShortcutTitle": "用本網站的 AI 題目檢驗實力",
-    "aiQuizShortcutHint": "除了官方練習題集之外，你也可以用 AI 產生的跨領域題目自我檢測。",
     "aiQuizShortcutBtn": "開始 AI 題目",
     "commonTitle": "共通學習資源",
-    "commonDescription": "所有 AWS 認證考試共通的學習步驟與資源。",
     "taskStatement": "任務陳述 {{id}}",
     "taskStatementToggle": "任務陳述",
     "knowledge": "必備知識與技能",
@@ -1046,7 +964,6 @@
       "statMastered": "Mastered",
       "statReview": "To review",
       "quickStart": "Just 5 questions",
-      "quickHint": "Cards come up in this order: not yet studied, answered wrong, then not seen for a while.",
       "review": "Review cards you missed ({{count}})",
       "tasksHeading": "Pick a domain or task",
       "taskCount": "Mastered {{mastered}} / {{total}}",
@@ -1117,8 +1034,7 @@
       "title": "Nice work",
       "score": "{{correct}} of {{total}} correct",
       "correctLabel": "correct",
-      "allCorrect": "All correct. Keep it going.",
-      "someWrong": "The cards you missed are on your review list. Use \"Retry the cards you missed\" below to go over them right away.",
+      "someWrong": "The cards you missed are now in your review list.",
       "xp": "XP earned",
       "mastery": "Mastery",
       "reviewHeading": "Cards worth reviewing",
@@ -1130,16 +1046,13 @@
     }
   },
   "learningStatus": {
-    "selected": "已選擇",
     "progress": "進度：",
-    "accuracy": "答對率：",
-    "nextAction": "下一步"
+    "accuracy": "答對率："
   },
   "aiDisclaimer": "注意：AI 產生的結果不一定正確（可能包含錯誤）。重要決策請以 AWS 官方文件等第一手資料為準。",
   "search": {
     "title": "搜尋資源",
     "heading": "跨資源搜尋",
-    "description": "跨所有考試所列的學習資源進行搜尋。你可以將搜尋範圍縮小到單一考試，也可以用關鍵字搜尋所有考試。",
     "examFilterLabel": "考試",
     "allExams": "所有考試",
     "placeholder": "例如：QuickSight、S3、安全性",
@@ -1165,9 +1078,7 @@
     },
     "title": "題組",
     "open": "題組",
-    "hint": "題目一產生就會儲存，因此產生中途中斷的題組也可以開始作答。",
     "empty": "尚無已儲存的題組。",
-    "emptyHint": "產生測驗後就會顯示在這裡。",
     "start": "開始",
     "retry": "重試",
     "confirmDelete": "要刪除此題組及其作答紀錄嗎？",
@@ -1360,15 +1271,6 @@
   "beginner": {
     "title": "第一次報考 AWS 認證",
     "subtitle": "AWS 認證的基本資訊與共通學習資源"
-  },
-  "nextAction": {
-    "start": "開始準備 {{code}} 吧",
-    "onARoll": "你的狀態正好！挑戰新的領域吧",
-    "focusWeak": "專攻你的弱點領域：「{{name}}」",
-    "startToday": "開始今天的學習吧！",
-    "aim20": "以 20 題為目標打好基礎",
-    "deepen": "加深對「{{name}}」的理解",
-    "allDomains": "挑戰所有領域"
   },
   "highlight": {
     "streak7": "連續學習 {{days}} 天！你的持之以恆正在為成功鋪路。",

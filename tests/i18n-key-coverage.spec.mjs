@@ -82,7 +82,7 @@ test.describe('i18n key coverage (static)', () => {
     // A broken regex would make the next test pass vacuously.
     expect(keys.size).toBeGreaterThan(200);
     expect(keys.has('examDate.title')).toBe(true);
-    expect(keys.has('examDate.empty')).toBe(true);
+    expect(keys.has('examDate.save')).toBe(true);
   });
 
   test('every literal key referenced in index.html and js/*.js exists in ja and en', () => {
@@ -130,7 +130,7 @@ test.describe('exam date panel renders translated text', () => {
       await page.waitForSelector('#examDatePanelTitle', { state: 'attached' });
 
       const expected = LOCALES[locale].examDate;
-      await expect(page.locator('#examDateMessage')).toHaveText(expected.empty);
+      await expect(page.locator('#examDateMessage')).toBeEmpty();
       await expect(page.locator('#examDateSaveBtn')).toHaveText(expected.save);
       await expect(page.locator('#examDatePanelTitle')).not.toContainText('examDate.');
       await expect(page.locator('#examDatePanelTitle')).toContainText('CLF-C02');

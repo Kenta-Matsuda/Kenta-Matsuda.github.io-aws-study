@@ -48,7 +48,7 @@ import {
 } from './storage.js';
 import { clearVote, getExistingVote, submitVote } from './votes.js';
 import { initLeaderboardUi } from './leaderboardUi.js';
-import { isPushActive, resetPush } from './push.js';
+import { isPushActive, recheckPush, resetPush } from './push.js';
 import { initPushUi } from './pushUi.js';
 import { initShareUi, notifyShareMoment, openShareDialog } from './shareUi.js';
 import { initDailyHub, refreshDailyHub, dailyXpReasonLabel } from './dailyHub.js';
@@ -2995,16 +2995,13 @@ function getElements() {
 
     // Learning Status Panel
     learningStatusPanel: document.getElementById('learningStatusPanel'),
-    statusExamBadge: document.getElementById('statusExamBadge'),
     statusProgress: document.getElementById('statusProgress'),
     statusAccuracy: document.getElementById('statusAccuracy'),
     statusProgressBar: document.getElementById('statusProgressBar'),
     nextActionPanel: document.getElementById('nextActionPanel'),
-    nextActionText: document.getElementById('nextActionText'),
     mainStudyCtaBtn: document.getElementById('mainStudyCtaBtn'),
     mainStudyCtaLabel: document.getElementById('mainStudyCtaLabel'),
 
-    xpUserLine: document.getElementById('xpUserLine'),
     xpTotal: document.getElementById('xpTotal'),
     xpRecentActions: document.getElementById('xpRecentActions'),
     xpWeek: document.getElementById('xpWeek'),
@@ -3688,63 +3685,11 @@ function hideMilestoneToast({ els }) {
   els.milestoneToast?.classList?.add('hidden');
 }
 
-function computeNextAction({ exam, analytics, streakInfo }) {
-  if (!analytics || analytics.total === 0) {
-    return t('nextAction.start', { code: exam.code });
-  }
-
-  // Find weakest domain
-  const domains = exam.domains || [];
-  let weakestDomain = null;
-  let weakestAccuracy = 1;
-  for (const d of domains) {
-    const domainStats = analytics.byDomain[d.id];
-    if (domainStats && domainStats.total >= 3 && domainStats.accuracy < weakestAccuracy) {
-      weakestAccuracy = domainStats.accuracy;
-      weakestDomain = d;
-    }
-  }
-
-  // Check recent trend (last 10)
-  const recent10 = analytics.recentTrend.slice(-10);
-  const recentCorrect = recent10.filter(Boolean).length;
-  const recentAccuracy = recent10.length > 0 ? recentCorrect / recent10.length : 0;
-
-  if (recentAccuracy >= 0.8 && analytics.accuracy >= 0.7) {
-    return t('nextAction.onARoll');
-  }
-
-  if (weakestDomain && weakestAccuracy < 0.5) {
-    const name = localizedTitle(weakestDomain) || weakestDomain.shortName || `Domain ${weakestDomain.id}`;
-    return t('nextAction.focusWeak', { name });
-  }
-
-  if (!streakInfo.hadActivityToday) {
-    return t('nextAction.startToday');
-  }
-
-  if (analytics.total < 20) {
-    return t('nextAction.aim20');
-  }
-
-  if (weakestDomain) {
-    const name = localizedTitle(weakestDomain) || weakestDomain.shortName || `Domain ${weakestDomain.id}`;
-    return t('nextAction.deepen', { name });
-  }
-
-  return t('nextAction.allDomains');
-}
-
 function renderLearningStatus({ els, exam, state }) {
   if (!els.learningStatusPanel || !exam) return;
 
   const analytics = getQuizAnalytics(exam.id);
   const streakInfo = getStreakInfo();
-
-  // Update exam badge
-  if (els.statusExamBadge) {
-    els.statusExamBadge.textContent = exam.code;
-  }
 
   // Questions answered vs a target per exam; the home view shows the same number (js/home.js)
   const progressPct = examProgressPercent(analytics.total);
@@ -3762,12 +3707,6 @@ function renderLearningStatus({ els, exam, state }) {
     } else {
       els.statusAccuracy.textContent = '-%';
     }
-  }
-
-  // Next action recommendation
-  const nextAction = computeNextAction({ exam, analytics, streakInfo });
-  if (els.nextActionText) {
-    els.nextActionText.textContent = nextAction;
   }
 
   // Main CTA label: start vs resume today's study (issue #40)
@@ -3906,12 +3845,8 @@ function renderXpDashboard({ els, exam, state }) {
     return;
   }
 
-  const name = getUserName();
   const summary = getXpSummary();
 
-  if (els.xpUserLine) {
-    els.xpUserLine.textContent = buildDashboardHeadline({ userName: name });
-  }
 
   if (els.xpTotal) els.xpTotal.textContent = formatNumber(summary.totalXp);
   if (els.xpRecentActions) {
@@ -4056,7 +3991,7 @@ function renderExamDateWidget({ els, exam }) {
     }
   } else {
     if (els.examDateCountdown) els.examDateCountdown.textContent = t('dashboard.cards.setExamDate');
-    if (els.examDateMessage) els.examDateMessage.textContent = t('examDate.empty');
+    if (els.examDateMessage) els.examDateMessage.textContent = '';
   }
 
   // "Mark as passed" button only makes sense once a date exists and not already passed.
@@ -4562,113 +4497,6 @@ function renderRecentXpActionsHtml(actions) {
   return rows;
 }
 
-function stablePick(list, seedText) {
-  const arr = Array.isArray(list) ? list : [];
-  if (!arr.length) return '';
-  const seed = String(seedText || '');
-  let h = 2166136261;
-  for (let i = 0; i < seed.length; i += 1) {
-    h ^= seed.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  const idx = Math.abs(h) % arr.length;
-  return arr[idx];
-}
-
-function buildDashboardHeadline({ userName }) {
-  const name = String(userName || '').trim();
-  // The daily hub (js/dailyHub.js) greets by name at the top of the page; keep only the
-  // one-liner here so the same greeting is not shown twice.
-  if (document.getElementById('dailyHub')) return buildDashboardOneLiner({ userName: name });
-
-  const now = new Date();
-  const hour = now.getHours();
-  const daySeed = now.toISOString().slice(0, 10);
-  const baseSeed = `${daySeed}|${name || 'anon'}`;
-
-  let greet;
-  if (getLocale() === 'ja') {
-    const greetingCandidates =
-      hour < 5
-        ? ['こんばんは。', 'おつかれさまです。', '夜遅くまでおつかれさまです。']
-        : hour < 11
-          ? ['おはようございます。', 'おはよう。', 'いい朝ですね。']
-          : hour < 18
-            ? ['こんにちは。', 'こんにちは！', 'やあ。']
-            : ['こんばんは。', 'おつかれさまです。', 'おかえりなさい。'];
-    greet = stablePick(greetingCandidates, `${baseSeed}|g`);
-  } else {
-    greet = hour < 5
-      ? t('greeting.night')
-      : hour < 11
-        ? t('greeting.morning')
-        : hour < 18
-          ? t('greeting.afternoon')
-          : t('greeting.evening');
-  }
-
-  let line1;
-  if (getLocale() === 'ja') {
-    const you = name ? `${name}さん` : 'あなた';
-    line1 = `${greet} ${you}`.trim();
-  } else {
-    // e.g. "Good morning, kenta!" - strip the trailing period from the greeting
-    // and combine through the locale's template.
-    const greetBase = greet.replace(/[.。!！]\s*$/, '');
-    line1 = t('greeting.withName', { greeting: greetBase, name: name || t('greeting.you') });
-  }
-  const line2 = buildDashboardOneLiner({ userName: name });
-  return [line1, line2].filter(Boolean).join('\n').trim();
-}
-
-function buildDashboardOneLiner({ userName, title } = {}) {
-  const name = String(userName || '').trim();
-  const now = new Date();
-  const hour = now.getHours();
-  const daySeed = now.toISOString().slice(0, 10);
-  const baseSeed = `${daySeed}|${name || 'anon'}|${String(title || '')}`;
-
-  if (getLocale() !== 'ja') {
-    // Use localized motivations from JSON
-    const motivations = [];
-    for (let i = 0; i < 10; i++) {
-      const key = `greeting.motivations.${i}`;
-      const val = t(key);
-      if (val !== key) motivations.push(val);
-    }
-    // Fallback
-    if (!motivations.length) motivations.push('Keep up the great work!');
-    return stablePick(motivations, `${baseSeed}|l`);
-  }
-
-  const base = [
-    '今日も来てくれて嬉しいです。',
-    '継続は力なり、ですね。',
-    'コツコツやるのが一番です。',
-    '今日も一歩ずつ進めましょう。',
-    '今日も頑張りましょう。',
-    'マイペースで大丈夫ですよ。',
-    '疲れたら休憩しましょう。',
-    '今日の努力が明日のあなたを作ります。',
-    '千里の道も一歩から、ですね。',
-    'あなたの成果を投稿してみませんか？',
-    'AWS学習、応援しています！',
-    '困ったときはAI機能も活用してくださいね。',
-    '今日も楽しくAWSを学びましょう。',
-    '息抜きに、SNSでシェアしてみませんか？',
-    'AIがあなたの学習をサポートします。',
-    '用語解説はAIにお任せください！',
-  ];
-
-  const lateNight = ['夜更かしはほどほどに。', 'また明日。', '眠気が来たら撤退も正解。'];
-  const morning = ['朝から良いスタート切ろう。', '朝の集中は最強。', '1トピックだけ片づけよう。'];
-  const evening = ['一日おつかれさま。', 'おつかれさま。あと少しだけ。', 'ゆるく続けよう。'];
-
-  const timeAdd = hour < 5 ? lateNight : hour < 11 ? morning : hour < 18 ? [] : evening;
-  const candidates = base.concat(timeAdd);
-  return stablePick(candidates, `${baseSeed}|l`);
-}
-
 function smoothReturnToDashboard({ els }) {
   const target = els?.xpDashboard;
   if (!target) return;
@@ -5121,9 +4949,6 @@ function renderExamResources({ els, exam, state }) {
       <span class="px-3 py-1 rounded text-xs font-bold text-white bg-orange-500">${t('roadmap.examWide')}</span>
       <h2 class="text-xl font-bold text-gray-800">${t('roadmap.title')}</h2>
     </div>
-    <p class="text-gray-600 mb-6 bg-gray-50 p-4 rounded-lg border-l-4 border-orange-400">
-      ${escapeHtml(t('roadmap.description', { code: exam.code }))}
-    </p>
   `;
   els.contentArea.appendChild(headerEl);
 
@@ -5171,11 +4996,6 @@ function buildStepShortcuts({ step, exam }) {
     heading.innerHTML = `<i class="fas fa-diagram-project text-orange-500"></i> ${escapeHtml(t('roadmap.domainShortcutsTitle'))}`;
     wrap.appendChild(heading);
 
-    const hint = document.createElement('p');
-    hint.className = 'text-xs text-gray-500 mb-3';
-    hint.textContent = t('roadmap.domainShortcutsHint');
-    wrap.appendChild(hint);
-
     const list = document.createElement('div');
     list.className = 'flex flex-wrap gap-2';
     for (const domain of domains) {
@@ -5212,14 +5032,9 @@ function buildStepShortcuts({ step, exam }) {
     inner.className = 'rounded-lg border-2 border-indigo-200 bg-gradient-to-br from-indigo-50 to-purple-50 p-4';
 
     const heading = document.createElement('h4');
-    heading.className = 'font-semibold text-gray-800 mb-1 flex items-center gap-2';
+    heading.className = 'font-semibold text-gray-800 mb-3 flex items-center gap-2';
     heading.innerHTML = `<i class="fas fa-wand-magic-sparkles text-indigo-500"></i> ${escapeHtml(t('roadmap.aiQuizShortcutTitle'))}`;
     inner.appendChild(heading);
-
-    const hint = document.createElement('p');
-    hint.className = 'text-xs text-gray-500 mb-3';
-    hint.textContent = t('roadmap.aiQuizShortcutHint');
-    inner.appendChild(hint);
 
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -5334,9 +5149,6 @@ function renderBeginnerGuide({ els, state }) {
       <span class="px-3 py-1 rounded text-xs font-bold text-white bg-blue-500"><i class="fas fa-graduation-cap mr-1"></i>${t('roadmap.commonTitle')}</span>
       <h2 class="text-xl font-bold text-gray-800">${t('roadmap.commonTitle')}</h2>
     </div>
-    <p class="text-gray-600 mb-6 bg-blue-50 p-4 rounded-lg border-l-4 border-blue-400">
-      ${escapeHtml(t('roadmap.commonDescription'))}
-    </p>
   `;
   els.contentArea.appendChild(headerEl);
 
@@ -6000,6 +5812,7 @@ function openSettingsModal(els) {
   els.settingsMessage.classList.add('hidden');
   reflectProviderUi(els);
   openModal(els.settingsModal);
+  recheckPush();
 }
 
 // --- Cross-resource search (issue #189) ---

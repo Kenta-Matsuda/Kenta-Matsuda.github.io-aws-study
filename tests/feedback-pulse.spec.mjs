@@ -1056,7 +1056,6 @@ test.describe('pulse – in the browser', () => {
     await expect(page.locator('label[for="feedbackCategorySelect"]')).toHaveText('カテゴリ（任意）');
     await expect(page.locator('#feedbackCategorySelect')).toHaveValue('general');
     await expect(form).toContainText('公開されます');
-    await expect(form).toContainText('みなさんの声で改善しました');
     await expect(page.locator('#feedbackContext')).toBeHidden();
     await expect(page.locator('#feedbackThanks')).toBeHidden();
 
@@ -1072,6 +1071,7 @@ test.describe('pulse – in the browser', () => {
     await expect(form).toHaveClass(/pulse-sent/);
     await expect(page.locator('#feedbackMessage')).toContainText('送信しました');
     await expect(page.locator('#feedbackThanksNext')).toContainText('公開の課題リストに登録されました');
+    await expect(page.locator('#feedbackThanksNext')).toContainText('みなさんの声で改善しました');
     await expect(page.locator('#feedbackThanksXp')).toContainText('+20 XP');
     await expect(page.locator('#feedbackTextarea')).toBeHidden();
     await expect(page.locator('#feedbackSubmitBtn')).toBeHidden();

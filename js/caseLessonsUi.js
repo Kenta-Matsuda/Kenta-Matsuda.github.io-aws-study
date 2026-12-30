@@ -461,7 +461,6 @@ function homeHtml() {
             <button type="button" class="lsn-btn lsn-btn-primary lsn-btn-lg" data-lsn-act="quick">${icon('play')}${esc(t('lessons.home.quickStart'))}</button>
             ${summary.review ? `<button type="button" class="lsn-btn lsn-btn-outline" data-lsn-act="review">${icon('rotate')}${esc(t('lessons.home.review', { count: summary.review }))}</button>` : ''}
           </div>
-          <p class="lsn-hint">${esc(t('lessons.home.quickHint'))}</p>
         </div>
       </section>
       ${todayHtml}
@@ -959,7 +958,7 @@ function summaryHtml() {
         <div>
           <h4 class="lsn-summary-title">${esc(t('lessons.summary.title'))}</h4>
           <p class="lsn-summary-score">${esc(scoreText)}</p>
-          <p class="lsn-summary-message">${esc(wrong.length ? t('lessons.summary.someWrong') : t('lessons.summary.allCorrect'))}</p>
+          ${wrong.length ? `<p class="lsn-summary-message">${esc(t('lessons.summary.someWrong'))}</p>` : ''}
           <ul class="lsn-summary-pills">
             <li class="lsn-pill">${esc(t('lessons.summary.xp'))}<strong>+${esc(xp)}</strong></li>
             <li class="lsn-pill">${esc(t('lessons.summary.mastery'))}<strong>${esc(mastery.pct)}%</strong></li>

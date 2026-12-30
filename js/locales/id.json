@@ -81,7 +81,6 @@
       "beginnerShort": "Ujian pertama"
     },
     "feedback": "Kirim Masukan",
-    "defaultGreeting": "Mari tingkatkan kemajuan belajar Anda.",
     "changeUsername": "Ubah Nama Pengguna",
     "tweetBtn": "Posting di X",
     "mainCta": {
@@ -91,17 +90,15 @@
     "searchCta": "Cari sumber belajar di semua ujian",
     "quizCarousel": {
       "title": "Tantangan Kuis",
-      "subtitle": "Uji kemampuan Anda di semua domain",
       "startBtn": "Mulai Tantangan",
       "reviewBtn": "Tinjau Soal Sebelumnya",
       "dailyChallengeBtn": "Tantangan Harian",
       "dailyChallengeBadge": "Tanpa kunci API",
-      "dailyChallengeHint": "Kerjakan soal tanpa kunci API · 5 soal per hari, tanpa pengaturan",
       "offlineExamBtn": "Ujian Latihan (tanpa kunci API)",
-      "offlineExamHint": "Ujian lengkap berformat ujian sebenarnya (hingga 65 soal berbatas waktu) dari bank soal bawaan · tanpa kunci API",
+      "offlineExamHint": "Hingga 65 soal dengan batas waktu",
       "offlineExamBtnMini": "Ujian Mini (tanpa kunci API)",
-      "offlineExamHintFull": "{{count}} soal dalam {{minutes}} menit dari bank soal bawaan yang dipakai bersama oleh ujian di tingkat ini",
-      "offlineExamHintMini": "Bank soal bawaan baru memiliki {{count}} soal untuk tingkat ini ({{minutes}} menit). Untuk ujian dengan jumlah soal penuh, gunakan \"Mulai Tantangan\" (memerlukan kunci API)"
+      "offlineExamHintFull": "{{count}} soal dalam {{minutes}} menit (dipakai bersama oleh ujian di tingkat yang sama)",
+      "offlineExamHintMini": "{{count}} soal dalam {{minutes}} menit (dipakai bersama oleh ujian di tingkat yang sama)"
     },
     "xpCarousel": {
       "totalXp": "Total XP",
@@ -109,7 +106,7 @@
       "recent": "Terbaru"
     },
     "streak": {
-      "milestoneToast": "🔥 Rangkaian {{days}} hari tercapai! Pertahankan!",
+      "milestoneToast": "🔥 Rangkaian {{days}} hari!",
       "milestoneToastTitle": "Pencapaian Rangkaian Tercapai!",
       "reminderTitle": "AWS Study Navigator",
       "reminderBody": "Rangkaian {{count}} hari Anda akan terputus. Belajar hari ini untuk melanjutkannya!",
@@ -140,7 +137,6 @@
   "examDate": {
     "titleShort": "Tanggal Ujian",
     "title": "Tanggal ujian {{exam}}",
-    "empty": "Daftarkan rencana tanggal ujian Anda untuk melihat hitung mundur dan penyemangat.",
     "inputLabel": "Rencana tanggal ujian",
     "save": "Simpan",
     "clear": "Hapus",
@@ -150,12 +146,12 @@
     "pastShort": "Selesai",
     "passedStatus": "Selamat atas kelulusan Anda! 🎉",
     "passToastTitle": "Selamat!",
-    "passToast": "🏆 Selamat telah lulus {{exam}}! Kerja keras Anda membuahkan hasil.",
+    "passToast": "🏆 Selamat telah lulus {{exam}}!",
     "stage": {
-      "far": "{{days}} hari menuju ujian. Luangkan waktu untuk membangun fondasi yang kuat.",
-      "soon": "{{days}} hari menuju ujian. Saatnya memulai tinjauan akhir!",
-      "imminent": "Tinggal {{days}} hari lagi! Periksa terakhir kali area yang masih lemah 🔥",
-      "today": "Hari ini hari ujian. Tetap tenang dan berikan yang terbaik! 💪",
+      "far": "{{days}} hari menuju ujian",
+      "soon": "{{days}} hari menuju ujian",
+      "imminent": "{{days}} hari menuju ujian",
+      "today": "Hari ini harinya.",
       "past": "Tanggal ujian Anda sudah lewat. Catat hasil Anda atau tetapkan tanggal baru."
     }
   },
@@ -163,16 +159,16 @@
     "modeSelect": "Pilih Mode Kuis",
     "quick5": {
       "label": "5 Soal",
-      "description": "5 soal berturut-turut. Buat kombo untuk mendapatkan lebih banyak XP!"
+      "description": "5 soal berturut-turut"
     },
     "speed": {
       "label": "Adu Cepat",
-      "description": "10 soal tanya jawab cepat. 30 detik per soal!",
+      "description": "10 soal cepat, masing-masing 30 detik",
       "timeNote": "⏰ 30 detik per soal"
     },
     "mock": {
       "label": "Ujian Latihan",
-      "description": "Jumlah soal, batas waktu, dan tingkat kesulitan setara ujian sebenarnya. Penjelasan disertai kutipan dokumentasi AWS.",
+      "description": "Jumlah soal dan batas waktu sama dengan ujian sebenarnya",
       "formatNote": "📋 Format ujian sebenarnya untuk setiap sertifikasi"
     },
     "single": {
@@ -231,7 +227,7 @@
     "explainBtn": "Jelaskan",
     "scheduleReview": "Tinjau soal yang salah besok",
     "smartReview": "Tinjauan Cerdas",
-    "smartReviewDesc": "Dibuat otomatis dari area lemah dan kesalahan sebelumnya. Atasi kelemahan secara efisien!",
+    "smartReviewDesc": "Dari soal yang salah dan area lemah",
     "smartReviewEmpty": "Belum ada soal untuk ditinjau. Coba kerjakan kuis dulu!",
     "smartReviewTitle": "Tinjauan Cerdas",
     "smartReviewModalTitle": "Tinjauan Cerdas ({{count}} soal)",
@@ -268,7 +264,6 @@
     },
     "title": "Tinjau Soal Sebelumnya",
     "empty": "Belum ada riwayat jawaban.",
-    "emptyHint": "Kerjakan kuis, dan soal serta jawaban Anda akan tercatat di sini.",
     "reviewModeLabels": {
       "single": "Kuis",
       "quick5": "5 Soal",
@@ -318,7 +313,6 @@
   },
   "feedbackModal": {
     "title": "Masukan",
-    "description": "Satu baris pun sangat berarti. Kami memakai masukan Anda untuk memperbaiki situs, dan mencantumkan yang sudah ditindaklanjuti di \"Diperbaiki berkat masukan Anda\".",
     "categoryLabel": "Kategori (opsional)",
     "categories": {
       "general": "Umum",
@@ -445,10 +439,8 @@
       "button": "Diperbaiki berkat masukan Anda",
       "newBadge": "Baru",
       "title": "Diperbaiki berkat masukan Anda",
-      "lead": "Masukan Anda benar-benar mengubah situs ini. Inilah yang baru-baru ini diperbaiki.",
       "fromFeedback": "Dari masukan Anda",
-      "showMore": "Tampilkan {{count}} perbaikan sebelumnya",
-      "ctaLead": "Menemukan sesuatu? Satu baris pun membantu."
+      "showMore": "Tampilkan {{count}} perbaikan sebelumnya"
     },
     "form": {
       "publicNote": "Yang Anda kirim (termasuk gambar) akan menjadi publik. Jangan sertakan informasi pribadi atau kunci API.",
@@ -463,7 +455,7 @@
   "chat": {
     "clear": "Hapus percakapan",
     "title": "Tutor AI",
-    "greeting": "Halo! Tanyakan apa saja tentang belajar AWS. Saya akan menjawab pertanyaan seputar ujian yang dipilih 💡",
+    "greeting": "Tanyakan apa saja tentang belajar AWS.",
     "suggestions": {
       "keyPoints": "Poin Penting",
       "keyPointsQuery": "Apa saja poin penting ujian ini?",
@@ -535,21 +527,11 @@
       "comeback": "Selamat datang kembali, {{name}}"
     },
     "subline": {
-      "firstEver": "Mulailah dengan soal hari ini. Tanpa pendaftaran atau kunci API.",
-      "start": "Rutinitas hari ini terdiri dari tiga langkah dan memakan waktu 2–3 menit.",
-      "progress": "Tinggal {{count}} lagi untuk menyelesaikan rutinitas hari ini.",
-      "complete": "Rutinitas hari ini selesai. Sampai jumpa besok.",
-      "atRisk": "Jawab soal hari ini untuk menjaga rangkaian {{count}} hari Anda.",
-      "comeback": "Senang bertemu Anda lagi. Lanjutkan dengan soal hari ini.",
-      "comebackDays": "Sudah {{days}} hari. Mulai lagi dengan santai lewat soal hari ini."
+      "firstEver": "Tanpa pendaftaran atau kunci API."
     },
     "streak": {
       "unit": "hari berturut-turut",
       "aria": "Rangkaian belajar {{count}} hari",
-      "statusStart": "Jawab soal hari ini untuk memulai rangkaian.",
-      "statusStarted": "Rangkaian Anda dimulai hari ini.",
-      "statusDone": "Hari ini sudah tercatat.",
-      "statusAtRisk": "Belajar hari ini untuk mencapai hari ke-{{next}}.",
       "statusProtected": "Kemarin tiket istirahat menjaga rangkaian Anda.",
       "statusEarned": "Anda mendapat satu tiket istirahat."
     },
@@ -569,10 +551,6 @@
     "stamp": {
       "title": "Stempel masuk",
       "claim": "Beri stempel kartu hari ini",
-      "hint": "Satu stempel per hari. Hari ke-7 memberi +{{xp}} XP.",
-      "restarted": "Ada hari yang terlewat, jadi ini kartu baru mulai dari hari ke-1.",
-      "tomorrow": "Besok adalah hari ke-{{day}} (+{{xp}} XP).",
-      "cycleDone": "Ketujuhnya terkumpul. Kartu baru dimulai besok.",
       "slotDone": "Hari ke-{{day}}: sudah distempel",
       "slotNext": "Hari ke-{{day}}: siap distempel hari ini (+{{xp}} XP)",
       "slotOpen": "Hari ke-{{day}}: +{{xp}} XP"
@@ -580,7 +558,6 @@
     "question": {
       "title": "Soal hari ini",
       "levelLabel": "Soal tingkat {{level}}",
-      "countdownLabel": "Soal berikutnya dalam",
       "correct": "Benar!",
       "wrong": "Kurang tepat. Jawabannya {{letter}}.",
       "correctAnswer": "Jawaban benar",
@@ -588,7 +565,6 @@
       "explanation": "Penjelasan",
       "source": "Sumber: situs web AWS",
       "next": "Lanjutkan: Tantangan Harian (5 soal)",
-      "answeredNote": "Anda sudah menjawab soal hari ini. Soal baru hadir besok.",
       "comebackBonus": "Bonus selamat datang kembali +{{xp}} XP",
       "unavailable": "Soal hari ini tidak dapat dimuat. Muat ulang halaman sebentar lagi."
     },
@@ -599,44 +575,11 @@
       "dojo": "Dojo Arsitektur",
       "dojoNote": "Rancang, lalu uji terhadap gangguan"
     },
-    "ritual": {
-      "title": "Rutinitas hari ini",
-      "bonusHint": "+{{xp}} XP untuk ketiganya",
-      "progressAria": "Rutinitas hari ini: {{done}} dari {{total}} selesai",
-      "done": "selesai",
-      "steps": {
-        "question": "Jawab soal hari ini",
-        "practice": "Selesaikan satu set latihan",
-        "explore": "Ulangi pelajaran, atau buka satu materi belajar"
-      },
-      "actions": {
-        "question": "Jawab",
-        "practice": "Mulai",
-        "explore": "Jelajahi"
-      },
-      "completeTitle": "Harian tuntas!",
-      "completeBody": "Anda menyelesaikan ketiganya hari ini. Sampai jumpa besok."
-    },
-    "share": {
-      "today": "Bagikan catatan belajar hari ini"
-    },
     "waiting": {
-      "label": "Menunggu Anda",
       "reviews": "Untuk diulang: {{count}}",
       "missions": "Misi harian tersisa: {{count}}",
       "exam": "Hari menuju ujian {{exam}} Anda: {{days}}",
       "examToday": "Ujian {{exam}} Anda hari ini"
-    },
-    "calendar": {
-      "open": "Tambahkan pengingat harian ke kalender",
-      "timeLabel": "Waktu pengingat",
-      "ics": "Unduh .ics",
-      "google": "Buka di Google Kalender",
-      "hint": "Ini menambahkan acara yang berulang setiap hari. Notifikasi dikirim oleh aplikasi kalender Anda, jadi tetap berfungsi meskipun situs ini ditutup.",
-      "done": "File tersimpan. Buka file untuk menambahkan acara ke kalender.",
-      "googleOpened": "Google Kalender dibuka di tab baru. Tekan Simpan di sana untuk menambahkan acara.",
-      "eventTitle": "Waktunya belajar AWS (soal hari ini)",
-      "eventDescription": "Jawab soal hari ini dan jaga rangkaian belajar Anda."
     },
     "recap": {
       "title": "Ulasan minggu lalu",
@@ -646,7 +589,6 @@
       "accuracy": "Akurasi",
       "activeDays": "Hari aktif",
       "daysValue": "{{count}}",
-      "message": "Mari pertahankan minggu ini.",
       "share": "Bagikan minggu lalu",
       "dismiss": "Tutup ulasan minggu lalu"
     },
@@ -677,7 +619,7 @@
     "dismissed": "Notifikasi tidak diizinkan, jadi fitur ini tetap nonaktif.",
     "denied": "Notifikasi diblokir. Buka informasi situs di bilah alamat (ikon gembok atau penggeser), izinkan notifikasi, lalu aktifkan di sini.",
     "deniedIos": "Notifikasi nonaktif. Di iPhone atau iPad, buka Pengaturan → Notifikasi dan izinkan notifikasi untuk aplikasi ini, lalu aktifkan di sini.",
-    "unsupported": "Browser ini tidak mendukung notifikasi push. Anda dapat menggunakan pengingat kalender sebagai gantinya.",
+    "unsupported": "Browser ini tidak mendukung notifikasi push.",
     "retry": "Coba lagi",
     "iosTitle": "Cara menerima notifikasi di iPhone dan iPad",
     "iosStep1": "Ketuk tombol Bagikan di browser (kotak dengan panah ke atas).",
@@ -686,26 +628,6 @@
     "iosNote": "Memerlukan iOS / iPadOS 16.4 atau yang lebih baru. Aplikasi di Layar Utama mungkin menyimpan catatan belajar secara terpisah dari browser.",
     "note": "Notifikasi dapat terlambat hingga sekitar 15 menit. Jika Anda tidak membuka situs selama dua minggu, pengingat akan dijeda dan dilanjutkan pada kunjungan berikutnya. Menonaktifkannya akan menghapus data yang terdaftar di server.",
     "privacyLink": "Data yang disimpan"
-  },
-  "greeting": {
-    "morning": "Selamat pagi.",
-    "afternoon": "Selamat siang.",
-    "evening": "Selamat malam.",
-    "night": "Belajar larut malam? Jangan terlalu memaksakan diri.",
-    "motivations": [
-      "Senang bertemu Anda hari ini.",
-      "Konsistensi adalah kekuatan.",
-      "Belajarlah sesuai kecepatan Anda.",
-      "Kemajuan sekecil apa pun tetap berarti.",
-      "Hebat, Anda terus melanjutkan!",
-      "Ini pasti akan membuahkan hasil.",
-      "Mari pelajari satu hal baru hari ini.",
-      "Membangun pengetahuan selangkah demi selangkah.",
-      "Anda pasti bisa!",
-      "Terus maju, Anda akan sampai."
-    ],
-    "withName": "{{greeting}}, {{name}}!",
-    "you": "semuanya"
   },
   "mascot": {
     "name": "Navimaru",
@@ -992,15 +914,11 @@
   },
   "roadmap": {
     "title": "Peta Jalan Belajar",
-    "description": "Ikuti langkah belajar ujian {{code}} dari atas ke bawah.",
     "examWide": "Jalur Pembelajaran",
     "domainShortcutsTitle": "Buka domain",
-    "domainShortcutsHint": "Sumber belajar terperinci untuk setiap domain ada di tab domain. Pilih domain yang ingin Anda pelajari.",
     "aiQuizShortcutTitle": "Uji kemampuan Anda dengan soal AI dari situs ini",
-    "aiQuizShortcutHint": "Selain set latihan resmi, Anda dapat menguji diri dengan soal buatan AI di semua domain.",
     "aiQuizShortcutBtn": "Mulai soal AI",
     "commonTitle": "Sumber Belajar Umum",
-    "commonDescription": "Langkah dan sumber belajar yang berlaku untuk semua ujian sertifikasi AWS.",
     "taskStatement": "Pernyataan Tugas {{id}}",
     "taskStatementToggle": "Pernyataan tugas",
     "knowledge": "Pengetahuan & Keterampilan yang Dibutuhkan",
@@ -1046,7 +964,6 @@
       "statMastered": "Mastered",
       "statReview": "To review",
       "quickStart": "Just 5 questions",
-      "quickHint": "Cards come up in this order: not yet studied, answered wrong, then not seen for a while.",
       "review": "Review cards you missed ({{count}})",
       "tasksHeading": "Pick a domain or task",
       "taskCount": "Mastered {{mastered}} / {{total}}",
@@ -1117,8 +1034,7 @@
       "title": "Nice work",
       "score": "{{correct}} of {{total}} correct",
       "correctLabel": "correct",
-      "allCorrect": "All correct. Keep it going.",
-      "someWrong": "The cards you missed are on your review list. Use \"Retry the cards you missed\" below to go over them right away.",
+      "someWrong": "The cards you missed are now in your review list.",
       "xp": "XP earned",
       "mastery": "Mastery",
       "reviewHeading": "Cards worth reviewing",
@@ -1130,16 +1046,13 @@
     }
   },
   "learningStatus": {
-    "selected": "Dipilih",
     "progress": "Kemajuan:",
-    "accuracy": "Akurasi:",
-    "nextAction": "Langkah Berikutnya"
+    "accuracy": "Akurasi:"
   },
   "aiDisclaimer": "Catatan: Hasil buatan AI belum tentu selalu akurat (mungkin mengandung kesalahan). Untuk keputusan penting, verifikasi dengan sumber utama seperti dokumentasi resmi AWS.",
   "search": {
     "title": "Cari Sumber Belajar",
     "heading": "Pencarian Lintas Sumber Belajar",
-    "description": "Cari di seluruh sumber belajar yang terdaftar untuk semua ujian. Anda dapat mempersempit pencarian ke satu ujian, atau mencari berdasarkan kata kunci di semua ujian.",
     "examFilterLabel": "Ujian",
     "allExams": "Semua ujian",
     "placeholder": "contoh: QuickSight, S3, keamanan",
@@ -1165,9 +1078,7 @@
     },
     "title": "Set Soal",
     "open": "Set Soal",
-    "hint": "Soal disimpan segera setelah dibuat, sehingga set yang terhenti di tengah pembuatan tetap dapat dimulai.",
     "empty": "Belum ada set soal yang disimpan.",
-    "emptyHint": "Buat kuis dan kuis tersebut akan muncul di sini.",
     "start": "Mulai",
     "retry": "Coba lagi",
     "confirmDelete": "Hapus set soal ini beserta riwayat percobaannya?",
@@ -1360,15 +1271,6 @@
   "beginner": {
     "title": "Pertama Kali Ikut Sertifikasi AWS",
     "subtitle": "Informasi dasar dan sumber belajar umum untuk sertifikasi AWS"
-  },
-  "nextAction": {
-    "start": "Mari mulai belajar untuk {{code}}",
-    "onARoll": "Anda sedang bersemangat! Coba domain baru",
-    "focusWeak": "Fokus pada area lemah Anda: \"{{name}}\"",
-    "startToday": "Mulai sesi belajar hari ini!",
-    "aim20": "Targetkan 20 soal untuk membangun fondasi",
-    "deepen": "Perdalam pemahaman Anda tentang \"{{name}}\"",
-    "allDomains": "Tantang diri Anda di semua domain"
   },
   "highlight": {
     "streak7": "Rangkaian belajar {{days}} hari! Konsistensi Anda membuka jalan menuju kesuksesan.",

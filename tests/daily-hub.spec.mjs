@@ -15,8 +15,6 @@ import {
   dayDiff,
   isoWeekKey,
   isoWeekStart,
-  msUntilNextLocalDay,
-  formatCountdown,
   getDayPart,
   mulberry32,
   createDailyState,
@@ -28,8 +26,6 @@ import {
   buildWeekStrip,
   getQuestionRecord,
   recordQuestionAnswer,
-  getRitualStatus,
-  markRitualStep,
   detectComeback,
   registerVisit,
   claimComebackBonus,
@@ -37,10 +33,6 @@ import {
   dismissWeeklyRecap,
   pickMascotMood,
   normalizeReminderTime,
-  escapeIcsText,
-  foldIcsLine,
-  buildDailyReminderIcs,
-  buildGoogleCalendarUrl,
 } from '../js/dailyRitual.js';
 import {
   QUESTION_LEVELS,
@@ -78,7 +70,7 @@ function studyEveryDay(start, days) {
 }
 
 test.describe('daily hub – local dates (no wall clock)', () => {
-  test('day arithmetic, ISO weeks, countdown and day parts', () => {
+  test('day arithmetic, ISO weeks and day parts', () => {
     expect(toDayString(new Date(2026, 11, 24, 23, 59, 59))).toBe('2026-12-24');
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
     expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
@@ -87,9 +79,6 @@ test.describe('daily hub – local dates (no wall clock)', () => {
     expect(isoWeekKey('2026-12-28')).toBe('2026-W53');
     expect(isoWeekKey('2027-01-04')).toBe('2027-W01');
     expect(isoWeekStart('2026-12-24')).toBe('2026-12-21');
-    expect(msUntilNextLocalDay(new Date(2026, 11, 24, 23, 59, 30))).toBe(30000);
-    expect(formatCountdown(3661000)).toBe('01:01:01');
-    expect(formatCountdown(-5)).toBe('00:00:00');
     expect([3, 5, 10, 11, 17, 18, 23].map((h) => getDayPart(new Date(2026, 11, 24, h)))).toEqual([
       'night', 'morning', 'morning', 'afternoon', 'afternoon', 'evening', 'evening',
     ]);
@@ -349,34 +338,6 @@ test.describe("daily hub – today's question", () => {
   });
 });
 
-test.describe("daily hub – today's routine", () => {
-  test('three steps complete the routine and the bonus is due exactly once', () => {
-    let state = createDailyState();
-    expect(getRitualStatus(state, D1)).toMatchObject({ doneCount: 0, total: 3, complete: false, bonusClaimed: false });
-
-    let res = markRitualStep(state, 'question', D1);
-    expect(res).toMatchObject({ changed: true, bonusDue: false });
-    expect(markRitualStep(res.state, 'question', D1)).toMatchObject({ changed: false, bonusDue: false });
-
-    res = markRitualStep(res.state, 'practice', D1);
-    expect(res).toMatchObject({ changed: true, bonusDue: false });
-    expect(getRitualStatus(res.state, D1)).toMatchObject({ doneCount: 2, complete: false });
-
-    res = markRitualStep(res.state, 'explore', D1);
-    expect(res).toMatchObject({ changed: true, bonusDue: true });
-    expect(getRitualStatus(res.state, D1)).toMatchObject({ doneCount: 3, complete: true, bonusClaimed: true });
-
-    // Nothing more to earn today, whatever is repeated.
-    for (const step of ['question', 'practice', 'explore']) {
-      expect(markRitualStep(res.state, step, D1)).toMatchObject({ changed: false, bonusDue: false });
-    }
-    state = res.state;
-    expect(markRitualStep(state, 'unknown-step', D1)).toMatchObject({ changed: false, bonusDue: false });
-    // A new day starts from zero.
-    expect(getRitualStatus(state, addDays(D1, 1))).toMatchObject({ doneCount: 0, complete: false, bonusClaimed: false });
-  });
-});
-
 test.describe('daily hub – welcome back', () => {
   test('three or more days away counts as a comeback; a first visit does not', () => {
     expect(COMEBACK_MIN_DAYS).toBe(3);
@@ -464,107 +425,22 @@ test.describe('daily hub – weekly recap', () => {
 
 test.describe('daily hub – mascot mood', () => {
   test('mood follows the state of the day', () => {
-    expect(pickMascotMood({ ritualComplete: true, lastAnswer: 'wrong' })).toBe('cheer');
     expect(pickMascotMood({ lastAnswer: 'correct' })).toBe('happy');
     expect(pickMascotMood({ lastAnswer: 'wrong' })).toBe('oops');
     expect(pickMascotMood({ streakAtRisk: true, dayPart: 'evening' })).toBe('sleepy');
     expect(pickMascotMood({ streakAtRisk: true, dayPart: 'morning' })).toBe('idle');
     expect(pickMascotMood({ firstVisitToday: true })).toBe('wave');
-    expect(pickMascotMood({ doneCount: 1 })).toBe('happy');
+    expect(pickMascotMood({ answered: true })).toBe('happy');
     expect(pickMascotMood({})).toBe('idle');
   });
 });
 
-test.describe('daily hub – calendar reminder (.ics / Google Calendar)', () => {
-  const details = {
-    title: 'AWS学習: 今日の1問, ルーティン',
-    description: '毎日2〜3分。今日の1問と3ステップのルーティンで学習を続けましょう; 無理なく。\n2行目',
-    url: 'https://example.com/app/?utm_source=calendar&utm_medium=reminder',
-    time: '21:30',
-    startDay: '2026-12-24',
-  };
-  const build = (over = {}) => buildDailyReminderIcs({
-    ...details,
-    now: new Date(Date.UTC(2026, 11, 24, 3, 4, 5)),
-    language: 'ja',
-    uid: 'test-uid@example.com',
-    ...over,
-  });
-  const unfold = (ics) => ics.replace(/\r\n /g, '');
-
-  test('reminder time is normalised to HH:MM with a safe default', () => {
-    expect(normalizeReminderTime('07:05')).toBe('07:05');
-    expect(normalizeReminderTime('23:59')).toBe('23:59');
-    expect(normalizeReminderTime('25:00')).toBe('21:00');
-    expect(normalizeReminderTime('')).toBe('21:00');
-    expect(normalizeReminderTime(undefined)).toBe('21:00');
-  });
-
-  test('text values are escaped', () => {
-    expect(escapeIcsText('a,b;c\\d\ne')).toBe('a\\,b\\;c\\\\d\\ne');
-  });
-
-  test('long lines are folded at 75 octets without splitting a character', () => {
-    const line = `DESCRIPTION:${'あ'.repeat(60)}`;
-    const folded = foldIcsLine(line);
-    const parts = folded.split('\r\n');
-    expect(parts.length).toBeGreaterThan(1);
-    for (const part of parts) {
-      expect(Buffer.byteLength(part, 'utf8')).toBeLessThanOrEqual(75);
-      expect(part).not.toContain('\uFFFD');
-    }
-    for (const part of parts.slice(1)) expect(part.startsWith(' ')).toBe(true);
-    expect(unfold(folded)).toBe(line);
-    expect(foldIcsLine('SUMMARY:short')).toBe('SUMMARY:short');
-  });
-
-  test('builds a daily recurring event in floating local time with an alarm', () => {
-    const ics = build();
-    // CRLF only.
-    expect(ics.endsWith('\r\n')).toBe(true);
-    expect(ics.replace(/\r\n/g, '')).not.toMatch(/[\r\n]/);
-    const physical = ics.split('\r\n');
-    for (const line of physical) expect(Buffer.byteLength(line, 'utf8')).toBeLessThanOrEqual(75);
-
-    const lines = unfold(ics).split('\r\n');
-    expect(lines[0]).toBe('BEGIN:VCALENDAR');
-    expect(lines).toContain('VERSION:2.0');
-    expect(lines).toContain('BEGIN:VEVENT');
-    expect(lines).toContain('UID:test-uid@example.com');
-    expect(lines).toContain('DTSTAMP:20261224T030405Z');
-    // Floating time: no "Z" and no TZID, so it rings at 21:30 wherever the learner is.
-    expect(lines).toContain('DTSTART:20261224T213000');
-    expect(lines).toContain('DTEND:20261224T214500');
-    expect(lines).toContain('RRULE:FREQ=DAILY');
-    expect(lines).toContain('SUMMARY:AWS学習: 今日の1問\\, ルーティン');
-    expect(lines).toContain(`URL:${details.url}`);
-    expect(lines).toContain('BEGIN:VALARM');
-    expect(lines).toContain('ACTION:DISPLAY');
-    expect(lines).toContain('TRIGGER:PT0M');
-    expect(lines).toContain('END:VALARM');
-    expect(lines).toContain('END:VEVENT');
-    expect(lines[lines.length - 2]).toBe('END:VCALENDAR');
-
-    const description = lines.find((l) => l.startsWith('DESCRIPTION:毎日'));
-    expect(description).toContain('続けましょう\\; 無理なく。\\n2行目');
-    expect(description).toContain(details.url);
-  });
-
-  test('an event that crosses midnight ends on the next day', () => {
-    const lines = unfold(build({ time: '23:55' })).split('\r\n');
-    expect(lines).toContain('DTSTART:20261224T235500');
-    expect(lines).toContain('DTEND:20261225T001000');
-  });
-
-  test('Google Calendar link carries the same event', () => {
-    const url = new URL(buildGoogleCalendarUrl({ ...details, durationMinutes: 15 }));
-    expect(url.origin + url.pathname).toBe('https://calendar.google.com/calendar/render');
-    expect(url.searchParams.get('action')).toBe('TEMPLATE');
-    expect(url.searchParams.get('text')).toBe(details.title);
-    expect(url.searchParams.get('dates')).toBe('20261224T213000/20261224T214500');
-    expect(url.searchParams.get('recur')).toBe('RRULE:FREQ=DAILY');
-    expect(url.searchParams.get('details')).toContain(details.url);
-  });
+test('daily hub – the reminder time is normalised to HH:MM with a safe default', () => {
+  expect(normalizeReminderTime('07:05')).toBe('07:05');
+  expect(normalizeReminderTime('23:59')).toBe('23:59');
+  expect(normalizeReminderTime('25:00')).toBe('21:00');
+  expect(normalizeReminderTime('')).toBe('21:00');
+  expect(normalizeReminderTime(undefined)).toBe('21:00');
 });
 
 test.describe('daily hub – locale strings', () => {
@@ -673,7 +549,6 @@ test.describe('daily hub – in the page [browser]', () => {
     await expect(page.locator('#dhExplanation')).not.toBeEmpty();
     await expect(page.locator('#dhChoices .dh-choice:disabled')).toHaveCount(choices.length);
     await expect(page.locator(`#dhChoices .dh-choice[data-choice="${correctIndex}"]`)).toHaveAttribute('data-result', 'correct');
-    await expect(page.locator('#dhSteps li[data-step="question"]')).toHaveAttribute('data-done', 'true');
     await expect(page.locator('#dhStreakCount')).toHaveText('1');
     stored = await readStorage(page);
     expect(awards(stored, DAILY_XP_REASONS.question)).toEqual([DAILY_XP.questionCorrect]);
@@ -696,43 +571,6 @@ test.describe('daily hub – in the page [browser]', () => {
     stored = await readStorage(page);
     expect(awards(stored, DAILY_XP_REASONS.stamp)).toHaveLength(1);
     expect(awards(stored, DAILY_XP_REASONS.question)).toHaveLength(1);
-
-    // 5. Routine: a finished practice set, then one study resource → complete, bonus once.
-    await page.evaluate(() => window.dispatchEvent(new CustomEvent('asn:quiz-session-complete', { detail: { mode: 'quick5' } })));
-    await expect(page.locator('#dhSteps li[data-step="practice"]')).toHaveAttribute('data-done', 'true');
-    await expect(page.locator('#dhComplete')).toBeHidden();
-    await page.evaluate(() => {
-      // A study-resource link like the ones in the resource lists; the navigation itself is cancelled.
-      document.addEventListener('click', (e) => {
-        if (e.target instanceof Element && e.target.closest('a[data-xp-link]')) e.preventDefault();
-      }, true);
-      const link = document.createElement('a');
-      link.id = 'dhTestResourceLink';
-      link.href = 'https://docs.aws.amazon.com/';
-      link.setAttribute('data-xp-link', 'resource');
-      document.body.appendChild(link);
-      link.click();
-    });
-    await expect(page.locator('#dhRitual')).toHaveAttribute('data-complete', 'true');
-    await expect(page.locator('#dhComplete')).toBeVisible();
-    await expect(page.locator('#dhRingDone')).toHaveText('3');
-    stored = await readStorage(page);
-    expect(awards(stored, DAILY_XP_REASONS.ritual)).toEqual([DAILY_XP.ritualComplete]);
-
-    await page.evaluate(() => {
-      window.dispatchEvent(new CustomEvent('asn:quiz-session-complete', { detail: {} }));
-      document.getElementById('dhTestResourceLink').click();
-    });
-    stored = await readStorage(page);
-    expect(awards(stored, DAILY_XP_REASONS.ritual)).toHaveLength(1);
-
-    // 6. "Share today's log" only asks the share feature to open (event contract).
-    const detail = await page.evaluate(() => new Promise((resolve) => {
-      window.addEventListener('asn:share-request', (e) => resolve(e.detail), { once: true });
-      document.querySelector('#dhComplete [data-dh-action="share-today"]').click();
-    }));
-    expect(detail.type).toBe('today');
-    expect(detail.data).toMatchObject({ streak: 1, ritualDone: 3, ritualTotal: 3, ritualComplete: true, questionCorrect: true });
 
     expect(pageErrors, `uncaught page errors: ${pageErrors.join('; ')}`).toEqual([]);
   });
@@ -836,7 +674,7 @@ test.describe('daily hub – in the page [browser]', () => {
     await expect(page.locator('#dhChoices .dh-choice')).toHaveCount(4);
   });
 
-  test('returning learner on a Monday: name, weekly recap + share event, dismiss, calendar file', async ({ page }) => {
+  test('returning learner on a Monday: name, weekly recap + share event, dismiss', async ({ page }) => {
     test.setTimeout(180000);
     const answer = (day, isCorrect, i) => ({
       examId: 'clf-c02', domainId: 1, taskId: '', isCorrect, xpEarned: 10,
@@ -860,7 +698,6 @@ test.describe('daily hub – in the page [browser]', () => {
           v: 1,
           stamp: { lastDay: '2026-12-27', day: 6, total: 30 },
           qotd: { day: '', level: '', choice: -1, correct: false, xp: 0 },
-          ritual: { day: '', question: false, practice: false, explore: false, bonus: false },
           streak: { count: 4, through: '2026-12-27', freezes: 1, frozen: ['2026-12-26'], best: 14, lastActive: '2026-12-27', earnedDay: '' },
           visit: { lastDay: '2026-12-27', prevDay: '2026-12-25', firstDay: '2026-11-01', count: 44 },
           comeback: { day: '', daysAway: 0, bonus: false },
@@ -919,23 +756,6 @@ test.describe('daily hub – in the page [browser]', () => {
 
     await page.click('#dhRecap [data-dh-action="recap-dismiss"]');
     await expect(page.locator('#dhRecap')).toBeHidden();
-
-    // Calendar reminder: a daily .ics at the chosen time.
-    await page.click('#dhCalendarToggle');
-    await expect(page.locator('#dhCalendarPanel')).toBeVisible();
-    await page.fill('#dhCalendarPanel [data-dh-cal-time]', '07:30');
-    const [download] = await Promise.all([
-      page.waitForEvent('download'),
-      page.click('#dhCalendarPanel [data-dh-cal-action="ics"]'),
-    ]);
-    expect(download.suggestedFilename()).toBe('aws-study-daily-reminder.ics');
-    const ics = readFileSync(await download.path(), 'utf8').replace(/\r\n /g, '');
-    expect(ics).toContain('RRULE:FREQ=DAILY');
-    expect(ics).toContain('DTSTART:20261228T073000');
-    expect(ics).toContain('BEGIN:VALARM');
-    expect(ics).toContain('utm_source=calendar');
-    const stored = await readStorage(page);
-    expect(stored.daily.reminder.time).toBe('07:30');
 
     // The recap stays dismissed after a reload.
     await reloadHub(page);
