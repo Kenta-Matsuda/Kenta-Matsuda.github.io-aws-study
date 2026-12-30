@@ -145,6 +145,7 @@ html.dark #xpDashboard {
 }
 
 .dash-btn.hidden,
+.dash-note:empty,
 .dash-note.hidden {
   display: none;
 }
@@ -478,10 +479,6 @@ footer #pwaInstallBtn {
 @media (max-width: 639px) {
   body > main[class] {
     padding-top: 16px;
-  }
-
-  #nextActionText {
-    white-space: normal; /* おすすめの文を途中で切らない */
   }
 
   #xpDashboard,

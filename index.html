@@ -1406,7 +1406,7 @@
         <!-- Right Content: Domain Explorer -->
         <section class="lg:col-span-8 xl:col-span-9 space-y-6">
 
-            <!-- Daily hub ("今日"): greeting, streak, login stamp, question of the day and today's routine.
+            <!-- Daily hub ("今日"): greeting, streak, login stamp and question of the day.
                  Rendered by js/dailyHub.js, styled by assets/daily.css (docs/issues/daily-hub.md).
                  On one-column layouts the script below moves the left sidebar (chart, feedback, links) after
                  the study content, so a phone visitor meets this hub first; js/dashboardLayout.js keeps the
@@ -1423,36 +1423,12 @@
 
             <!-- Learning Status Panel -->
             <div id="learningStatusPanel" class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <!-- Current status -->
-                    <div class="flex items-center gap-4 min-w-0">
-                        <div class="flex-shrink-0 w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center">
-                            <i class="fas fa-book-reader text-indigo-600 text-lg"></i>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span class="text-xs font-bold text-gray-500 uppercase tracking-wide" data-i18n="learningStatus.selected">Selected</span>
-                                <span id="statusExamBadge" class="text-xs font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-md">-</span>
-                            </div>
-                            <div class="flex items-center gap-3 mt-1">
-                                <span class="text-sm text-gray-700"><span data-i18n="learningStatus.progress">Progress:</span> <strong id="statusProgress" class="text-indigo-600">0%</strong></span>
-                                <span class="text-sm text-gray-700"><span data-i18n="learningStatus.accuracy">Accuracy:</span> <strong id="statusAccuracy" class="text-emerald-600">-%</strong></span>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Next action recommendation -->
-                    <div id="nextActionPanel" class="flex items-center gap-3 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-lg px-4 py-3 min-w-0">
-                        <div class="flex-shrink-0 text-amber-500">
-                            <i class="fas fa-lightbulb text-lg"></i>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="text-xs font-bold text-amber-700 uppercase tracking-wide" data-i18n="learningStatus.nextAction">Next Step</div>
-                            <p id="nextActionText" class="text-sm text-amber-900 font-medium truncate mt-0.5"></p>
-                        </div>
-                    </div>
+                <div class="flex flex-wrap items-center gap-x-6 gap-y-1">
+                    <span class="text-sm text-gray-700"><span data-i18n="learningStatus.progress">Progress:</span> <strong id="statusProgress" class="text-indigo-600">0%</strong></span>
+                    <span class="text-sm text-gray-700"><span data-i18n="learningStatus.accuracy">Accuracy:</span> <strong id="statusAccuracy" class="text-emerald-600">-%</strong></span>
                 </div>
                 <!-- Progress bar -->
-                <div class="mt-4 h-2 rounded-full bg-gray-100 overflow-hidden">
+                <div class="mt-3 h-2 rounded-full bg-gray-100 overflow-hidden">
                     <div id="statusProgressBar" class="h-2 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-500" style="width: 0%"></div>
                 </div>
                 <!-- Primary CTA: start/resume today's study (issue #40) -->
@@ -1476,9 +1452,6 @@
                 <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
                     <div class="min-w-0 flex-1">
                         <h2 class="text-xl font-bold text-gray-900" data-i18n="dashboard.title">Study Dashboard</h2>
-                        <p id="xpUserLine" class="text-gray-600 text-sm mt-1 whitespace-pre-line break-words" data-i18n="dashboard.defaultGreeting">
-                            Let's build up your learning progress.
-                        </p>
                     </div>
                     <div class="flex flex-wrap gap-2 justify-end md:flex-shrink-0">
                         <button id="editUserNameBtn" type="button" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg text-sm font-medium transition flex items-center gap-2 whitespace-nowrap">
@@ -1519,7 +1492,6 @@
                     <!-- Quiz Challenge: first, so the question generation entry point is what users see (#168) -->
                     <section class="dash-card dash-card--quiz" data-dash-card="quiz">
                         <h3 class="dash-title"><span aria-hidden="true">🎯</span> <span data-i18n="dashboard.quizCarousel.title">Quiz Challenge</span></h3>
-                        <p class="dash-note" data-i18n="dashboard.quizCarousel.subtitle">Test your skills across all domains</p>
                         <div class="dash-actions">
                             <button id="dashboardQuizBtn" type="button" class="sparkle-btn dash-btn dash-btn--primary">
                                 <i class="fas fa-gamepad"></i> <span data-i18n="dashboard.quizCarousel.startBtn">Start Challenge</span>
@@ -1534,7 +1506,6 @@
                                 <i class="fas fa-calendar-day"></i> <span data-i18n="dashboard.quizCarousel.dailyChallengeBtn">Daily Challenge</span>
                                 <span class="dash-badge" data-i18n="dashboard.quizCarousel.dailyChallengeBadge">No API key</span>
                             </button>
-                            <p class="dash-note" data-i18n="dashboard.quizCarousel.dailyChallengeHint">No API key needed</p>
                             <button id="offlineExamBtn" type="button" class="dash-btn">
                                 <i class="fas fa-file-alt"></i> <span id="offlineExamLabel" data-i18n="dashboard.quizCarousel.offlineExamBtn">Practice Exam (no API key)</span>
                             </button>
@@ -1559,7 +1530,7 @@
                             <span id="examDateCountdown" class="dash-fold__value" data-i18n="dashboard.cards.setExamDate">Set exam date</span>
                         </summary>
                         <div class="dash-fold__body">
-                            <p id="examDateMessage" class="dash-note" data-i18n="examDate.empty">Register your planned exam date to see a countdown.</p>
+                            <p id="examDateMessage" class="dash-note"></p>
                             <div class="dash-date">
                                 <input id="examDateInput" type="date" class="dash-date__input" aria-label="受験予定日" data-i18n-aria="examDate.inputLabel">
                                 <button id="examDateSaveBtn" type="button" class="dash-btn dash-btn--solid" data-i18n="examDate.save">Save</button>
@@ -2153,9 +2124,6 @@
                 </button>
             </div>
             <div class="p-4 sm:p-6 space-y-4">
-                <p class="text-xs text-gray-500 dark:text-gray-400" data-i18n="search.description">
-                    Search across the learning resources listed for all exams.
-                </p>
 
                 <!-- Controls: stack on mobile, row on larger screens -->
                 <div class="flex flex-col sm:flex-row gap-3 sm:items-end">
@@ -2238,11 +2206,9 @@
                 </button>
             </div>
             <div class="p-5">
-                <p class="text-xs text-gray-500 mb-3" data-i18n="examSets.hint">Questions are saved as soon as they are generated, so sets interrupted mid-generation can still be started.</p>
                 <div id="examSetsEmpty" class="hidden text-center py-8">
                     <span class="text-3xl mb-2 block">🗂️</span>
                     <p class="text-gray-500 text-sm" data-i18n="examSets.empty">No saved question sets yet.</p>
-                    <p class="text-gray-400 text-xs mt-1" data-i18n="examSets.emptyHint">Generate a quiz and it will appear here.</p>
                 </div>
                 <div id="examSetsList" class="space-y-2 max-h-[60vh] overflow-y-auto"></div>
             </div>
@@ -2269,7 +2235,6 @@
                 <div id="quizHistoryEmpty" class="hidden text-center py-8">
                     <span class="text-3xl mb-2 block">📋</span>
                     <p class="text-gray-500 text-sm" data-i18n="quizHistory.empty">No answer history yet.</p>
-                    <p class="text-gray-400 text-xs mt-1" data-i18n="quizHistory.emptyHint">Try a quiz and your questions and answers will be recorded here.</p>
                 </div>
                 <div id="quizHistoryList" class="space-y-2 max-h-[60vh] overflow-y-auto"></div>
             </div>
@@ -2347,7 +2312,6 @@
                 </button>
             </div>
             <div class="p-5 pulse">
-                <p class="pulse-lead" data-i18n="pulse.hub.lead">Your feedback really does change this site. Here is what has been improved recently.</p>
                 <ol id="pulseChangelogList" class="pulse-changelog"></ol>
                 <button id="pulseChangelogMore" type="button" class="pulse-link" hidden></button>
                 <section class="pulse-card pulse-hub-section" aria-labelledby="pulseHubPollTitle">
@@ -2359,7 +2323,6 @@
                 </section>
             </div>
             <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-xl flex flex-wrap justify-between items-center gap-2">
-                <span class="text-xs text-gray-600" data-i18n="pulse.hub.ctaLead">Noticed something? Even one line helps.</span>
                 <button id="pulseHubFeedbackBtn" type="button" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
                     <i class="fas fa-paper-plane"></i> <span data-i18n="dashboard.feedback">Send Feedback</span>
                 </button>
@@ -2380,9 +2343,6 @@
                 </button>
             </div>
             <div class="p-6 pulse">
-                <p class="text-sm text-gray-600 mb-4" data-pulse-form-only data-i18n="feedbackModal.description">
-                    Even one line is welcome. We use what you send to improve the site, and list what we were able to act on under "Improved thanks to your feedback".
-                </p>
                 <!-- Context attached by the caller (e.g. a question report); sent together with the text. -->
                 <div id="feedbackContext" class="pulse-quote" data-pulse-form-only hidden>
                     <div class="pulse-quote__label" data-i18n="pulse.form.contextLabel">Sent with your message</div>

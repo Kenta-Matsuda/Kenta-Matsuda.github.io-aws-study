@@ -116,7 +116,7 @@ test.describe('practice exam entry on the dashboard', () => {
     const plan = getOfflineExamPlan('scs-c03');
     expect(plan.isFullLength).toBe(false);
     await expect(page.locator('#offlineExamLabel')).toHaveText('Mini Exam (no API key)');
-    await expect(page.locator('#offlineExamHint')).toContainText(`only ${plan.questionCount} questions`);
+    await expect(page.locator('#offlineExamHint')).toContainText(`${plan.questionCount} questions in`);
     await page.locator('#offlineExamBtn').click();
     await expect(page.locator('#modalTitle')).toContainText('Mini Exam');
     await expect(page.locator('#quizTimerValue')).toHaveText(new RegExp(`^(${plan.timeLimitMin}:00|${plan.timeLimitMin - 1}:\\d\\d)$`));

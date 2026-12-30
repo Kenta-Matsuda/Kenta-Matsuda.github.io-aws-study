@@ -56,14 +56,11 @@ test.describe('dashboard cards: page', () => {
     await expect(page.locator('#xpDashboard a[href*="amzn."], #xpDashboard a[href*="techbookfest"]')).toHaveCount(0);
   });
 
-  test('the note under the stamp button has room, and form controls follow the dark theme', async ({ page }) => {
+  test('form controls follow the dark theme', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('asn_theme', 'dark'));
     await page.setViewportSize({ width: 360, height: 740 });
     await open(page);
     await expect(page.locator('#dhStampBtn')).toBeVisible();
-    const gap = await page.evaluate(() => document.getElementById('dhStampMsg').getBoundingClientRect().top
-      - document.getElementById('dhStampBtn').getBoundingClientRect().bottom);
-    expect(gap).toBeGreaterThanOrEqual(8);
     await expect(page.locator('html')).toHaveClass(/dark/);
     await expect(page.locator('#studyReminderToggle')).toHaveCSS('color-scheme', 'dark');
   });

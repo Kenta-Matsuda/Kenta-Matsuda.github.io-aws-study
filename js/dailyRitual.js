@@ -12,7 +12,6 @@
  * - ログインスタンプ（7 日サイクル。1 日でも空くと 1 日目からやり直し）
  * - 連続学習（ストリーク）と「おやすみチケット」（7 日続けるごとに 1 枚、最大 2 枚。
  *   学習できなかった日を 1 日につき 1 枚で自動的に埋める）
- * - 今日のルーティン（今日の 1 問 / 演習 1 セット / 復習 or 教材 1 つ）
  * - おかえりなさい判定（3 日以上あいたとき）
  * - 週次ふりかえり（先週の XP・回答数・正答率・学習日数）
  *
@@ -30,9 +29,6 @@ export const STAMP_CYCLE_LENGTH = STAMP_REWARDS.length;
 export const MAX_STREAK_FREEZES = 2;
 export const FREEZE_EARN_EVERY = 7;
 
-/** 今日のルーティンのステップ（表示順）。 */
-export const RITUAL_STEPS = Object.freeze(['question', 'practice', 'explore']);
-
 /** 何日あいたら「おかえりなさい」にするか。 */
 export const COMEBACK_MIN_DAYS = 3;
 
@@ -40,7 +36,6 @@ export const COMEBACK_MIN_DAYS = 3;
 export const DAILY_XP = Object.freeze({
   questionCorrect: 10,
   questionWrong: 3,
-  ritualComplete: 20,
   comeback: 10,
 });
 
@@ -48,7 +43,7 @@ export const DAILY_XP = Object.freeze({
 export const DAILY_XP_REASONS = Object.freeze({
   stamp: 'daily_bonus',
   question: 'daily_question',
-  ritual: 'daily_ritual',
+  ritual: 'daily_ritual', // 廃止した「今日のルーティン」。これまでの獲得履歴の表示に使う
   comeback: 'daily_comeback',
 });
 
@@ -181,30 +176,6 @@ export function isoWeekKey(day) {
 }
 
 /**
- * 次のローカル 0 時（＝「今日の 1 問」が切り替わる時刻）までのミリ秒。
- * @param {Date} now
- * @returns {number}
- */
-export function msUntilNextLocalDay(now) {
-  if (!(now instanceof Date) || Number.isNaN(now.getTime())) return 0;
-  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-  return Math.max(0, next.getTime() - now.getTime());
-}
-
-/**
- * ミリ秒を `HH:MM:SS` にする（カウントダウン表示用）。
- * @param {number} ms
- * @returns {string}
- */
-export function formatCountdown(ms) {
-  const total = Math.max(0, Math.floor(Number(ms || 0) / 1000));
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  return `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
-}
-
-/**
  * あいさつ用の時間帯。ダッシュボードの既存の区切り（5 / 11 / 18 時）に合わせる。
  * @param {Date} now
  * @returns {'night'|'morning'|'afternoon'|'evening'}
@@ -269,8 +240,6 @@ export function seededShuffle(list, seedText) {
  * - stamp   : ログインスタンプ。lastDay = 最後に押した日、day = そのとき何日目だったか（1〜7）。
  * - qotd    : 今日の 1 問の回答。day が今日でなければ未回答。level = 出題に使ったレベル
  *             （回答後に試験を切り替えても同じ問題を表示し続けるため）。
- * - ritual  : 今日のルーティン。day が今日でなければ全ステップ未完了。bonus = コンプリート
- *             ボーナスを付与済みか（1 日 1 回だけ）。
  * - streak  : 連続学習。count = 現在の連続日数、through = そこまでが「学習済み or チケットで
  *             保護済み」である最後の日、freezes = おやすみチケットの所持数、frozen = チケットで
  *             保護した日、lastActive = 最後に学習した日、earnedDay = 直近でチケットを獲得した日。
@@ -288,7 +257,6 @@ export function createDailyState() {
     v: DAILY_STATE_VERSION,
     stamp: { lastDay: '', day: 0, total: 0 },
     qotd: { day: '', level: '', choice: -1, correct: false, xp: 0 },
-    ritual: { day: '', question: false, practice: false, explore: false, bonus: false },
     streak: { count: 0, through: '', freezes: 0, frozen: [], best: 0, lastActive: '', earnedDay: '' },
     visit: { lastDay: '', prevDay: '', firstDay: '', count: 0 },
     comeback: { day: '', daysAway: 0, bonus: false },
@@ -353,12 +321,6 @@ export function normalizeDailyState(raw) {
     base.qotd.xp = Math.max(0, toInt(qotd.xp));
   }
 
-  const ritual = isPlainObject(raw.ritual) ? raw.ritual : {};
-  base.ritual.day = dayOrEmpty(ritual.day);
-  if (base.ritual.day) {
-    for (const step of RITUAL_STEPS) base.ritual[step] = ritual[step] === true;
-    base.ritual.bonus = ritual.bonus === true;
-  }
 
   base.streak = normalizeStreak(raw.streak);
 
@@ -744,54 +706,6 @@ export function recordQuestionAnswer(state, { today, level, choice, correct } = 
   return { state: next, recorded: true, xp };
 }
 
-// ─── 今日のルーティン ────────────────────────────────────────
-
-/**
- * @param {object} state
- * @param {string} today
- * @returns {{ steps: Array<{ id: string, done: boolean }>, doneCount: number, total: number, complete: boolean, bonusClaimed: boolean }}
- */
-export function getRitualStatus(state, today) {
-  const { ritual } = cloneState(state);
-  const isToday = Boolean(ritual.day) && ritual.day === today;
-  const steps = RITUAL_STEPS.map((id) => ({ id, done: isToday && ritual[id] === true }));
-  const doneCount = steps.filter((s) => s.done).length;
-  return {
-    steps,
-    doneCount,
-    total: steps.length,
-    complete: doneCount === steps.length,
-    bonusClaimed: isToday && ritual.bonus === true,
-  };
-}
-
-/**
- * ルーティンのステップを完了にする。日付が変わっていれば前日の進捗は捨てる。
- * 3 つそろった瞬間の呼び出しだけ bonusDue: true を返し、同時に「ボーナス付与済み」を
- * 状態に立てる（＝この状態を保存してから XP を付与すれば、二重付与は起きない）。
- *
- * @param {object} state
- * @param {'question'|'practice'|'explore'} step
- * @param {string} today
- * @returns {{ state: object, changed: boolean, bonusDue: boolean }}
- */
-export function markRitualStep(state, step, today) {
-  const next = cloneState(state);
-  if (!isValidDay(today) || !RITUAL_STEPS.includes(step)) {
-    return { state: next, changed: false, bonusDue: false };
-  }
-  if (next.ritual.day !== today) {
-    next.ritual = { day: today, question: false, practice: false, explore: false, bonus: false };
-  }
-  const changed = next.ritual[step] !== true;
-  next.ritual[step] = true;
-
-  const complete = RITUAL_STEPS.every((id) => next.ritual[id] === true);
-  const bonusDue = complete && next.ritual.bonus !== true;
-  if (bonusDue) next.ritual.bonus = true;
-  return { state: next, changed, bonusDue };
-}
-
 // ─── 来訪 / おかえりなさい ───────────────────────────────────
 
 /**
@@ -980,23 +894,21 @@ export function dismissWeeklyRecap(state, today) {
 
 /**
  * 状況からマスコットの気分（`assets/mascot/mascot-<mood>.svg`）を選ぶ。
- * - ルーティン完了 → cheer
  * - いま正解した → happy / いま不正解だった → oops（いっしょに「しまった」の顔をする。この画面で答えた直後だけ）
  * - 連続学習が途切れそうな夕方〜夜 → sleepy
  * - その日の最初の来訪（まだ何もしていない） → wave
- * - 今日なにか 1 つでも済ませている → happy
+ * - 今日の1問に答えている → happy
  * - それ以外 → idle
  *
- * @param {{ ritualComplete?: boolean, lastAnswer?: 'correct'|'wrong'|null, streakAtRisk?: boolean, dayPart?: string, firstVisitToday?: boolean, doneCount?: number }} ctx
- * @returns {'idle'|'happy'|'cheer'|'oops'|'sleepy'|'wave'}
+ * @param {{ lastAnswer?: 'correct'|'wrong'|null, streakAtRisk?: boolean, dayPart?: string, firstVisitToday?: boolean, answered?: boolean }} ctx
+ * @returns {'idle'|'happy'|'oops'|'sleepy'|'wave'}
  */
 export function pickMascotMood(ctx = {}) {
-  if (ctx.ritualComplete) return 'cheer';
   if (ctx.lastAnswer === 'correct') return 'happy';
   if (ctx.lastAnswer === 'wrong') return 'oops';
   if (ctx.streakAtRisk && (ctx.dayPart === 'evening' || ctx.dayPart === 'night')) return 'sleepy';
   if (ctx.firstVisitToday) return 'wave';
-  if (Number(ctx.doneCount || 0) > 0) return 'happy';
+  if (ctx.answered) return 'happy';
   return 'idle';
 }
 

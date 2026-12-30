@@ -33,6 +33,14 @@ export const CHANGELOG = Object.freeze([
     en: 'Added the Architecture Dojo, where you assemble a design and test it against failures and traffic surges.',
   },
   {
+    id: 'slim-texts',
+    date: '2026-12-30',
+    fromFeedback: false,
+    ref: 'slim-texts',
+    ja: '見れば分かる説明や重なっていた文を減らし、画面をすっきりさせました。',
+    en: 'Removed notes that said what the screen already shows, so pages are shorter.',
+  },
+  {
     id: 'home-entrance',
     date: '2026-12-30',
     fromFeedback: true,

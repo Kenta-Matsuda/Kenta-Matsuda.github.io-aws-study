@@ -29,7 +29,6 @@ export const ANALYTICS_EVENTS = Object.freeze({
   // Daily hub (js/dailyHub.js): the return-visit loop. Counts and booleans only.
   daily_bonus_claim: ['day', 'streak'],
   daily_question_answered: ['is_correct', 'exam_id'],
-  daily_ritual_complete: ['streak'],
   // Feedback pulse (docs/issues/feedback-pulse.md): ids and buckets only. What a
   // visitor writes is never an analytics parameter.
   pulse_rating: ['context', 'rating', 'exam_id', 'mode'],

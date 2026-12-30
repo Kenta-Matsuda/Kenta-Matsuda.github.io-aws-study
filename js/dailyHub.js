@@ -3,7 +3,7 @@
  *
  * 毎日 2〜3 分で終わる小さな儀式を 1 か所にまとめる:
  *   あいさつ + 連続学習（おやすみチケット付き） / ログインスタンプ / 今日の 1 問 /
- *   今日のルーティン（3 ステップ） / 週次ふりかえり。
+ *   週次ふりかえり。
  * すべて API キー無し・この端末の中だけで動く。
  *
  * - ロジックは `js/dailyRitual.js`（ピュア）と `js/dailyQuestion.js`、保存は `js/dailyStore.js`。
@@ -11,8 +11,7 @@
  * - 見た目は `assets/daily.css`。動きは CSS 側で `prefers-reduced-motion` を尊重し、JS 側の
  *   カウントアップ / 紙吹雪も同じ設定を見て止める。
  * - `js/ui.js` との結合は initDailyHub() に渡すフックと、次の CustomEvent だけ:
- *     受信: `asn:quiz-session-complete`（クイズの 1 セットが終わった）
- *     送信: `asn:share-request`（detail.type = 'today' | 'weekly'、detail.data = 数字。
+ *     送信: `asn:share-request`（detail.type = 'weekly'、detail.data = 数字。
  *           シェア画面を開くのは、このイベントを受け取るシェア機能側）
  */
 
@@ -46,14 +45,10 @@ import {
   claimComebackBonus,
   claimStamp,
   dismissWeeklyRecap,
-  formatCountdown,
   getDayPart,
   getQuestionRecord,
-  getRitualStatus,
   getStampStatus,
   getWeeklyRecap,
-  markRitualStep,
-  msUntilNextLocalDay,
   pickMascotMood,
   recordQuestionAnswer,
   recordXpInLog,
@@ -75,8 +70,6 @@ import { MASCOT_COLOR_EVENT } from './mascotColor.js';
 
 const MASCOT_MOODS = ['idle', 'happy', 'cheer', 'think', 'sleepy', 'wave', 'oops'];
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
-const RING_RADIUS = 27;
-const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 
 // アイコンはインライン SVG（Font Awesome の CDN に依存しない）。
 const ICON = {
@@ -108,7 +101,7 @@ let root = null;
 let hooks = {};
 let els = {};
 let initialised = false;
-let countdownTimer = 0;
+let dayTimer = 0;
 let mascotUnavailable = false;
 
 /** このページ表示のあいだだけ持つ UI 状態（保存しない）。 */
@@ -287,20 +280,6 @@ function announce(text) {
 // ─── 骨組み（ロケールごとに 1 回だけ作る） ─────────────────────
 
 function template() {
-  const steps = [
-    { id: 'question', label: t('daily.ritual.steps.question'), action: t('daily.ritual.actions.question') },
-    { id: 'practice', label: t('daily.ritual.steps.practice'), action: t('daily.ritual.actions.practice') },
-    { id: 'explore', label: t('daily.ritual.steps.explore'), action: t('daily.ritual.actions.explore') },
-  ];
-  const stepsHtml = steps.map((s) => `
-            <li class="dh-step" data-step="${s.id}" data-done="false">
-              <button type="button" class="dh-step-btn" data-dh-action="step" data-step="${s.id}">
-                <span class="dh-step-check" aria-hidden="true">${ICON.check}</span>
-                <span class="dh-step-label">${escapeHtml(s.label)}<span class="dh-sr" data-step-state></span></span>
-                <span class="dh-step-action" aria-hidden="true">${escapeHtml(s.action)}${ICON.chevron}</span>
-              </button>
-            </li>`).join('');
-
   return `
     <div class="dh-hero">
       <div class="dh-mascot" id="dhMascot" aria-hidden="true">
@@ -310,7 +289,7 @@ function template() {
       <div class="dh-hello">
         <p class="dh-eyebrow"><span class="dh-eyebrow-tag">${escapeHtml(t('daily.eyebrow'))}</span><span id="dhDate"></span></p>
         <h2 class="dh-greeting" id="dhGreeting" tabindex="-1"></h2>
-        <p class="dh-subline" id="dhSubline"></p>
+        <p class="dh-subline" id="dhSubline" hidden></p>
         <button type="button" class="dh-link dh-name-invite" id="dhNameInvite" data-dh-action="name" hidden>${escapeHtml(t('daily.nameInvite'))}</button>
       </div>
       <div class="dh-streak" id="dhStreak" data-state="off">
@@ -322,7 +301,7 @@ function template() {
         <ol class="dh-week" id="dhWeek" aria-label="${escapeHtml(t('daily.week.label'))}"></ol>
         <div class="dh-streak-foot">
           <button type="button" class="dh-tickets" id="dhTickets" data-dh-action="tickets" aria-expanded="false" aria-controls="dhFreezeHint"></button>
-          <span class="dh-streak-status" id="dhStreakStatus"></span>
+          <span class="dh-streak-status" id="dhStreakStatus" hidden></span>
         </div>
         <p class="dh-freeze-hint" id="dhFreezeHint" hidden></p>
       </div>
@@ -354,7 +333,6 @@ function template() {
         <div class="dh-stat"><dt class="dh-stat-label">${escapeHtml(t('daily.recap.activeDays'))}</dt><dd class="dh-stat-value" id="dhRecapDays">0</dd></div>
       </dl>
       <div class="dh-recap-foot">
-        <span>${escapeHtml(t('daily.recap.message'))}</span>
         <button type="button" class="dh-link" data-dh-action="share-week">${ICON.share}<span>${escapeHtml(t('daily.recap.share'))}</span></button>
       </div>
     </section>
@@ -365,7 +343,6 @@ function template() {
           <h3 class="dh-card-title" id="dhQuestionTitle">${ICON.question}<span>${escapeHtml(t('daily.question.title'))}</span></h3>
           <span class="dh-chip" id="dhQuestionLevel"></span>
           <span class="dh-xp-pill" id="dhComebackChip" hidden>${escapeHtml(t('daily.question.comebackBonus', { xp: DAILY_XP.comeback }))}</span>
-          <span class="dh-countdown">${ICON.clock}<span>${escapeHtml(t('daily.question.countdownLabel'))}</span><span class="dh-mono" id="dhCountdown">--:--:--</span></span>
         </header>
         <p class="dh-q-situation" id="dhQuestionSituation" hidden></p>
         <p class="dh-q-lead" id="dhQuestionLead" hidden></p>
@@ -378,7 +355,6 @@ function template() {
             <a class="dh-link" id="dhSource" target="_blank" rel="noopener noreferrer" data-xp-link="resource">${ICON.external}<span>${escapeHtml(t('daily.question.source'))}</span></a>
             <button type="button" class="dh-btn dh-btn-primary" id="dhNextStep" data-dh-action="next-step"><span>${escapeHtml(t('daily.question.next'))}</span>${ICON.arrow}</button>
           </div>
-          <p class="dh-note">${escapeHtml(t('daily.question.answeredNote'))}</p>
         </div>
       </article>
 
@@ -394,37 +370,12 @@ function template() {
               <span>${escapeHtml(t('daily.stamp.claim'))}</span><span class="dh-btn-xp" id="dhStampBtnXp"></span>
             </button>
           </div>
-          <p class="dh-stamp-msg" id="dhStampMsg"></p>
-        </article>
-
-        <article class="dh-card dh-ritual" id="dhRitual" aria-labelledby="dhRitualTitle" data-complete="false" tabindex="-1">
-          <header class="dh-ritual-head">
-            <div class="dh-ring" id="dhRing" role="img">
-              <svg viewBox="0 0 68 68" aria-hidden="true">
-                <circle class="dh-ring-track" cx="34" cy="34" r="${RING_RADIUS}"></circle>
-                <circle class="dh-ring-bar" id="dhRingBar" cx="34" cy="34" r="${RING_RADIUS}" stroke-dasharray="${RING_LENGTH.toFixed(2)}" stroke-dashoffset="${RING_LENGTH.toFixed(2)}"></circle>
-              </svg>
-              <span class="dh-ring-text" aria-hidden="true"><b id="dhRingDone">0</b>/<span id="dhRingTotal">3</span></span>
-            </div>
-            <div class="dh-ritual-heading">
-              <h3 class="dh-card-title" id="dhRitualTitle">${escapeHtml(t('daily.ritual.title'))}</h3>
-              <p class="dh-card-note">${escapeHtml(t('daily.ritual.bonusHint', { xp: DAILY_XP.ritualComplete }))}</p>
-            </div>
-          </header>
-          <ul class="dh-steps" id="dhSteps">${stepsHtml}
-          </ul>
-          <div class="dh-complete" id="dhComplete" hidden>
-            <p class="dh-complete-title"><span>${escapeHtml(t('daily.ritual.completeTitle'))}</span><span class="dh-xp-pill">${escapeHtml(t('daily.xpGain', { xp: DAILY_XP.ritualComplete }))}</span></p>
-            <p class="dh-complete-body">${escapeHtml(t('daily.ritual.completeBody'))}</p>
-            <button type="button" class="dh-link" data-dh-action="share-today">${ICON.share}<span>${escapeHtml(t('daily.share.today'))}</span></button>
-          </div>
         </article>
       </div>
     </div>
 
     <footer class="dh-foot">
       <div class="dh-waiting" id="dhWaiting" hidden>
-        <span class="dh-waiting-label">${escapeHtml(t('daily.waiting.label'))}</span>
         <span class="dh-waiting-items" id="dhWaitingItems"></span>
       </div>
       <div data-push-slot="hub" hidden></div>
@@ -464,7 +415,6 @@ function build() {
     question: byId('dhQuestion'),
     questionLevel: byId('dhQuestionLevel'),
     comebackChip: byId('dhComebackChip'),
-    countdown: byId('dhCountdown'),
     questionSituation: byId('dhQuestionSituation'),
     questionLead: byId('dhQuestionLead'),
     questionText: byId('dhQuestionText'),
@@ -479,14 +429,6 @@ function build() {
     stamps: byId('dhStamps'),
     stampBtn: byId('dhStampBtn'),
     stampBtnXp: byId('dhStampBtnXp'),
-    stampMsg: byId('dhStampMsg'),
-    ritual: byId('dhRitual'),
-    ring: byId('dhRing'),
-    ringBar: byId('dhRingBar'),
-    ringDone: byId('dhRingDone'),
-    ringTotal: byId('dhRingTotal'),
-    steps: byId('dhSteps'),
-    complete: byId('dhComplete'),
     waiting: byId('dhWaiting'),
     waitingItems: byId('dhWaitingItems'),
     live: byId('dhLive'),
@@ -594,28 +536,13 @@ function renderGreeting(dayPart, comebackActive) {
   els.greeting.append(before, unit);
 }
 
-function sublineText({ ritual, comeback, streak, dayPart, questionAnswered }) {
-  if (ritual.complete) return t('daily.subline.complete');
-  if (comeback.active && !questionAnswered) {
-    return comeback.daysAway > 0
-      ? t('daily.subline.comebackDays', { days: comeback.daysAway })
-      : t('daily.subline.comeback');
-  }
-  if (session.firstVisitEver && ritual.doneCount === 0) return t('daily.subline.firstEver');
-  if (streak.atRisk && (dayPart === 'evening' || dayPart === 'night')) {
-    return t('daily.subline.atRisk', { count: streak.current });
-  }
-  if (ritual.doneCount === 0) return t('daily.subline.start');
-  return t('daily.subline.progress', { count: ritual.total - ritual.doneCount });
-}
-
 function emblemIcon(dayPart) {
   if (dayPart === 'night') return ICON.moon;
   if (dayPart === 'evening') return ICON.sunset;
   return ICON.sun;
 }
 
-function renderHero({ nowDate, state, streak, ritual, record }) {
+function renderHero({ nowDate, state, streak, answered }) {
   const dayPart = getDayPart(nowDate);
   if (root.getAttribute('data-daypart') !== dayPart) root.setAttribute('data-daypart', dayPart);
   if (rendered.emblem !== dayPart && els.emblem) {
@@ -623,13 +550,12 @@ function renderHero({ nowDate, state, streak, ritual, record }) {
     rendered.emblem = dayPart;
   }
 
-  const comeback = {
-    active: Boolean(state.comeback.day) && state.comeback.day === session.day,
-    daysAway: state.comeback.daysAway,
-  };
   setText(els.date, formatDate(nowDate, { month: 'long', day: 'numeric', weekday: 'short' }));
-  renderGreeting(dayPart, comeback.active);
-  setText(els.subline, sublineText({ ritual, comeback, streak, dayPart, questionAnswered: record.answered }));
+  renderGreeting(dayPart, Boolean(state.comeback.day) && state.comeback.day === session.day);
+  // はじめての人にだけ、すぐ始められることを伝える。ほかの日は、下の数字とボタンで分かる。
+  const newcomer = session.firstVisitEver && !answered;
+  setHidden(els.subline, !newcomer);
+  setText(els.subline, newcomer ? t('daily.subline.firstEver') : '');
   const named = Boolean(getUserName());
   // 名前を設定した直後は、消える「名前を設定する」ボタンの代わりにあいさつへフォーカスを移す。
   if (named && els.nameInvite && !els.nameInvite.hidden && document.activeElement === els.nameInvite) {
@@ -638,12 +564,11 @@ function renderHero({ nowDate, state, streak, ritual, record }) {
   setHidden(els.nameInvite, named);
 
   const mood = pickMascotMood({
-    ritualComplete: ritual.complete,
     lastAnswer: session.lastAnswer,
     streakAtRisk: streak.atRisk,
     dayPart,
-    firstVisitToday: session.firstVisitToday && ritual.doneCount === 0,
-    doneCount: ritual.doneCount,
+    firstVisitToday: session.firstVisitToday && !answered,
+    answered,
   });
   const color = getActiveMascotColor();
   if ((rendered.mood !== mood || rendered.mascotColor !== color) && els.mascot && els.mascotImg && MASCOT_MOODS.includes(mood)) {
@@ -655,14 +580,11 @@ function renderHero({ nowDate, state, streak, ritual, record }) {
   }
 }
 
+/** おやすみチケットのことだけは、数字を見ても分からないので文で伝える。 */
 function streakStatusText(streak) {
   if (streak.earnedFreezeToday) return t('daily.streak.statusEarned');
-  if (streak.hadActivityToday) {
-    return streak.current >= 2 ? t('daily.streak.statusDone') : t('daily.streak.statusStarted');
-  }
-  if (streak.protectedYesterday) return t('daily.streak.statusProtected');
-  if (streak.atRisk) return t('daily.streak.statusAtRisk', { next: streak.current + 1 });
-  return t('daily.streak.statusStart');
+  if (!streak.hadActivityToday && streak.protectedYesterday) return t('daily.streak.statusProtected');
+  return '';
 }
 
 function weekDayAria(entry) {
@@ -713,7 +635,9 @@ function renderStreak(streak) {
     rendered.tickets = ticketSig;
   }
 
-  setText(els.streakStatus, streakStatusText(streak));
+  const streakStatus = streakStatusText(streak);
+  setHidden(els.streakStatus, !streakStatus);
+  setText(els.streakStatus, streakStatus);
   const hint = streak.nextFreezeIn > 0
     ? `${t('daily.freeze.hint', { max: streak.maxFreezes })} ${t('daily.freeze.next', { days: streak.nextFreezeIn })}`
     : t('daily.freeze.hint', { max: streak.maxFreezes });
@@ -753,19 +677,6 @@ function renderStamp(state, { pop = false } = {}) {
     setText(els.stampBtnXp, t('daily.xpGain', { xp: status.reward }));
     els.stampBtn?.setAttribute('data-attention', 'true');
   }
-
-  let message;
-  if (status.claimable) {
-    message = status.restarted
-      ? t('daily.stamp.restarted')
-      : t('daily.stamp.hint', { xp: status.rewards[STAMP_CYCLE_LENGTH - 1] });
-  } else if (status.filled >= STAMP_CYCLE_LENGTH) {
-    message = t('daily.stamp.cycleDone');
-  } else {
-    const tomorrow = status.filled + 1;
-    message = t('daily.stamp.tomorrow', { day: tomorrow, xp: status.rewards[tomorrow - 1] });
-  }
-  setText(els.stampMsg, message);
 }
 
 /** 試験 ID → その試験の問題。null は読み込み中、空の配列は読み込めなかったとき。 */
@@ -890,35 +801,6 @@ function renderQuestion(state, { pop = '' } = {}) {
   if (pop) restartAnimation(els.feedback, 'data-pop');
 }
 
-function renderRitual(state, { popStep = '', popComplete = false } = {}) {
-  if (!els.steps) return;
-  const ritual = getRitualStatus(state, session.day);
-  for (const step of ritual.steps) {
-    const li = els.steps.querySelector(`[data-step="${step.id}"]`);
-    if (!li) continue;
-    const done = step.done ? 'true' : 'false';
-    if (li.getAttribute('data-done') !== done) li.setAttribute('data-done', done);
-    const button = li.querySelector('.dh-step-btn');
-    if (button && button.disabled !== step.done) {
-      // 済んだステップのボタンは無効にする。フォーカスが乗っていたら見出し側へ逃がす。
-      if (step.done && document.activeElement === button) els.ritual?.focus({ preventScroll: true });
-      button.disabled = step.done;
-    }
-    setText(li.querySelector('[data-step-state]'), step.done ? ` (${t('daily.ritual.done')})` : '');
-    if (popStep === step.id && step.done) restartAnimation(li, 'data-pop');
-  }
-  setText(els.ringDone, String(ritual.doneCount));
-  setText(els.ringTotal, String(ritual.total));
-  els.ring?.setAttribute('aria-label', t('daily.ritual.progressAria', { done: ritual.doneCount, total: ritual.total }));
-  if (els.ringBar) {
-    const offset = RING_LENGTH * (1 - ritual.doneCount / ritual.total);
-    els.ringBar.setAttribute('stroke-dashoffset', offset.toFixed(2));
-  }
-  els.ritual?.setAttribute('data-complete', ritual.complete ? 'true' : 'false');
-  setHidden(els.complete, !ritual.complete);
-  if (popComplete && ritual.complete) restartAnimation(els.complete, 'data-pop');
-}
-
 function recentAnswers() {
   let history = [];
   try {
@@ -1017,19 +899,14 @@ function renderWaiting() {
   setHidden(els.waiting, items.length === 0);
 }
 
-function tickCountdown() {
-  if (!root) return;
-  const nowDate = now();
-  if (toDayString(nowDate) !== session.day) {
-    refresh();
-    return;
-  }
-  setText(els.countdown, formatCountdown(msUntilNextLocalDay(nowDate)));
+/** 開いたまま日付が変わったら、新しい日の内容にする。 */
+function checkDay() {
+  if (root && toDayString(now()) !== session.day) refresh();
 }
 
 /**
  * 保存されている状態を読み直して、ハブ全体を最新にする。何度呼んでもよい。
- * @param {{ popStamp?: boolean, popAnswer?: string, popStep?: string, popComplete?: boolean }} [fx]
+ * @param {{ popStamp?: boolean, popAnswer?: string }} [fx]
  */
 function refresh(fx = {}) {
   if (!root || !initialised) return;
@@ -1040,17 +917,14 @@ function refresh(fx = {}) {
   // ストリークの確定（保存を伴う）を先に済ませてから、最新の状態を読む。
   const streak = getStreakInfo();
   const state = loadDailyState();
-  const ritual = getRitualStatus(state, today);
   const record = getQuestionRecord(state, today);
 
-  renderHero({ nowDate, state, streak, ritual, record });
+  renderHero({ nowDate, state, streak, answered: record.answered });
   renderStreak(streak);
   renderRecap(state);
   renderQuestion(state, { pop: fx.popAnswer || '' });
   renderStamp(state, { pop: Boolean(fx.popStamp) });
-  renderRitual(state, { popStep: fx.popStep || '', popComplete: Boolean(fx.popComplete) });
   renderWaiting();
-  setText(els.countdown, formatCountdown(msUntilNextLocalDay(nowDate)));
 }
 
 /** `js/ui.js` から呼ぶ再描画（試験の切り替え・XP の変化・名前の変更のあと）。 */
@@ -1088,38 +962,6 @@ function handleMission(missionRes) {
   } catch {
     /* トーストの失敗は無視 */
   }
-}
-
-/**
- * ルーティンのステップを完了にし、3 つそろったらボーナス XP・紙吹雪・マスコットの cheer。
- * @param {'question'|'practice'|'explore'} step
- * @returns {{ changed: boolean, bonusDue: boolean }}
- */
-function completeStep(step) {
-  const today = toDayString(now());
-  let result = null;
-  updateDailyState((state) => {
-    result = markRitualStep(state, step, today);
-    return result.state;
-  });
-  if (!result?.changed) return { changed: false, bonusDue: false };
-
-  if (result.bonusDue) {
-    // 「付与済み」は上の保存で確定済み。ここで失敗しても二重付与にはならない。
-    const xpRes = addXp({ amount: DAILY_XP.ritualComplete, reason: DAILY_XP_REASONS.ritual });
-    showMilestones(xpRes?.unlocked);
-    trackEvent('daily_ritual_complete', { streak: getStreakInfo().current });
-    announce(`${t('daily.ritual.completeTitle')} ${t('daily.xpGain', { xp: DAILY_XP.ritualComplete })}`);
-    celebrate();
-  }
-  return { changed: true, bonusDue: Boolean(result.bonusDue) };
-}
-
-function markStepAndRefresh(step) {
-  const { changed, bonusDue } = completeStep(step);
-  if (!changed) return;
-  if (bonusDue) notifyProgress();
-  refresh({ popStep: step, popComplete: bonusDue });
 }
 
 function claimTodayStamp() {
@@ -1218,9 +1060,8 @@ function answerQuestion(choice) {
     showMilestones(bonusRes?.unlocked);
   }
 
-  const { bonusDue } = completeStep('question');
   notifyProgress();
-  refresh({ popAnswer: correct ? 'correct' : 'wrong', popStep: 'question', popComplete: bonusDue });
+  refresh({ popAnswer: correct ? 'correct' : 'wrong' });
   floatXp(els.choices?.querySelector(`[data-choice="${choice}"]`), recorded.xp);
   try {
     els.result?.focus({ preventScroll: true });
@@ -1238,33 +1079,6 @@ function scrollToElement(el) {
   }
 }
 
-function hasReviewableHistory() {
-  try {
-    return getQuizHistory().some((h) => h && h.question);
-  } catch {
-    return false;
-  }
-}
-
-function runStepAction(step) {
-  if (step === 'question') {
-    const first = els.choices?.querySelector('button:not([disabled])');
-    scrollToElement(els.question);
-    first?.focus({ preventScroll: true });
-    return;
-  }
-  if (step === 'practice') {
-    document.getElementById('dailyChallengeBtn')?.click();
-    return;
-  }
-  // explore: 履歴があれば復習モーダル、無ければ学習リソースの一覧へ。
-  if (isRealExam(currentExamId()) && hasReviewableHistory()) {
-    document.getElementById('dashboardReviewBtn')?.click();
-    return;
-  }
-  scrollToElement(document.getElementById('domainTabs') || document.getElementById('contentArea'));
-}
-
 function goToMissions() {
   const title = document.getElementById('missionsTitle');
   scrollToElement(title?.closest('[data-dash-card]') || document.getElementById('xpDashboard'));
@@ -1275,26 +1089,11 @@ function goToMissions() {
  * シェア画面を開いてもらう。ここでは `asn:share-request` を送るだけで、画面を出すのは
  * シェア機能側（このイベントを受け取るリスナー）の役目。
  *
- * detail.type : 'today'（今日の学習ログ） | 'weekly'（先週のふりかえり）
- * detail.data : カードに載せられる数字（下の shareToday / shareWeek を参照）。自由入力は含まない。
+ * detail.type : 'weekly'（先週のふりかえり）
+ * detail.data : カードに載せられる数字（下の shareWeek を参照）。自由入力は含まない。
  */
 function requestShare(type, data) {
   window.dispatchEvent(new CustomEvent('asn:share-request', { detail: { type, data } }));
-}
-
-function shareToday() {
-  const streak = getStreakInfo();
-  const state = loadDailyState();
-  const record = getQuestionRecord(state, session.day);
-  const ritual = getRitualStatus(state, session.day);
-  requestShare('today', {
-    day: session.day,
-    streak: streak.current,
-    ritualDone: ritual.doneCount,
-    ritualTotal: ritual.total,
-    ritualComplete: ritual.complete,
-    questionCorrect: record.answered ? record.correct : null,
-  });
 }
 
 function shareWeek() {
@@ -1335,9 +1134,6 @@ function onRootClick(event) {
     case 'name':
       hooks.openUserModal?.();
       break;
-    case 'step':
-      runStepAction(target.getAttribute('data-step'));
-      break;
     case 'next-step':
       document.getElementById('dailyChallengeBtn')?.click();
       break;
@@ -1346,9 +1142,6 @@ function onRootClick(event) {
       break;
     case 'quick-dojo':
       openDojoFromHub();
-      break;
-    case 'share-today':
-      shareToday();
       break;
     case 'share-week':
       shareWeek();
@@ -1374,18 +1167,10 @@ function onRootClick(event) {
   }
 }
 
-/** 学習リソースを開く / 復習を見る操作を、ルーティンの 3 つ目として数える。 */
+/** 復習を開いたら、期限が来ている復習を済ませたことにする。 */
 function onDocumentActivity(event) {
   const target = event.target instanceof Element ? event.target : null;
-  if (!target) return;
-  if (target.closest('a[data-xp-link][href]')) {
-    markStepAndRefresh('explore');
-    return;
-  }
-  if (target.closest('#quizHistoryList [data-session-id], #quizHistoryActions [data-action="retry-wrong"]')) {
-    completeDueReviews();
-    markStepAndRefresh('explore');
-  }
+  if (target?.closest('#quizHistoryList [data-session-id], #quizHistoryActions [data-action="retry-wrong"]')) completeDueReviews();
 }
 
 // ─── 初期化 ──────────────────────────────────────────────────
@@ -1420,12 +1205,6 @@ export function initDailyHub(options = {}) {
     updateDailyState((state) => recordXpInLog(state, today, amount));
   });
 
-  // クイズの 1 セットを終えた（ui.js が通知）→ ルーティンの 2 つ目。
-  // ケースで学ぶの 1 セット、アーキテクチャ道場の 1 回も「演習 1 セット」に数える。
-  window.addEventListener('asn:quiz-session-complete', () => markStepAndRefresh('practice'));
-  window.addEventListener('asn:lesson-complete', () => markStepAndRefresh('practice'));
-  window.addEventListener('asn:dojo-complete', () => markStepAndRefresh('practice'));
-
   // 近道は、それぞれのカードが出ているときだけ見せる（ケースで学ぶのカードは読み込み後に現れる）。
   const lessonsEntry = document.getElementById('lessonsEntry');
   if (lessonsEntry && typeof MutationObserver === 'function') {
@@ -1450,6 +1229,6 @@ export function initDailyHub(options = {}) {
   }
   root.setAttribute('data-ready', 'true');
 
-  window.clearInterval(countdownTimer);
-  countdownTimer = window.setInterval(tickCountdown, 1000);
+  window.clearInterval(dayTimer);
+  dayTimer = window.setInterval(checkDay, 30_000);
 }

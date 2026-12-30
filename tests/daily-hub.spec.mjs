@@ -15,8 +15,6 @@ import {
   dayDiff,
   isoWeekKey,
   isoWeekStart,
-  msUntilNextLocalDay,
-  formatCountdown,
   getDayPart,
   mulberry32,
   createDailyState,
@@ -28,8 +26,6 @@ import {
   buildWeekStrip,
   getQuestionRecord,
   recordQuestionAnswer,
-  getRitualStatus,
-  markRitualStep,
   detectComeback,
   registerVisit,
   claimComebackBonus,
@@ -74,7 +70,7 @@ function studyEveryDay(start, days) {
 }
 
 test.describe('daily hub – local dates (no wall clock)', () => {
-  test('day arithmetic, ISO weeks, countdown and day parts', () => {
+  test('day arithmetic, ISO weeks and day parts', () => {
     expect(toDayString(new Date(2026, 11, 24, 23, 59, 59))).toBe('2026-12-24');
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
     expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
@@ -83,9 +79,6 @@ test.describe('daily hub – local dates (no wall clock)', () => {
     expect(isoWeekKey('2026-12-28')).toBe('2026-W53');
     expect(isoWeekKey('2027-01-04')).toBe('2027-W01');
     expect(isoWeekStart('2026-12-24')).toBe('2026-12-21');
-    expect(msUntilNextLocalDay(new Date(2026, 11, 24, 23, 59, 30))).toBe(30000);
-    expect(formatCountdown(3661000)).toBe('01:01:01');
-    expect(formatCountdown(-5)).toBe('00:00:00');
     expect([3, 5, 10, 11, 17, 18, 23].map((h) => getDayPart(new Date(2026, 11, 24, h)))).toEqual([
       'night', 'morning', 'morning', 'afternoon', 'afternoon', 'evening', 'evening',
     ]);
@@ -345,34 +338,6 @@ test.describe("daily hub – today's question", () => {
   });
 });
 
-test.describe("daily hub – today's routine", () => {
-  test('three steps complete the routine and the bonus is due exactly once', () => {
-    let state = createDailyState();
-    expect(getRitualStatus(state, D1)).toMatchObject({ doneCount: 0, total: 3, complete: false, bonusClaimed: false });
-
-    let res = markRitualStep(state, 'question', D1);
-    expect(res).toMatchObject({ changed: true, bonusDue: false });
-    expect(markRitualStep(res.state, 'question', D1)).toMatchObject({ changed: false, bonusDue: false });
-
-    res = markRitualStep(res.state, 'practice', D1);
-    expect(res).toMatchObject({ changed: true, bonusDue: false });
-    expect(getRitualStatus(res.state, D1)).toMatchObject({ doneCount: 2, complete: false });
-
-    res = markRitualStep(res.state, 'explore', D1);
-    expect(res).toMatchObject({ changed: true, bonusDue: true });
-    expect(getRitualStatus(res.state, D1)).toMatchObject({ doneCount: 3, complete: true, bonusClaimed: true });
-
-    // Nothing more to earn today, whatever is repeated.
-    for (const step of ['question', 'practice', 'explore']) {
-      expect(markRitualStep(res.state, step, D1)).toMatchObject({ changed: false, bonusDue: false });
-    }
-    state = res.state;
-    expect(markRitualStep(state, 'unknown-step', D1)).toMatchObject({ changed: false, bonusDue: false });
-    // A new day starts from zero.
-    expect(getRitualStatus(state, addDays(D1, 1))).toMatchObject({ doneCount: 0, complete: false, bonusClaimed: false });
-  });
-});
-
 test.describe('daily hub – welcome back', () => {
   test('three or more days away counts as a comeback; a first visit does not', () => {
     expect(COMEBACK_MIN_DAYS).toBe(3);
@@ -460,13 +425,12 @@ test.describe('daily hub – weekly recap', () => {
 
 test.describe('daily hub – mascot mood', () => {
   test('mood follows the state of the day', () => {
-    expect(pickMascotMood({ ritualComplete: true, lastAnswer: 'wrong' })).toBe('cheer');
     expect(pickMascotMood({ lastAnswer: 'correct' })).toBe('happy');
     expect(pickMascotMood({ lastAnswer: 'wrong' })).toBe('oops');
     expect(pickMascotMood({ streakAtRisk: true, dayPart: 'evening' })).toBe('sleepy');
     expect(pickMascotMood({ streakAtRisk: true, dayPart: 'morning' })).toBe('idle');
     expect(pickMascotMood({ firstVisitToday: true })).toBe('wave');
-    expect(pickMascotMood({ doneCount: 1 })).toBe('happy');
+    expect(pickMascotMood({ answered: true })).toBe('happy');
     expect(pickMascotMood({})).toBe('idle');
   });
 });
@@ -585,7 +549,6 @@ test.describe('daily hub – in the page [browser]', () => {
     await expect(page.locator('#dhExplanation')).not.toBeEmpty();
     await expect(page.locator('#dhChoices .dh-choice:disabled')).toHaveCount(choices.length);
     await expect(page.locator(`#dhChoices .dh-choice[data-choice="${correctIndex}"]`)).toHaveAttribute('data-result', 'correct');
-    await expect(page.locator('#dhSteps li[data-step="question"]')).toHaveAttribute('data-done', 'true');
     await expect(page.locator('#dhStreakCount')).toHaveText('1');
     stored = await readStorage(page);
     expect(awards(stored, DAILY_XP_REASONS.question)).toEqual([DAILY_XP.questionCorrect]);
@@ -608,43 +571,6 @@ test.describe('daily hub – in the page [browser]', () => {
     stored = await readStorage(page);
     expect(awards(stored, DAILY_XP_REASONS.stamp)).toHaveLength(1);
     expect(awards(stored, DAILY_XP_REASONS.question)).toHaveLength(1);
-
-    // 5. Routine: a finished practice set, then one study resource → complete, bonus once.
-    await page.evaluate(() => window.dispatchEvent(new CustomEvent('asn:quiz-session-complete', { detail: { mode: 'quick5' } })));
-    await expect(page.locator('#dhSteps li[data-step="practice"]')).toHaveAttribute('data-done', 'true');
-    await expect(page.locator('#dhComplete')).toBeHidden();
-    await page.evaluate(() => {
-      // A study-resource link like the ones in the resource lists; the navigation itself is cancelled.
-      document.addEventListener('click', (e) => {
-        if (e.target instanceof Element && e.target.closest('a[data-xp-link]')) e.preventDefault();
-      }, true);
-      const link = document.createElement('a');
-      link.id = 'dhTestResourceLink';
-      link.href = 'https://docs.aws.amazon.com/';
-      link.setAttribute('data-xp-link', 'resource');
-      document.body.appendChild(link);
-      link.click();
-    });
-    await expect(page.locator('#dhRitual')).toHaveAttribute('data-complete', 'true');
-    await expect(page.locator('#dhComplete')).toBeVisible();
-    await expect(page.locator('#dhRingDone')).toHaveText('3');
-    stored = await readStorage(page);
-    expect(awards(stored, DAILY_XP_REASONS.ritual)).toEqual([DAILY_XP.ritualComplete]);
-
-    await page.evaluate(() => {
-      window.dispatchEvent(new CustomEvent('asn:quiz-session-complete', { detail: {} }));
-      document.getElementById('dhTestResourceLink').click();
-    });
-    stored = await readStorage(page);
-    expect(awards(stored, DAILY_XP_REASONS.ritual)).toHaveLength(1);
-
-    // 6. "Share today's log" only asks the share feature to open (event contract).
-    const detail = await page.evaluate(() => new Promise((resolve) => {
-      window.addEventListener('asn:share-request', (e) => resolve(e.detail), { once: true });
-      document.querySelector('#dhComplete [data-dh-action="share-today"]').click();
-    }));
-    expect(detail.type).toBe('today');
-    expect(detail.data).toMatchObject({ streak: 1, ritualDone: 3, ritualTotal: 3, ritualComplete: true, questionCorrect: true });
 
     expect(pageErrors, `uncaught page errors: ${pageErrors.join('; ')}`).toEqual([]);
   });
@@ -748,7 +674,7 @@ test.describe('daily hub – in the page [browser]', () => {
     await expect(page.locator('#dhChoices .dh-choice')).toHaveCount(4);
   });
 
-  test('returning learner on a Monday: name, weekly recap + share event, dismiss, calendar file', async ({ page }) => {
+  test('returning learner on a Monday: name, weekly recap + share event, dismiss', async ({ page }) => {
     test.setTimeout(180000);
     const answer = (day, isCorrect, i) => ({
       examId: 'clf-c02', domainId: 1, taskId: '', isCorrect, xpEarned: 10,
@@ -772,7 +698,6 @@ test.describe('daily hub – in the page [browser]', () => {
           v: 1,
           stamp: { lastDay: '2026-12-27', day: 6, total: 30 },
           qotd: { day: '', level: '', choice: -1, correct: false, xp: 0 },
-          ritual: { day: '', question: false, practice: false, explore: false, bonus: false },
           streak: { count: 4, through: '2026-12-27', freezes: 1, frozen: ['2026-12-26'], best: 14, lastActive: '2026-12-27', earnedDay: '' },
           visit: { lastDay: '2026-12-27', prevDay: '2026-12-25', firstDay: '2026-11-01', count: 44 },
           comeback: { day: '', daysAway: 0, bonus: false },

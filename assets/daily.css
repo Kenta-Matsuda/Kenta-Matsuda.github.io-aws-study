@@ -45,7 +45,7 @@
 
   position: relative;
   display: block;
-  min-height: 1300px; /* 描画前に場所を確保して、下の内容が動かないようにする（幅ごとに下で調整） */
+  min-height: 1070px; /* 描画前に場所を確保して、下の内容が動かないようにする（幅ごとに下で調整） */
   border-radius: 16px;
   border: 1px solid var(--dh-border);
   background: var(--dh-surface);
@@ -140,7 +140,7 @@ html.dark .dh[data-daypart='night'] {
   box-sizing: border-box;
 }
 
-/* 詳細度を要素だけにして、下の .dh-stamp-msg などの余白を打ち消さない */
+/* 詳細度を要素だけにして、下のクラスの余白を打ち消さない */
 :where(.dh) h2,
 :where(.dh) h3,
 :where(.dh) p,
@@ -180,11 +180,6 @@ html.dark .dh[data-daypart='night'] {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
-}
-
-.dh-mono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
-  font-variant-numeric: tabular-nums;
 }
 
 /* ── Hero（あいさつ + 連続学習） ───────────────────────────── */
@@ -715,7 +710,7 @@ html.dark .dh[data-daypart='night'] {
   height: 16px;
 }
 
-/* ── 本体（今日の 1 問 / スタンプ / ルーティン） ─────────────── */
+/* ── 本体（今日の 1 問 / スタンプ） ─────────────── */
 
 .dh-body {
   display: grid;
@@ -724,7 +719,7 @@ html.dark .dh[data-daypart='night'] {
   padding: 14px 16px 6px;
 }
 
-/* スマホでは「スタンプ（ワンタップ）→ 今日の 1 問 → ルーティン」の順に見せるため、
+/* スマホでは「スタンプ（ワンタップ）→ 今日の 1 問」の順に見せるため、
    右カラムの箱を外して中身を .dh-body の直下に並べる。 */
 .dh-side {
   display: contents;
@@ -732,10 +727,6 @@ html.dark .dh[data-daypart='night'] {
 
 .dh-stamp {
   order: -1;
-}
-
-.dh-ritual {
-  order: 1;
 }
 
 .dh-card {
@@ -789,20 +780,6 @@ html.dark .dh[data-daypart='night'] {
   font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
-}
-
-.dh-countdown {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--dh-ink-2);
-  white-space: nowrap;
-}
-
-.dh-countdown svg {
-  width: 13px;
-  height: 13px;
 }
 
 /* 今日の 1 問 */
@@ -993,12 +970,6 @@ html.dark .dh[data-daypart='night'] {
   margin-top: 10px;
 }
 
-.dh-note {
-  margin-top: 8px;
-  font-size: 12px;
-  color: var(--dh-ink-2);
-}
-
 /* ボタン */
 
 .dh-btn {
@@ -1153,204 +1124,9 @@ html.dark .dh[data-daypart='night'] {
   margin-top: 12px;
 }
 
-.dh-stamp-msg {
-  margin-top: 10px;
-  font-size: 12px;
-  color: var(--dh-ink-2);
-  overflow-wrap: anywhere;
-}
-
-.dh-stamp-msg strong {
-  color: var(--dh-ink);
-  font-weight: 800;
-}
-
-/* 今日のルーティン */
-
-.dh-ritual:focus {
-  outline: none;
-}
-
-.dh-ritual-head {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-
-.dh-ritual-heading .dh-card-note {
-  white-space: normal;
-}
-
-.dh-ring {
-  position: relative;
-  width: 56px;
-  height: 56px;
-}
-
-.dh-ring svg {
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-}
-
-.dh-ring-track {
-  fill: none;
-  stroke: var(--dh-border);
-  stroke-width: 7;
-}
-
-.dh-ring-bar {
-  fill: none;
-  stroke: var(--dh-primary);
-  stroke-width: 7;
-  stroke-linecap: round;
-}
-
-.dh-ritual[data-complete='true'] .dh-ring-bar {
-  stroke: var(--dh-good-border);
-}
-
-.dh-ring-text {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  padding-top: 15px;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--dh-ink-2);
-  font-variant-numeric: tabular-nums;
-}
-
-.dh-ring-text b {
-  font-size: 18px;
-  font-weight: 800;
-  color: var(--dh-ink);
-}
-
-.dh-steps {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-}
-
-.dh-step {
-  min-width: 0;
-}
-
-/* 行全体が押せるボタン（タッチしやすいよう 44px 以上） */
-.dh-step-btn {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 44px;
-  padding: 6px 10px;
-  border-radius: 12px;
-  border: 1.5px solid var(--dh-border);
-  background: var(--dh-soft);
-  color: var(--dh-ink);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
-}
-
-.dh-step-btn:hover:not([disabled]) {
-  border-color: var(--dh-primary);
-  background: var(--dh-primary-soft);
-}
-
-.dh-step-btn[disabled] {
-  border-color: transparent;
-  background: none;
-  cursor: default;
-}
-
-.dh-step-check {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 2px solid var(--dh-border-strong);
-  background: var(--dh-card);
-  color: transparent;
-}
-
-.dh-step-check svg {
-  width: 12px;
-  height: 12px;
-}
-
-.dh-step[data-done='true'] .dh-step-check {
-  border-color: var(--dh-good-border);
-  background: var(--dh-good-soft);
-  color: var(--dh-good);
-}
-
-.dh-step-label {
-  min-width: 0;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
-.dh-step[data-done='true'] .dh-step-label {
-  color: var(--dh-ink-2);
-  font-weight: 600;
-}
-
-.dh-step-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  color: var(--dh-primary-text);
-  font-size: 12px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.dh-step-action svg {
-  width: 14px;
-  height: 14px;
-}
-
-.dh-step[data-done='true'] .dh-step-action {
+/* 押し終わってボタンが消えたら、余白も残さない */
+.dh-stamp-action:has(> [hidden]) {
   display: none;
-}
-
-.dh-complete {
-  margin-top: 12px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 1px solid var(--dh-good-border);
-  background: var(--dh-good-soft);
-  color: var(--dh-good);
-}
-
-.dh-complete-title {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 8px;
-  font-size: 15px;
-  font-weight: 800;
-}
-
-.dh-complete-body {
-  font-size: 13px;
-}
-
-.dh-complete .dh-link {
-  color: var(--dh-good);
-  text-decoration-color: currentColor;
 }
 
 /* ── フッター（待っているもの / 通知） ──────────────────── */
@@ -1367,12 +1143,6 @@ html.dark .dh[data-daypart='night'] {
   flex-wrap: wrap;
   gap: 6px 8px;
   padding: 6px 0;
-}
-
-.dh-waiting-label {
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--dh-ink-2);
 }
 
 .dh-waiting-items {
@@ -1451,7 +1221,7 @@ button.dh-pill:hover {
 
 @media (min-width: 640px) {
   .dh {
-    min-height: 920px;
+    min-height: 790px;
   }
 
   .dh-hero {
@@ -1480,13 +1250,10 @@ button.dh-pill:hover {
 
   .dh-side {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
     align-content: start;
   }
 
-  .dh-stamp,
-  .dh-ritual {
+  .dh-stamp {
     order: 0;
   }
 
@@ -1505,7 +1272,7 @@ button.dh-pill:hover {
 
 @media (min-width: 1280px) {
   .dh {
-    min-height: 765px;
+    min-height: 600px;
   }
 
   .dh-body {
@@ -1533,10 +1300,6 @@ button.dh-pill:hover {
 
   .dh[data-enter='true'] .dh-stamp {
     animation-delay: 0.12s;
-  }
-
-  .dh[data-enter='true'] .dh-ritual {
-    animation-delay: 0.18s;
   }
 
   .dh[data-enter='true'] .dh-foot {
@@ -1599,14 +1362,6 @@ button.dh-pill:hover {
     animation: dh-pulse 2s ease-in-out infinite;
   }
 
-  .dh-ring-bar {
-    transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
-  }
-
-  .dh-step[data-pop='true'] .dh-step-check {
-    animation: dh-bump 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
   .dh-choice[data-pop='correct'] {
     animation: dh-correct 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
@@ -1617,10 +1372,6 @@ button.dh-pill:hover {
 
   .dh-feedback[data-pop='true'] {
     animation: dh-rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .dh-complete[data-pop='true'] {
-    animation: dh-correct 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
   .dh-float[data-run='true'] {
