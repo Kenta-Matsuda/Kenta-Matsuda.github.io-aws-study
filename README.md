@@ -103,6 +103,13 @@ node dev-server.mjs
 # http://localhost:8000/
 ```
 
+Tailwind のクラスを新しく使ったときだけ、`assets/tailwind.css` を書き出し直します（忘れると CI のテストが知らせます）。
+
+```bash
+npm install
+npm run build:css
+```
+
 ## テスト
 
 ```bash
