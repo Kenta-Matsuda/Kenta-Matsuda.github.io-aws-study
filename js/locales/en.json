@@ -622,12 +622,48 @@
     "note": "It can arrive up to about 15 minutes late. If you do not open the site for two weeks, reminders pause and resume on your next visit. Turning this off deletes the data registered on the server.",
     "privacyLink": "What is stored"
   },
+  "wardrobe": {
+    "title": "Navimaru's wardrobe",
+    "open": "Dress up",
+    "balance": "XP to spend",
+    "body": "Body color",
+    "book": "Book color",
+    "itemsTitle": "Items",
+    "owned": "Owned",
+    "exchange": "Get for {{xp}} XP",
+    "short": "{{xp}} XP to go",
+    "done": "You got the {{item}}!",
+    "books": {
+      "auto": "Match body",
+      "red": "Red",
+      "orange": "Orange",
+      "yellow": "Yellow",
+      "green": "Green",
+      "blue": "Blue",
+      "purple": "Purple",
+      "pink": "Pink",
+      "white": "White"
+    },
+    "items": {
+      "clover": "Clover",
+      "bowtie": "Bow tie",
+      "ribbon": "Ribbon",
+      "glasses": "Glasses",
+      "scarf": "Scarf",
+      "medal": "Medal",
+      "overalls": "Overalls",
+      "starshades": "Star shades",
+      "happi": "Happi coat",
+      "cape": "Cape",
+      "cloud": "Cloud buddy",
+      "crown": "Crown"
+    }
+  },
   "mascot": {
     "name": "Navimaru",
     "alt": "Navimaru, the Study Navigator mascot",
     "intro": "Navimaru: your guide to a pass, wearing an open book as a hat. Tap it to hear what it has to say.",
     "talk": "Talk to Navimaru",
-    "pickerTitle": "Navimaru's color",
     "colors": {
       "sky": {
         "name": "Sky",
