@@ -1,0 +1,2726 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Google tag (gtag.js) — production host only, so local dev and Playwright runs don't count as visits -->
+    <script>
+        if (location.hostname === 'kenta-matsuda.github.io') {
+            const gaScript = document.createElement('script');
+            gaScript.async = true;
+            gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-HGYPRYH7Q1';
+            document.head.appendChild(gaScript);
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function () { dataLayer.push(arguments); };
+            gtag('js', new Date());
+            gtag('config', 'G-HGYPRYH7Q1');
+        }
+    </script>
+    <title>AWS Study Navigator | AWS認定 合格ナビゲーター - 全13資格対応 学習支援アプリ</title>
+
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="AWS認定全13資格（CLF, SAA, SAP, DVA, SOA, DOP, ANS, SCS, MLA, DEA, AIF, AIP, AIB）の学習をXPと称号で効率的に進める無料学習ナビゲーター。AI搭載クイズ・ドメイン別学習ロードマップ・スキルレーダーで合格を目指そう。">
+    <meta name="keywords" content="AWS認定,AWS資格,クラウドプラクティショナー,ソリューションアーキテクト,AWS学習,AWS試験対策,CLF-C02,SAA-C03,SAP-C03,DVA-C03,SOA-C03,DOP-C02,ANS-C01,SCS-C03,MLA-C02,MLA-C01,DEA-C01,AIF-C01,AIP-C01,AIB-C01,AWS certification,AWS study,cloud practitioner">
+    <meta name="author" content="Kenta Matsuda">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/">
+
+    <!-- Alternate Languages -->
+    <link rel="alternate" hreflang="ja" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/">
+    <link rel="alternate" hreflang="en" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/">
+    <link rel="alternate" hreflang="x-default" href="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+
+    <!-- Web App Manifest -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#232f3e">
+
+    <!-- PWA (iOS / mobile) -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="AWS Study Nav">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:locale" content="ja_JP">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="AWS Study Navigator">
+    <meta property="og:url" content="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/">
+    <meta property="og:title" content="AWS Study Navigator | AWS認定 合格ナビゲーター">
+    <meta property="og:description" content="AWS認定全13資格の学習をXPと称号で効率的に進める無料学習ナビゲーター。AI搭載クイズで合格を目指そう。">
+    <meta property="og:image" content="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/assets/og/default.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AWS Study Navigator | AWS認定 合格ナビゲーター">
+    <meta name="twitter:description" content="AWS認定全13資格の学習をXPと称号で効率的に進める無料学習ナビゲーター。AI搭載クイズで合格を目指そう。">
+    <meta name="twitter:image" content="https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/assets/og/default.png">
+
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "AWS Study Navigator",
+      "alternateName": "AWS認定 合格ナビゲーター",
+      "url": "https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/",
+      "description": "AWS認定全13資格（CLF, SAA, SAP, DVA, SOA, DOP, ANS, SCS, MLA, DEA, AIF, AIP, AIB）の学習をXPと称号で効率的に進める無料学習ナビゲーター。AI搭載クイズ・ドメイン別学習ロードマップ・スキルレーダーで合格を目指そう。",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript. Requires modern browser.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "JPY"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Kenta Matsuda"
+      },
+      "inLanguage": ["ja", "en"],
+      "keywords": "AWS認定, AWS資格, クラウドプラクティショナー, ソリューションアーキテクト, AWS学習, AWS試験対策, AWS certification, AWS study",
+      "image": "https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/assets/og/default.png"
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "AWS Study Navigatorとは何ですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "AWS Study Navigatorは、AWS認定全13資格の学習を支援する無料Webアプリです。試験ガイドに基づいたドメイン別学習ロードマップ、AI搭載クイズ（Gemini/OpenAI対応）、XP・称号システムによるゲーミフィケーション、スキルレーダーチャートなどの機能を提供します。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "対応しているAWS認定資格は？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "CLF-C02（クラウドプラクティショナー）、SAA-C03（ソリューションアーキテクト アソシエイト）、SAP-C03（ソリューションアーキテクト プロフェッショナル）、DVA-C03（デベロッパー アソシエイト）、SOA-C03（CloudOps エンジニア アソシエイト）、DOP-C02（DevOps エンジニア プロフェッショナル）、ANS-C01（ネットワーキング スペシャリティ）、SCS-C03（セキュリティ スペシャリティ）、MLA-C02 / MLA-C01（機械学習エンジニア アソシエイト）、DEA-C01（データエンジニア アソシエイト）、AIF-C01（AI プラクティショナー）、AIP-C01（生成AI デベロッパー プロフェッショナル）、AIB-C01（AI ビジネスストラテジスト）の全13資格に対応しています。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "AWS Study Navigatorの料金は？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "AWS Study Navigator自体は完全無料です。AI機能を利用する場合、Google Gemini APIキー（18歳以上、無料枠あり）またはOpenAI APIキー（従量課金）が別途必要です。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "AWS Study Navigatorはどのような機能がありますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "主な機能: (1) 試験ガイド準拠のドメイン別学習ロードマップ (2) AI搭載クイズ（5問/スピード/模擬試験/スマート復習の4モード） (3) XP・称号システムによるゲーミフィケーション (4) スキルレーダーチャート (5) 学習ストリーク (6) AIチューターチャット (7) 日英バイリンガル対応"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "APIキーなしで使えますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "はい。静的な問題バンクを使う学習コンテンツはAPIキー不要で利用できます。具体的には、本番形式の模擬試験（65問）をAPIキーなしで解けるほか、学習ロードマップ・XP/称号・スキルレーダー・学習ストリークなどの機能もAPIキーなしで使えます。AIが問題文をその場で生成するクイズモードやAIチューターチャットなど、生成AIを使う機能のみ、Google Gemini APIキー（無料枠あり）またはOpenAI APIキーが別途必要です。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "フィードバックの送信にGitHubアカウントは必要ですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "GitHub Issueとして投稿する場合はGitHubアカウント（サインイン）が必要です。アカウントをお持ちでない場合でも、フィードバック内容をコピーしてメールやSNSなど任意の手段で送れるほか、公開Issue一覧の閲覧はサインインなしで可能です。"
+          }
+        }
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "ホーム",
+          "item": "https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "AWS認定 学習ナビゲーター",
+          "item": "https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/"
+        }
+      ]
+    }
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { darkMode: 'class' };
+    </script>
+    <script>
+      // Apply theme immediately to prevent FOUC
+      (function() {
+        var theme = localStorage.getItem('asn_theme');
+        var isDark = theme === 'dark' || (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (isDark) document.documentElement.classList.add('dark');
+      })();
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <script src="./assets/vendor/marked.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/marked/marked.min.js'"></script>
+    <script src="./assets/vendor/purify.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js'"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+        /* ── Theme CSS Variables ── */
+        :root {
+            --color-bg: #f8fafc;
+            --color-bg-card: #ffffff;
+            --color-bg-secondary: #f9fafb;
+            --color-bg-tertiary: #f3f4f6;
+            --color-text: #1f2937;
+            --color-text-secondary: #4b5563;
+            --color-text-muted: #6b7280;
+            --color-border: #e5e7eb;
+            --color-border-light: #f3f4f6;
+            --color-shadow: rgba(0, 0, 0, 0.1);
+            --color-modal-backdrop: rgba(0, 0, 0, 0.5);
+            --color-modal-bg: #fefefe;
+            --color-input-bg: #ffffff;
+            --color-input-border: #d1d5db;
+            --color-scrollbar-track: #f1f1f1;
+            --color-scrollbar-thumb: #cbd5e1;
+            --color-scrollbar-thumb-hover: #94a3b8;
+            --color-code-bg: #f3f4f6;
+            --color-pre-bg: #111827;
+            --color-pre-text: #e5e7eb;
+            --color-blockquote-bg: #fffbeb;
+            --color-blockquote-text: #92400e;
+            --color-blockquote-border: #f59e0b;
+        }
+
+        html.dark {
+            --color-bg: #1e1e1e;
+            --color-bg-card: #252526;
+            --color-bg-secondary: #252526;
+            --color-bg-tertiary: #2d2d2d;
+            --color-text: #cccccc;
+            --color-text-secondary: #9d9d9d;
+            --color-text-muted: #6e6e6e;
+            --color-border: #3e3e3e;
+            --color-border-light: #2d2d2d;
+            --color-shadow: rgba(0, 0, 0, 0.5);
+            --color-modal-backdrop: rgba(0, 0, 0, 0.8);
+            --color-modal-bg: #252526;
+            --color-input-bg: #3c3c3c;
+            --color-input-border: #4e4e4e;
+            --color-scrollbar-track: #1e1e1e;
+            --color-scrollbar-thumb: #4e4e4e;
+            --color-scrollbar-thumb-hover: #6e6e6e;
+            --color-code-bg: #2d2d2d;
+            --color-pre-bg: #1e1e1e;
+            --color-pre-text: #cccccc;
+            --color-blockquote-bg: #2d2d2d;
+            --color-blockquote-text: #b0b0b0;
+            --color-blockquote-border: #5a5a5a;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--color-scrollbar-track);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--color-scrollbar-thumb);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--color-scrollbar-thumb-hover);
+        }
+
+        .card-hover {
+            transition: all 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .aws-gradient {
+            background: linear-gradient(135deg, #232f3e 0%, #374151 100%);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: var(--color-modal-backdrop);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background-color: var(--color-modal-bg);
+            margin: 10% auto;
+            padding: 0;
+            border-radius: 12px;
+            box-shadow: 0 20px 25px -5px var(--color-shadow), 0 10px 10px -5px var(--color-shadow);
+            width: 90%;
+            max-width: 700px;
+            position: relative;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* AI modal markdown rendering */
+        .ai-response-area {
+            line-height: 1.7;
+            white-space: normal;
+        }
+        .ai-response-area h1, .ai-response-area h2, .ai-response-area h3 {
+            font-weight: 700;
+            color: #111827;
+            margin: 0.75rem 0 0.5rem;
+        }
+        .ai-response-area h1 { font-size: 1.25rem; }
+        .ai-response-area h2 { font-size: 1.125rem; }
+        .ai-response-area h3 { font-size: 1rem; }
+        .ai-response-area p { margin: 0.5rem 0; }
+        .ai-response-area ul, .ai-response-area ol {
+            margin: 0.5rem 0 0.75rem 1.25rem;
+            padding: 0;
+        }
+        .ai-response-area li { margin: 0.25rem 0; }
+        .ai-response-area a { color: #1d4ed8; text-decoration: underline; }
+        .ai-response-area hr {
+            border: none;
+            border-top: 1px solid #e5e7eb;
+            margin: 0.75rem 0;
+        }
+        .ai-response-area blockquote {
+            margin: 0.75rem 0;
+            padding: 0.5rem 0.75rem;
+            border-left: 4px solid var(--color-blockquote-border);
+            background: var(--color-blockquote-bg);
+            color: var(--color-blockquote-text);
+            border-radius: 8px;
+        }
+        .ai-response-area code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-size: 0.95em;
+            background: var(--color-code-bg);
+            padding: 0.1rem 0.3rem;
+            border-radius: 6px;
+        }
+        .ai-response-area pre {
+            margin: 0.75rem 0;
+            padding: 0.75rem;
+            background: var(--color-pre-bg);
+            color: var(--color-pre-text);
+            border-radius: 10px;
+            overflow: auto;
+        }
+        .ai-response-area pre code {
+            background: transparent;
+            padding: 0;
+            color: inherit;
+        }
+
+        .sparkle-btn {
+            background: linear-gradient(90deg, #4f46e5, #9333ea); /* white text: 5.4:1 or more */
+            background-size: 200% 200%;
+            animation: gradientBG 3s ease infinite;
+        }
+
+        /* Recommended resource card ("おススメ") */
+        .recommend-card {
+            position: relative;
+            overflow: hidden;
+            border-color: #fdba74; /* orange-300 */
+            background: linear-gradient(135deg, rgba(255, 237, 213, 0.95), rgba(255, 255, 255, 0.95), rgba(254, 215, 170, 0.95));
+            background-size: 240% 240%;
+            animation: gradientBG 5s ease infinite;
+        }
+
+        /* subtle shimmer */
+        .recommend-card::before {
+            content: "";
+            position: absolute;
+            inset: -40% -60%;
+            background: linear-gradient(120deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+            transform: translateX(-30%) rotate(8deg);
+            animation: recommendShimmer 2.8s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes recommendShimmer {
+            0% { transform: translateX(-55%) rotate(8deg); opacity: 0.0; }
+            35% { opacity: 0.35; }
+            60% { opacity: 0.12; }
+            100% { transform: translateX(35%) rotate(8deg); opacity: 0.0; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .recommend-card { animation: none; }
+            .recommend-card::before { animation: none; display: none; }
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ── Quiz Interactive Styles ── */
+        .quiz-choice-btn {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .quiz-choice-btn:hover:not(:disabled) {
+            transform: translateX(4px);
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.2);
+        }
+        .quiz-choice-btn:disabled {
+            cursor: default;
+        }
+        .quiz-choice-correct {
+            background: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #166534 !important;
+        }
+        .quiz-choice-incorrect {
+            background: #fef2f2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b !important;
+        }
+        /* Marks the choice the user actually selected. Uses a box-shadow ring so it
+           coexists with the correct (green) / incorrect (red) backgrounds and stays
+           legible in dark mode (issue #122). */
+        .quiz-choice-selected {
+            box-shadow: 0 0 0 2px #6366f1 !important;
+        }
+        @keyframes quizCorrect {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+        @keyframes quizIncorrect {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+        .quiz-anim-correct { animation: quizCorrect 0.4s ease; }
+        .quiz-anim-incorrect { animation: quizIncorrect 0.3s ease; }
+
+        /* ── Quiz Mode Selection ── */
+        .quiz-mode-card {
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+        .quiz-mode-card:hover {
+            border-color: #6366f1;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
+        }
+        .quiz-mode-card.selected {
+            border-color: #6366f1;
+            background: #eef2ff !important;
+        }
+
+        /* ── Quiz Timer Overtime ── */
+        .quiz-timer-overtime {
+            color: #dc2626 !important;
+            font-weight: 800;
+        }
+        .quiz-timer-overtime::after {
+            content: '';
+            font-size: 0.65em;
+            font-weight: 600;
+        }
+
+        /* ── Quiz Timer ── */
+        .quiz-timer {
+            font-variant-numeric: tabular-nums;
+        }
+        .quiz-timer-warning {
+            color: #dc2626 !important;
+            animation: timerPulse 0.5s ease-in-out infinite;
+        }
+        @keyframes timerPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* ── Quiz Progress Bar ── */
+        .quiz-progress-track {
+            height: 4px;
+            background: #e5e7eb;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .quiz-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6366f1, #a855f7);
+            transition: width 0.3s ease;
+        }
+
+        /* ── Pre-generation Loading ── */
+        .quiz-pregen-bar {
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .quiz-pregen-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6366f1, #a855f7);
+            transition: width 0.4s ease;
+        }
+
+        /* ── Quiz Summary ── */
+        .quiz-summary-stat {
+            text-align: center;
+            padding: 12px 8px;
+        }
+        .quiz-summary-stat .stat-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+        .quiz-summary-stat .stat-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        /* ── Combo Counter ── */
+        .combo-badge {
+            animation: comboPulse 0.6s ease;
+        }
+        @keyframes comboPulse {
+            0% { transform: scale(0.5); opacity: 0; }
+            60% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* ── RPG-style XP Bar (dashboard record card) ── */
+        .xp-rpg-wrap {
+            position: relative;
+            padding-top: 30px; /* room for the mascot sitting on the bar */
+        }
+        .xp-rpg-track {
+            position: relative;
+            background: #e5e7eb;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.12);
+        }
+        .xp-rpg-fill {
+            position: relative;
+            width: 0%;
+            background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 45%, #ea580c 100%);
+            box-shadow: 0 0 8px rgba(245, 158, 11, 0.55);
+            transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            overflow: hidden;
+        }
+        /* segmented + glossy overlay */
+        .xp-rpg-fill::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 55%),
+                repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 8px, rgba(255, 255, 255, 0) 8px 16px);
+            pointer-events: none;
+        }
+        /* moving shine */
+        .xp-rpg-fill::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 40%;
+            background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%);
+            transform: skewX(-18deg);
+            animation: xpShine 2.6s ease-in-out infinite;
+        }
+        @keyframes xpShine {
+            0% { left: -45%; }
+            60%, 100% { left: 115%; }
+        }
+        /* explorer marker that tracks progress along the XP bar */
+        .xp-walker {
+            position: absolute;
+            top: 0;
+            left: 0%;
+            transform: translateX(-50%);
+            line-height: 0;
+            transition: left 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: left;
+            pointer-events: none;
+            z-index: 1; /* sits in front of the bar */
+        }
+        /* the walker is the brand mascot (ナビ丸, js/mascot.js); it walks on top of the bar (steps: assets/mascot.css) */
+        .xp-walker .xp-walker__mascot {
+            display: block;
+            margin-top: -3px;
+            filter: drop-shadow(0 2px 3px rgba(35, 47, 62, 0.35));
+        }
+        .xp-walker .mascot--animate .mascot-figure {
+            animation: xpWalkRoll 0.7s ease-in-out infinite;
+        }
+        .xp-walker .mascot-shadow {
+            display: none;
+        }
+        @keyframes xpWalkRoll {
+            0%, 100% { transform: rotate(-4deg); }
+            50% { transform: rotate(4deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .xp-rpg-fill::after { animation: none; }
+            .xp-walker .mascot--animate .mascot-figure { animation: none; }
+        }
+        /* dark mode: keep the character readable against the dark track */
+        html.dark .xp-walker__mascot {
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+        }
+        html.dark .xp-rpg-track {
+            background: #333333;
+            border-color: rgba(255, 255, 255, 0.08);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Feedback nudge toast (issue #100): anchored to the bottom-LEFT corner.
+           The PWA install button (issue #98) also anchors bottom-left
+           (#pwaInstallBtn: bottom:24px left:24px, ~40px tall). To avoid the two
+           overlapping when both are visible, the nudge is stacked ABOVE the
+           install button: bottom = 24px inset + ~40px button + ~16px gap ≈ 80px.
+           ID specificity overrides the retained Tailwind `left-4` / `bottom-4`. */
+        #feedbackNudge {
+            bottom: 80px;
+            left: 24px;
+        }
+        @media (max-width: 480px) {
+            /* At ≤480px the install button drops to bottom:16px, so the nudge
+               clears it at 16px inset + ~40px button + ~16px gap ≈ 72px. */
+            #feedbackNudge {
+                bottom: 72px;
+                left: 16px;
+            }
+        }
+
+        /* ── Chat Widget ── */
+        .chat-widget {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 999;
+        }
+        /* PWA install button: anchor to the bottom-LEFT corner so it never overlaps
+           the chat FAB (bottom-right, 56px) nor the chat panel that opens above it
+           (bottom:88px right:24px width:380px). */
+        #pwaInstallBtn {
+            bottom: 24px;
+            left: 24px;
+            right: auto;
+        }
+        @media (max-width: 480px) {
+            #pwaInstallBtn {
+                bottom: 16px;
+                left: 16px;
+            }
+        }
+        .chat-fab {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 24px;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chat-fab:hover {
+            transform: scale(1.08);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+        }
+        .chat-panel {
+            position: fixed;
+            bottom: 88px;
+            right: 24px;
+            width: 380px;
+            max-width: calc(100vw - 32px);
+            height: 520px;
+            max-height: calc(100vh - 120px);
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 998;
+            animation: chatSlideUp 0.25s ease-out;
+        }
+        @keyframes chatSlideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+        .chat-bubble {
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 16px;
+            margin-bottom: 8px;
+            font-size: 14px;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+        .chat-bubble-user {
+            background: #6366f1;
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+        .chat-bubble-ai {
+            background: #f3f4f6;
+            color: #1f2937;
+            margin-right: auto;
+            border-bottom-left-radius: 4px;
+        }
+        .chat-bubble-ai .ai-response-area { font-size: 14px; }
+
+        /* ── Dark Mode Overrides (VSCode-inspired monochrome) ── */
+        html.dark .aws-gradient {
+            background: linear-gradient(135deg, #1a1a1a 0%, #252526 100%);
+        }
+        html.dark .card-hover:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.6), 0 4px 6px -2px rgba(0, 0, 0, 0.4);
+        }
+        html.dark .chat-panel {
+            background: #252526;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+        html.dark .chat-bubble-ai {
+            background: #2d2d2d;
+            color: #cccccc;
+        }
+        html.dark .quiz-choice-correct {
+            background: #1e3a2a !important;
+            border-color: #4a9;
+            color: #a0d8b0 !important;
+        }
+        html.dark .quiz-choice-incorrect {
+            background: #3a1e1e !important;
+            border-color: #c66;
+            color: #e8b0b0 !important;
+        }
+        /* High-contrast ring for the user's selected choice in dark mode. A bright
+           indigo + subtle white halo reads clearly against both the dark green
+           correct (#1e3a2a) and dark red incorrect (#3a1e1e) backgrounds (issue #122). */
+        html.dark .quiz-choice-selected {
+            box-shadow: 0 0 0 2px #818cf8, 0 0 0 4px rgba(255, 255, 255, 0.25) !important;
+        }
+        html.dark .quiz-mode-card:hover {
+            border-color: #6e6e6e;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        html.dark .quiz-mode-card.selected {
+            border-color: #8a8a8a;
+            background: #2d2d2d !important;
+        }
+        html.dark .recommend-card {
+            border-color: #4e4e4e;
+            background: linear-gradient(135deg, #2d2d2d, #252526, #2d2d2d);
+        }
+
+        /* Dark mode: override common Tailwind bg/text/border utilities */
+        html.dark .bg-white { background-color: var(--color-bg-card) !important; }
+        html.dark .bg-gray-50 { background-color: var(--color-bg-secondary) !important; }
+        html.dark .bg-gray-100 { background-color: var(--color-bg-tertiary) !important; }
+        html.dark .border-gray-100,
+        html.dark .border-gray-200 { border-color: var(--color-border) !important; }
+        html.dark .text-gray-800,
+        html.dark .text-gray-900 { color: #cccccc !important; }
+        html.dark .text-gray-700 { color: #b0b0b0 !important; }
+        html.dark .text-gray-600 { color: #9d9d9d !important; }
+        html.dark .text-gray-500 { color: #7a7a7a !important; }
+        html.dark .text-gray-400 { color: #6e6e6e !important; }
+        html.dark .text-gray-300 { color: #9d9d9d !important; }
+        html.dark .bg-gray-200 { background-color: #3c3c3c !important; }
+        html.dark .bg-gray-200:hover,
+        html.dark .hover\:bg-gray-300:hover { background-color: #4e4e4e !important; }
+        html.dark .hover\:bg-gray-100:hover { background-color: #2d2d2d !important; }
+        html.dark .hover\:bg-gray-50:hover { background-color: var(--color-bg-secondary) !important; }
+        html.dark .hover\:bg-gray-200:hover { background-color: #3c3c3c !important; }
+        html.dark .bg-gradient-to-br.from-indigo-50.to-purple-50 {
+            background: linear-gradient(to bottom right, #2d2d2d, #333333) !important;
+        }
+        html.dark .bg-indigo-50 { background-color: #2d2d2d !important; }
+        html.dark .hover\:bg-indigo-100:hover { background-color: #333333 !important; }
+
+        /* Dark mode: inputs */
+        html.dark .shadow.appearance-none.border.rounded {
+            background-color: var(--color-input-bg);
+            border-color: var(--color-input-border);
+            color: var(--color-text);
+        }
+        html.dark input,
+        html.dark select,
+        html.dark textarea {
+            background-color: var(--color-input-bg);
+            border-color: var(--color-input-border);
+            color: var(--color-text);
+        }
+        html.dark input::placeholder,
+        html.dark textarea::placeholder {
+            color: #6e6e6e;
+        }
+
+        /* Dark mode: footer */
+        html.dark footer.bg-gray-800 {
+            background-color: #1a1a1a !important;
+        }
+
+        /* Dark mode: specific card borders — all neutral */
+        html.dark .border-indigo-200 { border-color: #3e3e3e !important; }
+        html.dark .border-orange-200 { border-color: #3e3e3e !important; }
+        html.dark .bg-orange-100 { background-color: #2d2d2d !important; }
+        html.dark .text-orange-700 { color: #b0b0b0 !important; }
+        html.dark .bg-amber-50 { background-color: #2d2d2d !important; }
+        html.dark .text-amber-800 { color: #b0b0b0 !important; }
+        html.dark .border-amber-200 { border-color: #3e3e3e !important; }
+        html.dark .bg-red-50 { background-color: #2d2d2d !important; }
+        html.dark .text-red-800 { color: #d0a0a0 !important; }
+        html.dark .border-red-200 { border-color: #3e3e3e !important; }
+
+        /* Dark mode: gradients — subtle neutral */
+        html.dark .bg-gradient-to-r.from-gray-50.to-white,
+        html.dark [class*="bg-gradient-to-r"][class*="from-gray-50"][class*="to-white"] {
+            background: linear-gradient(to right, #2d2d2d, var(--color-bg-card)) !important;
+        }
+        html.dark .bg-gradient-to-r.from-orange-50.to-white,
+        html.dark [class*="bg-gradient-to-r"][class*="from-orange-50"][class*="to-white"] {
+            background: linear-gradient(to right, #2d2d2d, var(--color-bg-card)) !important;
+        }
+
+        /* Dark mode: Learning Status Panel — neutral */
+        html.dark #nextActionPanel {
+            background: #2d2d2d !important;
+            border-color: #3e3e3e !important;
+        }
+        html.dark #nextActionPanel .text-amber-500 { color: #b0b0b0 !important; }
+        html.dark #nextActionPanel .text-amber-700 { color: #cccccc !important; }
+        html.dark #nextActionPanel .text-amber-900 { color: #cccccc !important; }
+
+        /* Dark mode: links — muted blue */
+        html.dark .text-blue-700 { color: #8ab4f0 !important; }
+        html.dark .text-blue-600 { color: #8ab4f0 !important; }
+        html.dark .text-blue-500 { color: #7aa8e0 !important; }
+        html.dark a.text-blue-500 { color: #7aa8e0 !important; }
+        html.dark .hover\:text-blue-500:hover { color: #8ab4f0 !important; }
+        html.dark .ai-response-area a { color: #7aa8e0; }
+
+        /* Dark mode: Daily Highlight — neutral */
+        html.dark #dailyHighlight {
+            background: #2d2d2d !important;
+            border-color: #3e3e3e !important;
+        }
+        html.dark #dailyHighlight .text-indigo-600 { color: #b0b0b0 !important; }
+        html.dark #dailyHighlight .text-gray-800 { color: #cccccc !important; }
+
+        /* Dark mode: purple/indigo — desaturated */
+        html.dark .text-purple-600 { color: #b0a0c8 !important; }
+        html.dark .text-purple-500 { color: #a090b8 !important; }
+        html.dark .bg-purple-50 { background-color: #2d2d2d !important; }
+        html.dark .border-purple-200 { border-color: #3e3e3e !important; }
+        html.dark .hover\:bg-purple-100:hover { background-color: #333333 !important; }
+
+        /* Dark mode: indigo text/bg — desaturated */
+        html.dark .text-indigo-700 { color: #b0b0b0 !important; }
+        html.dark .text-indigo-600 { color: #b0b0b0 !important; }
+        html.dark .text-indigo-500 { color: #9d9d9d !important; }
+        html.dark .bg-indigo-600 { background-color: #3c3c3c !important; }
+        html.dark .hover\:bg-indigo-700:hover { background-color: #333333 !important; }
+        html.dark .bg-indigo-100 { background-color: #2d2d2d !important; }
+
+        /* Dark mode: green — muted */
+        html.dark .text-green-500 { color: #8ab898 !important; }
+        html.dark .text-emerald-600 { color: #8ab898 !important; }
+
+        /* Dark mode: orange — desaturated to neutral */
+        html.dark .text-orange-700 { color: #b0b0b0 !important; }
+        html.dark .text-orange-900 { color: #cccccc !important; }
+        html.dark .bg-orange-100 { background-color: #2d2d2d !important; }
+        html.dark .bg-orange-50 { background-color: #2d2d2d !important; }
+        html.dark .border-orange-200 { border-color: #3e3e3e !important; }
+        html.dark .text-orange-500 { color: #b0a090 !important; }
+
+        /* Dark mode: amber — desaturated */
+        html.dark .bg-amber-50 { background-color: #2d2d2d !important; }
+        html.dark .text-amber-900 { color: #cccccc !important; }
+        html.dark .text-amber-700 { color: #b0b0b0 !important; }
+        html.dark .border-amber-200 { border-color: #3e3e3e !important; }
+
+        /* Dark mode: teal/emerald — muted */
+        html.dark .text-teal-500 { color: #8ab8b0 !important; }
+
+        /* Dark mode: shadow adjustments */
+        html.dark .shadow-sm { box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.5) !important; }
+        html.dark .shadow-md { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.4) !important; }
+        html.dark .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -4px rgba(0, 0, 0, 0.4) !important; }
+
+        /* Dark mode: recommend card — neutral */
+        html.dark .recommend-card .text-blue-700 { color: #8ab4f0 !important; }
+        html.dark .recommend-card .text-gray-500 { color: #7a7a7a !important; }
+        html.dark .recommend-card .text-gray-400 { color: #6e6e6e !important; }
+        html.dark .recommend-card .text-orange-700 { color: #b0b0b0 !important; }
+        html.dark .recommend-card .bg-orange-100 { background-color: #333333 !important; }
+        html.dark .recommend-card .border-orange-200 { border-color: #3e3e3e !important; }
+
+        /* Dark mode: blog cards */
+        html.dark .border-gray-100 { border-color: #3e3e3e !important; }
+
+        /* Dark mode: vote buttons */
+        html.dark [data-vote-group] button { 
+            background-color: var(--color-bg-tertiary) !important;
+            border-color: #3e3e3e !important;
+            color: #9d9d9d !important;
+        }
+        html.dark [data-vote-group] button[aria-pressed="true"] {
+            background-color: #cccccc !important;
+            color: #1e1e1e !important;
+            border-color: #cccccc !important;
+        }
+
+        /* Dark mode: domain tabs */
+        html.dark .border-b.border-gray-200 { border-color: #3e3e3e !important; }
+
+        /* Dark mode: header subtitle link */
+        html.dark header a.underline { color: #9d9d9d !important; }
+        html.dark header a.underline:hover { color: #cccccc !important; }
+
+        /* Dark mode: quiz history and feedback modal selects */
+        html.dark select.bg-white { background-color: var(--color-input-bg) !important; }
+
+        /* Dark mode: highlight search term */
+        html.dark .bg-yellow-200 { background-color: #4a4520 !important; color: #e0d898 !important; }
+
+        /* ── Exam Sidebar ── */
+        #examSidebar {
+            scrollbar-width: thin;
+        }
+        #examSidebar.open {
+            transform: translateX(0);
+        }
+        /* Keep the last sidebar item clear of the fixed PWA install
+           button (#pwaInstallBtn, bottom-left) so its label is not hidden. */
+        #examSidebar .p-4 {
+            padding-bottom: 5rem;
+        }
+        .exam-sidebar-category {
+            margin-bottom: 0.5rem;
+        }
+        .exam-sidebar-category-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #6b7280;
+            padding: 0.25rem 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+        .exam-sidebar-item {
+            width: 100%;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #374151;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .exam-sidebar-item:hover {
+            background: #f3f4f6;
+        }
+        .exam-sidebar-item.active {
+            background: #eef2ff;
+            color: #4338ca;
+            font-weight: 700;
+        }
+        .exam-sidebar-item .exam-code {
+            font-family: ui-monospace, monospace;
+            font-size: 0.7rem;
+            font-weight: 700;
+            background: #e5e7eb;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+        }
+        .exam-sidebar-item.active .exam-code {
+            background: #c7d2fe;
+            color: #3730a3;
+        }
+        .exam-sidebar-item .exam-lifecycle-badge {
+            margin-left: auto;
+            flex-shrink: 0;
+            font-size: 0.6rem;
+            font-weight: 700;
+            line-height: 1.2;
+            padding: 0.125rem 0.375rem;
+            border-radius: 9999px;
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .exam-sidebar-item.beginner-guide-item {
+            background: #fdf2f8;
+            border: 1px solid #fbcfe8;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+        .exam-sidebar-item.beginner-guide-item:hover {
+            background: #fce7f3;
+        }
+        .exam-sidebar-item.beginner-guide-item.active {
+            background: #fce7f3;
+            border-color: #f9a8d4;
+            color: #9d174d;
+        }
+        html.dark #examSidebar {
+            background-color: #252526;
+            border-color: #3e3e3e;
+        }
+        html.dark .exam-sidebar-category-label {
+            color: #7a7a7a;
+        }
+        html.dark .exam-sidebar-item {
+            color: #cccccc;
+        }
+        html.dark .exam-sidebar-item:hover {
+            background: #2d2d2d;
+        }
+        html.dark .exam-sidebar-item.active {
+            background: #333333;
+            color: #ffffff;
+        }
+        html.dark .exam-sidebar-item .exam-code {
+            background: #3c3c3c;
+            color: #cccccc;
+        }
+        html.dark .exam-sidebar-item.active .exam-code {
+            background: #4e4e4e;
+            color: #ffffff;
+        }
+        html.dark .exam-sidebar-item .exam-lifecycle-badge {
+            background: #3a3226;
+            color: #e0c48a;
+        }
+        html.dark .exam-sidebar-item.beginner-guide-item {
+            background: #2d2d2d;
+            border-color: #3e3e3e;
+        }
+        html.dark .exam-sidebar-item.beginner-guide-item:hover {
+            background: #333333;
+        }
+        html.dark .exam-sidebar-item.beginner-guide-item.active {
+            background: #333333;
+            border-color: #5a5a5a;
+            color: #ffffff;
+        }
+
+        /* ── Settings Modal: switch button states ── */
+        .settings-switch-btn {
+            transition: all 0.15s ease;
+        }
+        .settings-switch-btn.active {
+            background: #4338ca;
+            color: white;
+        }
+        html.dark .settings-switch-btn.active {
+            background: #4e4e4e;
+            color: #ffffff;
+        }
+    </style>
+    <!-- The app's modules, so the browser can fetch them in parallel instead of one import level at a time. -->
+    <!-- modulepreload:start (generated by scripts/sync-module-preload.mjs) -->
+    <link rel="modulepreload" href="./js/ai.js">
+    <link rel="modulepreload" href="./js/aiErrors.js">
+    <link rel="modulepreload" href="./js/aiScheduler.js">
+    <link rel="modulepreload" href="./js/analytics.js">
+    <link rel="modulepreload" href="./js/cards.js">
+    <link rel="modulepreload" href="./js/caseLessons.js">
+    <link rel="modulepreload" href="./js/caseLessonsUi.js">
+    <link rel="modulepreload" href="./js/chat.js">
+    <link rel="modulepreload" href="./js/config.js">
+    <link rel="modulepreload" href="./js/dailyHub.js">
+    <link rel="modulepreload" href="./js/dailyQuestion.js">
+    <link rel="modulepreload" href="./js/dailyRitual.js">
+    <link rel="modulepreload" href="./js/dailyStore.js">
+    <link rel="modulepreload" href="./js/dashboardLayout.js">
+    <link rel="modulepreload" href="./js/data/aib-c01.js">
+    <link rel="modulepreload" href="./js/data/aif-c01.js">
+    <link rel="modulepreload" href="./js/data/aip-c01.js">
+    <link rel="modulepreload" href="./js/data/ans-c01.js">
+    <link rel="modulepreload" href="./js/data/changelog.js">
+    <link rel="modulepreload" href="./js/data/clf-c02.js">
+    <link rel="modulepreload" href="./js/data/common-defaults.js">
+    <link rel="modulepreload" href="./js/data/common-steps.js">
+    <link rel="modulepreload" href="./js/data/daily-challenge.js">
+    <link rel="modulepreload" href="./js/data/dea-c01.js">
+    <link rel="modulepreload" href="./js/data/dojo-scenarios.js">
+    <link rel="modulepreload" href="./js/data/dop-c02.js">
+    <link rel="modulepreload" href="./js/data/dva-c03.js">
+    <link rel="modulepreload" href="./js/data/exam-lifecycle.js">
+    <link rel="modulepreload" href="./js/data/exam-successions.js">
+    <link rel="modulepreload" href="./js/data/feature-poll.js">
+    <link rel="modulepreload" href="./js/data/migrations/dva-c02-to-dva-c03.js">
+    <link rel="modulepreload" href="./js/data/migrations/sap-c02-to-sap-c03.js">
+    <link rel="modulepreload" href="./js/data/mla-c01.js">
+    <link rel="modulepreload" href="./js/data/mla-c02.js">
+    <link rel="modulepreload" href="./js/data/offline-exam-bank.js">
+    <link rel="modulepreload" href="./js/data/saa-c03.js">
+    <link rel="modulepreload" href="./js/data/sap-c03.js">
+    <link rel="modulepreload" href="./js/data/scs-c03.js">
+    <link rel="modulepreload" href="./js/data/soa-c03.js">
+    <link rel="modulepreload" href="./js/dojoEngine.js">
+    <link rel="modulepreload" href="./js/dojoProgress.js">
+    <link rel="modulepreload" href="./js/dojoUi.js">
+    <link rel="modulepreload" href="./js/examBatchChain.js">
+    <link rel="modulepreload" href="./js/examGenerator.js">
+    <link rel="modulepreload" href="./js/examJudge.js">
+    <link rel="modulepreload" href="./js/examLifecycle.js">
+    <link rel="modulepreload" href="./js/examMigration.js">
+    <link rel="modulepreload" href="./js/examPipeline.js">
+    <link rel="modulepreload" href="./js/examSchedule.js">
+    <link rel="modulepreload" href="./js/examSets.js">
+    <link rel="modulepreload" href="./js/examStyle.js">
+    <link rel="modulepreload" href="./js/exams.js">
+    <link rel="modulepreload" href="./js/feedbackApi.js">
+    <link rel="modulepreload" href="./js/gemini.js">
+    <link rel="modulepreload" href="./js/geminiBatch.js">
+    <link rel="modulepreload" href="./js/home.js">
+    <link rel="modulepreload" href="./js/homeScene.js">
+    <link rel="modulepreload" href="./js/i18n.js">
+    <link rel="modulepreload" href="./js/leaderboard.js">
+    <link rel="modulepreload" href="./js/leaderboardUi.js">
+    <link rel="modulepreload" href="./js/learningEvents.js">
+    <link rel="modulepreload" href="./js/localeContent.js">
+    <link rel="modulepreload" href="./js/localeRegistry.js">
+    <link rel="modulepreload" href="./js/markdown.js">
+    <link rel="modulepreload" href="./js/mascot.js">
+    <link rel="modulepreload" href="./js/mascotColor.js">
+    <link rel="modulepreload" href="./js/mascotItems.js">
+    <link rel="modulepreload" href="./js/milestones.js">
+    <link rel="modulepreload" href="./js/missions.js">
+    <link rel="modulepreload" href="./js/openai.js">
+    <link rel="modulepreload" href="./js/promptGate.js">
+    <link rel="modulepreload" href="./js/pulse.js">
+    <link rel="modulepreload" href="./js/pulseUi.js">
+    <link rel="modulepreload" href="./js/push.js">
+    <link rel="modulepreload" href="./js/pushUi.js">
+    <link rel="modulepreload" href="./js/quiz.js">
+    <link rel="modulepreload" href="./js/quizCsv.js">
+    <link rel="modulepreload" href="./js/resourceSearch.js">
+    <link rel="modulepreload" href="./js/roadmapTaskStatement.js">
+    <link rel="modulepreload" href="./js/shareCard.js">
+    <link rel="modulepreload" href="./js/shareLogic.js">
+    <link rel="modulepreload" href="./js/shareUi.js">
+    <link rel="modulepreload" href="./js/storage.js">
+    <link rel="modulepreload" href="./js/studyPack.js">
+    <link rel="modulepreload" href="./js/ui.js">
+    <link rel="modulepreload" href="./js/utils.js">
+    <link rel="modulepreload" href="./js/votes.js">
+    <link rel="modulepreload" href="./js/wardrobe.js">
+    <!-- modulepreload:end -->
+    <link rel="stylesheet" href="./assets/a11y.css">
+    <link rel="stylesheet" href="./assets/home.css">
+    <link rel="stylesheet" href="./assets/home-scene.css">
+    <link rel="stylesheet" href="./assets/mascot.css">
+    <link rel="stylesheet" href="./assets/lessons.css">
+    <link rel="stylesheet" href="./assets/share.css">
+    <link rel="stylesheet" href="./assets/push.css">
+    <link rel="stylesheet" href="./assets/daily.css">
+    <link rel="stylesheet" href="./assets/pulse.css">
+    <link rel="stylesheet" href="./assets/dojo.css">
+    <link rel="stylesheet" href="./assets/dashboard.css">
+</head>
+<body class="min-h-screen flex flex-col">
+    <a id="skipLink" class="home-skip" href="#examMain" data-i18n="home.skip">本文へ移動</a>
+
+    <!-- PWA: install prompt (hidden until beforeinstallprompt fires) -->
+    <button id="pwaInstallBtn" type="button" class="hidden fixed z-50 items-center gap-2 rounded-full bg-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-lg hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-orange-300 flex" aria-label="Add to home screen" data-i18n-aria="common.installAppAria">
+        <i class="fas fa-download"></i>
+        <span data-i18n="common.installApp">Install app</span>
+    </button>
+
+    <!-- SEO: Static content for crawlers and AI indexers that may not fully execute JavaScript -->
+    <noscript>
+        <div style="max-width:800px;margin:2rem auto;padding:1rem;font-family:sans-serif;">
+            <h1>AWS Study Navigator（AWS認定 合格ナビゲーター）</h1>
+            <p>AWS認定全13資格の学習を、XPと称号で効率的に積み上げる無料学習支援Webアプリです。</p>
+            <h2>対応資格一覧</h2>
+            <ul>
+                <li>CLF-C02 - AWS Certified Cloud Practitioner（クラウドプラクティショナー）</li>
+                <li>AIF-C01 - AWS Certified AI Practitioner（AIプラクティショナー）</li>
+                <li>SAA-C03 - AWS Certified Solutions Architect – Associate（ソリューションアーキテクト アソシエイト）</li>
+                <li>SAP-C03 - AWS Certified Solutions Architect – Professional（ソリューションアーキテクト プロフェッショナル）</li>
+                <li>DVA-C03 - AWS Certified Developer – Associate（デベロッパー アソシエイト）</li>
+                <li>SOA-C03 - AWS Certified CloudOps Engineer – Associate（CloudOps エンジニア アソシエイト）</li>
+                <li>DOP-C02 - AWS Certified DevOps Engineer – Professional（DevOpsエンジニア プロフェッショナル）</li>
+                <li>ANS-C01 - AWS Certified Advanced Networking – Specialty（ネットワーキング スペシャリティ）</li>
+                <li>SCS-C03 - AWS Certified Security – Specialty（セキュリティ スペシャリティ）</li>
+                <li>MLA-C02 / MLA-C01 - AWS Certified Machine Learning Engineer – Associate（機械学習エンジニア アソシエイト）</li>
+                <li>DEA-C01 - AWS Certified Data Engineer – Associate（データエンジニア アソシエイト）</li>
+                <li>AIP-C01 - AWS Certified Generative AI Developer – Professional（生成AI デベロッパー プロフェッショナル）</li>
+                <li>AIB-C01 - AWS Certified AI Business Strategist（AI ビジネスストラテジスト）</li>
+            </ul>
+            <h2>主な機能</h2>
+            <ul>
+                <li>試験ガイド準拠のドメイン別学習ロードマップ</li>
+                <li>AI搭載クイズ（Gemini / OpenAI対応）- 5問モード・スピードラン・模擬試験・スマート復習</li>
+                <li>XP（経験値）と称号によるゲーミフィケーション</li>
+                <li>スキルレーダーチャートで弱点を可視化</li>
+                <li>学習ストリーク（連続学習日数）の記録</li>
+                <li>AIチューターによるチャット質問機能</li>
+                <li>日本語・英語バイリンガル対応</li>
+                <li>ダークモード対応</li>
+            </ul>
+            <h2>使い方</h2>
+            <ol>
+                <li>学習したいAWS認定試験を選択</li>
+                <li>ドメインごとのタスクと学習リソースを確認</li>
+                <li>AIクイズで理解度をテスト</li>
+                <li>XPを獲得して称号をアンロック</li>
+            </ol>
+            <p>このアプリはJavaScriptが必要です。ブラウザのJavaScriptを有効にしてご利用ください。</p>
+            <p>This application requires JavaScript. Please enable JavaScript in your browser.</p>
+        </div>
+    </noscript>
+
+    <!-- Header -->
+    <header class="aws-gradient text-white shadow-lg">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <!-- Sidebar toggle -->
+                    <button id="sidebarToggleBtn" type="button" class="bg-gray-700 bg-opacity-50 hover:bg-gray-600 rounded-lg p-2 transition" aria-label="Select Exam" data-i18n-aria="sidebar.title">
+                        <i class="fas fa-bars text-lg"></i>
+                    </button>
+                    <img id="brandMark" src="./assets/favicon.svg" alt="" width="40" height="40" class="brand-mark hidden sm:block" aria-hidden="true">
+                    <div>
+                        <p id="homeBrand" class="home-brand" hidden>AWS Study Navigator</p>
+                        <a id="homeLink" class="home-link" href="#home"><i class="fas fa-house" aria-hidden="true"></i><span data-i18n="home.navLabel">すべての試験</span></a>
+                        <h1 id="siteTitle" class="text-xl md:text-2xl font-bold tracking-tight">AWS Study Navigator</h1>
+                        <p id="siteSubtitle" class="text-gray-300 mt-1 text-xs md:text-sm" data-i18n="header.subtitle">
+                            Study Resource Navigator based on the Exam Guide
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button id="resourceSearchBtn" type="button" class="bg-gray-700 bg-opacity-50 hover:bg-gray-600 rounded-lg p-2.5 transition" title="Search Resources" data-i18n-title="search.title" data-i18n-aria="search.title" aria-label="Search Resources">
+                        <i class="fas fa-search text-lg text-gray-300 hover:text-white"></i>
+                    </button>
+                    <button id="settingsBtn" type="button" class="bg-gray-700 bg-opacity-50 hover:bg-gray-600 rounded-lg p-2.5 transition" title="Settings" data-i18n-title="settings.title" data-i18n-aria="settings.title" aria-label="Settings">
+                        <i class="fas fa-cog text-lg text-gray-300 hover:text-white"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hidden elements for backward compat (used by JS but no longer in header) -->
+    <div class="hidden">
+        <span id="examCodeBadge"></span>
+        <button id="examMenuBtn" type="button"></button>
+        <div id="examMenu"><div id="examSwitcher"></div></div>
+        <button id="langToggleBtn" type="button"></button>
+        <span id="langToggleLabel"></span>
+        <button id="themeToggleBtn" type="button"></button>
+        <i id="themeToggleIcon"></i>
+    </div>
+
+    <!-- Exam Sidebar (overlay on all screen sizes) -->
+    <aside id="examSidebar" class="fixed inset-y-0 left-0 z-40 w-64 transform -translate-x-full transition-transform duration-200 ease-in-out bg-white border-r border-gray-200 shadow-lg overflow-y-auto" style="top: 0;">
+        <div class="p-4">
+            <div class="flex items-center justify-between mb-4">
+                <span class="text-sm font-bold text-gray-700" data-i18n="sidebar.title">Select Exam</span>
+                <button id="sidebarCloseBtn" type="button" class="text-gray-400 hover:text-gray-600 p-1" aria-label="Close" data-i18n-aria="common.close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="examSidebarContent" class="space-y-4">
+                <!-- Populated by JS: exam categories -->
+            </div>
+        </div>
+    </aside>
+    <!-- Machine-translation notice (#197): shown for LLM-translated locales only -->
+    <div id="mtNotice" class="hidden container mx-auto px-4 pt-3" role="note">
+        <div class="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            <i class="fas fa-language mt-0.5" aria-hidden="true"></i>
+            <p class="flex-1 min-w-0">
+                <span data-i18n="i18nNotice.machineTranslated">This language was translated by AI and may contain mistakes.</span>
+                <button id="mtNoticeFeedbackBtn" type="button" class="ml-1 underline font-semibold hover:text-amber-900" data-i18n="i18nNotice.report">Report a translation issue</button>
+            </p>
+            <button id="mtNoticeCloseBtn" type="button" class="text-amber-500 hover:text-amber-700 px-1" aria-label="Close" data-i18n-aria="common.close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Sidebar backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-black bg-opacity-50 z-30 hidden"></div>
+
+    <!-- Home: all exams (js/home.js, assets/home.css, docs/issues/exam-home.md). Shown for no hash and #home. -->
+    <main id="homeMain" class="home" hidden>
+        <div id="homeHero" class="home-hero">
+            <!-- 飾り。動きは assets/home-scene.css -->
+            <div class="home-sky" aria-hidden="true">
+                <i class="home-glow"></i><i class="home-glow home-glow--b"></i>
+                <div class="home-starfield"><i class="home-stars"></i><i class="home-stars home-stars--far"></i></div>
+                <i class="home-spark"></i><i class="home-spark"></i><i class="home-spark"></i><i class="home-spark"></i><i class="home-spark"></i>
+                <i class="home-moon"></i>
+                <i class="home-shooting"></i><i class="home-shooting home-shooting--b"></i>
+                <span class="home-flyer"><svg class="home-book" viewBox="0 0 48 32"><g class="home-book__l"><path d="M24 9C18 3 9 2 2 5V22C9 19 18 20 24 27Z" fill="#fff" stroke="#ffb938" stroke-width="2.5" stroke-linejoin="round"/><path d="M7 11Q14 9.5 19 13M7 16Q14 14.5 19 18" fill="none" stroke="#b9c3d6" stroke-width="1.5"/></g><g class="home-book__r"><path d="M24 9C30 3 39 2 46 5V22C39 19 30 20 24 27Z" fill="#fff6e6" stroke="#ffb938" stroke-width="2.5" stroke-linejoin="round"/><path d="M41 11Q34 9.5 29 13M41 16Q34 14.5 29 18" fill="none" stroke="#b9c3d6" stroke-width="1.5"/></g></svg></span>
+                <i class="home-cloud"></i><i class="home-cloud home-cloud--b"></i>
+                <i class="home-hill home-hill--back"></i>
+                <svg class="home-flag" viewBox="0 0 48 92"><path d="M10 6V92" stroke="#efeaff" stroke-width="4" stroke-linecap="round"/><path class="home-flag__cloth" d="M12 9Q22 3 31 9T46 9V31Q38 37 29 31T12 31Z" fill="#ffb938"/><circle cx="10" cy="6" r="5" fill="#ffe2a8"/></svg>
+                <span class="home-flyer home-flyer--b"><svg class="home-book" viewBox="0 0 48 32"><g class="home-book__l"><path d="M24 9C18 3 9 2 2 5V22C9 19 18 20 24 27Z" fill="#fff" stroke="#ffb938" stroke-width="2.5" stroke-linejoin="round"/><path d="M7 11Q14 9.5 19 13M7 16Q14 14.5 19 18" fill="none" stroke="#b9c3d6" stroke-width="1.5"/></g><g class="home-book__r"><path d="M24 9C30 3 39 2 46 5V22C39 19 30 20 24 27Z" fill="#fff6e6" stroke="#ffb938" stroke-width="2.5" stroke-linejoin="round"/><path d="M41 11Q34 9.5 29 13M41 16Q34 14.5 29 18" fill="none" stroke="#b9c3d6" stroke-width="1.5"/></g></svg></span>
+                <span class="home-flyer home-flyer--c"><svg class="home-book" viewBox="0 0 48 32"><g class="home-book__l"><path d="M24 9C18 3 9 2 2 5V22C9 19 18 20 24 27Z" fill="#fff" stroke="#ffb938" stroke-width="2.5" stroke-linejoin="round"/><path d="M7 11Q14 9.5 19 13M7 16Q14 14.5 19 18" fill="none" stroke="#b9c3d6" stroke-width="1.5"/></g><g class="home-book__r"><path d="M24 9C30 3 39 2 46 5V22C39 19 30 20 24 27Z" fill="#fff6e6" stroke="#ffb938" stroke-width="2.5" stroke-linejoin="round"/><path d="M41 11Q34 9.5 29 13M41 16Q34 14.5 29 18" fill="none" stroke="#b9c3d6" stroke-width="1.5"/></g></svg></span>
+                <i class="home-hill"></i>
+                <i class="home-fly"></i><i class="home-fly"></i><i class="home-fly"></i><i class="home-fly"></i><i class="home-fly"></i><i class="home-fly"></i>
+            </div>
+            <h1 id="homeTitle" class="home-h1" data-i18n="home.title">AWS認定 合格ナビゲーター</h1>
+            <div id="homeStart" class="home-start"></div>
+            <div class="home-stage">
+                <button id="homeNameBtn" type="button" class="home-choose" data-i18n="userModal.add" hidden>名前を登録</button>
+                <p id="homeGreeting" class="home-bubble" aria-live="polite" data-i18n="home.lead">試験を選んで、今日の1問から始めよう。</p>
+                <div id="homeWalker" class="home-walker">
+                    <button id="homeMascotBtn" type="button" class="home-mascot" aria-label="ナビ丸に話しかける" data-i18n-aria="mascot.talk"><span id="homeMascot" class="mascot-slot home-hero__mascot" data-mascot="wave" data-mascot-animate="true"></span></button>
+                </div>
+            </div>
+            <button id="homeMotionBtn" type="button" class="home-motion" hidden></button>
+            <button type="button" data-open-wardrobe class="home-dress" aria-label="ナビ丸の着せ替え" data-i18n-aria="wardrobe.title"><i class="fas fa-shirt" aria-hidden="true"></i> <span data-i18n="wardrobe.open">着せ替え</span></button>
+        </div>
+        <div class="home-list">
+            <h2 id="homeListTitle" class="home-h2" data-i18n="home.navLabel">すべての試験</h2>
+            <div id="homeExams"><p class="home-text" data-i18n="common.loading">Loading...</p></div>
+            <p id="homeMore"></p>
+        </div>
+    </main>
+    <script>
+        // 描画前に、最初に見せる画面を決める（js/home.js の startsAtHome と同じ判定）。
+        (function () {
+            var name = location.hash.replace(/^#/, '').toLowerCase();
+            if (name !== 'home') {
+                if (/[?&]utm_medium=reminder(&|$)/.test(location.search)) return;
+                if (name) {
+                    var last = '';
+                    var entry = performance.getEntriesByType('navigation')[0];
+                    try { last = localStorage.getItem('asn_last_exam') || ''; } catch (e) { /* 試験を開く */ }
+                    if (!last || (name !== last && name !== last.split('-')[0]) || document.referrer || !entry || entry.type !== 'navigate') return;
+                }
+            }
+            document.documentElement.setAttribute('data-view', 'home');
+            document.getElementById('homeMain').hidden = false;
+            document.getElementById('homeBrand').hidden = false;
+        })();
+    </script>
+
+    <!-- Main Content Grid -->
+    <main id="examMain" class="flex-grow container mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Exam version update / retirement notice (js/examLifecycle.js; schedule in js/data/exam-lifecycle.js).
+             Full width and first in the grid so it is the first thing shown on phones too. -->
+        <div id="examLifecycleNotice" class="hidden lg:col-span-12 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900 flex items-start gap-3" role="note">
+            <span id="examLifecycleNoticeIcon" class="flex-shrink-0 mt-0.5 text-amber-500" aria-hidden="true"></span>
+            <div class="min-w-0">
+                <p id="examLifecycleNoticeTitle" class="text-sm font-bold"></p>
+                <p id="examLifecycleNoticeText" class="text-sm mt-1 leading-relaxed"></p>
+                <p id="examLifecycleNoticeSources" class="text-xs mt-2 flex flex-wrap gap-x-3 gap-y-1"></p>
+            </div>
+        </div>
+
+        <!-- Left Sidebar: Domain Weights & Navigation -->
+        <aside id="sidePanel" class="lg:col-span-4 xl:col-span-3 space-y-6">
+            <!-- Domain Weight Chart -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2" data-i18n="dashboard.domainRatio">Domain Question Ratio</h3>
+                <div class="chart-container">
+                    <canvas id="examWeightChart"></canvas>
+                </div>
+                <div id="domainLegend" class="mt-4 space-y-2 text-sm">
+                    <!-- Dynamic Legend -->
+                </div>
+            </div>
+
+            <!-- Feedback & Links -->
+                <button id="feedbackBtn" type="button" class="mt-4 w-full px-4 py-3 bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-white rounded-lg text-sm font-bold transition shadow-sm hover:shadow-md flex items-center justify-center gap-2">
+                    <i class="fas fa-paper-plane"></i> <span data-i18n="dashboard.feedback">Send Feedback</span>
+                </button>
+                <!-- Feedback pulse: what changed thanks to feedback + feature vote (js/pulseUi.js) -->
+                <button id="pulseHubBtn" type="button" class="pulse-hub-btn">
+                    <i class="fas fa-seedling" aria-hidden="true"></i>
+                    <span data-i18n="pulse.hub.button">Improved thanks to your feedback</span>
+                    <span id="pulseHubNew" class="pulse-new" hidden data-i18n="pulse.hub.newBadge">New</span>
+                </button>
+        </aside>
+
+        <!-- Right Content: Domain Explorer -->
+        <section class="lg:col-span-8 xl:col-span-9 space-y-6">
+
+            <!-- Daily hub ("今日"): greeting, streak, login stamp and question of the day.
+                 Rendered by js/dailyHub.js, styled by assets/daily.css (docs/issues/daily-hub.md).
+                 On one-column layouts the script below moves the left sidebar (chart, feedback, links) after
+                 the study content, so a phone visitor meets this hub first; js/dashboardLayout.js keeps the
+                 placement in sync on resize (docs/issues/mobile-first-dashboard.md). -->
+            <section id="dailyHub" class="dh"></section>
+            <script hidden>
+              (function () {
+                try {
+                  var aside = document.getElementById('sidePanel');
+                  if (aside && !window.matchMedia('(min-width: 1024px)').matches) aside.parentElement.appendChild(aside);
+                } catch (e) { /* keep the default position */ }
+              })();
+            </script>
+
+            <!-- Learning Status Panel -->
+            <div id="learningStatusPanel" class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+                <div class="flex flex-wrap items-center gap-x-6 gap-y-1">
+                    <span class="text-sm text-gray-700"><span data-i18n="learningStatus.progress">Progress:</span> <strong id="statusProgress" class="text-indigo-600">0%</strong></span>
+                    <span class="text-sm text-gray-700"><span data-i18n="learningStatus.accuracy">Accuracy:</span> <strong id="statusAccuracy" class="text-emerald-600">-%</strong></span>
+                </div>
+                <!-- Progress bar -->
+                <div class="mt-3 h-2 rounded-full bg-gray-100 overflow-hidden">
+                    <div id="statusProgressBar" class="h-2 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <!-- Primary CTA: start/resume today's study (issue #40) -->
+                <button id="mainStudyCtaBtn" type="button" class="sparkle-btn mt-5 w-full flex items-center justify-center gap-3 px-6 py-4 text-white rounded-xl text-base sm:text-lg font-bold shadow-md hover:shadow-lg transition duration-150 active:translate-y-px focus:outline-none focus:ring-2 focus:ring-indigo-400/50">
+                    <i class="fas fa-play"></i>
+                    <span id="mainStudyCtaLabel" data-i18n="dashboard.mainCta.start">Start today's study</span>
+                </button>
+                <!-- Prominent resource search entry point (issue #201): the header
+                     magnifier alone was a weak entry point, so surface a labeled,
+                     search-box-styled button on the dashboard that opens the same
+                     cross-resource search modal (keyword + AI/HyDE). -->
+                <button id="dashboardSearchBtn" type="button" class="mt-3 w-full flex items-center gap-3 px-4 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-xl text-left text-gray-500 dark:text-gray-400 hover:border-indigo-400 hover:text-gray-700 dark:hover:text-gray-200 transition focus:outline-none focus:ring-2 focus:ring-indigo-400/50">
+                    <i class="fas fa-search text-indigo-500"></i>
+                    <span class="text-sm flex-1" data-i18n="dashboard.searchCta">Search study resources across all exams</span>
+                    <i class="fas fa-wand-magic-sparkles text-purple-400" aria-hidden="true"></i>
+                </button>
+            </div>
+            
+            <!-- Context Header for Right Section -->
+            <div id="xpDashboard" class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                    <div class="min-w-0 flex-1">
+                        <h2 class="text-xl font-bold text-gray-900" data-i18n="dashboard.title">Study Dashboard</h2>
+                    </div>
+                    <div class="flex flex-wrap gap-2 justify-end md:flex-shrink-0">
+                        <button id="editUserNameBtn" type="button" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg text-sm font-medium transition flex items-center gap-2 whitespace-nowrap">
+                            <i class="fas fa-user-pen"></i> <span id="editUserNameLabel">Change Username</span>
+                        </button>
+                        <button id="tweetBtn" type="button" class="px-3 py-2 bg-black hover:bg-gray-900 text-white rounded-lg text-sm font-bold transition duration-150 flex items-center gap-2 whitespace-nowrap shadow-sm hover:shadow-md active:shadow-sm active:translate-y-px focus:outline-none focus:ring-2 focus:ring-black/30">
+                            <span data-i18n="dashboard.tweetBtn">Post on X</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Daily Highlight (物語化パネル) -->
+                <div id="dailyHighlight" class="hidden mt-5 rounded-xl border border-indigo-100 bg-gradient-to-r from-indigo-50 to-purple-50 p-4">
+                    <div class="flex items-start gap-3">
+                        <button type="button" id="mascotTalkBtn" class="mascot-talk" data-i18n-title="mascot.intro" data-i18n-aria="mascot.talk" aria-label="Talk to Navimaru">
+                            <span id="highlightMascot" class="mascot-slot mascot-slot--highlight" data-mascot="idle" data-mascot-animate="true"></span>
+                        </button>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-xs font-bold text-indigo-600 uppercase tracking-wide mb-1" data-i18n="dashboard.dailyHighlight">Today's Highlight</div>
+                            <p id="highlightText" class="text-sm text-gray-800 font-medium leading-relaxed">-</p>
+                            <p id="mascotLine" class="mascot-line" role="status"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Opt-in study reminder, shown inside the app when the streak is about to break (js/ui.js) -->
+                <div id="streakNudge" class="hidden mt-5 flex items-start gap-2 rounded-lg border border-orange-200 bg-orange-50 p-3" role="status">
+                    <i class="fas fa-bell text-orange-500 mt-0.5"></i>
+                    <p id="streakNudgeText" class="flex-1 text-sm text-orange-800">-</p>
+                    <button id="streakNudgeCloseBtn" type="button" class="dash-close text-orange-800" aria-label="Close" data-i18n-aria="common.close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <!-- Dashboard cards: one plain column on phones, two columns from 768px.
+                     Styled by assets/dashboard.css (docs/issues/mobile-first-dashboard.md). -->
+                <div id="dashboardCards" class="dash-cards">
+                    <!-- Quiz Challenge: first, so the question generation entry point is what users see (#168) -->
+                    <section class="dash-card dash-card--quiz" data-dash-card="quiz">
+                        <h3 class="dash-title"><span aria-hidden="true">🎯</span> <span data-i18n="dashboard.quizCarousel.title">Quiz Challenge</span></h3>
+                        <div class="dash-actions">
+                            <button id="dashboardQuizBtn" type="button" class="sparkle-btn dash-btn dash-btn--primary">
+                                <i class="fas fa-gamepad"></i> <span data-i18n="dashboard.quizCarousel.startBtn">Start Challenge</span>
+                            </button>
+                            <button id="dashboardReviewBtn" type="button" class="dash-btn">
+                                <i class="fas fa-book-open"></i> <span data-i18n="dashboard.quizCarousel.reviewBtn">Review Past Questions</span>
+                            </button>
+                            <button id="dashboardExamSetsBtn" type="button" class="dash-btn">
+                                <i class="fas fa-layer-group"></i> <span data-i18n="examSets.open">Question Sets</span>
+                            </button>
+                            <button id="dailyChallengeBtn" type="button" class="dash-btn">
+                                <i class="fas fa-calendar-day"></i> <span data-i18n="dashboard.quizCarousel.dailyChallengeBtn">Daily Challenge</span>
+                                <span class="dash-badge" data-i18n="dashboard.quizCarousel.dailyChallengeBadge">No API key</span>
+                            </button>
+                            <button id="offlineExamBtn" type="button" class="dash-btn">
+                                <i class="fas fa-file-alt"></i> <span id="offlineExamLabel" data-i18n="dashboard.quizCarousel.offlineExamBtn">Practice Exam (no API key)</span>
+                            </button>
+                            <p id="offlineExamHint" class="dash-note" data-i18n="dashboard.quizCarousel.offlineExamHint">Full-length, production-format exam from a built-in question bank. No API key needed.</p>
+                        </div>
+                    </section>
+
+                    <!-- Local Missions (issue #193, cert-independent) -->
+                    <section class="dash-card" data-dash-card="missions">
+                        <div class="dash-head">
+                            <h3 id="missionsTitle" class="dash-title" tabindex="-1" data-i18n="dashboard.missions.title">Missions</h3>
+                            <span class="dash-badge" data-i18n="dashboard.missions.badge">No API key</span>
+                        </div>
+                        <div id="missionsList" class="dash-missions"></div>
+                    </section>
+
+                    <!-- Planned Exam Date Countdown (issue #200). Closed on phones, open from 768px (js/dashboardLayout.js);
+                         the summary always shows the countdown, or the invitation to set a date. -->
+                    <details id="examDateCard" class="dash-card dash-fold" data-dash-card="exam-date">
+                        <summary class="dash-fold__summary">
+                            <h3 id="examDatePanelTitle" class="dash-title" data-i18n="examDate.titleShort">Exam Date</h3>
+                            <span id="examDateCountdown" class="dash-fold__value" data-i18n="dashboard.cards.setExamDate">Set exam date</span>
+                        </summary>
+                        <div class="dash-fold__body">
+                            <p id="examDateMessage" class="dash-note"></p>
+                            <div class="dash-date">
+                                <input id="examDateInput" type="date" class="dash-date__input" aria-label="受験予定日" data-i18n-aria="examDate.inputLabel">
+                                <button id="examDateSaveBtn" type="button" class="dash-btn dash-btn--solid" data-i18n="examDate.save">Save</button>
+                                <button id="examDateClearBtn" type="button" class="hidden dash-btn" data-i18n="examDate.clear">Clear</button>
+                                <button id="examDatePassedBtn" type="button" class="hidden dash-btn dash-btn--passed" data-i18n="examDate.markPassed">I passed! 🎉</button>
+                            </div>
+                        </div>
+                    </details>
+
+                    <!-- Study record: XP, title and ranking; recent XP and the skill chart open on request -->
+                    <section class="dash-card dash-card--record" data-dash-card="record">
+                        <div class="dash-head">
+                            <h3 class="dash-title" data-i18n="dashboard.cards.recordTitle">Study Record</h3>
+                            <span class="dash-rank"><span data-i18n="dashboard.milestone.title">Title</span> <strong id="xpTitleBadge">-</strong></span>
+                        </div>
+                        <div class="dash-record">
+                            <div>
+                                <div class="dash-note" data-i18n="dashboard.xpCarousel.totalXp">Total XP</div>
+                                <div class="dash-xp">
+                                    <span id="xpTotal" class="dash-xp__total">0</span>
+                                    <span class="dash-note"><span data-i18n="dashboard.xpCarousel.weekXp">Last 7 Days</span> <strong id="xpWeek">+0</strong></span>
+                                </div>
+                                <!-- XP to exchange for the mascot's items (js/wardrobe.js); the total above never goes down -->
+                                <p class="dash-note"><span data-i18n="wardrobe.balance">XP to spend</span> <strong id="xpBalance">0 XP</strong></p>
+                                <button type="button" data-open-wardrobe class="dash-btn" aria-label="Navimaru's wardrobe" data-i18n-aria="wardrobe.title">
+                                    <i class="fas fa-shirt"></i> <span data-i18n="wardrobe.open">Dress up</span>
+                                </button>
+                                <!-- Global XP leaderboard (issue #32) -->
+                                <button id="openLeaderboardBtn" type="button" class="dash-btn">
+                                    <i class="fas fa-ranking-star"></i> <span data-i18n="leaderboard.open">View leaderboard</span>
+                                </button>
+                            </div>
+                            <div>
+                                <p class="dash-note"><span data-i18n="dashboard.milestone.nextTitle">Next title:</span> <strong id="xpNextTitle">-</strong></p>
+                                <p class="dash-note"><span data-i18n="dashboard.milestone.remaining">Remaining:</span> <strong id="xpRemaining">0 XP</strong></p>
+                                <div class="xp-rpg-wrap">
+                                    <div id="xpWalker" class="xp-walker" aria-hidden="true" style="left: 0%">
+                                        <span class="mascot-slot xp-walker__mascot" data-mascot="happy" data-mascot-size="40" data-mascot-animate="true"></span>
+                                    </div>
+                                    <div class="xp-rpg-track h-4 rounded-full overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progress to the next title" data-i18n-aria="dashboard.cards.titleProgress">
+                                        <div id="xpProgressBar" class="xp-rpg-fill h-4 rounded-full" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="dash-folds">
+                            <details id="xpHistoryDetails" class="dash-fold dash-fold--inner">
+                                <summary class="dash-fold__summary"><span class="dash-fold__label" data-i18n="dashboard.xpCarousel.recent">Recent</span></summary>
+                                <div id="xpRecentActions" class="dash-fold__body dash-history"></div>
+                            </details>
+                            <details id="skillRadarDetails" class="dash-fold dash-fold--inner">
+                                <summary class="dash-fold__summary"><span class="dash-fold__label" data-i18n="dashboard.skillRadar.title">Skills by Domain</span></summary>
+                                <div class="dash-fold__body">
+                                    <p id="skillRadarEmpty" class="hidden dash-note" data-i18n="dashboard.skillRadar.placeholder">Answer quizzes to see your skill chart</p>
+                                    <!-- The list below carries the same numbers as text -->
+                                    <div id="skillRadarChartContainer" class="dash-radar" aria-hidden="true">
+                                        <canvas id="skillRadarChart"></canvas>
+                                    </div>
+                                    <ul id="skillRadarLegend" class="dash-legend"></ul>
+                                </div>
+                            </details>
+                        </div>
+                    </section>
+                </div>
+
+                <div id="appBootError" class="hidden mt-4 p-3 bg-red-50 text-red-800 text-xs rounded border border-red-200" role="alert" aria-live="assertive">
+                    <i class="fas fa-triangle-exclamation mr-1"></i>
+                    <span data-i18n="dashboard.bootError">Failed to load page data. Please reload the page. If opening locally, you need to open via a local server.</span>
+                </div>
+            </div>
+
+            <!-- Case lessons entry (ケースで学ぶ): filled by js/caseLessonsUi.js -->
+            <div id="lessonsEntry" class="lsn-entry" hidden></div>
+            <!-- Architecture Dojo entry (js/dojoUi.js) -->
+            <div id="dojoEntry" class="dojo-entry">
+                <div class="dojo-entry__art" aria-hidden="true"></div>
+                <div class="dojo-entry__body">
+                    <div class="dojo-entry__head">
+                        <h2 class="dojo-entry__title" data-i18n="dojo.entry.title">Architecture Dojo</h2>
+                        <span class="dojo-entry__badge" data-i18n="dojo.entry.badge">No API key needed</span>
+                    </div>
+                    <p class="dojo-entry__pitch" data-i18n="dojo.entry.pitch">Assemble an architecture, press Start, and see whether your design survives an AZ outage or a traffic surge.</p>
+                    <p id="dojoEntryStatus" class="dojo-entry__status"></p>
+                </div>
+                <button type="button" id="dojoEntryBtn" class="dojo-entry__btn"><span data-i18n="dojo.entry.cta">Enter the dojo</span></button>
+            </div>
+
+            <!-- Domain Tabs -->
+            <div class="flex overflow-x-auto space-x-1 border-b border-gray-200 pb-1" id="domainTabs">
+                <!-- Tabs injected by JS -->
+            </div>
+
+            <!-- Dynamic Content Area -->
+            <div id="contentArea" class="space-y-6">
+                <!-- Task Cards injected by JS -->
+            </div>
+
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-gray-400 py-6 mt-8">
+        <div class="container mx-auto px-4 text-center text-sm">
+            <p>&copy; 2024 AWS Study Navigator. Powered by Gemini / OpenAI.</p>
+            <p class="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
+                <a class="underline hover:text-white" href="exams/">資格別ガイド / Exam guides</a>
+                <a class="underline hover:text-white" href="trust/">運営方針 / Editorial policy</a>
+                <a class="underline hover:text-white" href="privacy/">プライバシー / Privacy</a>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Quiz Mode Selection Modal -->
+    <div id="quizModeModal" class="modal" data-backdrop-close="true">
+        <div class="modal-content" style="max-width: 560px;">
+            <div class="flex justify-between items-center p-4 border-b border-gray-100 bg-gray-50 rounded-t-xl">
+                <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fas fa-gamepad text-indigo-500"></i> <span data-i18n="quiz.modeSelect">Select Quiz Mode</span>
+                </h3>
+                <button type="button" data-close-modal="quizModeModal" class="text-gray-400 hover:text-gray-600 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-5">
+                <p id="quizModeTaskLabel" class="text-sm text-gray-500 mb-4 truncate"></p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="quizModeCards">
+                    <div class="quiz-mode-card rounded-xl bg-white border border-gray-200 p-4 selected" data-quiz-mode="quick5">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-xl">⚡</span>
+                            <span class="font-bold text-gray-800 text-sm" data-i18n="quiz.quick5.label">5 Questions</span>
+                        </div>
+                        <p class="text-xs text-gray-500" data-i18n="quiz.quick5.description">5 consecutive questions. Build combos to earn more XP!</p>
+                    </div>
+                    <div class="quiz-mode-card rounded-xl bg-white border border-gray-200 p-4" data-quiz-mode="speed">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-xl">⏱️</span>
+                            <span class="font-bold text-gray-800 text-sm" data-i18n="quiz.speed.label">Speed Run</span>
+                        </div>
+                        <p class="text-xs text-gray-500" data-i18n="quiz.speed.description">10 quick Q&amp;A questions. 30 seconds per question!</p>
+                        <div class="mt-1.5 text-[10px] text-indigo-600 font-bold" data-i18n="quiz.speed.timeNote">⏰ 30 seconds per question</div>
+                    </div>
+                    <div class="quiz-mode-card rounded-xl bg-white border border-gray-200 p-4" data-quiz-mode="mock">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-xl">📝</span>
+                            <span class="font-bold text-gray-800 text-sm" data-i18n="quiz.mock.label">Practice Exam</span>
+                        </div>
+                        <p class="text-xs text-gray-500" data-i18n="quiz.mock.description">Real exam-equivalent question count, time limit, and difficulty. Explanations with AWS documentation citations.</p>
+                        <div class="mt-1.5 text-[10px] text-indigo-600 font-bold" data-i18n="quiz.mock.formatNote">📋 Real exam format per certification</div>
+                    </div>
+                    <div class="quiz-mode-card rounded-xl bg-white border border-emerald-200 p-4" data-quiz-mode="smartReview">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-xl">🧠</span>
+                            <span class="font-bold text-gray-800 text-sm" data-i18n="quiz.smartReview">Smart Review</span>
+                        </div>
+                        <p class="text-xs text-gray-500" data-i18n="quiz.smartReviewDesc">Auto-generated from weak areas and past mistakes. Efficiently overcome weaknesses!</p>
+                        <div class="mt-1.5 text-[10px] text-emerald-600 font-bold" id="smartReviewCount"></div>
+                    </div>
+                </div>
+                <!-- How to generate a practice exam: shown for "mock" when the Gemini Batch API is usable -->
+                <fieldset id="quizMockStartOptions" class="hidden mt-3 rounded-lg border border-indigo-200 bg-indigo-50 p-3">
+                    <legend class="px-1 text-xs font-bold text-gray-700" data-i18n="quiz.mockStart.title">How to generate the practice exam</legend>
+                    <label class="flex items-start gap-2 text-xs text-gray-700 cursor-pointer">
+                        <input type="radio" name="quizMockStart" value="now" checked class="mt-0.5">
+                        <span><span class="font-bold" data-i18n="quiz.mockStart.now">Start right away</span><br><span class="text-gray-500" data-i18n="quiz.mockStart.nowDesc">Starts as soon as the first question is ready; the rest is generated while you answer. Keep this tab open.</span></span>
+                    </label>
+                    <label class="flex items-start gap-2 text-xs text-gray-700 cursor-pointer mt-2">
+                        <input type="radio" name="quizMockStart" value="batch" class="mt-0.5">
+                        <span><span class="font-bold" data-i18n="quiz.mockStart.batch">Generate in the background</span><br><span class="text-gray-500" data-i18n="quiz.mockStart.batchDesc">All questions are generated with the Gemini Batch API (lower API cost). It takes several minutes to tens of minutes, continues even if you close the tab, and you are notified when it is ready.</span></span>
+                    </label>
+                </fieldset>
+            </div>
+            <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-xl flex justify-between gap-2">
+                <button id="quizModeSetsBtn" type="button" class="px-4 py-2 bg-white hover:bg-gray-50 text-indigo-700 border border-indigo-200 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                    <i class="fas fa-layer-group"></i> <span data-i18n="examSets.open">Question Sets</span>
+                </button>
+                <div class="flex gap-2">
+                <button type="button" data-close-modal="quizModeModal" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-sm font-medium transition-colors">
+                    <span data-i18n="common.cancel">Cancel</span>
+                </button>
+                <button id="quizModeStartBtn" type="button" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-bold transition-colors flex items-center gap-2">
+                    <i class="fas fa-play"></i> <span data-i18n="common.start">Start</span>
+                </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Modal -->
+    <div id="aiModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center p-4 border-b border-gray-100 bg-gray-50 rounded-t-xl">
+                <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fas fa-robot text-purple-500"></i> <span id="modalTitle">AI Response</span>
+                </h3>
+                <button type="button" data-close-modal="aiModal" class="text-gray-400 hover:text-gray-600 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <div id="modalLoading" class="hidden flex flex-col items-center justify-center py-8">
+                    <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-purple-600 mb-4"></div>
+                    <p id="modalLoadingText" class="text-gray-500 text-sm animate-pulse" data-i18n="quiz.thinking">Gemini is thinking...</p>
+                </div>
+                <div id="modalContent" class="text-gray-700 ai-response-area text-sm md:text-base"></div>
+
+                <!-- Quiz Interactive Area (hidden until quiz mode) -->
+                <div id="quizArea" class="hidden">
+                    <!-- Partial-generation notice (survives overlay teardown; shown when fewer questions were generated than requested) -->
+                    <div id="quizPartialNotice" class="hidden mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 flex items-start gap-2">
+                        <i class="fas fa-exclamation-triangle mt-0.5 flex-shrink-0"></i>
+                        <span id="quizPartialNoticeText"></span>
+                    </div>
+
+                    <!-- Timer + Progress header -->
+                    <div id="quizComboBar" class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span id="quizModeLabel" class="text-xs font-bold text-gray-500 uppercase">Quiz</span>
+                            <span id="quizSessionProgress" class="text-xs text-gray-400"></span>
+                            <!-- Shown while later questions are still being generated in the background -->
+                            <span id="quizGenStatus" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-bold">
+                                <i class="fas fa-circle-notch fa-spin"></i> <span id="quizGenStatusText"></span>
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div id="quizTimerDisplay" class="hidden flex items-center gap-1.5">
+                                <i class="fas fa-clock text-indigo-500 text-xs"></i>
+                                <span id="quizTimerValue" class="quiz-timer text-sm font-bold font-mono text-gray-700">5:00</span>
+                            </div>
+                            <div id="quizComboDisplay" class="hidden">
+                                <span class="combo-badge inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">
+                                    🔥 <span id="quizComboCount">0</span> <span data-i18n="quiz.combo">Combo</span>
+                                    <span id="quizComboMultiplier" class="text-orange-500 text-[10px]"></span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Progress bar -->
+                    <div id="quizProgressBar" class="hidden mb-4">
+                        <div class="quiz-progress-track">
+                            <div id="quizProgressFill" class="quiz-progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Generation overlay: shown until the first question is ready, and again — in the
+                         place of the question, under the timer / progress header — whenever the learner
+                         is ahead of the generator (5 questions / speed / mock) -->
+                    <div id="quizPregenOverlay" class="hidden" role="status" aria-live="polite">
+                        <div class="text-center py-8">
+                            <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600 mx-auto mb-4"></div>
+                            <p id="quizPregenTitle" class="text-gray-700 font-bold text-sm mb-2" data-i18n="quiz.preparingFirst">Preparing the first question...</p>
+                            <p id="quizPregenStatus" class="text-gray-500 text-xs mb-4">0 / 10</p>
+                            <div class="quiz-pregen-bar max-w-xs mx-auto">
+                                <div id="quizPregenFill" class="quiz-pregen-fill" style="width: 0%"></div>
+                            </div>
+                            <p id="quizPregenSubtext" class="text-gray-400 text-xs mt-3" data-i18n="quiz.preparingFirstSubtext">You can start as soon as the first question is ready. The rest is generated while you answer.</p>
+                        </div>
+                    </div>
+
+                    <div id="quizQuestion" class="text-gray-800 font-medium text-base mb-5 leading-relaxed"></div>
+
+                    <div id="quizChoices" class="space-y-2.5 mb-4">
+                        <!-- Choice buttons injected by JS -->
+                    </div>
+
+                    <div id="quizResult" class="hidden mt-4" role="status" aria-live="polite" aria-atomic="true">
+                        <div id="quizResultBanner" class="rounded-lg p-4 mb-3">
+                            <div class="flex items-center gap-2">
+                                <span id="quizResultIcon" class="text-xl"></span>
+                                <span id="quizResultText" class="font-bold text-sm"></span>
+                                <span id="quizResultXp" class="ml-auto text-xs font-mono font-bold"></span>
+                            </div>
+                        </div>
+                        <div id="quizExplanation" class="text-sm text-gray-700 ai-response-area bg-gray-50 rounded-lg p-4 border border-gray-200"></div>
+                    </div>
+                    <!-- Feedback pulse: per-question report flag, shown with the explanation (js/pulseUi.js).
+                         A sibling of #quizResult so the live region is not re-announced when it changes. -->
+                    <div id="pulseQuestionReport" class="pulse-flag-row" hidden></div>
+
+                    <!-- Session Summary (hidden until session ends) -->
+                    <div id="quizSummary" class="hidden" role="status" aria-live="polite" aria-atomic="true">
+                        <div class="text-center py-4">
+                            <div class="text-3xl mb-2" id="quizSummaryEmoji">🎉</div>
+                            <h3 class="text-lg font-bold text-gray-800 mb-1" id="quizSummaryTitle" data-i18n="quiz.complete">Quiz Complete!</h3>
+                            <p class="text-sm text-gray-500 mb-5" id="quizSummarySubtitle"></p>
+                        </div>
+                        <div class="grid grid-cols-4 gap-2 mb-5 bg-gray-50 rounded-xl p-4">
+                            <div class="quiz-summary-stat">
+                                <div class="stat-value text-gray-900" id="quizSumCorrect">0</div>
+                                <div class="stat-label" data-i18n="quiz.correct">Correct</div>
+                            </div>
+                            <div class="quiz-summary-stat">
+                                <div class="stat-value text-gray-400" id="quizSumTotal">0</div>
+                                <div class="stat-label" data-i18n="quiz.questionCount">Questions</div>
+                            </div>
+                            <div class="quiz-summary-stat">
+                                <div class="stat-value text-indigo-600" id="quizSumAccuracy">0%</div>
+                                <div class="stat-label" data-i18n="quiz.accuracy">Accuracy</div>
+                            </div>
+                            <div class="quiz-summary-stat">
+                                <div class="stat-value text-orange-600" id="quizSumXp">0</div>
+                                <div class="stat-label" data-i18n="quiz.earnedXp">XP Earned</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between bg-gray-50 rounded-lg p-3 mb-4">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm">🔥</span>
+                                <span class="text-xs font-bold text-gray-600" data-i18n="quiz.maxCombo">Max Combo</span>
+                            </div>
+                            <span class="font-mono font-bold text-gray-800 text-sm" id="quizSumCombo">0</span>
+                        </div>
+                        <div id="quizSumTime" class="hidden flex items-center justify-between bg-gray-50 rounded-lg p-3 mb-4">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm">⏱️</span>
+                                <span class="text-xs font-bold text-gray-600" data-i18n="quiz.elapsed">Time Taken</span>
+                            </div>
+                            <span class="font-mono font-bold text-gray-800 text-sm" id="quizSumTimeValue">0:00</span>
+                        </div>
+                        <!-- Explanation Review -->
+                        <div id="quizSumExplanations" class="hidden">
+                            <button id="quizSumExplanationsToggle" type="button" class="w-full flex items-center justify-between bg-indigo-50 hover:bg-indigo-100 rounded-lg p-3 mb-2 transition-colors">
+                                <span class="text-sm font-bold text-indigo-700 flex items-center gap-2"><i class="fas fa-book-open"></i> <span data-i18n="quiz.explanationList">Explanations</span></span>
+                                <i class="fas fa-chevron-down text-indigo-400 text-xs transition-transform" id="quizSumExplanationsArrow"></i>
+                            </button>
+                            <div id="quizSumExplanationsList" class="hidden space-y-3 max-h-96 overflow-y-auto"></div>
+                        </div>
+                        <!-- Schedule Review Button -->
+                        <div id="quizSumScheduleReview" class="hidden mt-4">
+                            <button id="scheduleReviewBtn" type="button" class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg text-sm font-bold transition-colors">
+                                <i class="fas fa-calendar-plus"></i> <span data-i18n="quiz.scheduleReview">Review missed questions tomorrow</span>
+                            </button>
+                            <p id="scheduleReviewMsg" class="hidden text-xs text-emerald-600 mt-2 text-center"></p>
+                        </div>
+                        <!-- Share Score Button (shown after a strong practice-exam result) -->
+                        <div id="quizSumShareScore" class="hidden mt-4">
+                            <button id="shareScoreBtn" type="button" class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg text-sm font-bold transition-colors">
+                                <i class="fas fa-share-nodes"></i> <span data-i18n="tweet.shareScore">Share this score on X</span>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Feedback pulse: one-tap reaction to the finished set (js/pulseUi.js). A sibling of
+                         #quizSummary so its live region is not re-announced on every tap. -->
+                    <section id="pulseSessionReaction" class="pulse-card" aria-labelledby="pulseSessionTitle" hidden>
+                        <div class="pulse-card__head">
+                            <h4 id="pulseSessionTitle" class="pulse-card__title" data-i18n="pulse.session.title">How were these questions?</h4>
+                            <p class="pulse-card__hint" data-i18n="pulse.session.hint">One tap sends it. Anonymous.</p>
+                        </div>
+                        <div id="pulseSessionFaces" class="pulse-faces" role="group" aria-labelledby="pulseSessionTitle"></div>
+                        <div id="pulseSessionFollowup" class="pulse-followup" hidden>
+                            <p id="pulseSessionThanks" class="pulse-thanks" role="status" aria-live="polite"></p>
+                            <p id="pulseSessionChipsTitle" class="pulse-label"></p>
+                            <div id="pulseSessionChips" class="pulse-chips" role="group" aria-labelledby="pulseSessionChipsTitle"></div>
+                            <p id="pulseSessionErrorHint" class="pulse-note pulse-note--hint" hidden data-i18n="pulse.session.errorHint">To get a wrong question fixed, use "Report this question" in the explanations list.</p>
+                            <div id="pulseSessionNote"></div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+            <!-- flex-wrap so nothing is cut off on narrow screens (#165) -->
+            <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-xl flex flex-wrap justify-end items-center gap-2">
+                <button id="aiCopyBtn" type="button" disabled class="px-4 py-2 bg-white hover:bg-gray-100 text-gray-700 border border-gray-200 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 opacity-60 cursor-not-allowed">
+                    <i class="fas fa-copy"></i> <span data-ai-copy-label data-i18n="common.copy">Copy</span>
+                </button>
+                <!-- Good/Bad are icon-only on phones so the Copy button stays visible (#165) -->
+                <button id="aiVoteGoodBtn" type="button" class="px-3 py-2 bg-white hover:bg-gray-100 text-gray-700 border border-gray-200 rounded-lg text-sm font-medium transition-colors flex items-center gap-2" title="役に立った" data-i18n-title="common.helpful" aria-label="役に立った" data-i18n-aria="common.helpful">
+                    <i class="fa-regular fa-thumbs-up"></i> <span class="hidden sm:inline" data-i18n="common.good">Good</span>
+                </button>
+                <button id="aiVoteBadBtn" type="button" class="px-3 py-2 bg-white hover:bg-gray-100 text-gray-700 border border-gray-200 rounded-lg text-sm font-medium transition-colors flex items-center gap-2" title="微妙 / 改善してほしい" data-i18n-title="common.notHelpful" aria-label="微妙 / 改善してほしい" data-i18n-aria="common.notHelpful">
+                    <i class="fa-regular fa-thumbs-down"></i> <span class="hidden sm:inline" data-i18n="common.bad">Bad</span>
+                </button>
+                <button id="aiRetryBtn" type="button" class="hidden px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                    <i class="fas fa-rotate-right"></i> <span data-i18n="common.retry">Retry</span>
+                </button>
+                <button id="quizNextBtn" type="button" class="hidden px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                    <i class="fas fa-arrow-right"></i> <span data-i18n="quiz.nextQuestion">Next Question</span>
+                </button>
+                <button type="button" data-close-modal="aiModal" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-sm font-medium transition-colors">
+                    <span data-i18n="common.close">Close</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal" data-backdrop-close="true">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="flex justify-between items-center p-4 border-b border-gray-100 bg-gray-50 rounded-t-xl">
+                <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fas fa-cog text-gray-600"></i> <span data-i18n="settings.title">Settings</span>
+                </h3>
+                <button type="button" data-close-modal="settingsModal" class="text-gray-400 hover:text-gray-600 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-6">
+                <!-- Username: the same dialog as on the dashboard and the home view -->
+                <div class="flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-gray-700 text-sm font-bold" data-i18n="userModal.label">Username</p>
+                        <p id="settingsUserName" class="text-gray-700 text-sm truncate mt-1"></p>
+                    </div>
+                    <button id="settingsNameBtn" type="button" class="flex-shrink-0 px-4 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg text-sm font-medium transition" style="min-height: 44px;"></button>
+                </div>
+
+                <!-- Language Setting -->
+                <div>
+                    <label class="block text-gray-700 text-sm font-bold mb-2" data-i18n="settings.language">Language</label>
+                    <!-- Options are re-rendered from js/localeRegistry.js at runtime (#197); the static pair is the pre-JS fallback. -->
+                    <div id="langSwitch">
+                        <select id="langSelect" class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400" aria-label="Language" data-i18n-aria="settings.language">
+                            <option value="ja" lang="ja">日本語</option>
+                            <option value="en" lang="en">English</option>
+                        </select>
+                        <p id="langMachineNote" class="hidden mt-2 text-xs text-gray-500" data-i18n="i18nNotice.settingsNote">Translations other than Japanese and English are machine-generated.</p>
+                    </div>
+                </div>
+
+                <!-- Theme Setting -->
+                <div>
+                    <label class="block text-gray-700 text-sm font-bold mb-2" data-i18n="settings.theme">Theme</label>
+                    <div id="themeSwitch" class="flex rounded-lg border border-gray-200 overflow-hidden">
+                        <button type="button" data-theme="light" class="flex-1 px-3 py-2 text-sm font-medium transition-colors text-center border-r border-gray-200">
+                            <i class="fas fa-sun mr-1"></i> <span data-i18n="settings.themeLight">Light</span>
+                        </button>
+                        <button type="button" data-theme="dark" class="flex-1 px-3 py-2 text-sm font-medium transition-colors text-center border-r border-gray-200">
+                            <i class="fas fa-moon mr-1"></i> <span data-i18n="settings.themeDark">Dark</span>
+                        </button>
+                        <button type="button" data-theme="system" class="flex-1 px-3 py-2 text-sm font-medium transition-colors text-center">
+                            <i class="fas fa-desktop mr-1"></i> <span data-i18n="settings.themeSystem">System</span>
+                        </button>
+                    </div>
+                </div>
+
+                <hr class="border-gray-200">
+
+                <!-- Navimaru's wardrobe (js/wardrobe.js, #wardrobeModal) -->
+                <div class="flex items-center justify-between gap-3">
+                    <span class="text-gray-700 text-sm font-bold" data-i18n="wardrobe.title">Navimaru's wardrobe</span>
+                    <button type="button" data-open-wardrobe class="flex-shrink-0 px-4 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg text-sm font-medium transition" style="min-height: 44px" aria-label="Navimaru's wardrobe" data-i18n-aria="wardrobe.title"><i class="fas fa-shirt mr-1" aria-hidden="true"></i> <span data-i18n="wardrobe.open">Dress up</span></button>
+                </div>
+
+                <hr class="border-gray-200">
+
+                <!-- Study Reminder (opt-in local notification) -->
+                <div>
+                    <label class="block text-gray-700 text-sm font-bold mb-2" data-i18n="settings.reminderLabel">Study Reminder</label>
+                    <!-- Hidden by js/pushUi.js while the push switch below does the same job better. -->
+                    <div id="studyReminderLocal">
+                        <label class="flex items-center gap-3 cursor-pointer">
+                            <input id="studyReminderToggle" type="checkbox" class="h-5 w-5 rounded border-gray-300 text-orange-500 focus:ring-orange-400">
+                            <span class="text-sm text-gray-700" data-i18n="settings.reminderToggle">Remind me to keep my streak</span>
+                        </label>
+                        <p id="studyReminderStatus" class="text-gray-500 text-xs mt-2">-</p>
+                        <p class="text-gray-400 text-xs mt-1" data-i18n="settings.reminderNote">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            This reminder shows while the app is open.
+                        </p>
+                    </div>
+                    <!-- Push notifications while the site is closed (issue #107). Rendered by
+                         js/pushUi.js, only when the backend is ready. -->
+                    <div data-push-slot="settings" hidden></div>
+                </div>
+
+                <hr class="border-gray-200">
+
+                <!-- Global XP leaderboard participation (issue #32, opt-in) -->
+                <div>
+                    <label class="block text-gray-700 text-sm font-bold mb-2" data-i18n="leaderboard.settingsLabel">Global Leaderboard</label>
+                    <label class="flex items-center gap-3 cursor-pointer">
+                        <input id="leaderboardOptInToggle" type="checkbox" class="h-5 w-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-400">
+                        <span class="text-sm text-gray-700" data-i18n="leaderboard.optInToggle">Join the leaderboard</span>
+                    </label>
+                    <p id="leaderboardOptInStatus" class="text-gray-500 text-xs mt-2">-</p>
+                    <p class="text-gray-400 text-xs mt-1">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        <span data-i18n="leaderboard.optInNote">When on, your username and the XP you earn from now on are sent to the ranking server and shown to everyone.</span>
+                    </p>
+                </div>
+
+                <hr class="border-gray-200">
+
+                <!-- AI Provider Switch -->
+                <div>
+                    <label class="block text-gray-700 text-sm font-bold mb-2" data-i18n="settings.aiProvider">AI Provider</label>
+                    <div id="aiProviderSwitch" class="flex rounded-lg border border-gray-200 overflow-hidden">
+                        <button type="button" data-provider="gemini" class="flex-1 px-4 py-2 text-sm font-medium transition-colors text-center border-r border-gray-200">
+                            <i class="fas fa-wand-magic-sparkles mr-1"></i> Gemini
+                        </button>
+                        <button type="button" data-provider="openai" class="flex-1 px-4 py-2 text-sm font-medium transition-colors text-center">
+                            <i class="fas fa-brain mr-1"></i> OpenAI
+                        </button>
+                    </div>
+                    <p class="text-gray-500 text-xs mt-2" data-i18n="settings.providerNote">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Normally use Gemini (free). If you are 13–17 years old, please use OpenAI (requires parental consent, paid).
+                    </p>
+                </div>
+
+                <!-- Gemini API Key -->
+                <div id="geminiKeySection">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="apiKeyInput">
+                        Google Gemini API Key
+                    </label>
+                    <div class="flex gap-2">
+                        <input class="shadow appearance-none border rounded flex-1 py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="apiKeyInput" type="password" placeholder="AIzaSy...">
+                        <button id="apiKeyClearBtn" type="button" class="px-3 py-2 text-red-500 hover:bg-red-50 rounded-lg text-sm font-medium transition-colors border border-red-200" title="Delete" data-i18n-title="common.delete" data-i18n-aria="common.delete">
+                            <i class="fas fa-trash-can"></i>
+                        </button>
+                    </div>
+                    <p class="text-gray-500 text-xs mt-2" data-i18n-tmpl="settings.geminiKeyHelp">
+                        If you don't have a key, get one free from <a data-i18n-slot href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-blue-500 underline">Google AI Studio</a> (18+ only).
+                    </p>
+                </div>
+
+                <!-- OpenAI API Key -->
+                <div id="openaiKeySection">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="openaiKeyInput">
+                        OpenAI API Key
+                    </label>
+                    <div class="flex gap-2">
+                        <input class="shadow appearance-none border rounded flex-1 py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="openaiKeyInput" type="password" placeholder="sk-...">
+                        <button id="openaiKeyClearBtn" type="button" class="px-3 py-2 text-red-500 hover:bg-red-50 rounded-lg text-sm font-medium transition-colors border border-red-200" title="Delete" data-i18n-title="common.delete" data-i18n-aria="common.delete">
+                            <i class="fas fa-trash-can"></i>
+                        </button>
+                    </div>
+                    <p class="text-gray-500 text-xs mt-2" data-i18n-tmpl="settings.openaiKeyHelp">
+                        Get a key from <a data-i18n-slot href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer" class="text-blue-500 underline">OpenAI Platform</a>.
+                    </p>
+                    <div id="openaiWarningBlock" class="mt-2 p-2.5 bg-amber-50 text-amber-800 text-xs rounded border border-amber-200">
+                        <i class="fas fa-triangle-exclamation mr-1"></i>
+                        <strong data-i18n="settings.openaiWarningLabel">Note:</strong>
+                        <span data-i18n="settings.openaiWarningText">OpenAI API is paid (charged per usage). Users under 18 must use it under parental consent and supervision.</span><br>
+                        <a href="https://openai.com/policies/terms-of-use" target="_blank" rel="noopener noreferrer" class="text-amber-700 underline font-medium" data-i18n="settings.openaiWarningLinkText">OpenAI Terms of Use</a>
+                    </div>
+                </div>
+
+                <p class="text-gray-400 text-xs" data-i18n="settings.keyPrivacy">
+                    <i class="fas fa-lock mr-1"></i>
+                    API keys are stored only in your browser's local storage and are never sent to external servers.
+                </p>
+
+                <div id="settingsMessage" class="text-sm mb-4 hidden"></div>
+            </div>
+            <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-xl flex justify-end gap-2">
+                <button id="resetLocalBtn" type="button" class="px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg text-sm font-medium transition-colors mr-auto" data-i18n="settings.resetData">
+                    Reset Data
+                </button>
+                <button id="apiKeySaveBtn" type="button" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors" data-i18n="common.save">
+                    Save
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global XP Leaderboard Modal (issue #32) -->
+    <div id="leaderboardModal" class="modal" data-backdrop-close="true">
+        <div class="modal-content" style="max-width: 560px;">
+            <div class="flex justify-between items-center p-4 border-b border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 rounded-t-xl">
+                <h3 class="text-lg font-bold text-gray-800 dark:text-gray-100 flex items-center gap-2">
+                    <i class="fas fa-ranking-star text-amber-500"></i> <span data-i18n="leaderboard.title">Leaderboard</span>
+                </h3>
+                <button type="button" data-close-modal="leaderboardModal" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-4 sm:p-6 space-y-4">
+                <div id="leaderboardTabs" role="tablist" class="grid grid-cols-4 gap-1 rounded-lg border border-gray-200 dark:border-gray-700 p-1">
+                    <button type="button" role="tab" data-lb-period="daily" class="px-2 py-1.5 rounded-md text-xs sm:text-sm font-bold transition-colors" data-i18n="leaderboard.periods.daily">Today</button>
+                    <button type="button" role="tab" data-lb-period="weekly" class="px-2 py-1.5 rounded-md text-xs sm:text-sm font-bold transition-colors" data-i18n="leaderboard.periods.weekly">This week</button>
+                    <button type="button" role="tab" data-lb-period="monthly" class="px-2 py-1.5 rounded-md text-xs sm:text-sm font-bold transition-colors" data-i18n="leaderboard.periods.monthly">This month</button>
+                    <button type="button" role="tab" data-lb-period="all" class="px-2 py-1.5 rounded-md text-xs sm:text-sm font-bold transition-colors" data-i18n="leaderboard.periods.all">All time</button>
+                </div>
+                <p id="leaderboardMeta" class="text-xs text-gray-500 dark:text-gray-400 min-h-[1rem]"></p>
+                <ol id="leaderboardList" class="space-y-1 max-h-[45vh] overflow-y-auto"></ol>
+                <p id="leaderboardMe" class="hidden text-sm font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg px-3 py-2"></p>
+                <div class="rounded-lg border border-gray-200 dark:border-gray-700 p-3">
+                    <label class="flex items-center gap-3 cursor-pointer">
+                        <input id="leaderboardModalOptInToggle" type="checkbox" class="h-5 w-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-400">
+                        <span class="text-sm text-gray-700 dark:text-gray-200" data-i18n="leaderboard.optInToggle">Join the leaderboard</span>
+                    </label>
+                    <p id="leaderboardModalOptInStatus" class="text-gray-500 dark:text-gray-400 text-xs mt-2">-</p>
+                    <p class="text-gray-400 text-xs mt-1" data-i18n="leaderboard.optInNote">When on, your username and the XP you earn from now on are sent to the ranking server and shown to everyone.</p>
+                </div>
+                <p id="leaderboardNote" class="text-gray-400 text-xs"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navimaru's wardrobe (issue #337, js/wardrobe.js, docs/issues/mascot-wardrobe.md) -->
+    <div id="wardrobeModal" class="modal" data-backdrop-close="true">
+        <div class="modal-content" style="max-width: 560px;">
+            <div class="flex justify-between items-center p-4 border-b border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 rounded-t-xl">
+                <h3 class="text-lg font-bold text-gray-800 dark:text-gray-100" data-i18n="wardrobe.title">Navimaru's wardrobe</h3>
+                <button type="button" data-close-modal="wardrobeModal" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="wardrobe">
+                <div class="wardrobe-stage">
+                    <span id="mascotPickerArt" class="mascot-slot wardrobe-stage__art"></span>
+                    <div class="min-w-0">
+                        <p class="wardrobe-balance"><span data-i18n="wardrobe.balance">XP to spend</span> <strong id="wardrobeBalance">0 XP</strong></p>
+                        <p id="mascotPickerTrait" class="mascot-picker__trait"></p>
+                        <p id="mascotPickerLine" class="mascot-line"></p>
+                        <p id="wardrobeStatus" class="wardrobe-status" role="status"></p>
+                        <button id="wardrobeExchange" type="button" class="wardrobe-exchange" hidden></button>
+                    </div>
+                </div>
+                <fieldset class="mascot-picker">
+                    <legend class="wardrobe-h" data-i18n="wardrobe.body">Body color</legend>
+                    <div id="mascotPickerColors" class="mascot-picker__colors"></div>
+                </fieldset>
+                <fieldset class="mascot-picker">
+                    <legend class="wardrobe-h" data-i18n="wardrobe.book">Book color</legend>
+                    <div id="wardrobeBooks" class="mascot-picker__colors"></div>
+                </fieldset>
+                <section>
+                    <h4 class="wardrobe-h" data-i18n="wardrobe.itemsTitle">Items</h4>
+                    <div id="wardrobeItems" class="wardrobe-items"></div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resource Search Modal (issue #189) -->
+    <div id="resourceSearchModal" class="modal" data-backdrop-close="true">
+        <div class="modal-content" style="max-width: 720px;">
+            <div class="flex justify-between items-center p-4 border-b border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 rounded-t-xl">
+                <h3 class="text-lg font-bold text-gray-800 dark:text-gray-100 flex items-center gap-2">
+                    <i class="fas fa-search text-gray-600 dark:text-gray-300"></i> <span data-i18n="search.heading">Cross-Resource Search</span>
+                </h3>
+                <button type="button" data-close-modal="resourceSearchModal" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-4 sm:p-6 space-y-4">
+
+                <!-- Controls: stack on mobile, row on larger screens -->
+                <div class="flex flex-col sm:flex-row gap-3 sm:items-end">
+                    <div class="sm:w-56">
+                        <label class="block text-gray-700 dark:text-gray-300 text-xs font-bold mb-1" for="resourceSearchExam" data-i18n="search.examFilterLabel">Exam</label>
+                        <select id="resourceSearchExam" class="w-full appearance-none border rounded py-2 px-3 text-sm text-gray-700 dark:text-gray-100 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                            <option value="" data-i18n="search.allExams">All exams</option>
+                        </select>
+                    </div>
+                    <div class="flex-1">
+                        <input id="resourceSearchInput" type="text" class="w-full shadow-sm appearance-none border rounded py-2 px-3 text-sm text-gray-700 dark:text-gray-100 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-600 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-400" data-i18n-placeholder="search.placeholder" placeholder="e.g. QuickSight, S3, security">
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <button id="resourceSearchGoBtn" type="button" class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2">
+                        <i class="fas fa-search"></i> <span data-i18n="search.keywordButton">Search</span>
+                    </button>
+                    <button id="resourceSearchAiBtn" type="button" class="flex-1 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2">
+                        <i class="fas fa-wand-magic-sparkles"></i> <span data-i18n="search.aiButton">AI Search</span>
+                    </button>
+                </div>
+
+                <div id="resourceSearchStatus" class="text-sm text-gray-500 dark:text-gray-400 min-h-[1.25rem]"></div>
+
+                <!-- AI answer area (hidden until AI search produces text) -->
+                <div id="resourceSearchAiAnswer" class="hidden rounded-lg border border-purple-200 dark:border-purple-800 bg-purple-50 dark:bg-purple-900/20 p-3">
+                    <h4 class="text-sm font-bold text-purple-800 dark:text-purple-200 flex items-center gap-2 mb-2">
+                        <i class="fas fa-wand-magic-sparkles"></i> <span data-i18n="search.aiAnswerHeading">AI Recommendations</span>
+                    </h4>
+                    <div id="resourceSearchAiAnswerBody" class="prose prose-sm max-w-none dark:prose-invert text-sm text-gray-800 dark:text-gray-100"></div>
+                </div>
+
+                <!-- Results: scrollable so long lists never blow out the modal -->
+                <div id="resourceSearchResults" class="space-y-3 max-h-[45vh] overflow-y-auto"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Profile Modal -->
+    <div id="userModal" class="modal" data-locked="false">
+        <div class="modal-content" style="max-width: 520px;">
+            <div class="flex justify-between items-center p-4 border-b border-gray-100 bg-gray-50 rounded-t-xl">
+                <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fas fa-user text-gray-700"></i> <span data-i18n="userModal.title">Register Username</span>
+                </h3>
+                <button id="userModalCloseBtn" type="button" data-close-modal="userModal" class="text-gray-400 hover:text-gray-600 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <p class="text-sm text-gray-600 mb-4" data-i18n="userModal.description">
+                    This name appears on your dashboard, shared posts and the leaderboard. You can keep studying without one.
+                </p>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="userNameInput" data-i18n="userModal.label">Username</label>
+                    <input id="userNameInput" type="text" maxlength="30" placeholder="e.g. matsu" data-i18n-placeholder="userModal.placeholder" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                    <p class="text-gray-500 text-xs mt-2" data-i18n="userModal.note">You can change it anytime later.</p>
+                </div>
+                <div id="userMessage" class="text-sm mb-4 hidden"></div>
+            </div>
+            <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-xl flex justify-end gap-2">
+                <button id="userNameSaveBtn" type="button" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors" data-i18n="common.save">
+                    Save
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz History Review Modal -->
+    <!-- Saved question sets (IndexedDB, #225): generated sets are listed here as soon as a question exists -->
+    <div id="examSetsModal" class="modal" data-backdrop-close="true">
+        <div class="modal-content" style="max-width: 760px;">
+            <div class="flex justify-between items-center p-4 border-b border-gray-100 bg-gray-50 rounded-t-xl">
+                <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fas fa-layer-group text-indigo-500"></i> <span data-i18n="examSets.title">Question Sets</span>
+                </h3>
+                <button type="button" data-close-modal="examSetsModal" class="text-gray-400 hover:text-gray-600 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-5">
+                <div id="examSetsEmpty" class="hidden text-center py-8">
+                    <span class="text-3xl mb-2 block">🗂️</span>
+                    <p class="text-gray-500 text-sm" data-i18n="examSets.empty">No saved question sets yet.</p>
+                </div>
+                <div id="examSetsList" class="space-y-2 max-h-[60vh] overflow-y-auto"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="quizHistoryModal" class="modal" data-backdrop-close="true">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="flex justify-between items-center p-4 border-b border-gray-100 bg-gray-50 rounded-t-xl">
+                <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fas fa-book-open text-indigo-500"></i> <span data-i18n="quizHistory.title">Review Past Questions</span>
+                </h3>
+                <button type="button" data-close-modal="quizHistoryModal" class="text-gray-400 hover:text-gray-600 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-5">
+                <!-- Exam Tab Selector -->
+                <div id="quizHistoryTabs" class="flex flex-wrap gap-1.5 mb-4 pb-3 border-b border-gray-100"></div>
+                <!-- Action Buttons -->
+                <div id="quizHistoryActions" class="flex flex-wrap gap-2 mb-4"></div>
+                <!-- Breadcrumb for drill-down -->
+                <div id="quizHistoryBreadcrumb" class="hidden flex items-center gap-2 mb-3 text-sm"></div>
+                <div id="quizHistoryEmpty" class="hidden text-center py-8">
+                    <span class="text-3xl mb-2 block">📋</span>
+                    <p class="text-gray-500 text-sm" data-i18n="quizHistory.empty">No answer history yet.</p>
+                </div>
+                <div id="quizHistoryList" class="space-y-2 max-h-[60vh] overflow-y-auto"></div>
+            </div>
+            <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-xl flex flex-wrap justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="quizHistoryExportBtn" type="button" class="px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                        <i class="fas fa-download"></i> <span data-i18n="common.exportMarkdown">Export as Markdown</span>
+                    </button>
+                    <button id="quizHistoryExportCsvBtn" type="button" class="px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                        <i class="fas fa-file-csv"></i> <span data-i18n="common.exportCsv">Export as CSV</span>
+                    </button>
+                    <button id="studyPackLinksMdBtn" type="button" class="px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                        <i class="fas fa-link"></i> <span data-i18n="studyPack.resourceLinksMd">Resource Links (Markdown)</span>
+                    </button>
+                    <button id="studyPackLinksCsvBtn" type="button" class="px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                        <i class="fas fa-link"></i> <span data-i18n="studyPack.resourceLinksCsv">Resource Links (CSV)</span>
+                    </button>
+                    <button id="studyPackRouteMdBtn" type="button" class="px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                        <i class="fas fa-route"></i> <span data-i18n="studyPack.studyRouteMd">Study Route (Markdown)</span>
+                    </button>
+                    <button id="studyPackGlossaryCsvBtn" type="button" class="px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                        <i class="fas fa-book"></i> <span data-i18n="studyPack.glossaryCsv">Resource Glossary (CSV)</span>
+                    </button>
+                </div>
+                <button type="button" data-close-modal="quizHistoryModal" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-sm font-medium transition-colors" data-i18n="common.close">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback pulse: report a question (js/pulseUi.js). Opened from the explanation, the summary list
+         and the history review, so it must come after those dialogs in the DOM (the last open .modal is on top). -->
+    <div id="pulseReportModal" class="modal" data-backdrop-close="true">
+        <div class="modal-content" style="max-width: 520px;">
+            <div class="flex justify-between items-center p-4 border-b border-gray-100 bg-gray-50 rounded-t-xl">
+                <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fas fa-flag text-teal-500"></i> <span data-i18n="pulse.report.title">Report this question</span>
+                </h3>
+                <button type="button" data-close-modal="pulseReportModal" class="text-gray-400 hover:text-gray-600 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-5 pulse">
+                <div class="pulse-quote">
+                    <div class="pulse-quote__label" data-i18n="pulse.report.questionLabel">Question</div>
+                    <div id="pulseReportQuestion" class="pulse-quote__text"></div>
+                </div>
+                <p id="pulseReportLead" class="pulse-label" data-i18n="pulse.report.lead">What is wrong with it? One tap sends the report.</p>
+                <div id="pulseReportReasons" class="pulse-reasons" role="group" aria-labelledby="pulseReportLead"></div>
+                <p class="pulse-note" data-i18n="pulse.report.includes">The report includes this question's text, choices and marked answer, plus the exam and mode. Your name is not sent.</p>
+                <div id="pulseReportFollowup" class="pulse-followup" hidden>
+                    <p id="pulseReportThanks" class="pulse-thanks" role="status" aria-live="polite"></p>
+                    <div id="pulseReportNote"></div>
+                    <button id="pulseReportFullBtn" type="button" class="pulse-link" data-i18n="pulse.report.withImage">Write more and attach a screenshot</button>
+                </div>
+            </div>
+            <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-xl flex justify-end gap-2">
+                <button type="button" data-close-modal="pulseReportModal" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-sm font-medium transition-colors" data-i18n="common.close">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback pulse: "improved thanks to your feedback" changelog + feature vote (js/pulseUi.js) -->
+    <div id="pulseHubModal" class="modal" data-backdrop-close="true">
+        <div class="modal-content" style="max-width: 560px;">
+            <div class="flex justify-between items-center p-4 border-b border-gray-100 bg-gray-50 rounded-t-xl">
+                <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fas fa-seedling text-teal-500"></i> <span data-i18n="pulse.hub.title">Improved thanks to your feedback</span>
+                </h3>
+                <button type="button" data-close-modal="pulseHubModal" class="text-gray-400 hover:text-gray-600 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-5 pulse">
+                <ol id="pulseChangelogList" class="pulse-changelog"></ol>
+                <button id="pulseChangelogMore" type="button" class="pulse-link" hidden></button>
+                <section class="pulse-card pulse-hub-section" aria-labelledby="pulseHubPollTitle">
+                    <div class="pulse-card__head">
+                        <h4 id="pulseHubPollTitle" class="pulse-card__title" data-i18n="pulse.poll.title">What should we build next?</h4>
+                        <p class="pulse-card__hint" data-i18n="pulse.poll.hint">One tap to vote. You can change it later.</p>
+                    </div>
+                    <div id="pulseHubPoll"></div>
+                </section>
+            </div>
+            <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-xl flex flex-wrap justify-between items-center gap-2">
+                <button id="pulseHubFeedbackBtn" type="button" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                    <i class="fas fa-paper-plane"></i> <span data-i18n="dashboard.feedback">Send Feedback</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Modal -->
+    <!-- Placed after the dialogs it can be opened from (quiz, history, report, hub): the last open .modal is on top. -->
+    <div id="feedbackModal" class="modal">
+        <div class="modal-content" style="max-width: 520px;">
+            <div class="flex justify-between items-center p-4 border-b border-gray-100 bg-gray-50 rounded-t-xl">
+                <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fas fa-paper-plane text-teal-500"></i> <span data-i18n="feedbackModal.title">Feedback</span>
+                </h3>
+                <button type="button" data-close-modal="feedbackModal" class="text-gray-400 hover:text-gray-600 focus:outline-none" aria-label="Close" data-i18n-aria="common.close">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-6 pulse">
+                <!-- Context attached by the caller (e.g. a question report); sent together with the text. -->
+                <div id="feedbackContext" class="pulse-quote" data-pulse-form-only hidden>
+                    <div class="pulse-quote__label" data-i18n="pulse.form.contextLabel">Sent with your message</div>
+                    <div id="feedbackContextText" class="pulse-quote__text"></div>
+                </div>
+                <div class="mb-4" data-pulse-form-only>
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="feedbackTextarea" data-i18n="feedbackModal.contentLabel">Feedback</label>
+                    <textarea id="feedbackTextarea" rows="4" maxlength="1000" placeholder="What would you like improved or added?" data-i18n-placeholder="feedbackModal.contentPlaceholder" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline resize-y"></textarea>
+                    <div class="flex justify-between items-start gap-3 mt-1">
+                        <span class="text-xs text-gray-600" data-i18n="pulse.form.publicNote">What you send (including images) becomes public. Do not include personal information or API keys.</span>
+                        <span id="feedbackCharCount" class="text-xs text-gray-400 flex-shrink-0">0 / 1000</span>
+                    </div>
+                </div>
+                <div class="mb-4" data-pulse-form-only>
+                    <div id="feedbackMoodLabel" class="block text-gray-700 text-sm font-bold mb-2" data-i18n="pulse.form.moodLabel">How do you feel about the site right now? (optional, one tap)</div>
+                    <div id="feedbackMood" class="pulse-faces pulse-faces--compact" role="group" aria-labelledby="feedbackMoodLabel"></div>
+                </div>
+                <div class="mb-4" data-pulse-form-only>
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="feedbackCategorySelect" data-i18n="feedbackModal.categoryLabel">Category (optional)</label>
+                    <select id="feedbackCategorySelect" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline bg-white">
+                        <option value="general" data-i18n="feedbackModal.categories.general">General</option>
+                        <option value="resource_request" data-i18n="feedbackModal.categories.resources">Add study resources (BlackBelt, official docs, etc.)</option>
+                        <option value="feature_request" data-i18n="feedbackModal.categories.feature">Feature request</option>
+                        <option value="bug_report" data-i18n="feedbackModal.categories.bug">Bug report</option>
+                        <option value="ai_quality" data-i18n="feedbackModal.categories.aiQuality">AI quality</option>
+                        <option value="ui_ux" data-i18n="feedbackModal.categories.ui">UI / Usability</option>
+                        <option value="other" data-i18n="feedbackModal.categories.other">Other</option>
+                    </select>
+                </div>
+                <div class="mb-4" data-pulse-form-only>
+                    <label class="block text-gray-700 text-sm font-bold mb-2" data-i18n="feedbackModal.imageLabel">Images (optional)</label>
+                    <input type="file" id="feedbackImageInput" accept="image/*" multiple class="hidden">
+                    <button type="button" id="feedbackImageTrigger" class="w-full border-2 border-dashed border-gray-300 hover:border-teal-400 rounded-lg py-3 px-3 text-sm text-gray-500 hover:text-teal-600 transition-colors flex items-center justify-center gap-2 focus:outline-none focus:border-teal-400">
+                        <i class="fas fa-image"></i> <span data-i18n="feedbackModal.imageAdd">Add images (click, or paste / drop here)</span>
+                    </button>
+                    <div id="feedbackImagePreview" class="flex flex-wrap gap-2 mt-2"></div>
+                    <p class="text-xs text-gray-500 mt-2" data-i18n="feedbackModal.imageHelp">Up to 3 images are sent along with your feedback (they are resized on your device first, and metadata such as location is removed).</p>
+                </div>
+                <!-- Honeypot for the feedback backend (#162): hidden from people, filled by naive bots. -->
+                <input type="text" id="feedbackWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden">
+                <div id="feedbackMessage" class="text-sm mb-4 hidden"></div>
+                <!-- Shown after a successful send: what happens next (js/pulseUi.js). -->
+                <div id="feedbackThanks" class="pulse-thanks-panel" data-pulse-sent-only role="group" aria-labelledby="feedbackMessage" tabindex="-1">
+                    <p id="feedbackThanksNext" class="pulse-thanks-panel__text"></p>
+                    <p id="feedbackThanksXp" class="pulse-xp" hidden></p>
+                    <div>
+                        <button id="feedbackThanksHubBtn" type="button" class="pulse-link" data-i18n="pulse.form.seeChanges">See what has changed so far</button>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-xl flex justify-end gap-2">
+                <button type="button" data-close-modal="feedbackModal" data-pulse-form-only class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-sm font-medium transition-colors mr-auto" data-i18n="common.cancel">
+                    Cancel
+                </button>
+                <button id="feedbackCopyBtn" type="button" class="hidden px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                    <i class="fas fa-copy"></i> <span data-i18n="feedbackModal.copyText">Copy text</span>
+                </button>
+                <button id="feedbackSubmitBtn" type="button" data-pulse-form-only class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                    <i class="fas fa-paper-plane"></i> <span data-i18n="feedbackModal.submit">Send</span>
+                </button>
+                <button type="button" data-close-modal="feedbackModal" data-pulse-sent-only class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-sm font-medium transition-colors" data-i18n="common.close">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Milestone Toast (fixed) -->
+    <div id="milestoneToast" class="hidden fixed top-4 right-4 z-[1100] max-w-sm" role="status" aria-live="polite" aria-atomic="true">
+        <div class="bg-white border border-orange-200 shadow-lg rounded-xl p-4">
+            <div class="flex items-start gap-3">
+                <div class="mascot-toast" aria-hidden="true">
+                    <span class="mascot-slot" data-mascot="cheer" data-mascot-size="52" data-mascot-animate="true"></span>
+                    <span class="mascot-toast__badge bg-orange-100 text-orange-700"><i class="fas fa-trophy"></i></span>
+                </div>
+                <div class="flex-1">
+                    <div class="text-sm font-bold text-gray-900" data-i18n="milestones.unlocked">Title Unlocked!</div>
+                    <div id="milestoneToastText" class="text-sm text-gray-700 mt-1">-</div>
+                </div>
+                <button id="milestoneToastCloseBtn" type="button" class="text-gray-400 hover:text-gray-600" aria-label="Close" data-i18n-aria="common.close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Nudge Toast (fixed) — gentle, dismissible prompt (issue #100) -->
+    <!-- Position (bottom/left) is set by the #feedbackNudge CSS rule so it stacks
+         above the bottom-left PWA install button (issue #98) instead of overlapping it. -->
+    <div id="feedbackNudge" class="hidden fixed z-[1090] max-w-xs">
+        <div class="bg-white border border-teal-200 shadow-lg rounded-xl p-4">
+            <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-comment-dots"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="text-sm font-bold text-gray-900" data-i18n="feedbackNudge.title">Have a moment for feedback?</div>
+                    <div class="text-xs text-gray-600 mt-1 leading-snug" data-i18n="feedbackNudge.body">Your feedback helps improve a service used by 4,000+ people. Even one line is welcome.</div>
+                    <div class="flex items-center gap-2 mt-3">
+                        <button id="feedbackNudgeOpenBtn" type="button" class="text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white rounded-md px-3 py-1.5" data-i18n="feedbackNudge.open">Give feedback</button>
+                        <button id="feedbackNudgeDismissBtn" type="button" class="text-xs font-medium text-gray-500 hover:text-gray-700 px-2 py-1.5" data-i18n="feedbackNudge.dismiss">Not now</button>
+                    </div>
+                </div>
+                <button id="feedbackNudgeCloseBtn" type="button" class="text-gray-400 hover:text-gray-600" aria-label="閉じる" data-i18n-aria="common.close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback pulse: one unsolicited question at a time (recommend score / feature vote), gated by
+         shouldAskNow() in js/pulse.js. Same corner as the feedback nudge; never shown over a dialog or quiz. -->
+    <section id="pulsePromptCard" class="pulse-prompt" aria-labelledby="pulsePromptTitle" hidden>
+        <div class="pulse-prompt__head">
+            <div>
+                <h3 id="pulsePromptTitle" class="pulse-card__title"></h3>
+                <p id="pulsePromptHint" class="pulse-card__hint"></p>
+            </div>
+            <button id="pulsePromptClose" type="button" class="pulse-icon-btn" aria-label="Close" data-i18n-aria="common.close">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+            </button>
+        </div>
+        <div id="pulsePromptBody"></div>
+    </section>
+
+    <!-- Streak Milestone Toast (fixed, dedicated so it never clobbers the XP milestone toast) -->
+    <div id="streakMilestoneToast" class="hidden fixed top-24 right-4 z-[1100] max-w-sm" role="status" aria-live="polite" aria-atomic="true">
+        <div class="bg-white border border-orange-200 shadow-lg rounded-xl p-4">
+            <div class="flex items-start gap-3">
+                <div class="mascot-toast" aria-hidden="true">
+                    <span class="mascot-slot" data-mascot="cheer" data-mascot-size="52" data-mascot-animate="true"></span>
+                    <span class="mascot-toast__badge bg-orange-100 text-orange-700"><i class="fas fa-fire"></i></span>
+                </div>
+                <div class="flex-1">
+                    <div class="text-sm font-bold text-gray-900" data-i18n="dashboard.streak.milestoneToastTitle">Streak Milestone!</div>
+                    <div id="streakMilestoneToastText" class="text-sm text-gray-700 mt-1">-</div>
+                </div>
+                <button id="streakMilestoneToastCloseBtn" type="button" class="text-gray-400 hover:text-gray-600" aria-label="Close" data-i18n-aria="common.close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mission Complete Toast (issue #193) — announces a completed local mission and its XP reward -->
+    <div id="missionToast" class="hidden fixed top-44 right-4 z-[1100] max-w-sm" role="status" aria-live="polite" aria-atomic="true">
+        <div class="bg-white border border-indigo-200 shadow-lg rounded-xl p-4">
+            <div class="flex items-start gap-3">
+                <div class="mascot-toast" aria-hidden="true">
+                    <span class="mascot-slot" data-mascot="happy" data-mascot-size="52" data-mascot-animate="true"></span>
+                    <span class="mascot-toast__badge bg-indigo-100 text-indigo-700"><i class="fas fa-flag-checkered"></i></span>
+                </div>
+                <div class="flex-1">
+                    <div class="text-sm font-bold text-gray-900" data-i18n="dashboard.missions.toastTitle">Mission Complete!</div>
+                    <div id="missionToastText" class="text-sm text-gray-700 mt-1">-</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Exam Pass Celebration Toast (issue #200; fixed, dedicated timer) -->
+    <div id="examPassToast" class="hidden fixed top-24 right-4 z-[1100] max-w-sm" role="status" aria-live="polite" aria-atomic="true">
+        <div class="bg-white border border-green-200 shadow-lg rounded-xl p-4">
+            <div class="flex items-start gap-3">
+                <div class="mascot-toast" aria-hidden="true">
+                    <span class="mascot-slot" data-mascot="pass" data-mascot-size="52" data-mascot-animate="true"></span>
+                </div>
+                <div class="flex-1">
+                    <div class="text-sm font-bold text-gray-900" data-i18n="examDate.passToastTitle">Congratulations!</div>
+                    <div id="examPassToastText" class="text-sm text-gray-700 mt-1">-</div>
+                </div>
+                <button id="examPassToastCloseBtn" type="button" class="text-gray-400 hover:text-gray-600" aria-label="Close" data-i18n-aria="common.close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Batch (Gemini 3) Progress Toast (fixed) -->
+    <div id="batchProgressToast" class="hidden fixed bottom-4 right-4 z-[1100] max-w-sm" role="status" aria-live="polite" aria-atomic="true">
+        <div class="bg-white border border-indigo-200 shadow-lg rounded-xl p-4">
+            <div class="flex items-start gap-3">
+                <div id="batchProgressIcon" class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div id="batchProgressTitle" class="text-sm font-bold text-gray-900" data-i18n="batch.generating">Generating Practice Exam</div>
+                    <div id="batchProgressStatus" class="text-xs text-gray-600 mt-1" data-i18n="batch.requesting">Sending request to Batch API…</div>
+                    <div id="batchProgressNote" class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-1 mt-2 leading-snug" data-i18n="batch.warning">
+                        ℹ️ This may take several minutes to tens of minutes. You can close this tab or browser; the results are picked up the next time you open the app.
+                    </div>
+                    <button id="batchProgressStartBtn" type="button" class="hidden mt-2 w-full text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-md py-2" data-i18n="batch.startQuiz">
+                        Start Quiz
+                    </button>
+                </div>
+                <button id="batchProgressCloseBtn" type="button" class="text-gray-400 hover:text-gray-600" aria-label="Close" data-i18n-aria="common.close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- Chat Widget -->
+    <div class="chat-widget">
+        <div id="chatPanel" class="chat-panel hidden">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-gradient-to-r from-indigo-500 to-purple-500 text-white rounded-t-2xl">
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-robot"></i>
+                    <span class="font-bold text-sm" data-i18n="chat.title">AI Tutor</span>
+                    <span id="chatExamBadge" class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full"></span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="chatClearBtn" type="button" class="text-white/70 hover:text-white" title="Clear conversation" data-i18n-title="chat.clear" data-i18n-aria="chat.clear"><i class="fas fa-trash-alt text-xs"></i></button>
+                    <button id="chatCloseBtn" type="button" class="text-white/70 hover:text-white" aria-label="Close" data-i18n-aria="common.close"><i class="fas fa-times"></i></button>
+                </div>
+            </div>
+            <div id="chatMessages" class="chat-messages">
+                <div class="chat-bubble chat-bubble-ai" data-i18n="chat.greeting">
+                    Hi! Ask me anything about AWS study. I'll answer questions about the selected exam 💡
+                </div>
+            </div>
+            <div id="chatSuggestions" class="px-3 py-2 flex gap-2 flex-wrap border-t border-gray-100">
+                <button type="button" data-chat-suggest="keyPointsQuery" class="text-xs px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-full hover:bg-indigo-100 transition" data-i18n="chat.suggestions.keyPoints">Key Points</button>
+                <button type="button" data-chat-suggest="frequentServicesQuery" class="text-xs px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-full hover:bg-indigo-100 transition" data-i18n="chat.suggestions.frequentServices">Frequent Services</button>
+                <button type="button" data-chat-suggest="studyTipsQuery" class="text-xs px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-full hover:bg-indigo-100 transition" data-i18n="chat.suggestions.studyTips">Study Tips</button>
+            </div>
+            <div class="flex items-center gap-2 px-3 py-3 border-t border-gray-200">
+                <input id="chatInput" type="text" aria-label="Enter a question..." data-i18n-aria="chat.inputPlaceholder" maxlength="500" placeholder="Enter a question..." data-i18n-placeholder="chat.inputPlaceholder" class="flex-1 text-sm border border-gray-200 rounded-full px-4 py-2 focus:outline-none focus:border-indigo-400">
+                <button id="chatSendBtn" type="button" aria-label="Send" data-i18n-aria="common.send" class="w-8 h-8 rounded-full bg-indigo-500 hover:bg-indigo-600 text-white flex items-center justify-center transition text-sm">
+                    <i class="fas fa-paper-plane text-xs"></i>
+                </button>
+            </div>
+        </div>
+        <button id="chatFab" type="button" class="chat-fab" title="Ask AI Tutor" data-i18n-title="chat.fabTitle">
+            <i class="fas fa-comments"></i>
+        </button>
+    </div>
+
+    <!-- Confetti Canvas for celebrations -->
+    <canvas id="confettiCanvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;"></canvas>
+
+    <script type="module" src="./js/app.js" onerror="window.__APP_BOOT_ERROR__ = window.__APP_BOOT_ERROR__ || new Error('Could not load the app scripts.')"></script>
+    <script>
+        // If the module app doesn't boot, show a helpful message.
+        // A slow first load is not a failure. The notice appears as soon as a real error is
+        // known (a script could not be loaded, or startup threw), and otherwise only after a
+        // long wait. js/ui.js takes it down again if the app starts after all.
+        (function () {
+            var SLOW_LOAD_MS = 20000;
+            var startedAt = Date.now();
+            // An uncaught error in one of the app's own modules while it is starting.
+            window.addEventListener('error', function (event) {
+                if (window.__APP_READY__ || window.__APP_BOOT_ERROR__) return;
+                if (event && event.error && /\/js\/[^?#]*\.js/.test(String(event.filename || ''))) {
+                    window.__APP_BOOT_ERROR__ = event.error;
+                }
+            });
+            var timer = setInterval(function () {
+                if (window.__APP_READY__) {
+                    clearInterval(timer);
+                    return;
+                }
+                var err = window.__APP_BOOT_ERROR__;
+                if (!err && Date.now() - startedAt < SLOW_LOAD_MS) return;
+                clearInterval(timer);
+                var el = document.getElementById('appBootError');
+                if (!el) return;
+                // The notice sits on the exam page: bring it along when the home view is shown.
+                if (document.documentElement.getAttribute('data-view') === 'home') document.getElementById('homeMain').prepend(el);
+                if (err) {
+                    // The translations may not have loaded: say it in both languages.
+                    var label = el.querySelector('[data-i18n="dashboard.bootError"]');
+                    if (label) label.textContent = '画面データの読み込みに失敗しました。ページを再読み込みしてください。 / Failed to load page data. Please reload the page.';
+                    var msg = err.stack || err.message || String(err);
+                    var detail = document.createElement('span');
+                    detail.className = 'font-mono block mt-1';
+                    detail.textContent = String(msg);
+                    el.appendChild(detail);
+                }
+                el.classList.remove('hidden');
+            }, 500);
+        })();
+    </script>
+    <script>
+        // PWA: Service Worker 登録 (相対パスでサブディレクトリ配信に対応)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch((err) => {
+                    console.warn('Service Worker registration failed:', err);
+                });
+            });
+        }
+
+        // PWA: 控えめな「ホーム画面に追加」導線
+        (() => {
+            let deferredPrompt = null;
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                const btn = document.getElementById('pwaInstallBtn');
+                if (btn) btn.classList.remove('hidden');
+            });
+
+            document.addEventListener('click', async (e) => {
+                const btn = e.target.closest && e.target.closest('#pwaInstallBtn');
+                if (!btn || !deferredPrompt) return;
+                btn.classList.add('hidden');
+                deferredPrompt.prompt();
+                try { await deferredPrompt.userChoice; } catch (_) {}
+                deferredPrompt = null;
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredPrompt = null;
+                const btn = document.getElementById('pwaInstallBtn');
+                if (btn) btn.classList.add('hidden');
+            });
+        })();
+    </script>
+</body>
+</html>
