@@ -51,6 +51,10 @@
     "skip": "本文へ移動",
     "title": "AWS認定 合格ナビゲーター",
     "lead": "試験を選んで、今日の1問から始めよう。",
+    "greetingName": "おかえり、{{name}}さん！",
+    "greetingBack": "おかえり！今日も1問から始めよう。",
+    "motionStop": "動きを止める",
+    "motionPlay": "動かす",
     "continueTitle": "続きから",
     "choose": "試験を選ぶ",
     "firstExam": {

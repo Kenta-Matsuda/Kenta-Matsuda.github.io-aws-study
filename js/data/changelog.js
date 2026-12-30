@@ -37,8 +37,8 @@ export const CHANGELOG = Object.freeze([
     date: '2026-12-30',
     fromFeedback: true,
     ref: 'exam-home / #329 #330',
-    ja: 'トップページを、夜空の入口に作り直しました。サイトを開くと、まずここから始まります。',
-    en: 'The home page is now a night-sky entrance, and it is where the site opens.',
+    ja: 'トップページを、星や本が空を流れ、ナビ丸が歩く夜空の入口に作り直しました。名前を登録していると、ナビ丸が名前で呼びます。',
+    en: 'The home page is now a moving night sky where the mascot walks around and greets you by the name you registered.',
   },
   {
     id: 'exam-home',

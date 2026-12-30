@@ -9,6 +9,8 @@ import {
 } from '../js/home.js';
 
 // The home view: every exam on one page, shown for no hash and #home (docs/issues/exam-home.md).
+import { HOME_ACTS, homeGreeting } from '../js/homeScene.js';
+import { MASCOT_MOODS } from '../js/mascot.js';
 
 const read = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
 const LOCALES = { ja: JSON.parse(read('js/locales/ja.json')), en: JSON.parse(read('js/locales/en.json')) };
@@ -168,6 +170,40 @@ test.describe('what the home view shows', () => {
   });
 });
 
+test.describe('the entrance scene (js/homeScene.js)', () => {
+  test('the greeting uses the registered name', () => {
+    expect(homeGreeting({ name: ' Hana ', returning: true })).toEqual({ key: 'home.greetingName', params: { name: 'Hana' } });
+    expect(homeGreeting({ returning: true }).key).toBe('home.greetingBack');
+    expect(homeGreeting({ name: '  ' }).key).toBe('home.lead');
+    for (const locale of Object.values(LOCALES)) {
+      expect(locale.home.greetingName).toContain('{{name}}');
+      for (const key of ['greetingBack', 'lead', 'motionStop', 'motionPlay']) expect(locale.home[key], key).toBeTruthy();
+    }
+  });
+
+  test('the acts use moods that exist, stay in range, return to the middle and end asleep', () => {
+    for (const { mood, to, ms } of HOME_ACTS) {
+      if (mood) {
+        expect(MASCOT_MOODS).toContain(mood);
+        expect(ms).toBeGreaterThanOrEqual(0);
+      } else expect([-1, 0, 1]).toContain(to);
+    }
+    expect(HOME_ACTS.filter((a) => 'to' in a).at(-1).to).toBe(0);
+    expect(HOME_ACTS.at(-1)).toEqual({ mood: 'sleep', ms: 0 });
+  });
+
+  test('every animation stops for reduced motion: they are all declared inside the media query', () => {
+    const css = read('assets/home-scene.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    const start = css.indexOf('@media (prefers-reduced-motion: no-preference)');
+    const end = css.indexOf('\n}', start);
+    expect(css.slice(0, start) + css.slice(end)).not.toMatch(/\banimation(-name)?\s*:/);
+    // Moving anything but these makes phones repaint the whole sky.
+    const frames = css.slice(css.indexOf('@keyframes'));
+    const properties = [...frames.matchAll(/([a-z-]+):\s/g)].map((m) => m[1]);
+    expect([...new Set(properties)].sort()).toEqual(['opacity', 'transform']);
+  });
+});
+
 test.describe('the page around it', () => {
   test('one main per view, a skip link, and no mascot name in the texts', () => {
     const html = read('index.html');
@@ -198,7 +234,7 @@ test.describe('the page around it', () => {
     // The entrance is a night sky in both themes.
     const night = tokens('\n.home-hero');
     for (const [text, background] of [
-      ['night-text', 'night'], ['night-text', 'night-end'], ['night-muted', 'night'], ['night-muted', 'night-end'], ['cta-text', 'cta-bg'],
+      ['night-text', 'night'], ['night-text', 'night-end'], ['cta-text', 'cta-bg'], ['bubble-text', 'bubble-bg'],
     ]) expect(ratio(night[text], night[background]), `${text} on ${background}`).toBeGreaterThanOrEqual(4.5);
     const light = tokens('\n:root');
     const dark = tokens('\nhtml.dark');
@@ -217,7 +253,7 @@ test.describe('the page around it', () => {
 test.describe('home view (browser)', () => {
   test.describe.configure({ timeout: 90000 });
 
-  async function open(page, { url = '/', locale = 'ja', theme = 'light', history = [], lastExamId = '', examDates = null } = {}) {
+  async function open(page, { url = '/', locale = 'ja', theme = 'light', history = [], lastExamId = '', examDates = null, name = '' } = {}) {
     await page.addInitScript((seed) => {
       if (sessionStorage.getItem('home_seeded')) return;
       sessionStorage.setItem('home_seeded', '1');
@@ -225,8 +261,9 @@ test.describe('home view (browser)', () => {
       localStorage.setItem('asn_theme', seed.theme);
       if (seed.history.length) localStorage.setItem('asn_quiz_history_v1', JSON.stringify(seed.history));
       if (seed.lastExamId) localStorage.setItem('asn_last_exam', seed.lastExamId);
+      if (seed.name) localStorage.setItem('asn_study_state_v1', JSON.stringify({ schemaVersion: 2, profile: { name: seed.name } }));
       if (seed.examDates) localStorage.setItem('asn_exam_date_v1', JSON.stringify(seed.examDates));
-    }, { locale, theme, history, lastExamId, examDates });
+    }, { locale, theme, history, lastExamId, examDates, name });
     await page.goto(url);
     await page.waitForFunction(() => window.__APP_READY__ === true, null, { timeout: 60000 });
   }
@@ -419,6 +456,8 @@ test.describe('home view (browser)', () => {
       const hero = await box('.home-hero');
       expect(hero.width, `${size.width}: full width`).toBe(size.width);
       const [title, start, mascot, list] = [await box('#homeTitle'), await box('#homeStart'), await box('.home-hero__mascot'), await box('#homeListTitle')];
+      const header = await box('body > header');
+      expect(Math.abs(hero.y - (header.y + header.height)), `${size.width}: no gap under the header`).toBeLessThan(1);
       expect(title.y).toBeGreaterThanOrEqual(hero.y);
       expect(start.y).toBeGreaterThan(title.y + title.height);
       expect(mascot.y).toBeGreaterThanOrEqual(start.y + start.height);
@@ -427,6 +466,70 @@ test.describe('home view (browser)', () => {
       // On an upright screen, the list starts just below the fold.
       if (size.height > 700) expect(hero.y + hero.height).toBeGreaterThan(size.height * 0.85);
     }
+  });
+
+  test('the mascot walks in, greets by name and answers when it is tapped', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await open(page, { name: '<b>Hana</b>', lastExamId: 'saa-c03' });
+    const bubble = page.locator('#homeGreeting');
+    await expect(bubble).toHaveText('おかえり、<b>Hana</b>さん！');
+    await expect(bubble.locator('b')).toHaveCount(0);
+    const mascot = page.locator('#homeMascot');
+    await expect(mascot).toHaveAttribute('data-mascot-mood', 'happy');
+    await expect(mascot).toHaveAttribute('data-mascot-mood', 'wave');
+    await expect(page.locator('#homeWalker')).toBeVisible();
+    await expect.poll(() => page.locator('#homeWalker').evaluate((el) => el.style.transform), { timeout: 8000 }).toMatch(/translateX\([1-9]\d*px\)/);
+
+    const button = page.getByRole('button', { name: LOCALES.ja.mascot.talk }).and(page.locator('#homeMascotBtn'));
+    const lines = LOCALES.ja.mascot.colors.sky;
+    await button.dispatchEvent('click');
+    await expect(bubble).toHaveText(lines.line1);
+    await expect(mascot).toHaveAttribute('data-mascot-mood', 'focus');
+    await button.press('Enter');
+    await expect(bubble).toHaveText(lines.line2);
+    await expect(page.locator('.home-burst')).toHaveCount(0);
+
+    // Another page of the site: nothing keeps running behind it.
+    await page.locator('#homeStart a').click();
+    await expect(page.locator('#homeMain')).toBeHidden();
+    await expect(page.locator('#homeHero')).toHaveAttribute('data-away', '');
+    expect(errors).toEqual([]);
+  });
+
+  test('the motion can be stopped, stays stopped, and starts again', async ({ page }) => {
+    await open(page);
+    const running = () => page.evaluate(() => document.querySelector('#homeHero').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length);
+    await expect.poll(running).toBeGreaterThan(20);
+    const stop = page.getByRole('button', { name: LOCALES.ja.home.motionStop });
+    await stop.click();
+    await expect.poll(running).toBe(0);
+    await expect(page.locator('#homeTitle')).toBeVisible();
+    await expect(page.locator('#homeStart button')).toBeVisible();
+
+    await page.reload();
+    await page.waitForFunction(() => window.__APP_READY__ === true);
+    await expect(page.locator('#homeHero')).toHaveAttribute('data-motion', 'off');
+    await expect(page.locator('#homeMascotBtn')).toBeVisible();
+    await expect.poll(running).toBe(0);
+    await page.locator('#homeMascotBtn').click();
+    await expect(page.locator('#homeGreeting')).toHaveText(LOCALES.ja.mascot.colors.sky.line1);
+    await page.getByRole('button', { name: LOCALES.ja.home.motionPlay }).click();
+    await expect.poll(running).toBeGreaterThan(20);
+
+    // The list below is quiet: the sky pauses once it is out of sight.
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect.poll(running).toBe(0);
+  });
+
+  test('with reduced motion the scene is a still picture', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, { name: 'Hana' });
+    await expect(page.locator('#homeGreeting')).toHaveText('おかえり、Hanaさん！');
+    await expect(page.locator('#homeMascotBtn')).toBeVisible();
+    await expect(page.locator('#homeHero')).toHaveAttribute('data-motion', 'on');
+    await expect(page.locator('#homeMotionBtn')).toBeHidden();
+    expect(await page.evaluate(() => document.querySelector('#homeHero').getAnimations({ subtree: true }).length)).toBe(0);
   });
 
   test('the address of the exam opened last starts at the home view again (#329)', async ({ page }) => {

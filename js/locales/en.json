@@ -51,6 +51,10 @@
     "skip": "Skip to content",
     "title": "Your way to AWS Certification",
     "lead": "Pick an exam and start with today's question.",
+    "greetingName": "Welcome back, {{name}}!",
+    "greetingBack": "Welcome back! Start with one question.",
+    "motionStop": "Stop the motion",
+    "motionPlay": "Play the motion",
     "continueTitle": "Continue",
     "choose": "Choose an exam",
     "firstExam": {

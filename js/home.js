@@ -14,7 +14,8 @@ import { EXAM_CATEGORIES, EXAM_ID_TO_HASH, toCurrentExamId } from './exams.js';
 import { EXAM_LIFECYCLE } from './data/exam-lifecycle.js';
 import { getActiveLifecyclePhase } from './examLifecycle.js';
 import { describeExamSchedule, parseExamDate } from './examSchedule.js';
-import { getExamDateEntry, getLastExamId, getQuizHistory } from './storage.js';
+import { getExamDateEntry, getLastExamId, getQuizHistory, getUserName } from './storage.js';
+import { showHomeScene } from './homeScene.js';
 import { getLocale, t } from './i18n.js';
 
 /** 試験の一覧（js/ui.js の試験メニュー）でトップページを表す、試験ではない ID。 */
@@ -314,6 +315,7 @@ export function renderHome({ exams, now = new Date() }) {
   renderGroups(list, model);
   const more = $('homeMore');
   more?.replaceChildren(beginnerGuideLink());
+  showHomeScene({ name: getUserName(), returning: Boolean(model.current) });
   document.title = t('home.docTitle');
 }
 

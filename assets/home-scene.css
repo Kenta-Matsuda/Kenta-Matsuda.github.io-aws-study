@@ -1,0 +1,348 @@
+/*
+ * assets/home-scene.css — トップページの入口（.home-hero）の空・丘・ナビ丸と、その動き。
+ *
+ * - 動きは transform と opacity だけを使う（スマホで重くならないように）。
+ * - 動かさないときの置き方を先に書き、動きは最後の @media にまとめる。動きを減らす設定の人と、
+ *   「動きを止める」（data-motion="off"）を選んだ人には、止まった絵として見える。
+ * - 画面の外にあるあいだは、js/homeScene.js が data-away を付けて一時停止する。
+ * docs/issues/exam-home.md
+ */
+
+.home-sky,
+.home-sky > *,
+.home-starfield > i {
+  position: absolute;
+  pointer-events: none;
+}
+.home-sky {
+  inset: 0;
+  overflow: hidden;
+}
+
+/* ── 空 ── */
+.home-glow {
+  top: -12%;
+  left: -45%;
+  width: max(130%, 620px);
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, rgba(122, 88, 255, 0.42), transparent);
+}
+.home-glow--b {
+  top: 24%;
+  left: 25%;
+  background: radial-gradient(closest-side, rgba(64, 190, 220, 0.26), transparent);
+}
+.home-starfield {
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 45%, transparent 85%);
+  mask-image: linear-gradient(#000 45%, transparent 85%);
+}
+/* 模様 1 つぶん右にはみ出させ、その幅だけ左へ流すと、つなぎ目が見えない。 */
+.home-stars {
+  inset: 0 -230px 0 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 24px 36px, #ffffff, transparent),
+    radial-gradient(1.5px 1.5px at 118px 92px, #cfe6ff, transparent),
+    radial-gradient(2px 2px at 176px 28px, #ffe2a8, transparent),
+    radial-gradient(1px 1px at 72px 148px, #ffffff, transparent),
+    radial-gradient(1.5px 1.5px at 204px 170px, #ffffff, transparent);
+  background-size: 230px 200px;
+}
+.home-stars--far {
+  inset: 0 -150px 0 0;
+  background-size: 150px 130px;
+  background-position: 60px 40px;
+  opacity: 0.55;
+}
+.home-spark {
+  width: 14px;
+  height: 14px;
+  background: #fff3cf;
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+}
+.home-spark:nth-of-type(3) { top: 5%; left: 9%; }
+.home-spark:nth-of-type(4) { top: 3%; left: 52%; width: 9px; height: 9px; }
+.home-spark:nth-of-type(5) { top: 52%; left: 5%; width: 11px; height: 11px; }
+.home-spark:nth-of-type(6) { top: 46%; left: 93%; }
+.home-spark:nth-of-type(7) { top: 60%; left: 84%; width: 9px; height: 9px; }
+.home-moon {
+  top: 2vh;
+  right: 22px;
+  width: clamp(28px, 6.5vh, 72px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 68% 38%, rgba(214, 160, 70, 0.45) 0 9%, transparent 10%),
+    radial-gradient(circle at 40% 66%, rgba(214, 160, 70, 0.4) 0 12%, transparent 13%),
+    radial-gradient(circle at 34% 30%, #fffaeb, #ffe6ab 62%, #f7cb74);
+  box-shadow: 0 0 44px 12px rgba(255, 226, 160, 0.34);
+}
+.home-shooting {
+  top: 14%;
+  left: 78%;
+  width: 170px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #ffffff, rgba(190, 210, 255, 0.7) 30%, transparent);
+  box-shadow: -2px 0 10px rgba(255, 255, 255, 0.35);
+  opacity: 0;
+  transform: rotate(-32deg);
+}
+.home-shooting--b { top: 4%; left: 46%; width: 110px; }
+
+/* 空を飛ぶ本（ナビ丸の帽子の仲間）。文字の後ろを通らない高さに置く。 */
+.home-flyer {
+  top: 1.6vh;
+  left: 0;
+  width: clamp(26px, 5vh, 46px);
+  line-height: 0;
+  transform: translateX(18vw);
+}
+.home-flyer--b { top: auto; bottom: 178px; width: 40px; transform: translateX(6vw); }
+.home-flyer--c { top: auto; bottom: 116px; width: 28px; opacity: 0.85; transform: translateX(82vw); }
+.home-book {
+  width: 100%;
+  overflow: visible;
+}
+.home-book__l,
+.home-book__r {
+  transform-box: view-box;
+  transform-origin: 24px 18px;
+}
+
+/* ── 地面 ── */
+.home-cloud {
+  bottom: 74px;
+  left: -8%;
+  width: 230px;
+  height: 64px;
+  background:
+    radial-gradient(closest-side, rgba(206, 196, 255, 0.34), transparent) 0 18px / 130px 44px no-repeat,
+    radial-gradient(closest-side, rgba(206, 196, 255, 0.4), transparent) 62px 0 / 120px 62px no-repeat,
+    radial-gradient(closest-side, rgba(206, 196, 255, 0.3), transparent) 124px 20px / 106px 42px no-repeat;
+}
+.home-cloud--b { bottom: 148px; left: 62%; }
+.home-hill {
+  bottom: 0;
+  left: 50%;
+  width: max(150%, 900px);
+  height: 260px;
+  border-radius: 50%;
+  background: var(--home-hill);
+  box-shadow: 0 -10px 60px rgba(160, 140, 255, 0.55);
+  transform: translate(-50%, 210px);
+}
+.home-hill--back {
+  left: 78%;
+  width: max(80%, 520px);
+  background: #2b2170;
+  box-shadow: 0 -6px 40px rgba(160, 140, 255, 0.35);
+  transform: translate(-50%, 188px);
+}
+/* 丘の上のゴールの旗 */
+.home-flag {
+  right: clamp(8px, 9%, 150px);
+  bottom: 56px;
+  width: 40px;
+  overflow: visible;
+}
+.home-flag__cloth {
+  transform-box: view-box;
+  transform-origin: 12px 20px;
+}
+.home-fly {
+  bottom: 26px;
+  left: 12%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffe9a8;
+  box-shadow: 0 0 8px 3px rgba(255, 220, 130, 0.55);
+  opacity: 0.8;
+}
+.home-fly + .home-fly { left: 24%; bottom: 40px; }
+.home-fly + .home-fly + .home-fly { left: 70%; bottom: 22px; }
+.home-fly + .home-fly + .home-fly + .home-fly { left: 86%; bottom: 44px; }
+.home-fly + .home-fly + .home-fly + .home-fly + .home-fly { left: 40%; bottom: 14px; }
+.home-fly + .home-fly + .home-fly + .home-fly + .home-fly + .home-fly { left: 60%; bottom: 52px; }
+
+/* ── ナビ丸とふきだし ── */
+.home-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-top: auto;
+  /* 足もとを丘の上に合わせる */
+  margin-bottom: 22px;
+}
+.home-bubble {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: min(248px, 100%);
+  max-width: min(352px, 100%);
+  /* ひとことの長さが変わっても、上のボタンが動かないように 2 行ぶん取る */
+  min-height: 64px;
+  margin: 0;
+  padding: 8px 18px;
+  background: var(--home-bubble-bg);
+  color: var(--home-bubble-text);
+  border-radius: 20px;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-wrap: balance;
+  word-break: auto-phrase;
+  box-shadow: 0 8px 24px rgba(8, 6, 40, 0.35);
+}
+.home-walker { position: relative; }
+/* ふきだしの先。ナビ丸といっしょに動く。 */
+.home-walker::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  margin-left: -10px;
+  border: 10px solid transparent;
+  border-top: 12px solid var(--home-bubble-bg);
+  border-bottom: 0;
+}
+.home-mascot {
+  position: relative;
+  display: block;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 28px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.home-hero__mascot {
+  display: block;
+  width: clamp(108px, 40vh - 90px, 280px);
+  height: clamp(108px, 40vh - 90px, 280px);
+}
+.home-burst {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px;
+  background: #ffe08a;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  pointer-events: none;
+}
+
+/* 動きを止める / 動かす */
+.home-motion {
+  position: absolute !important;
+  bottom: 6px;
+  left: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: rgba(11, 16, 48, 0.72);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.home-motion[hidden] { display: none; }
+.home-motion::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: linear-gradient(90deg, currentColor 0 5px, transparent 5px 9px, currentColor 9px);
+}
+.home-hero[data-motion="off"] .home-motion::before {
+  background: currentColor;
+  clip-path: polygon(14% 0, 100% 50%, 14% 100%);
+}
+
+/* ── 動き ── */
+@media (prefers-reduced-motion: no-preference) {
+  .home-glow { animation: home-glow 16s ease-in-out infinite alternate; }
+  .home-glow--b { animation-duration: 21s; animation-direction: alternate-reverse; }
+  .home-stars { animation: home-drift 70s linear infinite, home-twinkle 5s ease-in-out infinite alternate; }
+  .home-stars--far { animation: home-drift-far 90s linear infinite; }
+  .home-spark { animation: home-spark 3.4s ease-in-out infinite; }
+  .home-spark:nth-of-type(even) { animation-delay: -1.3s; animation-duration: 4.2s; }
+  .home-spark:nth-of-type(5) { animation-delay: -2.2s; }
+  .home-shooting { animation: home-shoot 9s ease-in 1.6s infinite backwards; }
+  .home-shooting--b { animation-duration: 14s; animation-delay: 6s; }
+  .home-flyer { animation: home-flight 24s linear -5s infinite; }
+  .home-flyer--b { animation-duration: 30s; animation-delay: -20s; }
+  .home-flyer--c { animation-duration: 38s; animation-delay: -9s; }
+  .home-book { animation: home-bob 1.7s ease-in-out infinite alternate; }
+  .home-book__l { animation: home-flap-l 0.42s ease-in-out infinite alternate; }
+  .home-book__r { animation: home-flap-r 0.42s ease-in-out infinite alternate; }
+  .home-cloud { animation: home-cloud 26s ease-in-out infinite alternate; }
+  .home-cloud--b { animation-duration: 34s; animation-direction: alternate-reverse; }
+  .home-flag__cloth { animation: home-flag 1.5s ease-in-out infinite alternate; }
+  .home-fly { animation: home-firefly 6s ease-in-out infinite backwards; }
+  .home-fly:nth-of-type(odd) { animation-duration: 7.5s; animation-delay: -3s; }
+  .home-fly:nth-of-type(3n) { animation-delay: -4.6s; }
+  .home-cta::after { animation: home-shine 6s ease-in-out 2s infinite backwards; }
+  .home-walker.is-entering { animation: home-enter 1.9s linear; }
+
+  .home-hero[data-motion="off"] *,
+  .home-hero[data-motion="off"] *::after { animation: none !important; }
+  .home-hero[data-away] *,
+  .home-hero[data-away] *::after { animation-play-state: paused !important; }
+}
+.home-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 42%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+@keyframes home-glow { to { transform: translate(14%, 9%) scale(1.16); } }
+@keyframes home-drift { to { transform: translateX(-230px); } }
+@keyframes home-drift-far { to { transform: translateX(-150px); } }
+@keyframes home-twinkle { from { opacity: 0.5; } to { opacity: 1; } }
+@keyframes home-spark {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.25; transform: scale(0.5) rotate(45deg); }
+}
+@keyframes home-shoot {
+  0% { opacity: 0; transform: translate(0, 0) rotate(-32deg); }
+  2% { opacity: 1; }
+  11%, 100% { opacity: 0; transform: translate(-300px, 187px) rotate(-32deg); }
+}
+@keyframes home-flight {
+  from { transform: translateX(-60px); }
+  to { transform: translateX(calc(100vw + 20px)); }
+}
+@keyframes home-bob {
+  from { transform: translateY(-4px) rotate(-7deg); }
+  to { transform: translateY(5px) rotate(5deg); }
+}
+@keyframes home-flap-l { from { transform: rotate(24deg); } to { transform: rotate(-16deg); } }
+@keyframes home-flap-r { from { transform: rotate(-24deg); } to { transform: rotate(16deg); } }
+@keyframes home-cloud { to { transform: translateX(90px); } }
+@keyframes home-flag {
+  from { transform: skewY(-7deg) scaleX(1); }
+  to { transform: skewY(8deg) scaleX(0.9); }
+}
+@keyframes home-firefly {
+  0% { opacity: 0; transform: translate(0, 0); }
+  25% { opacity: 1; }
+  70% { opacity: 0.8; }
+  100% { opacity: 0; transform: translate(18px, -120px); }
+}
+@keyframes home-shine {
+  0% { transform: translateX(-120%); }
+  22%, 100% { transform: translateX(340%); }
+}
+@keyframes home-enter { from { transform: translateX(-75vw); } }
