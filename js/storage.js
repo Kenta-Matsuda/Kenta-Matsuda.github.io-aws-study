@@ -29,6 +29,7 @@ export function resetAppStorage() {
   localStorage.removeItem('asn_daily_challenge_xp_day'); // once-a-day XP claim (js/ui.js)
   // The leaderboard entry (asn_leaderboard_v1) stays: it holds the only token that
   // can remove this learner's row from the server, and leaving is a separate switch.
+  // asn_push_v1 is handled by resetPush() (js/push.js), which also tells the server.
   localStorage.removeItem(API_KEY_STORAGE_KEY);
   localStorage.removeItem(OPENAI_KEY_STORAGE_KEY);
   localStorage.removeItem(AI_PROVIDER_STORAGE_KEY);

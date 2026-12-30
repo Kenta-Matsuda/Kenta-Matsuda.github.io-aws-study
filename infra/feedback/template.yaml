@@ -1,8 +1,9 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: >
-  AWS Study Navigator feedback collector (issues #162, #167) and opt-in global
-  XP leaderboard (issue #32). Lambda Function URL + DynamoDB + S3/CloudFront.
+  AWS Study Navigator feedback collector (issues #162, #167), opt-in global XP
+  leaderboard (issue #32) and study-reminder push notifications (issue #107).
+  Lambda Function URL + DynamoDB + S3/CloudFront + EventBridge Scheduler.
   Files account-free feedback (with optional screenshots) as GitHub issues,
   stores Good/Bad votes and aggregates leaderboard XP per period.
 
@@ -30,12 +31,27 @@ Parameters:
     Default: 'true'
     AllowedValues: ['true', 'false']
     Description: Kill switch. Redeploy with false to stop accepting writes.
+  VapidPrivateKeyParam:
+    Type: String
+    # Same naming rule as GithubTokenParam.
+    Default: /study-navigator/push/vapid-private-key
+    AllowedPattern: ^/(?![aA][wW][sS]|[sS][sS][mM])[A-Za-z0-9_.\-/]+$
+    ConstraintDescription: must be an SSM path that does not start with "aws" or "ssm" (reserved by SSM).
+    Description: >
+      SSM SecureString holding the VAPID private key (node scripts/generate-vapid-keys.mjs).
+      Create it by hand; until it exists push notifications stay switched off.
+  PushEnabled:
+    Type: String
+    Default: 'true'
+    AllowedValues: ['true', 'false']
+    Description: Kill switch for push notifications only. Redeploy with false to stop sending.
   BudgetEmail:
     Type: String
     Default: ''
     Description: Optional. When set, a $1/month cost budget alerts this address.
 
 Conditions:
+  PushOn: !Equals [!Ref PushEnabled, 'true']
   HasBudgetEmail: !Not [!Equals [!Ref BudgetEmail, '']]
 
 Resources:
@@ -74,6 +90,7 @@ Resources:
           GITHUB_TOKEN_PARAM: !Ref GithubTokenParam
           ALLOWED_ORIGINS: !Join [',', !Ref AllowedOrigins]
           ACCEPT_SUBMISSIONS: !Ref AcceptSubmissions
+          PUSH_ENABLED: !Ref PushEnabled
           IMAGES_BUCKET: !Ref ImagesBucket
           IMAGES_BASE_URL: !Sub https://${ImagesDistribution.DomainName}
           # Not a secret; only makes stored IP hashes stack-specific.
@@ -105,6 +122,66 @@ Resources:
           AllowMethods: [GET, POST]
           AllowHeaders: [content-type]
           MaxAge: 86400
+
+  # Sends the study reminders (issue #107). Separate from FeedbackFunction so the
+  # public endpoint can never read the VAPID private key.
+  PushSenderFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: pushSender.handler
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      MemorySize: 256
+      # Far below the 15-minute interval, so runs do not overlap. There is no
+      # reserved concurrency on purpose: an account whose limit is still small
+      # (100 must stay unreserved) could not deploy it, and an overlapping run is
+      # harmless because every send is claimed with a conditional write.
+      Timeout: 120
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref FeedbackTable
+          PUSH_ENABLED: !Ref PushEnabled
+          VAPID_PRIVATE_KEY_PARAM: !Ref VapidPrivateKeyParam
+          # Contact for the push services (RFC 8292 "sub"): the public site, no mail address.
+          VAPID_SUBJECT: https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study/
+      LoggingConfig:
+        LogGroup: !Ref PushSenderLogGroup
+      # A failed run is not repeated: the next one picks up unfinished slots.
+      EventInvokeConfig:
+        MaximumRetryAttempts: 0
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+                - dynamodb:UpdateItem
+                - dynamodb:DeleteItem
+                - dynamodb:Query
+              Resource: !GetAtt FeedbackTable.Arn
+              # Only the push items: no feedback, votes or leaderboard rows.
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ['push#*']
+                'Null':
+                  dynamodb:LeadingKeys: 'false'
+            - Effect: Allow
+              Action: ssm:GetParameter
+              Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${VapidPrivateKeyParam}
+      Events:
+        EveryQuarterHour:
+          Type: ScheduleV2
+          Properties:
+            Name: !Sub ${AWS::StackName}-study-push
+            Description: Study-reminder push notifications (issue 107)
+            ScheduleExpression: cron(0/15 * * * ? *)
+            ScheduleExpressionTimezone: UTC
+            State: !If [PushOn, ENABLED, DISABLED]
+            FlexibleTimeWindow:
+              Mode: 'OFF'
+            RetryPolicy:
+              MaximumRetryAttempts: 0
 
   # Screenshots attached to feedback. The bucket stays private (Block Public
   # Access on); GitHub renders the images through CloudFront + OAC.
@@ -172,6 +249,14 @@ Resources:
       LogGroupName: !Sub /aws/lambda/${FeedbackFunction}
       RetentionInDays: 14
 
+  # Named here (not after the function) so it exists before the first scheduled run
+  # could create it, which would fail the deploy.
+  PushSenderLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-push-sender
+      RetentionInDays: 14
+
   CostBudget:
     Type: AWS::Budgets::Budget
     Condition: HasBudgetEmail
@@ -195,5 +280,8 @@ Outputs:
     Value: !GetAtt FeedbackFunctionUrl.FunctionUrl
   TableName:
     Value: !Ref FeedbackTable
+  PushSenderFunctionName:
+    Description: Sends the study-reminder push notifications every 15 minutes
+    Value: !Ref PushSenderFunction
   ImagesBaseUrl:
     Value: !Sub https://${ImagesDistribution.DomainName}
