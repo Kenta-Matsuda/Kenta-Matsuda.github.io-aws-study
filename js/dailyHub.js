@@ -65,7 +65,7 @@ import {
   normalizeQuestionLocale,
 } from './dailyQuestion.js';
 import { loadLessonItems } from './caseLessons.js';
-import { getActiveMascotColor, mascotImageSrc } from './mascot.js';
+import { getActiveMascotColor, getActiveMascotLook, mascotImageSrc } from './mascot.js';
 import { MASCOT_COLOR_EVENT } from './mascotColor.js';
 
 const MASCOT_MOODS = ['idle', 'happy', 'cheer', 'think', 'sleepy', 'wave', 'oops'];
@@ -570,13 +570,13 @@ function renderHero({ nowDate, state, streak, answered }) {
     firstVisitToday: session.firstVisitToday && !answered,
     answered,
   });
-  const color = getActiveMascotColor();
-  if ((rendered.mood !== mood || rendered.mascotColor !== color) && els.mascot && els.mascotImg && MASCOT_MOODS.includes(mood)) {
+  const src = mascotImageSrc(mood, getActiveMascotColor(), undefined, getActiveMascotLook());
+  if ((rendered.mood !== mood || rendered.mascotSrc !== src) && els.mascot && els.mascotImg && MASCOT_MOODS.includes(mood)) {
     els.mascot.setAttribute('data-mood', mood);
     // 画像が無いと分かったあとは、気分が変わるたびに 404 を増やさない（エンブレムのまま）。
-    if (!mascotUnavailable) els.mascotImg.setAttribute('src', mascotImageSrc(mood, color));
+    if (!mascotUnavailable) els.mascotImg.setAttribute('src', src);
     rendered.mood = mood;
-    rendered.mascotColor = color;
+    rendered.mascotSrc = src;
   }
 }
 

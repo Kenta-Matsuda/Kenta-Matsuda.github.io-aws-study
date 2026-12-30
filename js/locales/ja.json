@@ -622,12 +622,49 @@
     "note": "時刻から 15 分ほど遅れて届くことがあります。2 週間サイトを開かないと自動でお休みし、次に開くと再開します。オフにすると、サーバーに登録した情報は削除されます。",
     "privacyLink": "保存する情報について"
   },
+  "wardrobe": {
+    "title": "ナビ丸の着せ替え",
+    "open": "着せ替え",
+    "balance": "所持XP",
+    "body": "体の色",
+    "book": "本の色",
+    "itemsTitle": "アイテム",
+    "owned": "持っている",
+    "exchange": "{{item}}を {{xp}} XP で交換",
+    "short": "あと {{xp}} XP で交換できます",
+    "done": "{{item}}を手に入れました！",
+    "books": {
+      "auto": "おまかせ",
+      "red": "赤",
+      "orange": "オレンジ",
+      "yellow": "黄",
+      "green": "緑",
+      "blue": "青",
+      "purple": "紫",
+      "pink": "ピンク",
+      "white": "白",
+      "black": "黒"
+    },
+    "items": {
+      "clover": "四つ葉",
+      "bowtie": "蝶ネクタイ",
+      "ribbon": "リボン",
+      "glasses": "めがね",
+      "scarf": "マフラー",
+      "medal": "メダル",
+      "overalls": "オーバーオール",
+      "starshades": "星のサングラス",
+      "happi": "はっぴ",
+      "cape": "マント",
+      "cloud": "くものおとも",
+      "crown": "おうかん"
+    }
+  },
   "mascot": {
     "name": "ナビ丸",
     "alt": "合格ナビゲーターのマスコット「ナビ丸」",
     "intro": "ナビ丸：開いた本を帽子にした、合格までの案内役です。押すと、ひとこと話します。",
     "talk": "ナビ丸に話しかける",
-    "pickerTitle": "ナビ丸の色",
     "colors": {
       "sky": {
         "name": "そら",

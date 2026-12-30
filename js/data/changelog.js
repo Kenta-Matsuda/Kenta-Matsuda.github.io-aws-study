@@ -25,6 +25,14 @@ export const CHANGELOG = Object.freeze([
     en: 'You can now add your name from the home page and the settings.',
   },
   {
+    id: 'mascot-wardrobe',
+    date: '2026-12-30',
+    fromFeedback: true,
+    ref: '#337 / PR #TBD',
+    ja: 'ナビ丸の体の色と本の色を別々に選べるようにし、ためた XP で交換できるアイテムを 12 種類追加しました。',
+    en: "You can now choose Navimaru's body and book colors separately, and exchange your XP for 12 items to wear.",
+  },
+  {
     id: 'exam-versions-2026-12',
     date: '2026-12-25',
     fromFeedback: false,

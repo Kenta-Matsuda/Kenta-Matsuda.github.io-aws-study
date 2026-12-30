@@ -4,6 +4,7 @@ import { EXAM_ID_TO_HASH, EXAM_CATEGORIES } from './exams.js';
 import { trackEvent } from './analytics.js';
 import { hydrateMascots, renderMascot, mascotMoodForEmoji, mascotMoodForMilestone } from './mascot.js';
 import { initMascotColor } from './mascotColor.js';
+import { initWardrobe } from './wardrobe.js';
 import { COMMON_STEPS, COMMON_STEP_TITLES } from './data/common-steps.js';
 import { applyResourceGroupDefaults } from './data/common-defaults.js';
 import {
@@ -288,6 +289,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
   // Brand mascot (ナビ丸): fill the static [data-mascot] placeholders (toasts, XP walker).
   hydrateMascots(document);
   initMascotColor();
+  initWardrobe({ openModal, onExchanged: reflectXpBalance });
 
   /**
    * True only when `examId` maps to a real exam in the exams catalog. Guards
@@ -3425,6 +3427,12 @@ function wireGlobalUiHandlers({ els, exams }) {
   });
 }
 
+/** The XP left to exchange for items; the cumulative XP next to it never goes down. */
+function reflectXpBalance() {
+  const el = document.getElementById('xpBalance');
+  if (el) el.textContent = `${getXpSummary().balanceXp.toLocaleString(getLocale())} XP`;
+}
+
 /** Everywhere the username, or the way to register one, is shown outside the daily hub. */
 function reflectUserName() {
   const name = getUserName();
@@ -3857,6 +3865,7 @@ function renderXpDashboard({ els, exam, state }) {
   const summary = getXpSummary();
 
 
+  reflectXpBalance();
   if (els.xpTotal) els.xpTotal.textContent = summary.totalXp.toLocaleString(getLocale());
   if (els.xpRecentActions) {
     els.xpRecentActions.innerHTML = renderRecentXpActionsHtml(summary.recentActions);
