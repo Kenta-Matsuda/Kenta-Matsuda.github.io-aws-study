@@ -123,7 +123,7 @@ test.describe('LLM-translated locales (#197)', () => {
 
     await page.click('#settingsBtn');
     await page.selectOption('#langSelect', 'ja');
-    expect(await page.evaluate(() => document.documentElement.lang)).toBe('ja');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ja'); // its dictionary is fetched when chosen
     await expect(page.locator('#langMachineNote')).toBeHidden();
   });
 

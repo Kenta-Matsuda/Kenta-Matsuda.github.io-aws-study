@@ -4,13 +4,13 @@
  * 戦略:
  *  - App Shell (HTML / JS モジュール / manifest / ローカル vendor / アイコン) を
  *    インストール時にプリキャッシュする。js/app.js から静的に import されるモジュールは
- *    すべて APP_SHELL に入れる（tests/first-run.spec.mjs が確認する）。
+ *    すべて APP_SHELL に入れる。試験データ (js/data/<試験>.js) は開いたときに読むが、
+ *    オフラインでも使えるよう同じく入れる（tests/first-run.spec.mjs が確認する）。
  *  - fetch は same-origin の GET のみ stale-while-revalidate で処理する。
  *    キャッシュがあれば即返しつつ裏でネットワーク更新するため、オフラインでも動作し、
  *    オンライン時は次回アクセスで最新化される。
- *  - CDN 由来 (Tailwind / Chart.js / Font Awesome 等) のクロスオリジン要求は
- *    Service Worker で握らず、ブラウザ標準のネットワーク処理に委ねる。
- *    これによりキャッシュ失敗が致命的にならない。
+ *  - クロスオリジンの要求 (Google Analytics 等) は Service Worker で握らず、
+ *    ブラウザ標準のネットワーク処理に委ねる。
  *  - CACHE_VERSION を上げると activate で旧キャッシュが削除され、更新が反映される。
  */
 
@@ -38,6 +38,8 @@ const APP_SHELL = [
   './js/chat.js',
   './js/config.js',
   './js/exams.js',
+  './js/examFiles.js',
+  './js/data/exam-outlines.js',
   './js/cards.js',
   // 試験データ: js/exams.js が起動時にすべて読み込む（オフラインでの起動に必要）。
   './js/data/aib-c01.js',
@@ -155,9 +157,16 @@ const APP_SHELL = [
   './assets/share.css',
   './assets/daily.css',
   './assets/dashboard.css',
+  './assets/tailwind.css',
   './assets/pulse.css',
   './assets/dojo.css',
   './assets/push.css',
+  './assets/vendor/fontawesome/fontawesome.min.css',
+  './assets/vendor/fontawesome/fa-solid-900.woff2',
+  './assets/vendor/fontawesome/fa-regular-400.woff2',
+  './assets/vendor/inter/inter.css',
+  './assets/vendor/inter/inter-latin-wght-normal.woff2',
+  './assets/vendor/chart.min.js',
   './assets/vendor/marked.min.js',
   './assets/vendor/purify.min.js',
   './assets/icon.svg',

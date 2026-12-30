@@ -5,8 +5,11 @@ import {
   getExamCategoryLabel,
   getExamServiceKeywords,
   getPublicExams,
+  loadAllExams,
 } from '../js/exams.js';
 import { buildExamGroundingPrompt } from '../js/chat.js';
+
+await loadAllExams(); // js/exams.js starts with the outlines only
 
 // Pure-logic spec (no browser) for issue #202 and its maintainer follow-up.
 //

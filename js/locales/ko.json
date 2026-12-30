@@ -948,7 +948,6 @@
     "offline": "오프라인 상태인 것 같습니다. 네트워크에 다시 연결한 후 다시 시도하세요.",
     "aborted": "요청이 취소되었습니다. 다시 시도하세요.",
     "streamingUnsupported": "이 환경에서는 스트리밍을 지원하지 않습니다.",
-    "chartLoadFailed": "차트 라이브러리(Chart.js)를 불러올 수 없습니다.",
     "apiKeyMissing": "API 키가 설정되어 있지 않습니다.",
     "examDataNotFound": "이 시험의 데이터가 아직 등록되지 않았습니다.",
     "domainTaskNotFound": "이 도메인의 태스크를 찾을 수 없습니다.",

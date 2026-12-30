@@ -8,9 +8,11 @@ import {
   getExamLifecycleNotice,
 } from '../js/examLifecycle.js';
 import { parseExamDate } from '../js/examSchedule.js';
-import { ALL_EXAMS, EXAM_CATEGORIES, getPublicExams } from '../js/exams.js';
+import { ALL_EXAMS, EXAM_CATEGORIES, getPublicExams, loadAllExams } from '../js/exams.js';
 import { EXAM_MOCK_CONFIG, getExamLevel } from '../js/quiz.js';
 import { buildExamGroundingPrompt } from '../js/chat.js';
+
+await loadAllExams(); // js/exams.js starts with the outlines only
 
 // Exam version updates and retirements (AWS announcements re-checked on 2026-12-24):
 // MLA-C01 → MLA-C02 (both study pages are on the site until MLA-C01 closes) and

@@ -948,7 +948,6 @@
     "offline": "你似乎已離線。請重新連上網路後再試一次。",
     "aborted": "請求已取消。請再試一次。",
     "streamingUnsupported": "此環境不支援串流。",
-    "chartLoadFailed": "無法載入圖表程式庫 (Chart.js)。",
     "apiKeyMissing": "尚未設定 API 金鑰。",
     "examDataNotFound": "此考試的資料尚未登錄。",
     "domainTaskNotFound": "找不到此領域的任務。",
