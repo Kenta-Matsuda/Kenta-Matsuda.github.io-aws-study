@@ -322,10 +322,13 @@ function withOptions(item, options) {
 function caseItem(unit, examId) {
   const { card, detail: d } = unit;
   const chosen = text(d.chosen);
+  // The option as offered: a card's `chosen` also carries the how and the why,
+  // so next to the short rejected options it gave the answer away by its length.
+  const offered = text(d.chosenShort) || chosen;
   const question = text(d.question);
   if (!chosen || !question) return null;
   const why = text(d.why);
-  const rejected = alternatives(d.rejected, [chosen]);
+  const rejected = alternatives(d.rejected, [chosen, offered]);
   const item = {
     ...baseItem(unit, examId),
     variant: 'decision',
@@ -340,7 +343,7 @@ function caseItem(unit, examId) {
   // chosen option, so the learner thinks first and then reveals it.
   if (!rejected.length) return { ...item, mode: 'reveal', options: [] };
   return withOptions(item, [
-    { key: 'answer', text: chosen, correct: true, role: 'chosen', why },
+    { key: 'answer', text: offered, ...(offered !== chosen && { fullText: chosen }), correct: true, role: 'chosen', why },
     ...rejected.map((r, i) => ({ key: `alt${i + 1}`, text: r.text, correct: false, role: 'rejected', why: r.why })),
   ]);
 }
@@ -440,7 +443,8 @@ function frameworkItem(unit, examId) {
  *
  * Case decision (`kind: 'case'`)
  *   situation = the case's context + constraints, prompt = the decision
- *   question, options = `chosen` + every `rejected[].option`.
+ *   question, options = `chosenShort` (else `chosen`) + every
+ *   `rejected[].option`; the full `chosen` is `fullText`, shown once answered.
  *     2+ rejected  -> 3–4 choice question
  *     1 rejected   -> two-choice question
  *     0 rejected   -> reveal card ("think, then show the answer"), self-rated

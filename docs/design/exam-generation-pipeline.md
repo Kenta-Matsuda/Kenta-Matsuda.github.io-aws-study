@@ -61,6 +61,7 @@ AIB-C01 の模擬試験で「AI CoE を設置する」が正解になる問題�
       id: 'd1',
       question: '拠点間の接続をどう集約するか',
       chosen: 'Transit Gateway を共有サービスアカウントに置き RAM で共有',
+      chosenShort: 'Transit Gateway に集約する',   // 「ケースで学ぶ」の選択肢に出す短い文（docs/issues/case-lessons.md）
       why: '…',
       rejected: [{ option: 'VPC ピアリングのフルメッシュ', why: '拠点数の二乗で増える' }, …],  // 不採用案 = 誤答の種
       services: ['Transit Gateway', 'AWS RAM'],

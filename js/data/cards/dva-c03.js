@@ -73,6 +73,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '冪等性チェック（キー確認 → 処理 → キー保存）を自前で実装するか、ライブラリを使うか',
           chosen: 'Lambda Powertools の Idempotency ユーティリティを使う。永続化ストアの指定だけが必須で、他は既定値（convention over configuration）',
+          chosenShort: 'Lambda Powertools の Idempotency ユーティリティを使う',
           why: '同時に届く重複イベントや、途中失敗時の扱いといったエッジケースをライブラリが処理するため',
           rejected: [
             { option: '「キーを読んで無ければ処理して保存」を素朴に自前実装する', why: '数ミリ秒差の重複呼び出しが両方ともチェックを通過しうる（受信直後にロックを入れる必要がある）' },
@@ -85,6 +86,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '注文 API で冪等性キーをどう決めるか（ユーザーが短時間に同じ商品を再購入するケースも許したい）',
           chosen: 'JMESPath（powertools_json(body).[requestToken,userId,items]）で必要なフィールドだけを抜き出してハッシュする。クライアント生成の requestToken を含め、comment は除外する',
+          chosenShort: 'requestToken を含む必要な項目だけをハッシュする',
           why: '再試行は同じトークンで同じ注文 ID を返し、新しい注文は新しいトークンで区別できる',
           rejected: [
             { option: 'リクエスト本文全体のハッシュをキーにする', why: '日時や乱数など変動する値が混ざると同じ要求でもキーが変わる' },
@@ -98,6 +100,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'SQS バッチを受ける決済関数で、冪等性をどの粒度で適用するか',
           chosen: 'ハンドラではなく、レコード 1 件を処理する private メソッドに @Idempotent を付け、messageBody を @IdempotencyKey にする。ハンドラはレコードを回して各件を処理する',
+          chosenShort: 'レコード 1 件を処理するメソッドに @Idempotent を付ける',
           why: '重複したレコードだけ外部決済 API の呼び出しを飛ばせる',
           rejected: [
             { option: 'handleRequest（バッチ全体）に @Idempotent を付ける', why: 'バッチ単位のキーになり、レコードごとの重複判定にならない' },
@@ -110,6 +113,7 @@ export const CARDS_DVA_C03 = {
           id: 'd4',
           question: '冪等性の状態をどこに保存するか',
           chosen: 'DynamoDB（Powertools の組み込みサポート）。パーティションキー id、expiration 属性で TTL を有効化、オンデマンド課金。複数の関数で共有できるマルチテナントのテーブルにする',
+          chosenShort: 'TTL を有効にした DynamoDB テーブルに保存する',
           why: 'TTL で状態を自動失効でき、組み込みの永続化ストアなので設定が最小で済む',
           rejected: [
             { option: 'Lambda の実行環境のメモリ（グローバル変数）に処理済みキーを保持する', why: '記事の方式ではない。永続化層にキーを保存することが前提（実行環境は複数・短命）。記事はメモリ方式を検討していない' },
@@ -122,6 +126,7 @@ export const CARDS_DVA_C03 = {
           id: 'd5',
           question: '外部決済 API がサーバーエラーを返したとき、冪等性レコードをどう扱うか',
           chosen: '処理メソッドが例外を投げれば冪等性の状態は保存されず、未処理として安全に再試行される。部分失敗は Powertools の SQS Batch Processing で扱う',
+          chosenShort: '処理メソッドから例外を投げて再試行させる',
           why: '失敗した処理を「処理済み」と記録すると、再試行で一度も成功していない決済が飛ばされる',
           rejected: [
             { option: '例外を握りつぶして成功として返す', why: '状態が「完了」になり、失敗した決済が再試行されない' },
@@ -155,6 +160,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'サーキットブレーカーのロジックをどこで実装するか',
           chosen: 'Step Functions のワークフローに実装する。Get Circuit Status → ExecuteLambda（対象関数を引数で受ける）→ 失敗時は再試行 → それでも失敗なら Update Circuit Status で OPEN を書き込む',
+          chosenShort: 'Step Functions のワークフローに実装する',
           why: '呼び出し先の状態に応じて「即失敗」「実行」「再試行」「OPEN 化」を状態遷移として組み立てられる',
           rejected: [
             { option: '呼び出し元が失敗した呼び出し先を回数無制限に呼び続ける', why: 'タイムアウト待ちでリソースを消費し、障害が連鎖する（パターン導入の動機）' },
@@ -167,6 +173,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '回路の状態（どのサービスが劣化中か）をどこに持ち、どう「閉じた」と判定するか',
           chosen: 'DynamoDB の CircuitStatus テーブルに OPEN レコードと ExpiryTimeStamp を書き、ExpiryTimeStamp を TTL 属性にもする。ワークフローは期限前のレコードがあれば OPEN と判定し、レコードが無いか期限切れなら呼び出す',
+          chosenShort: 'DynamoDB に OPEN レコードを書き、期限内かどうかで判定する',
           why: 'TTL は書き込みキャパシティを消費せずに古い項目を消すが、削除時刻は保証されないため判定はタイムスタンプで行う',
           rejected: [
             { option: 'TTL で項目が削除されたことをもって回路を閉じる', why: '削除は非同期で通常 48 時間以内とされ、即時ではない' },
@@ -179,6 +186,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: '回路が OPEN の間に来た呼び出しをどう扱うか',
           chosen: '呼び出し先を実行せず、ワークフローを即座に FAIL で終了する（fail fast）',
+          chosenShort: '呼び出し先を実行せず、即座に失敗で終了する',
           why: '劣化中のサービスにさらに負荷をかけず、呼び出し元も待たされない',
           rejected: [
             { option: 'OPEN 中も毎回バックオフ付きで再試行してから失敗を返す', why: '失敗確定までの待ち時間とコストが増え、ブレーカーを置く意味がない' },
@@ -207,6 +215,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'Step Functions のワークフローで、Lambda 呼び出し失敗時の再試行とバックオフをどう実装するか',
           chosen: 'Step Functions の Retry 設定を使う（例: 最大 3 回、倍率 1.5。3 秒 → 4.5 秒 → 6.75 秒）。3 回目も失敗したらワークフローを失敗させる',
+          chosenShort: 'Step Functions の Retry 設定を使う',
           why: 'バックオフのロジックにカスタムコードが要らず、設定として提供される',
           rejected: [
             { option: '各 Lambda 関数内に sleep とループで再試行を自前実装する', why: 'Step Functions が設定で提供する機能をコードで重複させることになる' },
@@ -219,6 +228,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'どのエラーで再試行し、どのエラーで即座に諦めるか',
           chosen: '429 Too Many Requests やゲートウェイタイムアウトなど一時的なエラーだけ再試行し、それ以外は再試行をやめる。原因が判明している非一時的エラーはサーキットブレーカーで fail fast する',
+          chosenShort: '429 やタイムアウトなど一時的なエラーだけ再試行し、他は諦める',
           why: '非一時的エラーは再試行しても成功せず、帯域と時間を浪費する',
           rejected: [
             { option: 'すべての HTTP エラーを同じように最大回数まで再試行する', why: '回復しないエラーで待ち時間と負荷だけが増える' },
@@ -251,6 +261,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '一般的なワークロードでどの再試行モードを使うか',
           chosen: 'standard モード（既定）。一時的エラーとスロットリングで異なる基準遅延（50 ms / 1,000 ms）の指数バックオフ + フルジッターと、リトライクォータを持つ',
+          chosenShort: '既定の standard モードを使う',
           why: 'SDK 間で標準化されており、障害が続くとクォータが枯渇して fail fast し、再試行トラフィックを減らす',
           rejected: [
             { option: 'legacy モードを使い続ける', why: '標準化されたリトライクォータが無く SDK ごとに挙動が異なる。障害中も全速で再試行し続けうる（後方互換のためだけに存在）' },
@@ -264,6 +275,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '単一の DynamoDB テーブルに大量のバッチ書き込みを行い、スロットリングが頻発する処理ではどうするか',
           chosen: 'adaptive モード。クライアント側レートリミッタがスロットリング応答を追跡して送信レートを下げる（初回リクエストも遅延させうる）',
+          chosenShort: 'クライアント側で送信レートを下げる adaptive モードにする',
           why: '単一リソース・スロットリング多発・レイテンシ許容のワークロードが adaptive の想定ケース',
           rejected: [
             { option: '複数のテーブルや複数テナントを扱う共通クライアントで adaptive を使う', why: 'レートリミッタはクライアント単位なので、1 リソースのスロットリングで無関係なリソースへのリクエストまで遅くなる' },
@@ -276,6 +288,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: '再試行モードや最大試行回数を複数の場所で設定したとき、どれが優先されるか',
           chosen: 'コード上のクライアント設定 > 環境変数（AWS_RETRY_MODE / AWS_MAX_ATTEMPTS）> 共有 config ファイル（retry_mode / max_attempts）> SDK 既定値',
+          chosenShort: 'コード、環境変数、共有 config、SDK 既定値の順に優先される',
           why: 'AWS SDK の標準的な設定の優先順位に従う',
           rejected: [
             { option: '~/.aws/config の設定が環境変数より優先される', why: '環境変数の方が上位。例: 環境変数 adaptive と config の standard が両方あれば adaptive になる' },
@@ -304,6 +317,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '途中のステップが失敗したとき、どう整合性を保つか',
           chosen: 'インフラ起因の失敗はローカルトランザクションを再試行して前進回復し、無効な支払いなどアプリケーション起因の失敗は補償トランザクションで在庫・注文を元に戻して後退回復する',
+          chosenShort: 'インフラ起因は再試行し、アプリ起因は補償トランザクションで元に戻す',
           why: '継続（continuation）と補償（compensation）の原則で、データストア間の整合性を保つ',
           rejected: [
             { option: 'アプリケーション起因の失敗（無効な支払い）も同じ処理を再試行し続ける', why: '再試行しても成功しない失敗であり、補償で以前の状態に戻すべきケース' },
@@ -316,6 +330,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '参加者が少なく、単一障害点を作らずシンプルに実装したい場合、どちらの方式にするか',
           chosen: 'コレオグラフィ。各サービスが OrderPlaced などのイベントを購読し、イベントに応じて動く',
+          chosenShort: 'コレオグラフィ',
           why: '参加者が少ない場合にシンプルで、単一障害点が無い',
           rejected: [
             { option: 'オーケストレーション', why: 'オーケストレーターが単一障害点になりうる（参加者が多い場合に向く方式）' },
@@ -328,6 +343,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: '参加者が多く、参加者間を疎結合に保ちたい場合、どちらの方式にするか',
           chosen: 'オーケストレーション。中央のオーケストレーターが手順を知り、各参加者にメッセージを送り、応答に応じて次を決める',
+          chosenShort: 'オーケストレーション',
           why: '複雑さをオーケストレーターに閉じ込め、参加者を疎結合にできる',
           rejected: [
             { option: 'コレオグラフィ', why: '参加者が増えるほど参加者間の依存関係を追跡しにくくなる' },
@@ -360,6 +376,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '支払い完了を 3 つの購読者にファンアウトするとき、SNS と EventBridge のどちらを使うか',
           chosen: '単純なファンアウトなら SNS トピック（各購読者がコピーを受け取る）。複数プロデューサーからの複雑なルーティング、コンテンツベースのフィルタリング、分割・集約が要るなら EventBridge のルールで購読者を定義する',
+          chosenShort: '単純な配信は SNS、複雑な振り分けは EventBridge',
           why: 'EventBridge はより複雑なルーティングとコンテンツベースのフィルタリングを提供する',
           rejected: [
             { option: 'パブリッシャーが各サービスを直接順番に呼び出す', why: '送信側が購読者を知る必要があり、pub/sub による疎結合が失われる' },
@@ -372,6 +389,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '購読者が順序どおりかつ重複なしで処理する必要がある場合はどうするか',
           chosen: 'SNS FIFO トピックを使う（厳密な順序と重複排除。トピックあたり最大 300 メッセージ/秒または 10 MB/秒）',
+          chosenShort: 'SNS FIFO トピックを使う',
           why: '標準トピックは順序と重複排除がベストエフォートのため',
           rejected: [
             { option: 'SNS 標準トピックのまま順序を前提にする', why: '標準トピックは順序が保証されず、重複配信もありうる' },
@@ -384,6 +402,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: '購読者が一時的に処理できない間もメッセージを失わず、TTL を超えて確実に処理したい',
           chosen: '発行されたメッセージをキュー（例: SNS → SQS ファンアウト）に入れて永続化し、配信できないメッセージは DLQ に送る。購読者は重複に備えて冪等に作る',
+          chosenShort: 'キューに入れて永続化し、配信できない分は DLQ に送る',
           why: 'メッセージには寿命があり、処理されなければ失効するため',
           rejected: [
             { option: '購読者が常にオンラインである前提で直接配信だけに頼る', why: '購読者が不在なら発行済みメッセージは失われうる' },
@@ -415,6 +434,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '基本的な入力検証をどこで行うか',
           chosen: 'API Gateway のリクエストバリデーターをメソッドに割り当て、必須パラメータの存在と、JSON スキーマのモデルによる本文検証を行う。失敗時は 400 を返し、結果は CloudWatch Logs に出る',
+          chosenShort: 'API Gateway のリクエストバリデーターで行う',
           why: 'バックエンドへの不要な呼び出しを減らし、バックエンドはアプリ固有の検証に集中できる',
           rejected: [
             { option: 'すべての検証を Lambda 関数内で行う', why: '不正なリクエストでも毎回バックエンドが呼ばれる' },
@@ -427,6 +447,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'クエリ文字列パラメータの値が数値形式であることまで保証したい',
           chosen: '形式の検証はモデル（JSON スキーマ）で表現できる本文側か、バックエンドの検証で行う',
+          chosenShort: '本文側のモデルか、バックエンドの検証で確かめる',
           why: '必須パラメータ検証はパラメータの存在だけを確認し、型や形式は確認しないため',
           rejected: [
             { option: 'メソッドリクエストでパラメータを「必須」にすれば型も検証される', why: '存在と非空しか確認されない' },
@@ -459,6 +480,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'SQS をイベントソースとする関数で、処理できずに保持期間切れで消えるメッセージをどう残すか',
           chosen: 'ソースの SQS キュー側に DLQ を設定する（関数側は DLQ を持たない）',
+          chosenShort: 'ソースの SQS キュー側に DLQ を設定する',
           why: '元メッセージを保持して原因分析・手動対応・通知に使える',
           rejected: [
             { option: 'Lambda 関数に DLQ を設定する', why: 'SQS のポーリング型呼び出しでは、関数ではなくキューの DLQ で保持する構成' },
@@ -471,6 +493,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'SNS / EventBridge から非同期に呼ばれた関数が再試行を使い切ったとき、失敗イベントをどこへ送るか',
           chosen: 'Lambda の失敗時の送信先（on-failure destination）を優先して使う',
+          chosenShort: 'Lambda の失敗時の送信先',
           why: '送信先は SQS・SNS・EventBridge・Lambda と対象が多く、呼び出しレコードに関数の応答（スタックトレース含む）が入り原因分析に役立つ',
           rejected: [
             { option: 'Lambda の DLQ', why: '元の失敗イベントしか保持せず、応答の詳細が無い（記事は送信先を優先）' },
@@ -483,6 +506,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'SNS が再試行を使い切って Lambda に配信できなかったメッセージをどう残すか',
           chosen: 'SNS トピック（サブスクリプション）側に DLQ を設定する。関数の処理結果は別途 on-success / on-failure の送信先で受ける',
+          chosenShort: 'SNS のサブスクリプション側に DLQ を設定する',
           why: '配信失敗は関数が呼ばれていないため、関数側の設定では捕捉できない',
           rejected: [
             { option: '関数の on-failure 送信先だけで配信失敗も捕捉できると考える', why: '関数側の送信先は関数が呼ばれた後の失敗を扱うもので、SNS の配信失敗は SNS 側の DLQ で保持する' },
@@ -495,6 +519,7 @@ export const CARDS_DVA_C03 = {
           id: 'd4',
           question: '処理結果を複数のサービスへ順序立てて連携させたい場合、送信先の連鎖で組むか',
           chosen: '複数サービスのオーケストレーションには Step Functions を使う',
+          chosenShort: 'Step Functions でオーケストレーションする',
           why: '記事は送信先経由の複数サービスへのルーティングを単純なケース向けとしている',
           rejected: [
             { option: 'Lambda の送信先を連鎖させて複雑なワークフローを組む', why: '単純なケース向けで、オーケストレーションには Step Functions の方が適する' },
@@ -528,6 +553,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'シャードをまたぐイベント相関や時間窓集計のようなステートフル処理も Lambda で行うか',
           chosen: 'Lambda はレコード単位の変換（IP の付加情報、ログのフィルタ、テキスト→JSON 変換など）に使う。相関・ウィンドウ集計は Managed Service for Apache Flink、大量バッファリングは Data Firehose を使う',
+          chosenShort: '相関や集計は Managed Service for Apache Flink で行う',
           why: 'Lambda は 1 シャード分のレコードしか持たず、バッチは小さく短命だから',
           rejected: [
             { option: 'Lambda でシャード横断の相関やウィンドウ集計を実装する', why: 'Lambda の処理単位（1 シャード・短命バッチ）では難しい' },
@@ -540,6 +566,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '同じストリームの消費者が 3 つ以上に増え、低レイテンシも必要になった。どう読み取るか',
           chosen: '拡張ファンアウト（EFO）。消費者ごとに専用の 2 MB/秒の接続で HTTP/2 プッシュされ、約 70 ms 以下で届く',
+          chosenShort: '拡張ファンアウト（EFO）を使う',
           why: '標準イテレーターは消費者間でスループットを共有し、消費者が増えるほど遅延が伸びる',
           rejected: [
             { option: '標準（共有スループット）のまま消費者を追加する', why: '消費者あたりの読み取りスループットが下がり遅延が増える（消費者 3 未満で遅延が重要でない場合向け）' },
@@ -552,6 +579,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: '処理が追いつかないが、シャードは増やしたくない',
           chosen: '並列化係数（parallelization factor）を上げ、1 シャードあたり最大 10 バッチを同時処理する。同じパーティションキーの順序は保たれる',
+          chosenShort: '並列化係数を上げ、1 シャードの複数バッチを同時処理する',
           why: 'シャードを追加せずに処理の並列度を上げられる',
           rejected: [
             { option: '1 シャード 1 同時実行のままメモリだけを調整する', why: '記事はメモリ追加やシャード追加も挙げるが、シャードを増やさずに並列度を上げる手段は並列化係数' },
@@ -564,6 +592,7 @@ export const CARDS_DVA_C03 = {
           id: 'd4',
           question: 'ポイズンメッセージでバッチが失敗し続けるのをどう防ぐか',
           chosen: 'Lambda の失敗時設定を使う: 失敗時送信先（SQS / SNS）、再試行回数の上限、レコードの最大有効期間、エラー時のバッチ分割（bisect）',
+          chosenShort: '再試行の上限やバッチ分割など、失敗時の設定を使う',
           why: '失敗レコードを切り分けて退避し、後続のバッチを止めない',
           rejected: [
             { option: '何も設定せず既定の再試行に任せる', why: '失敗バッチの再試行で重複が生じ、処理が遅れてレコードが失効しうる' },
@@ -576,6 +605,7 @@ export const CARDS_DVA_C03 = {
           id: 'd5',
           question: 'どの消費者が遅れているかを早期に検知するには',
           chosen: 'GetRecords.IteratorAgeMilliseconds の Maximum 統計に CloudWatch アラームを設定する。消費者ごとに値が出るので遅れている消費者を特定できる',
+          chosenShort: 'GetRecords.IteratorAgeMilliseconds にアラームを設定する',
           why: 'IteratorAge の上昇は処理遅延を示し、保持期間を超えるとデータが失われるため',
           rejected: [
             { option: 'ReadProvisionedThroughputExceeded だけを監視する', why: 'これはスロットリングされた GetRecords の数で、処理遅延そのものではない（対処はシャード追加や EFO）' },
@@ -609,6 +639,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '本番で予測可能な低レイテンシを得るため、コールドスタートをどう抑えるか',
           chosen: 'プロビジョニングされた同時実行で実行環境を事前に初期化する',
+          chosenShort: 'プロビジョニングされた同時実行で事前に初期化する',
           why: '初期化コードまで事前に実行されるため、設定した規模まで 2 桁ミリ秒で応答できる',
           rejected: [
             { option: 'EventBridge で約 1 分ごとに関数を ping して温めておく', why: 'スケールアウト時や別 AZ での実行、ping の間に環境が回収された場合には効かない。開発・低トラフィック向け' },
@@ -621,6 +652,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'プロビジョニングされた同時実行を設定したのにコールドスタートが出る。何を確認するか',
           chosen: '呼び出しがプロビジョニングを設定した公開バージョンまたはエイリアスを指しているか確認する',
+          chosenShort: '設定した公開バージョンかエイリアスを呼んでいるか確認する',
           why: 'プロビジョニングされた同時実行は $LATEST には設定できない',
           rejected: [
             { option: '$LATEST を呼び出したままプロビジョニングを増やす', why: '$LATEST は対象外なのでコールドスタートは解消しない' },
@@ -633,6 +665,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: '非同期で届くイベントを 1 件ずつ順番に処理したい',
           chosen: '予約同時実行を 1 にする。保留中のイベントは内部キューで待つ',
+          chosenShort: '予約同時実行を 1 にする',
           why: '非同期呼び出しでは予約同時実行が上限として働き、余分な実行環境を作らない（待ち時間は増える）',
           rejected: [
             { option: '同期呼び出しを同時に大量送信する', why: 'リクエストごとに新しい実行環境とコールドスタートが発生する' },
@@ -666,6 +699,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'S3 のデータを処理しライブラリを読み込む関数のメモリを既定 128 MB のままにするか',
           chosen: 'メモリを増やして計測する。メモリは CPU とネットワーク容量を制御するレバーで、CPU バウンドの関数ほど効果が大きい',
+          chosenShort: 'メモリを増やし、CPU も増えた効果を計測する',
           why: '実行時間が十分短くなれば総コストは同等か下がりうる。128 MB はイベントの変換・ルーティングなど最も単純な関数向け',
           rejected: [
             { option: 'ネットワークバウンドの関数でもメモリを増やせば下流の応答も速くなると期待する', why: 'メモリ追加は下流サービスを速くしないため、ネットワークバウンドの関数は効果が最も小さい' },
@@ -678,6 +712,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '最適なメモリ設定をどう見つけるか',
           chosen: 'AWS Lambda Power Tuning（Step Functions で複数メモリ設定を並行実行し、コストと速度のトレードオフをグラフ化）を使う。アカウント全体の推奨には Compute Optimizer を使う',
+          chosenShort: 'AWS Lambda Power Tuning で比較する',
           why: '手作業より自動化でき、CI/CD に組み込むこともできる',
           rejected: [
             { option: 'メモリ設定を手作業で 1 つずつ変えて試す', why: '記事は手作業でなく自動化を推奨する' },
@@ -690,6 +725,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'コールドスタートの INIT 時間を短くするため、SDK の読み込みをどうするか',
           chosen: '必要なクライアントだけをインポートする（例: SDK 全体でなく DynamoDB クライアントのみ。SDK v3 はモジュール単位のインポートに対応）。一部の経路でしか使わないオブジェクトは遅延ロードする',
+          chosenShort: '必要なクライアントだけをインポートし、一部は遅延ロードする',
           why: '記事の計測では DynamoDB クライアントのみのインポートで約 125 ms 速くなった。INIT は開発者が最も制御できる遅延要因',
           rejected: [
             { option: 'AWS SDK 全体をハンドラの外で丸ごとインポートする', why: '不要な依存の初期化で INIT が長くなる' },
@@ -702,6 +738,7 @@ export const CARDS_DVA_C03 = {
           id: 'd4',
           question: 'データベース接続とリクエストごとの顧客 ID をどこで保持するか',
           chosen: 'DB 接続は静的初期化（ハンドラ外）で開いて再利用し、呼び出しごとのデータはハンドラ内の変数に置く',
+          chosenShort: 'DB 接続はハンドラ外、顧客 ID はハンドラ内に置く',
           why: '接続は同じ実行環境で使い回せる一方、グローバルに置いた呼び出しごとのデータは次の呼び出しに残ってしまう',
           rejected: [
             { option: '顧客 ID などの呼び出しごとの値もグローバル変数にキャッシュする', why: '前の呼び出しの値が残り、誤った顧客に課金されるなどのデータ漏えいにつながる' },
@@ -733,6 +770,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'ペイロードが 1 MB 近い非同期呼び出しの失敗記録を残したい。送信先に何を選ぶか',
           chosen: 'SQS または S3 の送信先を使う',
+          chosenShort: 'SQS または S3 を送信先にする',
           why: 'SNS トピックのメッセージ上限は既定で 256 KiB（MaximumMessageSize を変更すると最大 1 MiB）で、元のペイロードにメタデータを加えた呼び出しレコードが上限を超えて配信に失敗しうる',
           rejected: [
             { option: 'SNS トピックを送信先にする', why: '既定の 256 KiB の上限を超えて配信失敗になりうる。上限を 1 MiB に上げても、メタデータを加えた呼び出しレコードは超えうる' },
@@ -745,6 +783,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '再帰呼び出しの暴走など、非同期で呼ばれる関数を今すぐ止めたい',
           chosen: '予約同時実行を 0 に設定する。新しいイベントは再試行されずに DLQ / 失敗時送信先へ送られるので、後でそこから再処理する',
+          chosenShort: '予約同時実行を 0 にする',
           why: '関数の呼び出しを即座にスロットリングできる',
           rejected: [
             { option: '関数を削除して作り直す', why: '処理中のイベントを失う。ドキュメントは予約同時実行 0 で止める方法を示している' },
@@ -757,6 +796,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'S3 バケットを失敗時の送信先にするとき、セキュリティ上何に気をつけるか',
           chosen: '実行ロールの s3:PutObject を s3:ResourceAccount 条件で自アカウントのバケットに限定する。KMS 暗号化バケットなら kms:GenerateDataKey も付与する',
+          chosenShort: 's3:PutObject を自アカウントのバケットだけに限定する',
           why: '送信先バケットを削除して設定を残すと、他人が同名バケットを作って失敗レコード（データ）を受け取れてしまう',
           rejected: [
             { option: 's3:PutObject を全バケット（*）に無条件で許可する', why: '別アカウントの同名バケットへ記録が送られうる' },
@@ -788,6 +828,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'VPC に接続した関数からインターネットにアクセスするにはどうするか',
           chosen: 'プライベートサブネットに接続し、VPC 側にインターネットアクセス（NAT など）を構成する',
+          chosenShort: 'プライベートサブネットに接続し、NAT などで出る',
           why: 'VPC に接続した関数はその VPC で利用できるリソースにしかアクセスできない',
           rejected: [
             { option: '関数をパブリックサブネットに接続する', why: 'パブリックサブネットに接続してもパブリック IP もインターネットアクセスも得られない' },
@@ -800,6 +841,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'VPC 接続用に付与した EC2 権限を関数コード自身が使えないようにするには',
           chosen: '実行ロールに、lambda:SourceFunctionArn 条件で EC2 のネットワークインターフェース系 API を Deny するポリシーを追加する',
+          chosenShort: 'SourceFunctionArn 条件付きの Deny を実行ロールに加える',
           why: 'この条件キーは関数コードからの呼び出しにだけ適用され、Lambda サービスによる ENI 管理は妨げない',
           rejected: [
             { option: '実行ロールから EC2 権限を外して VPC 接続を維持する', why: 'ENI の作成・管理に必要な権限であり、最小権限の手段として示されているのは Deny ポリシー' },
@@ -812,6 +854,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: '複数の関数を同じ VPC に接続するとき、ENI 作成の待ちを減らすには',
           chosen: '同じサブネットとセキュリティグループの組み合わせを指定し、Hyperplane ENI を共有させる',
+          chosenShort: 'サブネットとセキュリティグループの組み合わせを揃える',
           why: 'ENI はサブネットと SG の組み合わせに紐づき、同じ組み合わせなら既存 ENI を再利用できる',
           rejected: [
             { option: '関数ごとに別々のセキュリティグループを作る', why: '組み合わせごとに新しい ENI 作成が必要になる' },
@@ -843,6 +886,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'SQS をイベントソースにする関数のタイムアウトとキューの可視性タイムアウトの関係をどうするか',
           chosen: '関数の想定実行時間がキューの可視性タイムアウトを超えないようにする',
+          chosenShort: '関数の実行時間が可視性タイムアウトを超えないようにする',
           why: 'CreateFunction では作成が失敗し、UpdateFunctionConfiguration では重複呼び出しの原因になる',
           rejected: [
             { option: '可視性タイムアウトを関数タイムアウトより短くする', why: '処理中のメッセージが再び可視になり重複処理される' },
@@ -855,6 +899,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'ストリームのバッチ処理で 1 件だけ失敗したとき、どう再試行させるか',
           chosen: '部分バッチレスポンスを有効にし、失敗したレコードだけを再試行させる（Powertools の Batch ユーティリティで簡素化できる）',
+          chosenShort: '部分バッチレスポンスを有効にする',
           why: '成功済みレコードの不要な再処理を減らせる',
           rejected: [
             { option: '関数がエラーを返してバッチ全体を再処理させる', why: '既定ではバッチ全体が再処理され、成功済みレコードも重複処理される' },
@@ -867,6 +912,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: '書き込み先の S3 バケット名などの運用パラメータをどう渡すか',
           chosen: '環境変数で渡す',
+          chosenShort: '関数の環境変数で渡す',
           why: 'コードにハードコードせずに環境ごとに変えられる',
           rejected: [
             { option: 'バケット名をコードにハードコードする', why: 'ベストプラクティスとして環境変数の利用が推奨されている' },
@@ -879,6 +925,7 @@ export const CARDS_DVA_C03 = {
           id: 'd4',
           question: '関数からカスタムメトリクスを出すとき、PutMetricData を同期的に呼ぶか',
           chosen: 'Embedded Metric Format（EMF）でログ経由で非同期に出す（Powertools の Metrics ユーティリティが EMF を自動整形）',
+          chosenShort: 'EMF を使い、ログ経由で非同期に出す',
           why: 'CloudWatch への同期 API 呼び出しを避け、レイテンシを下げて性能を上げる',
           rejected: [
             { option: '関数コードから毎回 PutMetricData を同期的に呼ぶ', why: '呼び出しごとに同期 API の待ちが発生する' },
@@ -907,6 +954,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'SQS / S3 / SNS からの呼び出しの仕組みの違いを踏まえ、どれがイベントソースマッピングか',
           chosen: 'SQS・Kinesis・DynamoDB Streams・MSK などはイベントソースマッピング（Lambda 側のポーラーが取りにいく）。S3・SNS・API Gateway はトリガー（サービス側がプッシュし、設定もそのサービス側に保存される）',
+          chosenShort: 'SQS はイベントソースマッピング、S3 と SNS はトリガー',
           why: 'イベントソースマッピングは大量のストリーム / キューをバッチで処理するために Lambda 内で管理される',
           rejected: [
             { option: 'SNS もイベントソースマッピングでバッチ処理される', why: 'SNS はトリガーで、メッセージ発行時に関数を直接呼ぶ' },
@@ -919,6 +967,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'レコードが 1 件ずつしか来ず呼び出し回数が多すぎる',
           chosen: 'MaximumBatchingWindowInSeconds でバッチウィンドウを設定し、BatchSize と合わせて調整する。ウィンドウ満了・バッチサイズ到達・6 MB 到達のいずれかで呼び出される',
+          chosenShort: 'バッチウィンドウを設定し、BatchSize も合わせて調整する',
           why: '少数レコードでの呼び出しを避け、呼び出しのオーバーヘッドを多くのレコードで吸収できる',
           rejected: [
             { option: '既定のバッチウィンドウ 0 秒のまま BatchSize だけを大きくする', why: 'ウィンドウ 0 秒ではレコードが来次第呼び出されるため、少数レコードでの呼び出しは減らない' },
@@ -949,6 +998,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '1 回の呼び出しの中でアーカイブを展開して処理する一時ファイルの置き場所は',
           chosen: '/tmp（ローカルディスク相当の高速 I/O、Lambda 料金に含まれる）',
+          chosenShort: '/tmp を一時的な作業領域として使う',
           why: '単一呼び出しの短期処理や呼び出し間の一時キャッシュに向く',
           rejected: [
             { option: '/tmp を永続ストレージとして使う', why: '新しい実行環境が作られると消える一時領域' },
@@ -961,6 +1011,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '複数の呼び出し・関数で共有し、既存ファイルへの追記や大量ファイルの書き込みが必要なデータは',
           chosen: 'Amazon EFS をマウントする（関数は同じ VPC に置く）',
+          chosenShort: 'Amazon EFS をマウントする',
           why: '呼び出し間・関数間で共有でき、任意のファイル操作ができる。マウントは環境準備中に並行して行われ、通常コールドスタートに影響しない',
           rejected: [
             { option: 'S3 に保存して追記する', why: 'S3 はオブジェクトへの追記ができず、変更には新しいオブジェクトの保存が必要' },
@@ -973,6 +1024,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'OS 依存のコンパイル済みライブラリ（Sharp など）を複数の関数で共有し、デプロイパッケージを小さくしたい',
           chosen: 'Lambda レイヤーにまとめる（/opt に展開される）',
+          chosenShort: '共有ライブラリを Lambda レイヤーにまとめる',
           why: 'デプロイパッケージが小さくなりデプロイが速くなる。SDK のバージョン固定にも使える',
           rejected: [
             { option: '頻繁に更新されるコンテンツをレイヤーに置く', why: 'レイヤーは公開後不変で、変更のたびに新バージョンを公開し関数側も更新が必要' },
@@ -985,6 +1037,7 @@ export const CARDS_DVA_C03 = {
           id: 'd4',
           question: 'アップロードされた画像（非構造化データ）を保存し、作成をきっかけに処理を始めたい',
           chosen: 'S3 に保存し、オブジェクト作成イベントで Lambda を起動する。ライフサイクルで元画像を 30 日後に削除する',
+          chosenShort: 'S3 に保存し、作成イベントで Lambda を起動する',
           why: '高耐久でスケールし、Lambda とネイティブに統合される',
           rejected: [
             { option: '画像を /tmp に保存して後続の呼び出しで処理する', why: '/tmp は実行環境ごとの一時領域で、他の呼び出しと共有も永続化もできない' },
@@ -1015,6 +1068,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'テーブルへの書き込みや読み取りの後、項目の変更（ログ記録など）に反応したい',
           chosen: 'DynamoDB Streams に変更を流し、Lambda がストリームをポーリングしてバッチで受け取る（バッチサイズ・ウィンドウ・ストリームビュー種別を設定）',
+          chosenShort: 'DynamoDB Streams の変更を Lambda がバッチで受け取る',
           why: 'アプリコードからテーブルをポーリングせずに済み、バッチでペイロードサイズと呼び出し頻度を制御できる',
           rejected: [
             { option: '行ごと・アクションごとに 1 回発火する従来型の DB トリガーの発想で 1 件ずつ処理する', why: 'バッチ処理のほうがペイロードサイズと呼び出し頻度を制御しやすい（記事の対比）' },
@@ -1027,6 +1081,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'トラフィックが予測できない新規アプリのテーブルのキャパシティモードは',
           chosen: 'オンデマンド（BillingMode: PAY_PER_REQUEST）',
+          chosenShort: 'オンデマンドモード',
           why: '未知・予測不能なワークロードや、使った分だけ払いたい場合に推奨される',
           rejected: [
             { option: 'プロビジョンドモード', why: '予測可能または徐々に増えるトラフィック向け（Auto Scaling でコストを予測しやすくする）' },
@@ -1039,6 +1094,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'API から項目を保存するだけで、変換やカスタムロジックが無い場合、間に Lambda を置くか',
           chosen: 'API Gateway REST API から DynamoDB API へ直接統合する（PutItem / Query、API キーと使用量プラン付き）',
+          chosenShort: 'DynamoDB に直接統合する',
           why: 'コンピュート層を挟まずに API から項目を保存できる',
           rejected: [
             { option: '常に Lambda を間に挟む', why: '記事はコンピュート層無しで保存するパターンを示している（ただし対応操作は PutItem と Query のみ）' },
@@ -1072,6 +1128,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '注文テーブルのパーティションキーをどう選ぶか',
           chosen: '顧客 ID・注文 ID など項目ごとに異なる高カーディナリティの属性、または customerid#productid#countrycode のような複合属性にする',
+          chosenShort: '顧客 ID や注文 ID など、項目ごとに値が異なる高カーディナリティの属性を使う',
           why: '多くの異なる値で項目がパーティションに分散する',
           rejected: [
             { option: 'Product_SKU（低カーディナリティ）をパーティションキー、Order_Date をソートキーにする', why: '人気商品の読み書きが 1 つのキー値に集中しスロットリングする' },
@@ -1085,6 +1142,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '1 つの請求書番号に毎秒 5,000 件の書き込みが集中する',
           chosen: 'パーティションキーに固定範囲のサフィックスを付けて書き込みをシャーディングする（InvoiceNumber#0〜4。(書き込み/秒 × 項目サイズ KB 切り上げ) / 1,000 で最小 5）',
+          chosenShort: 'パーティションキーに固定範囲のサフィックスを付けて書き込みを分散する',
           why: '書き込みが複数のキー値、つまり複数パーティションに分散する',
           rejected: [
             { option: 'サフィックスの範囲を後から気軽に増やせる前提で最小限にする', why: '範囲の変更にはアプリの変更が必要なので、成長を見込んで余裕を持たせる' },
@@ -1097,6 +1155,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: '書き込みはシャーディングしたいが、特定の sourceId の項目を正確に読みたい',
           chosen: 'ランダムではなく、sourceId のハッシュなど属性から計算したサフィックスを使う',
+          chosenShort: '属性から計算したサフィックス',
           why: '読み取り時にどのキー値に書いたかを計算でき、1 か所を狙って読める',
           rejected: [
             { option: 'ランダムサフィックス', why: '書き込み時のサフィックスが分からず特定項目を読みにくい。全サフィックスへのクエリとマージが必要になり読み取りが遅くなる' },
@@ -1109,6 +1168,7 @@ export const CARDS_DVA_C03 = {
           id: 'd4',
           question: 'ブラックフライデーに特定のセール項目へ読み取りが殺到する',
           chosen: 'DynamoDB Accelerator（DAX）でキャッシュする',
+          chosenShort: 'DynamoDB Accelerator（DAX）でキャッシュする',
           why: 'インメモリキャッシュが人気項目の読み取りを吸収し、パーティションへの集中を防ぐ。DynamoDB API 互換で手動の無効化は不要',
           rejected: [
             { option: 'キー設計を変えずにテーブル全体のキャパシティだけを増やす', why: '1 つのキー値への集中（ホットキー）はパーティションあたりの上限に当たる' },
@@ -1121,6 +1181,7 @@ export const CARDS_DVA_C03 = {
           id: 'd5',
           question: '国コード（tx_country）をキーにした GSI で、USA に書き込みが集中する',
           chosen: 'GSI のパーティションキーにもランダムなプレフィックス（1〜N）を付けて分散し、読み取りは全プレフィックスへ並列クエリしてマージする',
+          chosenShort: 'GSI のキーにもプレフィックスを付けて分散する',
           why: '国ごとの請求書数が偏るため、GSI 側にもホットな書き込みパーティションができる',
           rejected: [
             { option: 'ベーステーブルだけシャーディングすれば GSI も分散すると考える', why: 'GSI のパーティションキーが低カーディナリティなら GSI 側で集中が起きる' },
@@ -1149,6 +1210,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '書き込み直後に最新値を確実に読みたい',
           chosen: 'テーブル（または LSI）に対して GetItem / Query / Scan を ConsistentRead=true で発行する',
+          chosenShort: 'テーブルを ConsistentRead=true で読み取る',
           why: '成功した全書き込みを反映した最新データが返る',
           rejected: [
             { option: 'GSI に ConsistentRead=true で Query する', why: 'GSI からの強い整合性読み取りはサポートされない' },
@@ -1161,6 +1223,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '最新でなくてもよい一覧表示の読み取りコストを下げたい',
           chosen: '既定の結果整合性読み取りを使う',
+          chosenShort: '既定の結果整合性読み取りを使う',
           why: '結果整合性読み取りは強い整合性読み取りの半分のコスト',
           rejected: [
             { option: 'すべての読み取りを強い整合性にする', why: 'コストが 2 倍になり、最新性が不要な読み取りでは無駄になる' },
@@ -1189,6 +1252,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '特定属性で項目を探す処理を、大きなテーブルへの Scan + フィルタで実装するか',
           chosen: 'Query（または GetItem / BatchGetItem）で済むようにテーブルとインデックスを設計する。必要なら GSI を検討する',
+          chosenShort: 'Query で取得できるようにテーブルとインデックスを設計する',
           why: 'Scan は常にテーブル全体を読んでから絞り込み、プロビジョンドスループットを一度に消費しうる',
           rejected: [
             { option: '大きなテーブルで多くを捨てるフィルタ付き Scan を使う', why: '遅く、スループットを使い切って他のリクエストをスロットリングさせる' },
@@ -1201,6 +1265,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'どうしても Scan が必要な場合、重要なリクエストへの影響をどう抑えるか',
           chosen: 'Limit でページサイズを小さくしてリクエスト間に間を作る、またはミッションクリティカルでないテーブル（シャドウテーブルなど）で Scan する',
+          chosenShort: 'ページを小さくして間を空けるか、重要でないテーブルで行う',
           why: '1 回の Scan による容量消費の急増と特定パーティションの枯渇を防げる',
           rejected: [
             { option: '既定の 1 MB ページで一気に Scan する', why: '容量消費が急増し、同じパーティションへの他のリクエストが ProvisionedThroughputExceeded になる' },
@@ -1213,6 +1278,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: '並列 Scan を使ってよいのはどんなときか',
           chosen: 'テーブルが 20 GB 以上、読み取りスループットに余裕がある、逐次 Scan が遅すぎる、の条件を満たすとき。TotalSegments は 2 GB に 1 セグメントを目安に始める',
+          chosenShort: '大きなテーブルで読み取りに余裕があり、逐次 Scan が遅すぎるとき',
           why: '並列 Scan は複数ワーカーで容量を一気に消費しうるため',
           rejected: [
             { option: '小さく混雑したテーブルでも常に並列 Scan を使う', why: 'プロビジョンドの読み取り容量を使い切り、他のアプリがスロットリングされる' },
@@ -1241,6 +1307,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '既存テーブルに、別のパーティションキーで全データを横断検索するアクセスパターンを追加する',
           chosen: 'GSI を追加する（既存テーブルにも後から追加・削除できる）',
+          chosenShort: 'GSI を追加する',
           why: 'GSI はベーステーブルと異なるパーティションキーを持て、全パーティションを横断してクエリでき、独立してスケールする',
           rejected: [
             { option: 'LSI を追加する', why: 'LSI はテーブル作成時にしか作れず、パーティションキーもベーステーブルと同じ' },
@@ -1253,6 +1320,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '同じパーティションキー内で別のソート順に並べ、かつ強い整合性で読みたい（テーブル新規作成時）',
           chosen: 'テーブル作成時に LSI を定義する',
+          chosenShort: 'テーブル作成時に LSI を定義する',
           why: 'LSI は強い整合性読み取りを選べ、射影していない属性もテーブルから自動取得できる',
           rejected: [
             { option: 'GSI で強い整合性を得る', why: 'GSI のクエリは結果整合性のみ' },
@@ -1284,6 +1352,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '要求されたデータだけをキャッシュし、ノード障害でも動き続けたい',
           chosen: '遅延読み込み（lazy loading）: キャッシュミス時に DB から読んでキャッシュに書く',
+          chosenShort: '遅延読み込み（lazy loading）',
           why: '要求されないデータでキャッシュを埋めず、空のノードに置き換わってもレイテンシが増えるだけで動作は続く',
           rejected: [
             { option: 'write-through だけを使う', why: '新ノードではデータが欠け、読まれないデータでキャッシュが埋まる（キャッシュチャーン）' },
@@ -1296,6 +1365,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'キャッシュ上のデータが古くなるのを避けたい',
           chosen: 'write-through: DB に書くたびにキャッシュも更新する（新ノードの欠損は遅延読み込みと組み合わせて補う）',
+          chosenShort: 'write-through を使う',
           why: 'キャッシュは常に最新になる',
           rejected: [
             { option: '遅延読み込みだけを使う', why: 'DB が変わってもキャッシュは更新されず古いデータが残る' },
@@ -1308,6 +1378,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: '両戦略の利点を取りつつ、無駄なデータでキャッシュが埋まるのを防ぐには',
           chosen: '各書き込みに TTL（例: 300 秒）を付ける。期限切れキーは見つからない扱いになり DB から再取得される',
+          chosenShort: '書き込みごとに TTL を付ける',
           why: '遅延読み込みの古さと write-through の余分なデータの両方を抑えられる',
           rejected: [
             { option: 'TTL を付けずに無期限でキャッシュする', why: '古いデータが残り続け、読まれないデータが蓄積する' },
@@ -1342,6 +1413,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'バックエンドを持たない SPA・モバイルアプリ（パブリッククライアント）でどのグラントを使うか',
           chosen: '認可コードグラント + PKCE。code_verifier のハッシュを code_challenge として送り、トークン交換時に verifier を提示する',
+          chosenShort: '認可コードグラント + PKCE',
           why: '要求を開始したクライアントだけがコードを交換でき、横取りされた認可コードの悪用を防ぐ',
           rejected: [
             { option: 'インプリシットグラント', why: '非推奨。トークンが URL フラグメントに出て履歴や他アプリから漏れうる。失効も不可でリフレッシュトークンも無い' },
@@ -1354,6 +1426,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'ユーザーが介在しないサーバー間（M2M）連携でどのグラントを使うか',
           chosen: 'クライアントクレデンシャルグラント（クライアントシークレットを持つ機密クライアント、カスタムスコープ）。認証情報はハードコードせずシークレット管理に置く',
+          chosenShort: 'シークレットを持つ機密クライアントでクライアントクレデンシャルグラントを使う',
           why: 'サードパーティアプリなどがシステムにアクセスする前に自身を認証するためのグラント',
           rejected: [
             { option: 'クライアントシークレットを保護できないパブリッククライアントでクライアントクレデンシャルを使う', why: 'このグラントはシークレットを保護できる機密クライアント専用' },
@@ -1366,6 +1439,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'ユーザーの再ログイン無しに新しいアクセストークンを得たい',
           chosen: '認可コードグラントで受け取ったリフレッシュトークンを /oauth2/token に grant_type=refresh_token で送る',
+          chosenShort: '認可コードグラントで得たリフレッシュトークンを送る',
           why: 'リソース所有者の関与なしに新しいアクセストークンを得られる',
           rejected: [
             { option: 'クライアントクレデンシャルやインプリシットのリフレッシュトークンを使う', why: 'これらのグラントはリフレッシュトークンを返さない' },
@@ -1394,6 +1468,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'サーバー側でレンダリングする Web アプリ（.NET Core / JSP など）で「ログイン状態を保持」したい',
           chosen: '認可コードフロー。バックエンドがクライアント ID とシークレットでトークンを交換・保存し、ブラウザはトークンを見ない',
+          chosenShort: '認可コードフローを使い、バックエンドがトークンを交換・保存する',
           why: 'コードがサーバーで実行・描画されるので、シークレットがブラウザに露出しない',
           rejected: [
             { option: 'SPA やモバイルアプリでクライアントシークレット付きの認可コードフローを使う', why: 'クライアント側で描画されるアプリはシークレットを使うべきでない（PKCE を使う）' },
@@ -1406,6 +1481,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'Basic 認証など直接認証のロジックを持つ既存クライアントを OAuth に移行したい。リダイレクトはできない',
           chosen: 'リソースオーナーパスワードフロー（AdminInitiateAuth を CLI / SDK で呼ぶ）を、どうしても必要な場合に限って使う',
+          chosenShort: 'どうしても必要な場合に限り、リソースオーナーパスワードフローを使う',
           why: 'リダイレクト機能の無いアプリ向けで、保存済みの資格情報をアクセストークンに変換して移行できる',
           rejected: [
             { option: 'フェデレーション ID を使いたい、またはリダイレクトできるアプリでパスワードフローを使う', why: 'このフローではフェデレーションができず、リダイレクト可能なら他のフローを使うべき' },
@@ -1418,6 +1494,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'アプリが Cognito のトークンで S3 など AWS リソースに直接アクセスしたい',
           chosen: 'Cognito ID プールで一時的な AWS 認証情報を取得する',
+          chosenShort: 'Cognito ID プールで一時的な AWS 認証情報を取得する',
           why: 'ユーザープールとフェデレーテッド ID は認証用で、AWS リソースへのアクセス認可は ID プールが担う',
           rejected: [
             { option: 'ユーザープールのアクセストークンをそのまま AWS API の認証情報として使う', why: 'AWS リソースへの認可には ID プールで一時的な AWS 認証情報を得る' },
@@ -1451,6 +1528,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'トークンリクエストの冗長な発行を減らすには、まず何をするか',
           chosen: 'クライアント側でアクセストークンをキャッシュし、有効期間中は再利用する',
+          chosenShort: 'クライアント側でアクセストークンを有効期間中キャッシュする',
           why: '新規トークンの要求が減り、コストと性能が改善する',
           rejected: [
             { option: 'API 呼び出しのたびに新しいトークンを要求する', why: '冗長なトークンリクエストでコストが増え性能が落ちる' },
@@ -1463,6 +1541,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'クライアントにキャッシュを強制できない場合、どこでトークンをキャッシュするか',
           chosen: 'ユーザープールの /oauth2/token への API Gateway HTTP プロキシ統合を作りキャッシュを有効化する。Authorization ヘッダーと scope クエリ文字列をキャッシュキーかつ必須にし、TTL はトークン有効期間より数分短くする',
+          chosenShort: 'API Gateway のプロキシ統合で、Authorization と scope をキーにキャッシュする',
           why: 'トークンエンドポイントへの呼び出しが減り、レイテンシも改善する。キーでクライアントとスコープの一致を保証する',
           rejected: [
             { option: 'キャッシュキーを指定せずに（またはトークン有効期間と同じ TTL で）キャッシュする', why: '別クライアント・別スコープのトークンや、期限切れ間近のトークンを返しうる' },
@@ -1475,6 +1554,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'リソースサーバー側でアクセストークンをどう検証するか',
           chosen: 'API Gateway の組み込み Cognito オーソライザーなら署名と有効期限は自動で検証される。独自の認可が必要なら Lambda オーソライザーで aws-jwt-verify を使い、署名・期限・スコープなどのクレームを検証する',
+          chosenShort: 'オーソライザーで署名と有効期限、スコープなどのクレームを検証する',
           why: '未検証のトークンを受け入れるとリソースへのアクセスを許してしまう',
           rejected: [
             { option: 'トークンをデコードしてスコープだけを確認し、署名は検証しない', why: '署名・有効期限・必要なクレームの検証が必須' },
@@ -1487,6 +1567,7 @@ export const CARDS_DVA_C03 = {
           id: 'd4',
           question: 'クライアント ID とシークレットをワークロードにどう持たせるか',
           chosen: 'Secrets Manager に保存し、実行時にだけ取得する（AWS 外では同等のシークレット保管庫を使う）',
+          chosenShort: 'Secrets Manager に保存し、実行時にだけ取得する',
           why: 'ハードコードした認証情報は漏えいしうる',
           rejected: [
             { option: 'クライアントシークレットをアプリのコードや設定ファイルにハードコードする', why: '漏えいリスクがある' },
@@ -1499,6 +1580,7 @@ export const CARDS_DVA_C03 = {
           id: 'd5',
           question: 'キャッシュ用プロキシを迂回してユーザープールの /token を直接呼ばれるのを防ぐには',
           chosen: '統合リクエストで独自ヘッダーを付与し、ユーザープールに関連付けた AWS WAF で、そのヘッダーに一致するものを許可（優先度 0）、それ以外を全ブロック（優先度 1）にする',
+          chosenShort: '独自ヘッダーを付け、AWS WAF でヘッダーのない要求をブロックする',
           why: 'すべてのトークンリクエストをキャッシュと保護を通すように強制できる',
           rejected: [
             { option: 'プロキシを用意するだけで直接アクセスは制限しない', why: 'クライアントがキャッシュを迂回して直接トークンを要求できてしまう' },
@@ -1511,6 +1593,7 @@ export const CARDS_DVA_C03 = {
           id: 'd6',
           question: 'アプリクライアントに付与するスコープをどうするか',
           chosen: 'アプリクライアントごとに必要なスコープだけに限定する',
+          chosenShort: '必要なスコープだけに限定する',
           why: '最小権限を適用し、発行されたトークンが悪用された場合の影響を減らす',
           rejected: [
             { option: '全クライアントに全スコープを許可する', why: '漏えい時の影響範囲が広がる' },
@@ -1540,6 +1623,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'GET は読み取り、POST は書き込みのクライアントだけに許可したい',
           chosen: 'リソースサーバーにカスタムスコープ blog/read と blog/write を定義してアプリクライアントに関連付け、API Gateway の Cognito オーソライザー（トークンソース Authorization）で GET に blog/read、POST に blog/write を要求する',
+          chosenShort: 'カスタムスコープを定義し、メソッドごとにオーソライザーで要求する',
           why: 'シークレットは認可サーバー（Cognito）にだけ渡り、API には一時トークンしか届かない。スコープで各クライアントを必要な操作に限定できる',
           rejected: [
             { option: 'クライアント ID とシークレットを API Gateway に直接送って検証させる', why: '記事の設計はシークレットを API に送らないことが目的' },
@@ -1552,6 +1636,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '外部（North-South）のマシンクライアント向けの認証に AWS App Mesh を使うか',
           chosen: '使わない。Cognito のクライアントクレデンシャルと API Gateway のオーソライザーで保護する',
+          chosenShort: '使わず、Cognito と API Gateway のオーソライザーで守る',
           why: 'App Mesh は内部のサービス間（East-West）トラフィック向けで、このユースケースに適さない',
           rejected: [
             { option: 'AWS App Mesh で外部クライアントを認証する', why: 'East-West 向けで、外部からの North-South トラフィックには適さないと記事が明言' },
@@ -1583,6 +1668,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'ヘッダー・クエリ文字列・ステージ変数・$context を組み合わせて細かく認可したい。TOKEN と REQUEST のどちらにするか',
           chosen: 'REQUEST オーソライザー（推奨）。複数の ID ソースを使え、それらからキャッシュキーを細かく分けられる',
+          chosenShort: 'REQUEST オーソライザー',
           why: 'TOKEN オーソライザーは単一の ID ソース（ベアラートークン）しか使えない',
           rejected: [
             { option: 'TOKEN オーソライザー', why: '単一の ID ソースに限られる（IdentityValidationExpression の正規表現検証は TOKEN 専用）' },
@@ -1595,6 +1681,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'REQUEST オーソライザーでキャッシュを有効にしたら、Lambda が呼ばれずに 401 が返るリクエストがある',
           chosen: '指定したすべての ID ソースがリクエストに含まれているか確認する',
+          chosenShort: 'すべての ID ソースがリクエストにあるか確認する',
           why: 'キャッシュ有効時、ID ソースが欠けている・null・空なら API Gateway は Lambda を呼ばずに 401 を返す',
           rejected: [
             { option: 'オーソライザー関数のバグを疑ってログを探す', why: 'この場合オーソライザーは呼ばれていないので関数ログには出ない' },
@@ -1623,6 +1710,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '同じアカウント内で、ロールの ID ベースポリシーには許可が無いが、S3 バケットポリシーがそのロールを許可している。アクセスできるか',
           chosen: 'できる。同一アカウント内では ID ベースとリソースベースのポリシーの和集合で評価される（明示的 Deny が無い限り）',
+          chosenShort: '明示的な Deny がなければ、片方の許可でできる',
           why: 'どちらか一方でも許可していれば許可される',
           rejected: [
             { option: 'ID ベースとリソースベースの両方で許可が必要', why: '同一アカウント内では和集合で、両方は不要' },
@@ -1635,6 +1723,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '管理者権限の ID ベースポリシーを持つユーザーにアクセス許可の境界を付けたら、一部の操作ができなくなった',
           chosen: '有効な権限は ID ベースポリシーと境界の積集合になるため、境界側にもその操作を許可する',
+          chosenShort: '境界側でもその操作を許可する',
           why: '境界を付けると実行できる操作が減りうる',
           rejected: [
             { option: '境界に書いた許可が ID ベースポリシーに追加される', why: '境界は許可を追加せず、積集合で上限を定める' },
@@ -1647,6 +1736,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'Organizations のメンバーアカウントで、ID ベースポリシーで許可した操作が拒否される（リソースベースポリシー無し）',
           chosen: 'SCP と RCP も確認する。有効な権限はユーザーのポリシー・SCP・RCP の積集合',
+          chosenShort: 'SCP と RCP でも許可されているか確認する',
           why: '3 種類すべてで許可されている必要がある',
           rejected: [
             { option: 'ID ベースポリシーで許可していれば SCP は関係ない', why: 'SCP / RCP でも許可されていなければ実行できない' },
@@ -1678,6 +1768,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'GitHub Actions のワークフローから AWS にデプロイしたい。アクセスキーを保存せずに認証するには',
           chosen: 'AssumeRoleWithWebIdentity で OIDC の JWT を一時的な認証情報と交換する（SDK の認証情報プロバイダーが呼び出しと更新を担う）',
+          chosenShort: 'AssumeRoleWithWebIdentity で OIDC の JWT を交換する',
           why: 'このリクエストは AWS 認証情報を必要とせず、IdP の JWKS で署名を検証し、ロールの信頼ポリシーの条件を満たせば一時認証情報が返る',
           rejected: [
             { option: 'IAM ユーザーのアクセスキーを CI のシークレットに保存する', why: '長期認証情報が要らない方法として OIDC フェデレーションが用意されている' },
@@ -1690,6 +1781,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '既存の IAM ユーザーに、別アカウントのリソースへのアクセスを一時的に与えたい',
           chosen: 'AssumeRole（有効な認証情報で呼ぶ）。外部 ID・セッションポリシー・セッションタグも指定できる',
+          chosenShort: 'AssumeRole で別アカウントのロールを引き受ける',
           why: 'クロスアカウントの委任や、MFA を伴う一時的な特権取得に使う API',
           rejected: [
             { option: 'GetSessionToken で別アカウントのリソースにアクセスする', why: 'GetSessionToken は既存 IAM ユーザー自身の一時認証情報（MFA など）向けで、他アカウントのロールを引き受けるものではない' },
@@ -1702,6 +1794,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'モバイル端末など安全でない環境から操作する IAM ユーザーに、MFA を伴う一時認証情報を使わせたい',
           chosen: 'GetSessionToken に SerialNumber と TokenCode を付けて呼ぶ',
+          chosenShort: 'GetSessionToken に MFA のコードを付けて呼ぶ',
           why: 'MFA 認証状態を含む一時認証情報が得られ、MFA 保護された API を呼べる',
           rejected: [
             { option: 'IAM ユーザーの長期アクセスキーを端末に置く', why: 'GetSessionToken は安全でない環境向けに一時認証情報を与えるための API' },
@@ -1730,6 +1823,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'EC2 インスタンスや ECS コンテナ上のアプリが、そのインスタンスの認証情報を元にロールを引き受けるには',
           chosen: '共有 config のプロファイルで role_arn と credential_source（Ec2InstanceMetadata など）を設定する。SDK が AssumeRole を自動で呼ぶ',
+          chosenShort: 'role_arn と credential_source をプロファイルに設定する',
           why: 'credential_source は ECS コンテナ・EC2 インスタンス・環境変数から元の認証情報を取る',
           rejected: [
             { option: 'source_profile にインスタンスメタデータを指定する', why: 'source_profile は別のプロファイルから認証情報を取る設定（ロールチェーンにも対応）' },
@@ -1742,6 +1836,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '引き受けたロールからさらに別のロールを引き受けたい（ロールチェーン）',
           chosen: 'source_profile で前段のプロファイルを参照する',
+          chosenShort: 'source_profile で前段のプロファイルを参照する',
           why: 'source_profile はプロファイルの階層（ロールチェーン）をサポートする',
           rejected: [
             { option: 'credential_source を連ねる', why: 'credential_source はコンテナ・インスタンス・環境変数から取る設定で、プロファイルの連鎖には source_profile を使う' },
@@ -1772,6 +1867,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'CloudFormation で作る RDS のマスターパスワードをどう扱うか',
           chosen: 'ManageMasterUserPassword を有効にし、Secrets Manager で管理させる。シークレットはカスタマーマネージド KMS キーで暗号化する',
+          chosenShort: 'Secrets Manager に管理させ、KMS キーで暗号化する',
           why: 'パスワードを平文で露出させずに RDS を作成できる',
           rejected: [
             { option: 'テンプレートのパラメータにマスターパスワードを平文で渡す', why: '記事の目的は認証情報を平文で露出させないこと' },
@@ -1784,6 +1880,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'EKS のポッドに DB シークレットをどう渡すか',
           chosen: 'Secrets Store CSI Driver（AWS プロバイダー）と SecretProviderClass でデプロイ時に Secrets Manager から動的に取得する',
+          chosenShort: 'Secrets Store CSI Driver で Secrets Manager から取得する',
           why: 'シークレットがマニフェストなどどこにも記録されない',
           rejected: [
             { option: 'Kubernetes マニフェストに認証情報を書いてリポジトリに置く', why: 'シークレットが記録・共有されてしまう' },
@@ -1796,6 +1893,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'カスタマーマネージドキーのキーポリシーをどう設計するか',
           chosen: '管理権限（Create / Describe / Enable / List / Put）と使用権限（Decrypt / GenerateDataKey / DescribeKey）を分けて付与する。データ分類ごとに別のキーを使う',
+          chosenShort: '管理と使用の権限を分け、データ分類ごとに別のキーを使う',
           why: 'キー作成・ローテーション・ポリシー・権限付与の職務を分離し、キー侵害のリスクを下げる',
           rejected: [
             { option: '1 つのキーに管理と使用の権限をまとめて広く付与する', why: '職務分離ができず、侵害時の影響が大きくなる' },
@@ -1808,6 +1906,7 @@ export const CARDS_DVA_C03 = {
           id: 'd4',
           question: 'ポッドから RDS への接続を暗号化するには',
           chosen: 'DB パラメータグループで require_secure_transport=1 にして TLS 接続だけを受け付け、アプリは RDS CA バンドルで TLS 接続する',
+          chosenShort: 'require_secure_transport=1 で TLS 接続だけを受け付ける',
           why: 'TLS 以外の接続を DB 側で拒否できる',
           rejected: [
             { option: 'ALB で TLS を終端すれば DB 接続まで暗号化される', why: 'ALB の TLS 終端はクライアント〜ALB 間。DB 接続は別途 TLS を強制する' },
@@ -1820,6 +1919,7 @@ export const CARDS_DVA_C03 = {
           id: 'd5',
           question: 'ALB と CloudFront の証明書をどう用意するか',
           chosen: 'ACM の証明書を CloudFormation で DNS 検証により作成し、環境をまたいで IaC としてデプロイする（CloudFront は SNI、最小 TLSv1.2_2021）',
+          chosenShort: 'ACM の証明書を CloudFormation で作成する',
           why: 'ACM 発行の証明書は主要ブラウザに信頼され自動更新される',
           rejected: [
             { option: '自前で証明書を取得して手作業で更新する', why: 'ACM なら自動更新され IaC で配布できる（記事のベストプラクティス）' },
@@ -1851,6 +1951,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '別アカウントのロールにキーを使わせるには、どのポリシーを変更するか',
           chosen: 'キー所有アカウントのキーポリシーで外部アカウント（またはロール）を許可し、かつ外部アカウント側の IAM ポリシーでそのロールに権限を委任する',
+          chosenShort: 'キーポリシーと外部アカウント側の IAM ポリシーの両方',
           why: 'キーポリシーは「誰がアクセスできうるか」、IAM ポリシーは「誰が実際にアクセスできるか」を決め、どちらか一方では足りない',
           rejected: [
             { option: '外部アカウントの IAM ポリシーだけで許可する', why: 'キーポリシーで外部アカウントが許可されていなければ使えない' },
@@ -1864,6 +1965,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '別アカウントのキーを SDK の Decrypt / Encrypt で指定するとき、どの識別子を使うか',
           chosen: 'キー ARN またはエイリアス ARN',
+          chosenShort: 'キー ARN またはエイリアス ARN',
           why: 'キー ID やエイリアス名だけを指定すると、自アカウントのキーとみなされる',
           rejected: [
             { option: 'エイリアス名（alias/xxx）だけを指定する', why: '呼び出し元のアカウント内で解決される' },
@@ -1876,6 +1978,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'キーポリシーの Principal を "*" にして多くのアカウントに使わせてよいか',
           chosen: '条件で絞らない限り Principal に "*" を使わない。外部アカウントのルートか特定ロールを指定する',
+          chosenShort: '外部アカウントのルートか特定のロールを指定する',
           why: '"*" はすべての AWS アカウントのすべての ID に使用を許すことになる',
           rejected: [
             { option: 'Principal "*" を条件なしで許可する', why: '他アカウントのユーザーが自分のアカウントで権限を持てば誰でも使えてしまう' },
@@ -1907,6 +2010,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'カスタマーマネージドの対称キーをローテーションしたい。アプリのコード変更は避けたい',
           chosen: '自動キーローテーションを有効化する（既定 365 日、RotationPeriodInDays で指定可）。臨時のローテーションはオンデマンドで行う',
+          chosenShort: '自動キーローテーションを有効化する',
           why: 'キー ID・ARN は変わらず、復号時は暗号化に使った鍵素材が自動で選ばれるため、アプリ変更なしで使い続けられる',
           rejected: [
             { option: '新しいキーを作ってアプリの参照先を全部書き換える', why: '自動ローテーション対応のキーではその必要がない（手動ローテーションは非対応キー向け）' },
@@ -1919,6 +2023,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '非対称キーや HMAC キーをローテーションしたい',
           chosen: '新しいキーを作成し、エイリアスやアプリの参照先を切り替える手動ローテーション',
+          chosenShort: '新しいキーを作成し、参照先を手動で切り替える',
           why: '非対称・HMAC・カスタムキーストアのキーは自動もオンデマンドもローテーションできない',
           rejected: [
             { option: '非対称キーで自動ローテーションを有効にする', why: '自動ローテーションは対称暗号化キーのみ対応' },
@@ -1950,6 +2055,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'キーのローテーションやアクセスポリシーのグラントを自分で管理したい',
           chosen: 'SSE-KMS（または DSSE-KMS）をデフォルト暗号化に設定する',
+          chosenShort: 'SSE-KMS をデフォルト暗号化に設定する',
           why: 'SSE-S3 より鍵の管理（ローテーション、アクセスポリシー）を細かく制御できる',
           rejected: [
             { option: '既定の SSE-S3 のままにする', why: '鍵の管理を細かく制御したい要件には SSE-KMS / DSSE-KMS を使う' },
@@ -1962,6 +2068,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'SSE-KMS で大量のオブジェクトを書き込み、KMS のリクエストコストが高い',
           chosen: 'S3 バケットキーを有効にする',
+          chosenShort: 'S3 バケットキーを有効にする',
           why: 'バケットレベルのキーで S3 から KMS へのリクエストを減らし、SSE-KMS のコストを下げる',
           rejected: [
             { option: 'SSE-KMS をやめて SSE-C にする', why: 'ドキュメントが示すコスト削減策はバケットキー（鍵管理要件を変えずにリクエスト数を減らす）' },
@@ -1974,6 +2081,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: '別アカウントのプリンシパルに SSE-KMS で暗号化したオブジェクトへアクセスさせたい',
           chosen: 'カスタマーマネージドキーを使い、キーポリシーで他アカウントを許可する。キーは完全修飾のキー ARN で指定する',
+          chosenShort: 'カスタマーマネージドキーを使い、キーポリシーで許可する',
           why: 'エイリアスで指定すると要求者のアカウントで解決され、バケット所有者でなく要求者のキーで暗号化されうる',
           rejected: [
             { option: 'AWS マネージドキー aws/s3 を使う', why: 'クロスアカウントのアクセス許可には、ポリシーを設定できるカスタマーマネージドキーを使う' },
@@ -2002,6 +2110,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '暗号化したデータの完全性と真正性を高めたい',
           chosen: 'すべての暗号化要求に意味のある値の暗号化コンテキストを含め、復号後は期待したコンテキストが含まれているか確認してから平文を返す',
+          chosenShort: '暗号化コンテキストを含め、復号後に確認する',
           why: '暗号化コンテキストは認証付き暗号化の追加認証データ（AAD）になる',
           rejected: [
             { option: '暗号化コンテキストを省略する', why: '任意だが推奨される暗号のベストプラクティス' },
@@ -2014,6 +2123,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'KMS のラッピングキーで復号するとき、キーを明示するか',
           chosen: '復号時もラッピングキーを明示する（KMS キーリング / strict モードのプロバイダー）。やむを得ず discovery を使うならディスカバリーフィルタでアカウント・リージョンを絞る',
+          chosenShort: 'strict モードなどで、復号時もラッピングキーを明示する',
           why: '意図したキーだけを使い、別アカウント・別リージョンや権限の無いキーでの復号試行を避けられる（性能も改善）',
           rejected: [
             { option: '常に discovery モードで、暗号化データキーに記録された任意のキーで復号させる', why: '意図しないキーを使いうる。どのラッピングキーでも復号するコンストラクタは 1.7.x で非推奨、2.0.x で削除' },
@@ -2026,6 +2136,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: '信頼できない送信元のメッセージを復号する際の DoS・コスト対策は',
           chosen: '復号するメッセージ内の暗号化データキー数に上限を設ける',
+          chosenShort: '暗号化データキーの数に上限を設ける',
           why: '上限が無いと最大 65,535 個のデータキーを持つメッセージで遅延・コスト増・スロットリングが起きうる',
           rejected: [
             { option: 'データキー数を制限せずに復号する', why: '復号できない多数のデータキーで遅延や費用増、キー基盤の枯渇を招く' },
@@ -2055,6 +2166,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'シークレットを中央アカウントにまとめて保存するか、ワークロードのアカウントに置くか',
           chosen: '分散保存（ワークロードと同じアカウント）。アカウントを境界にし、アプリ所有者がリソースポリシーで細かく権限を決める',
+          chosenShort: 'ワークロードと同じアカウントに分散保存する',
           why: '中央保存はシークレットごとのリソースポリシー、カスタマーマネージドキーのコスト、集中リスク、クォータの負担がある',
           rejected: [
             { option: '中央アカウントにすべてのシークレットを集約する', why: '運用負荷・KMS コスト・集中リスクが増え、サービス管理シークレットはリソースごと中央化が必要になる' },
@@ -2067,6 +2179,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'ローテーション用の Lambda 関数を中央チームが持つか、各アカウントに置くか',
           chosen: 'シークレットと同じアカウントに置く分散ローテーション（より一般的）。テンプレートは再利用し、ログは CloudWatch Logs から中央化する',
+          chosenShort: 'シークレットと同じアカウントに関数を置いてローテーションする',
           why: 'クロスアカウントのアクセスが不要',
           rejected: [
             { option: '中央アカウントのローテーション関数で全アカウントのシークレットを回す', why: '各アカウントのシークレットを作成・更新・削除・読み取る権限が必要になり運用負荷が増え、Lambda のクォータにも当たりうる' },
@@ -2079,6 +2192,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'マルチアカウントで監査と監視をどう行うか',
           chosen: '他の選択に関わらず中央化する: Organizations と統合した Security Hub CSPM で Secrets Manager の検出結果（Config・IAM Access Analyzer・GuardDuty）を集約し、組織の CloudTrail 証跡を委任管理者アカウントへ送る',
+          chosenShort: 'Security Hub CSPM などで中央化する',
           why: '中央は組織全体を見渡しつつ、各チームも自アカウントの状態を確認できる',
           rejected: [
             { option: '各チームが独自にログと監視を構築する', why: '作業が重複し、複数アカウントにまたがる調査でログを集約しにくい' },
@@ -2110,6 +2224,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '呼び出しのたびに SDK で GetSecretValue を呼ぶか',
           chosen: 'AWS Parameters and Secrets Lambda Extension（レイヤー）か Powertools の Parameters ユーティリティでローカルキャッシュしながら取得する',
+          chosenShort: '拡張機能か Powertools でローカルキャッシュしながら取得する',
           why: 'キャッシュが有効なら Secrets Manager を呼ばずに返せるので、応答が速く API 呼び出しコストも減る',
           rejected: [
             { option: '毎回 SDK で GetSecretValue を直接呼ぶ', why: '両方式とも、SDK で直接取得するより性能が良くコストが低いとされる' },
@@ -2122,6 +2237,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '拡張機能と Powertools のどちらを選ぶか（Secrets Manager・Parameter Store・AppConfig を同じインターフェースで扱い、JSON 変換もしたい）',
           chosen: 'Powertools の Parameters ユーティリティ（Python / TypeScript / Java / .NET）',
+          chosenShort: 'Powertools',
           why: '複数プロバイダーと組み込みの変換（JSON パース、base64 デコード）に対応する',
           rejected: [
             { option: '拡張機能', why: 'ランタイム非依存でコード依存を増やさないが、対象は Secrets Manager と Parameter Store のみで変換機能は無い' },
@@ -2134,6 +2250,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'ローテーション直後に古いシークレットで接続に失敗する',
           chosen: 'SECRETS_MANAGER_TTL を短くする（例: 60 秒）か、リクエストで versionStage=AWSCURRENT / AWSPREVIOUS を指定する',
+          chosenShort: 'キャッシュの TTL を短くする',
           why: '既定 300 秒のキャッシュでは更新後も古い値が返りうる',
           rejected: [
             { option: 'キャッシュを無効にして毎回取得する', why: '鮮度は上がるが、API 呼び出しが増える（ドキュメントは TTL 短縮かステージラベル指定を示す）' },
@@ -2162,6 +2279,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'データベースの認証情報を環境変数に置くか',
           chosen: 'Secrets Manager に保存して関数から取得する',
+          chosenShort: 'Secrets Manager に保存して取得する',
           why: 'ドキュメントは DB セキュリティを高めるため環境変数でなく Secrets Manager を推奨する',
           rejected: [
             { option: 'DB 認証情報を環境変数に平文で置く', why: 'Secrets Manager の利用が推奨されている' },
@@ -2174,6 +2292,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '環境変数を暗号化するキーのローテーションを自分で制御したい',
           chosen: 'カスタマーマネージドキーを指定する（標準の KMS 料金がかかる）。そのキーにアクセスできるユーザーだけが環境変数を表示・管理できる',
+          chosenShort: 'カスタマーマネージドキーを指定する',
           why: '既定の AWS マネージドキーでは組織のキー管理要件やローテーション制御を満たせない場合がある',
           rejected: [
             { option: '既定の AWS マネージドキーでローテーションを制御する', why: 'ローテーションを自分で制御するならカスタマーマネージドキーを使う' },
@@ -2186,6 +2305,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: '関数の管理はさせたいが、環境変数の値は見せたくないユーザーがいる',
           chosen: 'そのユーザーに、該当キー（既定キー・カスタマーマネージドキー・全キーのいずれか）への kms:Decrypt を Deny するポリシーを付ける',
+          chosenShort: '該当キーへの kms:Decrypt を Deny するポリシーを付ける',
           why: 'Decrypt 権限が無いユーザーは関数を管理できても、コンソールで環境変数を表示・管理できない',
           rejected: [
             { option: 'lambda:GetFunctionConfiguration を拒否する', why: 'ドキュメントが示す方法はキーに対する kms:Decrypt の拒否' },
@@ -2214,6 +2334,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'シークレットの暗号化キーに何を使うか（別アカウントからは使わない）',
           chosen: 'ほとんどの場合は AWS マネージドキー aws/secretsmanager（無料）。別アカウントからのアクセスやキーポリシーの適用が必要ならカスタマーマネージドキーにし、kms:ViaService で Secrets Manager からの要求に限定する',
+          chosenShort: 'AWS マネージドキー aws/secretsmanager を使う',
           why: '共有しないなら追加コスト無しで十分。共有や細かい制御が必要な場合だけカスタマーマネージドキーが必要',
           rejected: [
             { option: '別アカウントから読ませるシークレットを aws/secretsmanager で暗号化する', why: 'クロスアカウントのアクセスやキーポリシーにはカスタマーマネージドキーが必要' },
@@ -2226,6 +2347,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'シークレットのリソースポリシーを社内 IP 範囲に限定したら、ローテーションが失敗し始めた',
           chosen: 'IP アドレス条件の使用を見直す。VPC 内からに限定したいなら aws:SourceVpc / aws:SourceVpce を使う（代理で呼ぶサービスへの影響に注意）',
+          chosenShort: 'IP 条件を見直し、VPC に限定するなら aws:SourceVpc を使う',
           why: 'ローテーション用の Lambda などは AWS 内部のアドレス空間から Secrets Manager を呼ぶため、IP フィルタに引っかかる',
           rejected: [
             { option: 'aws:SourceIp で社内ネットワークに限定すれば十分', why: '代理で呼ぶサービスの要求が失敗し、VPC エンドポイント経由では効果も薄い' },
@@ -2238,6 +2360,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'コードにハードコードされたパスワードや接続文字列を見つけるには',
           chosen: 'CodeGuru Reviewer のシークレット検出（Secrets Manager と統合）や Amazon Q のコードスキャンを使い、見つかったものは Secrets Manager に移す',
+          chosenShort: 'CodeGuru Reviewer で検出する',
           why: 'ハードコードされたパスワード・DB 接続文字列・ユーザー名などを検出できる',
           rejected: [
             { option: '人手のコードレビューだけに頼る', why: 'ツールによる検出がベストプラクティスとして挙げられている' },
@@ -2250,6 +2373,7 @@ export const CARDS_DVA_C03 = {
           id: 'd4',
           question: 'リソースポリシーを付ける権限を持つユーザーが、誤って広いアクセスを許可するのを防ぐには',
           chosen: 'PutResourcePolicy を許可する ID ポリシーに secretsmanager:BlockPublicPolicy=true 条件を付ける',
+          chosenShort: 'BlockPublicPolicy=true を許可の条件に付ける',
           why: '広いアクセスを許すリソースポリシー（Zelkova の自動推論で判定）を付けられなくなる',
           rejected: [
             { option: 'PutResourcePolicy を無条件で許可する', why: '広いアクセスを許すポリシーを付けられてしまう' },
@@ -2278,6 +2402,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'ログ中の機密データを Logs Insights・メトリクスフィルタ・サブスクリプションフィルタの出力でも隠したい',
           chosen: 'ロググループ（またはアカウント全体）にデータ保護ポリシーを作り、マネージドデータ識別子（必要ならカスタム識別子）で監査・マスクする。マスク解除は logs:Unmask を持つユーザーだけ',
+          chosenShort: 'データ保護ポリシーを作り、データ識別子で監査・マスクする',
           why: '一致したデータは既定ですべての出口でマスクされる',
           rejected: [
             { option: '過去のログもポリシー作成後に自動でマスクされると考えて既存ログを放置する', why: 'マスクは取り込み時に行われ、ポリシー設定前のログには適用されない' },
@@ -2290,6 +2415,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '新しく作られるロググループも含めて一律に保護したい',
           chosen: 'アカウント全体のデータ保護ポリシーを作る（既存と将来のロググループに適用。ロググループ単位のポリシーと併用すると両方が適用される）',
+          chosenShort: 'アカウント全体のデータ保護ポリシーを作る',
           why: 'ロググループを作るたびにポリシーを付ける必要がない',
           rejected: [
             { option: 'ロググループごとにポリシーを手作業で付ける', why: '新しいロググループで付け忘れが起きる（アカウントレベルなら将来のグループにも適用される）' },
@@ -2321,6 +2447,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '自動ローテーション・クロスアカウントアクセス・細かな監査ログが必要な認証情報は Parameter Store に置くか',
           chosen: 'Secrets Manager を使う',
+          chosenShort: '置かずに Secrets Manager を使う',
           why: 'Secrets Manager は DB 認証情報や API キーなどシークレット管理専用。Parameter Store は低リスク環境のシークレットを含む設定データ向け',
           rejected: [
             { option: 'Parameter Store の SecureString で自動ローテーションまで賄う', why: 'これらの要件がある認証情報には Secrets Manager が推奨されている' },
@@ -2333,6 +2460,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'SecureString パラメータを拡張機能経由で復号して取得するには',
           chosen: 'withDecryption=true を付けて GET し、実行ロールに ssm:GetParameter と kms:Decrypt を付与する',
+          chosenShort: '復号を指定し、kms:Decrypt も付与する',
           why: '拡張機能は関数と同じ認証情報で Parameter Store を呼び、SecureString の復号には kms:Decrypt が要る',
           rejected: [
             { option: 'ssm:GetParameter だけ付与する', why: 'SecureString の取得には kms:Decrypt も必要' },
@@ -2367,6 +2495,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '頻繁に切り替えるフラグをどこに置くか',
           chosen: 'AWS AppConfig と AppConfig Lambda 拡張機能。拡張機能が Init でセッションを開始・取得し localhost:2772 でキャッシュを返し、バックグラウンドでポーリングする',
+          chosenShort: 'AWS AppConfig と Lambda 拡張機能',
           why: '再デプロイなしに変更が伝わり、キャッシュ・ポーリング・セッションを拡張機能が担う。取得に失敗しても最後の正常な設定を返す',
           rejected: [
             { option: 'Lambda の環境変数', why: '変更すると実行環境が再生成されメモリ上の状態が消え、頻繁な切り替えには手間とリスクがある' },
@@ -2381,6 +2510,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '緊急でフラグを無効化したとき、全インスタンスに早く反映させるには',
           chosen: 'ポーリング間隔を短くする（既定 45 秒、テンプレートは 30 秒。緊急時は 15 秒程度、5 秒未満にはしない）',
+          chosenShort: 'ポーリング間隔を 15 秒程度に短くする',
           why: 'フリートの収束は最大 1 ポーリング間隔かかるため',
           rejected: [
             { option: 'ポーリング間隔を 1 秒にする', why: '間隔を短くするほどポーリングが増える。記事は 5 秒未満にしないよう勧める' },
@@ -2393,6 +2523,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: '設定変更のリスクをどう抑えるか',
           chosen: 'リニアのデプロイ戦略（例: 2 分ごとに 20% ずつ 10 分、その後 5 分のベイク）で段階的に配り、期間中にエラー率やレイテンシの CloudWatch アラームが ALARM になったら自動で前の設定に戻す',
+          chosenShort: 'リニアで段階的に配り、アラームで自動的に戻す',
           why: '設定変更もコード変更と同じくリスクがあり、段階的ロールアウトで影響範囲を限定できる',
           rejected: [
             { option: '全対象へ一度に反映し、問題が出たら手で戻す', why: '影響範囲が全体になり、アラーム連動の自動ロールバックも使えない' },
@@ -2405,6 +2536,7 @@ export const CARDS_DVA_C03 = {
           id: 'd4',
           question: '本番でフラグを非エンジニアも扱えるようにしたい。どの設定プロファイル型にするか',
           chosen: 'AWS.AppConfig.FeatureFlags 型（コンソール UI、マルチバリアントフラグ、古いフラグの整理ツール）',
+          chosenShort: 'AWS.AppConfig.FeatureFlags 型にする',
           why: 'サンプルの自由形式（AWS.Freeform）にはコンソール UI やライフサイクル管理のツールが無い',
           rejected: [
             { option: '自由形式（AWS.Freeform）のプロファイルのまま運用する', why: '本番ではフィーチャーフラグ型が推奨されている' },
@@ -2433,6 +2565,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '共通の依存ライブラリと、組み込み SDK のバージョン固定をどう扱うか',
           chosen: '依存をレイヤーにまとめて複数関数で共有する。特定バージョンの SDK をレイヤーに入れて固定する',
+          chosenShort: '依存と特定バージョンの SDK をレイヤーにまとめて共有する',
           why: 'パッケージが小さくなり、依存とコードを独立に更新できる。組み込み SDK が変わってもレイヤーのバージョンが使われる',
           rejected: [
             { option: '各関数のデプロイパッケージに同じ依存をそれぞれ同梱する', why: 'パッケージが大きくなり、依存の更新を関数ごとに行う必要がある' },
@@ -2445,6 +2578,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'Go や Rust の関数の依存をレイヤーに分けるか',
           chosen: '分けずに、依存を含めた実行ファイルとしてデプロイパッケージに同梱する',
+          chosenShort: '分けずにデプロイパッケージに同梱する',
           why: 'レイヤーに分けると初期化時に追加アセンブリを手動で読み込むことになり、コールドスタートが伸びうる',
           rejected: [
             { option: 'Go / Rust でも依存をレイヤーに分ける', why: 'ドキュメントは Go / Rust でのレイヤー利用を推奨しない' },
@@ -2457,6 +2591,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'コンテナイメージでデプロイする関数に共通依存をレイヤーで追加したい',
           chosen: 'イメージのビルド時にランタイムと依存をすべてイメージに含める',
+          chosenShort: 'ビルド時に依存をすべてイメージに含める',
           why: 'レイヤーは .zip アーカイブでデプロイした関数でのみ使える',
           rejected: [
             { option: 'コンテナイメージの関数にレイヤーを追加する', why: 'コンテナイメージとして定義した関数ではレイヤーを使えない' },
@@ -2485,6 +2620,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'Alpine や Debian など AWS 以外のベースイメージを使いたい',
           chosen: 'イメージに Python 用ランタイムインターフェースクライアント（awslambdaric）を含め、ENTRYPOINT に設定する',
+          chosenShort: 'イメージに awslambdaric を組み込む',
           why: 'ランタイムインターフェースクライアントが Lambda と関数コードのやり取りを担い、イメージを Lambda 互換にする',
           rejected: [
             { option: '通常の Python イメージをそのまま使う', why: 'AWS ベースイメージ以外はランタイムインターフェースクライアントを含めないと Lambda 互換にならない' },
@@ -2497,6 +2633,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'デプロイ前にイメージをローカルでテストするには',
           chosen: 'ランタイムインターフェースエミュレーター（AWS ベースイメージには同梱）で docker run し、localhost:9000/2015-03-31/functions/function/invocations にイベントを POST する',
+          chosenShort: 'ランタイムインターフェースエミュレーターで docker run する',
           why: 'クラウドにデプロイせずに関数を呼び出せる',
           rejected: [
             { option: 'ECR に push して関数を更新しないと動作確認できない', why: 'エミュレーターでローカル実行できる（AWS 以外のベースイメージでは自分で導入する）' },
@@ -2509,6 +2646,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: '同じタグ（:latest）に新しいイメージを push したのに関数の動作が変わらない',
           chosen: 'update-function-code で関数を更新する（--publish で新しいバージョンも作れる）',
+          chosenShort: 'update-function-code で関数を更新する',
           why: 'Lambda はタグをダイジェストに解決して保持するため、タグの付け替えだけでは関数は更新されない',
           rejected: [
             { option: '関数が自動で同じタグの最新イメージを取りにいくのを待つ', why: '自動では更新されない' },
@@ -2537,6 +2675,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'デプロイ済みの Lambda 関数をテストイベントで呼び出したい',
           chosen: 'sam remote invoke <論理 ID> --stack-name <スタック> --event / --event-file で呼ぶ。--parameter InvocationType="DryRun" でパラメータと権限だけを検証することもできる',
+          chosenShort: 'sam remote invoke でスタックの関数を呼ぶ',
           why: 'ローカル環境との差を気にせず、実際のクラウド設定で動作を確認できる',
           rejected: [
             { option: 'クラウドで確認したいのに sam local invoke だけで済ませる', why: 'sam local はローカルでの実行で、クラウド上の設定や権限は検証されない' },
@@ -2549,6 +2688,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'チームで同じテストイベントを使い回したい',
           chosen: '共有可能なテストイベント（EventBridge スキーマレジストリに保存）を sam remote test-event で管理し、--test-event-name で渡す',
+          chosenShort: '共有可能なテストイベントを sam remote test-event で管理する',
           why: '同じアカウントの他メンバーとテストイベントを共有できる',
           rejected: [
             { option: '各自がローカルにイベント JSON を作って個別に管理する', why: '共有可能なテストイベントの仕組みがある' },
@@ -2577,6 +2717,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'バックエンド無しで、クエリ文字列 scope=internal なら 200、それ以外は 500 を返したい',
           chosen: '統合タイプ Mock にし、統合リクエストのマッピングテンプレートで $input.params(\'scope\') に応じて statusCode を返し、統合レスポンス（5\\d{2} の正規表現など）で本文を整形する',
+          chosenShort: 'Mock 統合とマッピングテンプレートで返す',
           why: 'バックエンドを呼ばずに API Gateway だけで応答を作れる',
           rejected: [
             { option: 'テスト用のダミー Lambda を作って固定応答を返す', why: 'モック統合ならバックエンド無しで同じことができる' },
@@ -2605,6 +2746,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'オーソライザーを変更したのに API の動作が変わらない',
           chosen: 'API を既存または新しいステージに再デプロイする',
+          chosenShort: 'API をステージに再デプロイする',
           why: 'ステージは特定のデプロイ（スナップショット）を参照しており、API 更新は再デプロイしないと反映されない',
           rejected: [
             { option: 'ステージ設定のキャッシュをクリアすれば反映される', why: 'ステージ設定以外の変更は再デプロイが必要' },
@@ -2617,6 +2759,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'test ステージで検証した API を prod に昇格させるには',
           chosen: 'prod ステージに再デプロイするか、ステージ変数の値を test のものから prod のものに更新する',
+          chosenShort: 'prod に再デプロイするか、ステージ変数を prod の値に更新する',
           why: 'ステージで API のバージョン管理ができ、検証済みの変更を昇格できる',
           rejected: [
             { option: 'prod ステージの API を直接編集してそのまま使う', why: '変更はデプロイを通じてステージに反映され、ステージで test と prod を分けて昇格させる' },
@@ -2645,6 +2788,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '同じステージで新バージョンにトラフィックの一部だけを流したい',
           chosen: 'ステージに canarySettings を追加し、カナリアのトラフィック割合（0.0〜100.0）と、必要ならカナリア用のステージ変数の上書きを指定する。指標が要件を満たしたらカナリアを本番に昇格して無効化する',
+          chosenShort: 'canarySettings でカナリアの割合を指定する',
           why: 'カナリアのトラフィックを小さくランダムにすれば、多くの利用者は新バージョンのバグの影響を受けず、同じ利用者が常に影響を受けることもない',
           rejected: [
             { option: '新バージョンを別ステージに出し、利用者に URL を切り替えてもらう', why: 'カナリアリリースなら同じステージ上で割合を指定して試せる' },
@@ -2657,6 +2801,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'カナリアのエラーだけを切り分けて見たい',
           chosen: '実行ログを有効にし、カナリア専用のロググループ（API-Gateway-Execution-Logs/{api-id}/{stage}/Canary）とカナリアのメトリクスを見る',
+          chosenShort: 'カナリア専用のロググループとカナリアのメトリクスを見る',
           why: 'カナリアリリースは全カナリアリクエストについて専用のログとメトリクスを出し、昇格か破棄かの判断に使える',
           rejected: [
             { option: '本番ステージのロググループだけを見て判断する', why: 'カナリアと本番のリクエストが混ざり切り分けにくい（カナリア専用のロググループがある）' },
@@ -2685,6 +2830,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'ステージごとに異なる Lambda 関数を呼ぶよう、統合の関数名をステージ変数で指定した。呼び出しが失敗する',
           chosen: 'ステージ変数で指す各 Lambda 関数に、API Gateway からの lambda:InvokeFunction を add-permission で手動付与する',
+          chosenShort: '各関数に lambda:InvokeFunction の許可を手動で付ける',
           why: 'ステージ変数で関数名を指定した場合、Lambda 側の権限は自動では設定されない',
           rejected: [
             { option: 'API Gateway の実行ロールに管理者権限を付ける', why: 'ドキュメントが示すのは関数側のリソースベースポリシーへの権限追加' },
@@ -2697,6 +2843,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '同じ Lambda 関数をステージ間で共有し、ステージごとに読む DynamoDB テーブルだけを変えたい',
           chosen: 'マッピングテンプレートでステージ変数（テーブル名）を Lambda に渡す',
+          chosenShort: 'マッピングテンプレートでステージ変数のテーブル名を渡す',
           why: 'ステージ変数は環境変数のように API 設定とマッピングテンプレートで使える',
           rejected: [
             { option: 'ステージ変数にデータベースのパスワードも入れて渡す', why: 'ステージ変数は機密データ向けではない' },
@@ -2727,6 +2874,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'ステートマシン定義の誤りをデプロイ前に検出するには',
           chosen: 'CodeBuild で statelint を使って sm_def.json を lint し、無効ならパイプラインを止める',
+          chosenShort: 'statelint で lint する',
           why: '無効な定義を早い段階で止められる',
           rejected: [
             { option: 'デプロイして実行時エラーで気づく', why: '記事は lint ステージで無効な定義を止める構成' },
@@ -2739,6 +2887,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'ステートマシン全体の動作をどこで E2E テストするか',
           chosen: '本番の複製となる別のテストスタックを CloudFormation でデプロイし、CodeBuild で pytest の E2E テストを実行してから、テスト用インフラを片付ける',
+          chosenShort: '別のテストスタックにデプロイして実行する',
           why: '本番スタックに触れずに実際のデプロイで検証できる',
           rejected: [
             { option: '本番スタックに直接デプロイしてから E2E テストする', why: 'テストが本番に影響する' },
@@ -2751,6 +2900,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'ユニットテストの結果と推移をどう見るか',
           chosen: 'pytest に JUnit XML を出させ、CodeBuild のレポートグループで結果・件数・所要時間・合格率の推移を見る',
+          chosenShort: 'JUnit XML を出し、レポートグループで推移を見る',
           why: 'テスト結果と傾向を時系列で確認できる',
           rejected: [
             { option: 'ビルドログのテキストを毎回目視で確認する', why: 'レポートグループなら推移を集計して見られる' },
@@ -2779,6 +2929,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'テストレポートを 30 日を超えて保管したい',
           chosen: 'レポートグループの作成時に S3 バケットを指定し、テスト結果の生データファイルをエクスポートする（エクスポートしたファイルは失効しない）',
+          chosenShort: 'S3 バケットに生データファイルをエクスポートする',
           why: 'レポートは 30 日で失効し、失効後は表示できない',
           rejected: [
             { option: 'レポートグループのレポートをそのまま長期保管に使う', why: '30 日で失効する' },
@@ -2791,6 +2942,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'テストレポートを出すために、事前にレポートグループを作る必要があるか',
           chosen: 'buildspec にレポートグループ名を書けば、初回実行時に CodeBuild が作成する（既存のものを使うなら ARN を指定）',
+          chosenShort: '不要で、buildspec に名前を書けば自動で作成される',
           why: '実行ごとにそのレポートグループへ新しいレポートが作られる',
           rejected: [
             { option: 'コンソールで先にレポートグループを作らないとレポートは出ない', why: '名前を指定すれば自動で作成される' },
@@ -2820,6 +2972,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'Dev ステージの品質チェックをどう構成するか',
           chosen: 'lint・セキュリティ（cfn_nag など）・ユニットテストの 3 ステップを並列に実行し、どれかが失敗したらパイプラインを止める',
+          chosenShort: '並列に実行し、どれかが失敗したら止める',
           why: '並列化で速くし、動く成果物だけを先へ進める',
           rejected: [
             { option: '3 つのチェックを直列に実行する', why: 'パターンは処理を速くするため並列で実行している' },
@@ -2832,6 +2985,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '本番までのデプロイの流れをどうするか',
           chosen: 'Dev にデプロイして検証テストを実行し、成功したら Test（統合・回帰テスト環境）にデプロイしてデプロイ後検証、最後に Prod へデプロイする',
+          chosenShort: 'Dev、Test で検証してから Prod へデプロイする',
           why: '各環境で検証が通った成果物だけを次の環境に進める',
           rejected: [
             { option: 'ビルド後すぐに Prod へデプロイする', why: '環境ごとのデプロイ後検証を経ずに本番へ出てしまう' },
@@ -2844,6 +2998,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: '開発者が CI/CD の各ステップを手元で再現するには',
           chosen: 'Makefile で lint・ユニットテスト・デプロイなどを個別に（make unittest など）または一括で実行できるようにする',
+          chosenShort: 'Makefile で各ステップを実行できるようにする',
           why: 'CI/CD のステップをローカルで再現して開発を速くできる',
           rejected: [
             { option: 'パイプラインでしかチェックを実行できない構成にする', why: '失敗のたびに push してパイプラインを待つ必要がある' },
@@ -2872,6 +3027,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'パイプラインを止めて承認者に知らせ、レビュー対象の URL も伝えたい',
           chosen: 'ステージに手動承認アクションを追加し、SNS トピック ARN・レビュー用 URL・コメントを設定する',
+          chosenShort: '手動承認アクションに SNS トピックと URL を設定する',
           why: 'パイプラインが承認アクションで止まり、SNS 経由でコンソールへのリンク付きの通知が届く',
           rejected: [
             { option: 'CodeBuild のスクリプトで一定時間 sleep して待つ', why: '承認アクションならパイプラインを止めて承認・却下を記録できる' },
@@ -2884,6 +3040,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '承認者が 1 週間対応しなかったらどうなるか',
           chosen: '7 日以内に承認も却下もされなければアクションは失敗扱いになり、パイプラインの実行は続行しない',
+          chosenShort: '失敗扱いになり、パイプラインは続行しない',
           why: '却下と同じく「アクションの失敗」として扱われる',
           rejected: [
             { option: '期限切れで自動承認されて先へ進む', why: '期限切れはアクションの失敗と同じ結果になる' },
@@ -2917,6 +3074,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'Lambda で独自のルーティング層を作らずにカナリアリリースするには',
           chosen: 'エイリアスの AdditionalVersionWeights で新バージョンに一部（例: 5%）を割り当て、健全性を確認してから新バージョンを主に昇格する',
+          chosenShort: 'エイリアスの重みで新バージョンに一部を割り当てる',
           why: 'ルーティング層の開発・複雑さ・呼び出しレイテンシが不要になり、ロールバックもほぼ即時',
           rejected: [
             { option: 'UpdateAlias で一度に 100% を新バージョンへ切り替える', why: '不具合があれば全員が一度に影響を受ける' },
@@ -2929,6 +3087,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '段階的な重みの引き上げ・ヘルスチェック・ロールバックを自動化する手段は',
           chosen: 'SAM の AutoPublishAlias と DeploymentPreference（例: Linear10PercentEvery1Minute）で CodeDeploy に任せ、CloudWatch アラームでロールバックさせる。自作するなら長時間のロールアウトは Step Functions で行う',
+          chosenShort: 'SAM の DeploymentPreference で CodeDeploy に任せる',
           why: '組み込みの仕組みでシフトとロールバックを宣言できる',
           rejected: [
             { option: '重みを段階的に上げる処理を 1 つの Lambda 関数で書く', why: 'Lambda のタイムアウト（記事時点 5 分）に縛られ、ゆっくりしたロールアウトには向かない' },
@@ -2959,6 +3118,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'ネストスタックを使い、インフラとアプリの変更を 1 回のデプロイで更新したい。Blue/Green をどう実現するか',
           chosen: 'CloudFormation の Blue/Green フックを使わず、CodePipeline と CodeBuild から CloudFormation 管理外で CodeDeploy を実行する。デプロイグループは Lambda バックのカスタムリソースで作る',
+          chosenShort: 'CloudFormation 管理外で CodeDeploy を実行する',
           why: 'フックではネストスタックが使えず、インフラとアプリの変更を 1 回のデプロイで更新できないため',
           rejected: [
             { option: 'CloudFormation の AWS::CodeDeploy::BlueGreen フック', why: 'ネストスタック不可、インフラとアプリを 1 回で更新不可という制約を受け入れられない顧客がいる' },
@@ -2971,6 +3131,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'タスク定義の変更で CloudFormation のスタック更新が失敗するのを防ぐには',
           chosen: 'ECS サービスのデプロイコントローラーを CodeDeploy にし、カスタムリソースで前のタスク定義を返して CloudFormation には新リビジョンを押させない。新リビジョンは CodeDeploy が展開する',
+          chosenShort: '新リビジョンは CloudFormation でなく CodeDeploy に展開させる',
           why: 'CloudFormation が新リビジョンを押し込むとスタック更新が失敗するため',
           rejected: [
             { option: 'CloudFormation にタスク定義の新リビジョンを直接更新させる', why: 'デプロイコントローラーが CodeDeploy のサービスではスタック更新が失敗する' },
@@ -2983,6 +3144,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: '本番トラフィックを切り替える前に新タスクセットをテストするには',
           chosen: 'appspec.yml の AfterAllowTestTraffic フックに Lambda 関数を指定して検証する（独自のライフサイクルフックで追加のテストも可）',
+          chosenShort: 'AfterAllowTestTraffic フックの Lambda で検証する',
           why: 'テストトラフィックを許可した後、本番切り替え前に検証を挟める',
           rejected: [
             { option: '本番トラフィックを 100% 切り替えてから手動で確認する', why: '問題があれば全利用者に影響する' },
@@ -3014,6 +3176,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'Lambda の新バージョンに、まず 10% を流して 5 分様子を見てから残りを一度に移したい',
           chosen: 'CodeDeployDefault.LambdaCanary10Percent5Minutes（カナリア: 2 段階で移す）',
+          chosenShort: 'LambdaCanary10Percent5Minutes',
           why: 'カナリアは最初の増分で一部を移し、指定時間後に残りを移す',
           rejected: [
             { option: 'LambdaLinear10PercentEvery1Minute', why: 'リニアは等しい増分を等間隔で移す（10% ずつ毎分）' },
@@ -3027,6 +3190,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'Network Load Balancer を使う ECS サービスで、カナリアで切り替えたい',
           chosen: 'NLB では事前定義の CodeDeployDefault.ECSAllAtOnce しかサポートされないため、カナリアが必要なら構成を見直す',
+          chosenShort: 'NLB は ECSAllAtOnce だけなので構成を見直す',
           why: 'NLB 利用時は ECSAllAtOnce のみがサポートされる',
           rejected: [
             { option: 'NLB のまま ECSCanary10Percent5Minutes を指定する', why: 'NLB ではサポートされない' },
@@ -3039,6 +3203,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'EC2 のインプレースデプロイで、少なくとも半数のインスタンスを常に稼働させたい',
           chosen: 'CodeDeployDefault.HalfAtATime（最大半数ずつ展開し、半数以上で成功すれば成功）',
+          chosenShort: 'CodeDeployDefault.HalfAtATime',
           why: '最小正常ホスト数の考え方で、同時に更新する台数を半分に抑える',
           rejected: [
             { option: 'CodeDeployDefault.AllAtOnce', why: 'できるだけ多くのインスタンスへ同時に展開し、1 台でも成功すれば全体が成功扱いになる' },
@@ -3067,6 +3232,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'SAM で新バージョンの公開・エイリアス更新・段階的なトラフィック移行を宣言するには',
           chosen: 'AutoPublishAlias（例: live）と DeploymentPreference（Type: Canary10Percent10Minutes など）を関数に設定する',
+          chosenShort: 'AutoPublishAlias と DeploymentPreference を設定する',
           why: 'S3 URI の変化で新コードを検出してバージョンを公開し、エイリアスを向け、CodeDeploy がトラフィックを移す',
           rejected: [
             { option: 'デプロイのたびに手作業でバージョンを公開しエイリアスを更新する', why: 'SAM が数行の設定で自動化する' },
@@ -3079,6 +3245,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'トラフィック移行の前後に、新バージョンの設定と動作を検証したい',
           chosen: 'Hooks の PreTraffic / PostTraffic に検証用 Lambda を指定する。フック関数は CodeDeploy に成功 / 失敗をコールバックする',
+          chosenShort: '前後のフックで検証用 Lambda を実行する',
           why: 'PreTraffic が失敗すれば移行前に中止され、PostTraffic で統合テストなどを実行できる',
           rejected: [
             { option: 'トラフィック移行が終わってから手動で動作確認する', why: 'フックで移行前後に自動検証し、失敗時は CodeDeploy がロールバックする' },
@@ -3091,6 +3258,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: '移行中にエラーが増えたら自動で戻したい',
           chosen: 'DeploymentPreference の Alarms に、エイリアスや最新バージョンのエラーメトリクス（またはカスタムメトリクス）の CloudWatch アラームを指定する',
+          chosenShort: 'Alarms にエラーメトリクスのアラームを指定する',
           why: 'アラームが発火すると CodeDeploy がデプロイをロールバックする',
           rejected: [
             { option: 'アラームを設定せずにカナリアの時間だけ待つ', why: '問題があっても自動では戻らない' },
@@ -3103,6 +3271,7 @@ export const CARDS_DVA_C03 = {
           id: 'd4',
           question: '新規関数の最初のデプロイから DeploymentPreference を付けたらうまくいかない',
           chosen: '2 段階で行う: まず AutoPublishAlias だけでデプロイし、次に DeploymentPreference を追加して段階的デプロイする',
+          chosenShort: '最初は AutoPublishAlias だけにする',
           why: 'CodeDeploy はトラフィックの移行元となる既存バージョンを必要とする',
           rejected: [
             { option: '初回から段階的デプロイで移行させる', why: '移行元のバージョンが存在しない' },
@@ -3135,6 +3304,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'ログを機械的に分析しやすくするため、アプリのログをどう出すか',
           chosen: '構造化（JSON）ログとログレベルを使い、AWS サービスから起動された場合は最初の行で受信イベント全体を記録する',
+          chosenShort: '構造化（JSON）ログとログレベル',
           why: 'Logs Insights は JSON のフィールドを自動で検出し、入れ子はドット記法で問い合わせられる',
           rejected: [
             { option: 'print による非構造化ログ', why: '値の位置や形式が不定で解釈しにくく、ログ種別ごとに解析フィルタを作るのは手間（正規表現 / glob はレガシー向け）' },
@@ -3147,6 +3317,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'コールドスタートの割合を時間帯ごとに知りたい',
           chosen: '@type = "REPORT" の行に絞り、メッセージに "Init Duration" を含む呼び出しの割合を 5 分ごとの bin で集計する',
+          chosenShort: 'REPORT 行で Init Duration を含む割合を集計する',
           why: 'REPORT 行は呼び出しごとの要約で、コールドスタート時にだけ Init Duration が出る',
           rejected: [
             { option: 'Duration の平均値だけを見てコールドスタートを推測する', why: 'REPORT 行の Init Duration で直接数えられる' },
@@ -3159,6 +3330,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'メモリを割り当てすぎている関数を見つけたい',
           chosen: 'REPORT 行の @memorySize と @maxMemoryUsed の差（過剰割り当て）を集計し、上限に達した呼び出しも確認する',
+          chosenShort: '@memorySize と @maxMemoryUsed の差を集計する',
           why: '割り当てと実使用量の差からメモリの過不足が分かる',
           rejected: [
             { option: 'Invocations メトリクスだけで判断する', why: '呼び出し数ではメモリの過不足は分からない' },
@@ -3171,6 +3343,7 @@ export const CARDS_DVA_C03 = {
           id: 'd4',
           question: 'タイムアウトやプロセスの異常終了がいつ増えたか調べたい',
           chosen: '"Task timed out" と "Process exited" のメッセージを 30 分ごとの bin で数えるクエリを実行し、ダッシュボードに追加する',
+          chosenShort: '該当メッセージを時間の bin ごとに数える',
           why: 'stats と bin で時系列にでき、CloudWatch ダッシュボードで自動更新できる',
           rejected: [
             { option: 'ログストリームを 1 つずつ開いて探す', why: 'スケールした関数ではストリームが多く時間がかかる' },
@@ -3201,6 +3374,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'Duration が 1〜2 秒付近に張り付き、Errors が Invocations と同数になった。何が起きているか',
           chosen: 'すべての呼び出しがタイムアウトで失敗している兆候と判断し、タイムアウト設定と下流の依存を調べる',
+          chosenShort: '全呼び出しのタイムアウトとみて、設定と下流を調べる',
           why: '記事はこのパターンを関数のタイムアウト開始の例として挙げている',
           rejected: [
             { option: 'Errors が増えただけなのでコードの例外を探す', why: 'Duration が一定値に張り付くのはタイムアウトの典型' },
@@ -3213,6 +3387,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'どの Lambda メトリクスにアラームを置くべきか',
           chosen: 'Throttles と DeadLetterErrors は 0 を超えたらアラーム。ストリーム処理では IteratorAge の上昇を監視する。アラームは SAM テンプレートでリソースと一緒に定義し、複合アラームで通知をまとめる',
+          chosenShort: 'Throttles や IteratorAge などに置く',
           why: 'Throttles はアカウント同時実行の超過、DeadLetterErrors は DLQ へ書けなかったこと、IteratorAge の上昇は消費が生成に追いつかないことを示す',
           rejected: [
             { option: 'Invocations だけを監視する', why: 'スロットリングや DLQ 書き込み失敗、ストリームの遅延を見逃す' },
@@ -3225,6 +3400,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: '実行時間の性能をどの統計で見るか',
           chosen: '平均だけでなく p95・p99 のパーセンタイルで見る',
+          chosenShort: 'p95 や p99 も合わせて見る',
           why: '平均だけでは分散アプリの最も遅いリクエストが見えない',
           rejected: [
             { option: '平均実行時間だけで判断する', why: '遅いリクエストの存在が平均に埋もれる' },
@@ -3237,6 +3413,7 @@ export const CARDS_DVA_C03 = {
           id: 'd4',
           question: '10 秒や 30 秒単位の活動でアラームを出したいカスタムメトリクスは',
           chosen: '高解像度（1 秒粒度）のカスタムメトリクスとして発行する',
+          chosenShort: '高解像度（1 秒粒度）で発行する',
           why: '標準解像度は 1 分粒度で、短い期間のアラームには高解像度が必要',
           rejected: [
             { option: '標準解像度（1 分）のまま 10 秒単位で評価する', why: '1 分粒度ではそれより細かい期間を評価できない' },
@@ -3267,6 +3444,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'どのコンポーネントが障害の起点か、まずどう絞り込むか',
           chosen: 'ServiceLens のサービスマップで依存関係を見て、エラーの枠線が付いたノードと、そのノードに紐づくアラーム状態を確認する。必要なら「View connections」や X-Ray グループで範囲を絞る',
+          chosenShort: 'ServiceLens のサービスマップを見る',
           why: 'メトリクス・ログ・トレースを 1 つのマップにまとめ、コンポーネント間の連携に注目して障害を探せる',
           rejected: [
             { option: '各サービスのログを個別に検索して回る', why: 'データが多数のコンポーネントに散らばり時間がかかる' },
@@ -3279,6 +3457,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'PetSearch の呼び出し元 3 つのうち 2 つだけが失敗している。どう原因に近づくか',
           chosen: 'エッジを選んで応答時間の分布を見て、5xx（24%）を選び「View filtered traces」でその時間帯のトレースを取り出し、セグメントのタイムラインと Exceptions タブを確認する',
+          chosenShort: 'エッジの 5xx を選び、該当トレースを確認する',
           why: 'エッジ単位で失敗している経路を特定し、例外から根本原因（権限エラーによる認可失敗）までたどれる',
           rejected: [
             { option: 'ノード全体のエラー率だけを見て判断する', why: 'どの呼び出し元の経路が失敗しているか区別できない' },
@@ -3291,6 +3470,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'Lambda 関数がサービスマップに出てこない',
           chosen: 'Lambda の設定（モニタリングおよび運用ツール）で X-Ray のアクティブトレースを有効にする',
+          chosenShort: 'X-Ray のアクティブトレースを有効にする',
           why: 'ServiceLens のマップは X-Ray トレースから作られ、多くの AWS サービスはオプトイン設定で X-Ray に対応する',
           rejected: [
             { option: 'CloudWatch Logs のロググループを作れば自動でマップに出る', why: 'マップはトレースから作られるため計装が必要' },
@@ -3322,6 +3502,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '顧客 ID でトレースを検索したい。顧客 ID をどこに記録するか',
           chosen: 'アノテーション（索引されるキーと値）に記録し、フィルタ式や GetTraceSummaries で使う',
+          chosenShort: 'アノテーションに記録する',
           why: 'アノテーションはフィルタ式用に索引される',
           rejected: [
             { option: 'メタデータに記録する', why: 'メタデータは索引されず検索には使えない（検索不要の追加情報向け）' },
@@ -3334,6 +3515,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '状態を変更する呼び出しはすべて、ヘルスチェックはごく一部だけトレースしたい',
           chosen: 'サンプリングルールを追加・変更する（既定は毎秒最初の 1 件 + それ以外の 5%）',
+          chosenShort: 'サンプリングルールを追加・変更する',
           why: '既定のサンプリングはコストを抑えるため控えめで、ルールでサービスやリクエストの属性ごとに変えられる',
           rejected: [
             { option: '既定のサンプリングのまま、重要な取引が記録されることを期待する', why: '既定では毎秒 1 件と 5% しか記録されない' },
@@ -3346,6 +3528,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'トレースで 429 応答が多数見つかった。X-Ray はこれをどう分類するか',
           chosen: 'Throttle として分類する（4xx は Error、5xx は Fault）',
+          chosenShort: 'Throttle として分類する',
           why: 'エラーを種類別に把握すると原因の切り分けに役立つ',
           rejected: [
             { option: '429 を Fault（サーバー障害）として扱う', why: 'X-Ray は 429 を Throttle、5xx を Fault に分類する' },
@@ -3358,6 +3541,7 @@ export const CARDS_DVA_C03 = {
           id: 'd4',
           question: 'DynamoDB はセグメントを送らないが、トレースマップに DynamoDB のノードが出る。これは何か',
           chosen: '計装した SDK クライアントの呼び出しを記録したサブセグメントから X-Ray が生成した推定セグメント（inferred segment）',
+          chosenShort: 'サブセグメントから X-Ray が生成した推定セグメント',
           why: 'トレースに対応しない下流依存も見えるようにするための仕組み',
           rejected: [
             { option: 'DynamoDB 側で X-Ray を有効にしたのでセグメントが送られている', why: 'DynamoDB はセグメントを送らない。呼び出し側のサブセグメントから推定される' },
@@ -3386,6 +3570,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '別リージョンの S3 バケットをアーティファクトストアにしたら InternalError / JobFailed になった',
           chosen: 'アーティファクトを保存する S3 バケットをパイプラインと同じリージョンにする',
+          chosenShort: 'バケットをパイプラインと同じリージョンにする',
           why: 'パイプラインとバケットのリージョンが違うとアーティファクトのダウンロードが失敗する',
           rejected: [
             { option: 'サービスロールに s3:* を追加する', why: '権限ではなくリージョンの不一致が原因' },
@@ -3398,6 +3583,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '「CodePipeline service role ... is getting S3 access denied for the S3 bucket」と出る',
           chosen: 'サービスロールのポリシーに s3:ListBucket を追加し、アーティファクトバケットのバケットポリシーでもサービスロールに s3:ListBucket を許可する',
+          chosenShort: 'ロールとバケットの両方で s3:ListBucket を許可',
           why: 'CodeCommit アクションは実行中にアーティファクトバケットの存在を確認し、その権限が無いと AccessDenied になる',
           rejected: [
             { option: 'バケットのデフォルト暗号化を無効にする', why: '原因は ListBucket の権限不足' },
@@ -3410,6 +3596,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'CodeBuild で GitHub のソースを zip でなく Git リポジトリとして扱いたい（フルクローン）',
           chosen: 'CodeBuild のサービスロールに、接続 ARN を Resource にした codeconnections:UseConnection を、codeconnections:FullRepositoryId 条件付きで付与する',
+          chosenShort: 'CodeBuild のサービスロールに接続を使う権限を付与する',
           why: 'フルクローンでは CodeBuild 環境が接続を使ってソースを直接取得する',
           rejected: [
             { option: 'CodePipeline のサービスロールにだけ権限を足す', why: 'フルクローンで接続を使うのは CodeBuild 環境なので CodeBuild のサービスロールに付与する' },
@@ -3422,6 +3609,7 @@ export const CARDS_DVA_C03 = {
           id: 'd4',
           question: '1 つのパイプラインに同じリポジトリの別ブランチを参照するソースアクションを複数置いたら、1 つのブランチしかトリガーしない',
           chosen: '独立してトリガーしたいブランチごとに別のパイプラインを使う',
+          chosenShort: 'ブランチごとに別のパイプラインを使う',
           why: '接続の Webhook サブスクリプションはブランチ単位ではなく、パイプラインとリポジトリの組み合わせで登録されるため',
           rejected: [
             { option: 'ソースアクションのブランチ名を変えて再保存する', why: '同じパイプライン内で同一リポジトリの複数ブランチを使う構成自体がサポートされない' },
@@ -3452,6 +3640,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'パイプラインの失敗を検知したら自動で根本原因の調査を始めたい',
           chosen: 'CloudWatch アラーム（または EventBridge ルールでステージ失敗を捕捉）から Webhook 実行用の Lambda を起動し、Secrets Manager に保存した Webhook URL とシークレットで DevOps Agent に調査依頼を POST する',
+          chosenShort: 'アラームから Lambda を起動し、DevOps Agent に調査を依頼する',
           why: 'エージェントが CodeBuild / CodePipeline のログ、5XX などのメトリクス、GitHub のコミットを相関させて根本原因と修正手順を示す',
           rejected: [
             { option: 'GitHub・CodePipeline・CodeBuild・CloudWatch を人手で順番に突き合わせる', why: '遅く分断された作業で MTTR が伸びる（記事の比較対象）' },
@@ -3483,6 +3672,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'requestId をディメンションにしてリクエストごとのメトリクスを出したい',
           chosen: 'requestId のような高カーディナリティの値はディメンションにせず、ルートノードのプロパティとしてログに残す',
+          chosenShort: 'ディメンションにせず、プロパティとしてログに残す',
           why: 'EMF は一意なディメンションの組み合わせごとにカスタムメトリクスを作るため、使用量と請求が膨らむ',
           rejected: [
             { option: 'requestId をディメンションに含める', why: 'リクエストごとに別のカスタムメトリクスが作られる' },
@@ -3495,6 +3685,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'EMF のメトリクスを 1 秒解像度で保存したい',
           chosen: 'MetricDefinition の StorageResolution を整数の 1 にする',
+          chosenShort: 'StorageResolution を整数の 1 にする',
           why: '1 で高解像度、60（既定）で標準解像度。1.0 は 60 として扱われる',
           rejected: [
             { option: 'StorageResolution に 1.0 を指定する', why: '高解像度になるのは値が 1 のときだけで、1.0 は 60 扱い' },
@@ -3527,6 +3718,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'コードを変えずに本番では INFO、障害調査時だけ DEBUG のログを出したい',
           chosen: 'ログ形式を JSON にし、アプリケーションログレベルとシステムログレベルを関数設定で変える（コードは console.debug などレベル付きで出力しておく）',
+          chosenShort: 'JSON 形式にし、関数設定でログレベルを変える',
           why: 'ログレベルのフィルタは JSON 形式のときだけ使え、指定レベル未満のイベントは CloudWatch Logs に送られない',
           rejected: [
             { option: 'テキスト形式のままログレベルのフィルタを使う', why: 'ログレベルの制御は JSON 形式でのみ利用できる' },
@@ -3539,6 +3731,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '関連する関数のログに、アプリ単位で保持期間やガバナンスのポリシーを揃えたい',
           chosen: '複数の関数で共有するカスタムロググループを指定する（ログストリームに関数名とバージョンが入る）。実行ロールに logs:CreateLogStream と logs:PutLogEvents を許可する',
+          chosenShort: '複数の関数で共有するカスタムロググループを指定する',
           why: '関数ごとではなくアプリ単位でポリシーを適用できる',
           rejected: [
             { option: '関数ごとの既定ロググループにそれぞれポリシーを設定する', why: '多数の関数で一貫したポリシーを保ちにくい' },
@@ -3569,6 +3762,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '構造化ログ・トレース・カスタムメトリクスをどう実装するか',
           chosen: 'Powertools の Logger（JSON ログにコールドスタートや関数名・リクエスト ID を自動付与）、Tracer（X-Ray、ColdStart アノテーションを自動作成）、Metrics（EMF で非同期に発行）を使う',
+          chosenShort: 'Powertools の Logger、Tracer、Metrics を使う',
           why: '定型的な重い作業なしに、オブザーバビリティのベストプラクティスを少ないコードで実装できる',
           rejected: [
             { option: 'ログ整形・トレース・メトリクス発行を各関数で手作業で実装する', why: '記事は Powertools でその重い作業を省くことを推している' },
@@ -3581,6 +3775,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '受信イベント全体をログに出すか',
           chosen: 'log_event はデフォルトで無効のままにし、必要な場合だけ有効にする',
+          chosenShort: '既定では出さず、必要な場合だけ有効にする',
           why: '機密性のあるイベントデータがログに漏れるのを防ぐため既定で無効になっている',
           rejected: [
             { option: 'すべての関数で常にイベント全体をログに出す', why: '機密データがログに残るおそれがある' },
@@ -3593,6 +3788,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: '関数終了時にメトリクスが確実にフラッシュされるようにするには',
           chosen: 'log_metrics デコレーターをデコレーターの並びの最上位に置く',
+          chosenShort: 'log_metrics をデコレーターの最上位に置く',
           why: '関数の終了時にメトリクスを正しくフラッシュするため',
           rejected: [
             { option: 'log_metrics を他のデコレーターの内側に置く', why: '記事は最上位に置くことでフラッシュを保証している' },
@@ -3623,6 +3819,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '1 つのアラームのまま、超過したリソースごとに通知を受けたい',
           chosen: 'GROUP BY AccountId, InstanceId の Metrics Insights アラームで、コントリビューター単位のアラームアクション（SNS / Lambda）を使う。通知に AlarmContributorId と属性が入る',
+          chosenShort: 'GROUP BY を使い、コントリビューター単位で通知する',
           why: 'アラームが ALARM のままでも超過したリソースごとにアクションが動き、オンコールはリソースごとに 1 件の通知を受け取る',
           rejected: [
             { option: '従来どおりアラームの状態遷移通知だけに頼る', why: '状態変化は OK→ALARM の遷移時だけで、後から超過したリソースが見えない' },
@@ -3635,6 +3832,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '通知を読みやすく整形し、アカウントごとに振り分けたい',
           chosen: 'Contributor State Change イベントを EventBridge ルールで捕捉し、Lambda で整形・付加情報・重複排除してから SNS（や Slack）に送る',
+          chosenShort: 'EventBridge で捕捉し、Lambda で整形して送る',
           why: 'EventBridge は複数の宛先に送れ、Lambda で整形やルーティング、自動修復もできる',
           rejected: [
             { option: 'ネイティブのアラームアクションで SNS に生の JSON を送る', why: '設定は簡単だが冗長な JSON の標準形式で、整形・振り分け・重複排除ができない' },
@@ -3668,6 +3866,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '変換やカスタムロジックが無いのに、API と DynamoDB の間に Lambda を置いている',
           chosen: 'API Gateway の AWS 統合（VTL マッピング）、AppSync のダイレクトリゾルバー、Step Functions のサービス統合、EventBridge のターゲットなどでマネージドサービスに直接統合する',
+          chosenShort: 'マネージドサービスに直接統合する',
           why: '性能を最適化でき、管理するリソースが減り、セキュリティも高まる',
           rejected: [
             { option: '常に Lambda を間に挟む', why: 'ロジックが不要な場合は直接統合のほうが性能と管理面で有利（ただし API Gateway の AWS 統合ではタイムアウトやエラーを呼び出し側が扱う）' },
@@ -3680,6 +3879,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'クライアントが最新データを必須としない読み取りを高速化したい',
           chosen: 'API Gateway キャッシュ（REST API）・CloudFront・AppSync キャッシュ・DAX・ElastiCache を、データの種類に応じて TTL などの期限付きで使う',
+          chosenShort: 'データの種類に応じたキャッシュを TTL 付きで使う',
           why: 'エンドポイントや下流 DB の呼び出しが減りレイテンシが下がる',
           rejected: [
             { option: '強い整合性が必要なデータも DAX でキャッシュする', why: 'DAX は強い整合性読み取りが不要な場合に限る。キャッシュは古いデータを返しうる' },
@@ -3692,6 +3892,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'クライアントが使わないデータまで返し、逆に足りないデータで追加リクエストが発生している',
           chosen: 'DynamoDB では Scan でなく主キーの Query（GSI や複合ソートキーで階層データを表現）を使い、API は AppSync の GraphQL で必要なデータだけを取らせる',
+          chosenShort: 'Query と AppSync の GraphQL で必要分だけ取る',
           why: '過剰取得・過少取得はどちらも性能を落とす',
           rejected: [
             { option: 'テーブル全体を Scan してアプリ側で絞り込む', why: 'Scan はテーブル全体を読んでからフィルタする' },
@@ -3722,6 +3923,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'Compute Optimizer が CPU 負荷の高い関数で MemoryUnderprovisioned を示した（128 MB → 160 MB）。どうするか',
           chosen: '推奨されたメモリ設定を本番適用前にテストし、問題なければ適用する',
+          chosenShort: '推奨設定をテストしてから適用する',
           why: 'メモリを増やすと CPU も増えるため、CPU 集約型の関数は速くなる（例: 約 37.5 秒 → 約 28.7 秒、コスト変化は小さい）。記事は適用前のテストを強く勧める',
           rejected: [
             { option: '推奨をテストせずに本番へ一括適用する', why: '記事は本番適用前のテストを強く推奨している' },
@@ -3734,6 +3936,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '週に数回しか呼ばれない関数に推奨が出ない',
           chosen: '過去 14 日で 50 回以上呼び出されていない関数は対象外と理解し、必要なら Power Tuning など別の方法で計測する',
+          chosenShort: '対象外とみて、別の方法で計測する',
           why: 'Compute Optimizer は呼び出し履歴の条件を満たす関数だけを評価する',
           rejected: [
             { option: 'オプトインし直せば推奨が出る', why: '原因はオプトインではなく呼び出し回数の条件' },
@@ -3765,6 +3968,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '平均 200 ms の関数がピークで毎秒 5,000 リクエストを受ける。必要な同時実行数は',
           chosen: '同時実行 = 平均 RPS × 平均所要時間（秒）= 5,000 × 0.2 = 1,000',
+          chosenShort: '毎秒 5,000 × 0.2 秒なので同時実行 1,000 が必要',
           why: '同時実行数は秒間リクエスト数とは異なる',
           rejected: [
             { option: '毎秒 5,000 リクエストなので同時実行 5,000 が必要', why: '1 インスタンスが 1 秒に 5 件処理できるので 1,000 で足りる' },
@@ -3777,6 +3981,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '平均 20 ms の関数が毎秒 30,000 リクエストを受ける。同時実行は 600 なので既定の 1,000 で足りるか',
           chosen: '足りない。RPS の上限（同時実行の 10 倍 = 10,000）を超えるため、アカウント同時実行を 3,000 以上に引き上げる',
+          chosenShort: '足りず、RPS の上限を超えるので 3,000 以上に引き上げる',
           why: '100 ms 未満の関数では同時実行だけでなく RPS の上限も考慮が必要',
           rejected: [
             { option: '同時実行 600 < 1,000 なのでスロットリングしない', why: 'RPS 上限 10,000 を超えた分はスロットリングされる' },
@@ -3789,6 +3994,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: '平日の一定負荷はコールドスタート無しで処理し、週末のスパイクは上限付きで受けたい',
           chosen: 'プロビジョニングされた同時実行でベースラインを確保し、予約同時実行でスパイクの上限を決める',
+          chosenShort: 'プロビジョニングで定常分を確保し、予約同時実行で上限を決める',
           why: 'プロビジョニング分を超えると予約分で処理され（コールドスタートあり）、予約分に達するとスロットリングされる',
           rejected: [
             { option: '予約同時実行だけを大きく設定してコールドスタートも防ぐ', why: '予約同時実行は環境を事前初期化しないのでコールドスタートは防げない' },
@@ -3801,6 +4007,7 @@ export const CARDS_DVA_C03 = {
           id: 'd4',
           question: 'プロビジョニングされた同時実行を設定した関数の $LATEST が実行されなくなった',
           chosen: 'バージョンとエイリアスのプロビジョニング合計が予約同時実行と等しいと、すべての呼び出しがプロビジョニング分で実行され、$LATEST はスロットリングされることを理解して配分を見直す',
+          chosenShort: 'プロビジョニング合計が予約と等しいとみて配分を見直す',
           why: 'プロビジョニングは予約を超えて割り当てられない',
           rejected: [
             { option: 'プロビジョニングを予約同時実行より大きくする', why: '予約より多くは割り当てられない' },
@@ -3833,6 +4040,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'オリジンでは必要だがキャッシュの区別には不要なヘッダーやクッキーがある',
           chosen: 'キャッシュポリシーのキャッシュキーには必要な値だけを含め、オリジンにだけ渡したい値はオリジンリクエストポリシーで転送する',
+          chosenShort: 'キーには含めず、オリジンリクエストポリシーで転送する',
           why: 'キャッシュキーの値を減らすとヒット率が上がり、オリジンリクエストポリシーならキャッシュキーに影響せず転送できる',
           rejected: [
             { option: 'すべてのクッキーとクエリ文字列をキャッシュキーに含める', why: '値の組み合わせごとに別のキャッシュになりヒット率が下がる' },
@@ -3845,6 +4053,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'オリジンが Cache-Control も Expires も返さないオブジェクトのキャッシュ時間を決めたい',
           chosen: 'キャッシュポリシーのデフォルト TTL を設定する',
+          chosenShort: 'デフォルト TTL を設定する',
           why: 'デフォルト TTL はオリジンがこれらのヘッダーを返さない場合にだけ使われる（最大 TTL はヘッダーがある場合に使われる）',
           rejected: [
             { option: '最大 TTL だけを設定する', why: '最大 TTL はオリジンが Cache-Control / Expires を返す場合にだけ使われる' },
@@ -3878,6 +4087,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'ローカル（オンボックス）キャッシュと外部キャッシュ（ElastiCache など）のどちらにするか',
           chosen: 'フリートが大きく、デプロイ時のコールドスタートや一貫性が問題になるなら外部キャッシュ。外部キャッシュにはローカルのフォールバックや負荷制限を組み合わせる',
+          chosenShort: 'フリートが大きいなら外部キャッシュを使う',
           why: '外部キャッシュは全サーバーで共有され一貫性が高く、依存先への負荷がフリート規模に比例しない',
           rejected: [
             { option: '大規模フリートでローカルキャッシュだけを使う', why: 'サーバー間で値が食い違い、依存先の負荷がフリート規模に比例し、新しいサーバーは空のキャッシュで依存先に殺到する' },
@@ -3890,6 +4100,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '依存先が不調のとき、キャッシュでどう可用性を保つか',
           chosen: 'ソフト TTL とハード TTL を使う: ソフト TTL 後は更新を試み、依存先が応答しなければハード TTL までキャッシュ値を返し続ける',
+          chosenShort: 'ソフト TTL 後に更新を試み、応答がなければハード TTL まで今の値を返す',
           why: '依存先の回復を助けつつ、上流は可用性を保てる',
           rejected: [
             { option: 'TTL が切れたら必ず依存先に取りにいき、失敗したらエラーを返す', why: '依存先の障害がそのまま上流の障害になる' },
@@ -3902,6 +4113,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: '多数のクライアントが同時に同じ未キャッシュ項目を要求して依存先が過負荷になる（サンダリングハード）',
           chosen: 'リクエストの合体（request coalescing）で、未キャッシュのリソースへの要求を同時に 1 つだけにする',
+          chosenShort: 'リクエストを合体させ、同じ項目への要求を 1 つだけにする',
           why: '同じ項目への同時要求が依存先に重複して流れない',
           rejected: [
             { option: 'キャッシュミスのたびに各リクエストが個別に依存先へ問い合わせる', why: '同じ項目への要求が殺到して依存先を圧倒する' },
@@ -3914,6 +4126,7 @@ export const CARDS_DVA_C03 = {
           id: 'd4',
           question: '依存先がエラーを返したとき、何もキャッシュしないとどうなるか。どう対処するか',
           chosen: 'エラー応答を独自の TTL でキャッシュする（ネガティブキャッシュ）か、最後の正常値を返す。エラー時も必ず何かをキャッシュする',
+          chosenShort: 'エラー応答も独自の TTL でキャッシュする',
           why: '何もキャッシュしないと、呼び出し側が利用不能・削除済みのリソースを叩き続け障害を悪化させる',
           rejected: [
             { option: 'エラー時はキャッシュに何も書かない', why: '依存先への再要求が続き障害が拡大する' },
@@ -3952,6 +4165,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '法務の EULA 確認が終わるまで、特定のサードパーティモデルを組織のメンバーアカウントから呼び出せないようにしたい',
           chosen: 'そのモデルを呼び出すアクションを Deny する。bedrock-runtime 側は基盤モデルの ARN に対する bedrock:* を、bedrock-mantle 側は bedrock-mantle:Model 条件キーでモデルを絞って CreateInference などを Deny し、IAM アイデンティティにアタッチするか、SCP として組織のアカウントに適用する',
+          chosenShort: 'そのモデルを呼び出すアクションを IAM か SCP で Deny する',
           why: 'Deny はアカウントがサブスクライブ済みかどうかに関係なく効くため、初回利用の前、サブスクリプション解約の後、プライベートオファー承諾の前のいずれでも使える',
           rejected: [
             { option: 'aws-marketplace:Subscribe を Deny するポリシーだけをアタッチする', why: 'このポリシーはモデルをブロックしないとページに明記されている（Bedrock は初回呼び出し時にアカウントを自動でサブスクライブし、1 つのリージョンでのサブスクリプションは全リージョンに適用される）' },
@@ -3966,6 +4180,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '新しいアカウントの Lambda 関数からサードパーティモデルを初めて呼び出すと AccessDeniedException になる。まず何を確認するか',
           chosen: '初回呼び出しを行う IAM ロールに aws-marketplace:Subscribe / Unsubscribe / ViewSubscriptions の権限があること、AWS Marketplace 購入用の有効な支払い方法がアカウントに設定されていること、モデルプロバイダーが求める初回利用の手続き（該当する Anthropic モデルでのユースケース提出）が済んでいることを確認する',
+          chosenShort: '初回に呼び出すロールの AWS Marketplace 権限、支払い方法、初回利用の手続きが揃っているか確認する',
           why: '初回呼び出しがサブスクリプションを開始するため、前提条件が欠けているとサブスクリプションが失敗し、以降の呼び出しが AccessDeniedException を返す',
           rejected: [
             { option: 'bedrock:InvokeModel の許可があれば十分と考え、コードの不具合を疑って再デプロイを繰り返す', why: '初回の自動有効化には AWS Marketplace 権限が必要。権限を付与した後も、完了まで最大 2 分は AccessDeniedException が続きうる' },
@@ -3979,6 +4194,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: '本番アプリの実行ロールには AWS Marketplace の権限を持たせたくない。それでもモデルを使えるようにするには',
           chosen: 'AWS Marketplace 権限を持つ担当者が、アカウントでそのモデルを一度だけ有効化する（手動、または初回呼び出しによる自動有効化）。有効化後は、実行ロールは AWS Marketplace 権限なしでモデルを呼び出せる',
+          chosenShort: 'AWS Marketplace 権限を持つ担当者が一度だけモデルを有効化する',
           why: 'AWS Marketplace 権限が必要なのは、アカウントでモデルを最初に使うときだけ',
           rejected: [
             { option: 'すべての実行ロールに aws-marketplace:Subscribe を付与し続ける', why: '有効化済みのモデルの呼び出しに AWS Marketplace のサブスクリプション権限は不要とページに明記されている' },
@@ -4014,6 +4230,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'NAT もインターネットゲートウェイも無い VPC から、モデル推論（InvokeModel / Converse）を呼び出せるようにするには',
           chosen: 'com.amazonaws.region.bedrock-runtime のインターフェイス VPC エンドポイント（AWS PrivateLink）を作成する',
+          chosenShort: 'bedrock-runtime のインターフェイス VPC エンドポイントを作成する',
           why: 'インターネットゲートウェイ、NAT デバイス、VPN 接続、Direct Connect 接続を使わずに Amazon Bedrock へプライベートに接続でき、VPC 内のインスタンスにパブリック IP アドレスも不要になる',
           rejected: [
             { option: 'com.amazonaws.region.bedrock（コントロールプレーン API 用）のエンドポイントだけを作成する', why: '推論はランタイム API で、エンドポイントのサフィックスは bedrock-runtime。API のカテゴリごとにエンドポイントが分かれている' },
@@ -4027,6 +4244,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'エンドポイントを作成した後、既存アプリのコードを変えずにエンドポイント経由で呼び出したい',
           chosen: 'エンドポイントでプライベート DNS を有効にする。標準のリージョン DNS 名（bedrock-runtime.region.amazonaws.com）への呼び出しが、VPC 内から自動的にエンドポイントを経由する',
+          chosenShort: 'エンドポイントでプライベート DNS を有効にする',
           why: 'プライベート DNS が有効ならコードの変更は不要',
           rejected: [
             { option: 'プライベート DNS を無効のままにして、SDK クライアントを既定の設定で使い続ける', why: 'プライベート DNS が無効な場合は、endpoint_url（AWS CLI では --endpoint-url）で VPC エンドポイントの URL を明示的に指定する必要がある' },
@@ -4039,6 +4257,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'この VPC から実行できる Amazon Bedrock の操作を、モデルの呼び出しだけに絞りたい',
           chosen: 'インターフェイスエンドポイントにカスタムのエンドポイントポリシーをアタッチし、bedrock:InvokeModel と bedrock:InvokeModelWithResponseStream だけを許可する',
+          chosenShort: '呼び出しだけを許可するエンドポイントポリシーを付ける',
           why: 'エンドポイントポリシーは、エンドポイント経由でアクションを実行できるプリンシパル、実行できるアクション、対象リソースを指定して、VPC からのアクセスを制御できる',
           rejected: [
             { option: '既定のエンドポイントポリシーのまま運用する', why: '既定のポリシーは、エンドポイント経由の Amazon Bedrock へのフルアクセスを許可する' },
@@ -4068,6 +4287,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'Amazon Bedrock に送った入力と、モデルが返した出力は、基盤モデルの学習に使われたりモデルプロバイダーに共有されたりするか',
           chosen: '使われず、共有もされないと説明する。ページは、入力と出力がモデルプロバイダーと共有されることも、ベースモデルの学習に使われることもないと明記している',
+          chosenShort: 'モデルの学習に使われることも、モデルプロバイダーに共有されることもないと説明する',
           why: 'Amazon Bedrock は利用者のデータをモデルプロバイダーと共有せず、基盤モデルの学習にも使わない、というのがページの記載',
           rejected: [
             { option: '学習に使われないようにするには、利用者側でオプトアウトの手続きが必要だと説明する', why: 'ページは「共有せず、学習にも使わない」と述べており、利用者側の手続きを条件にしていない' },
@@ -4080,6 +4300,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '自社データで基盤モデルをチューニングする。そのデータやチューニング結果が、他の利用者に影響しないか',
           chosen: '影響しないと説明する。基盤モデルをチューニングするときは、その利用者専用のプライベートコピーが作成され、データは分離して保護される',
+          chosenShort: '利用者専用のプライベートコピーが作成されるため、他の利用者には影響しないと説明する',
           why: 'チューニングは、利用者専用に作られたプライベートコピーに対して行われる',
           rejected: [
             { option: 'チューニングは共有のベースモデルを更新するため、結果が他の利用者にも反映されると考える', why: 'ページは、チューニング時に利用者専用のプライベートコピーを作成すると説明している' },
@@ -4114,6 +4335,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'InvokeModel で、システムプロンプトとユーザー入力を 1 つのプロンプトにまとめて送っている。プロンプト攻撃フィルターをどう適用するか',
           chosen: 'ユーザー入力の部分だけを、ガードレールの入力タグ（amazon-bedrock-guardrails-guardContent_xyz のようなタグ）で囲んで送る',
+          chosenShort: 'ユーザー入力の部分だけを入力タグで囲む',
           why: 'タグで囲んだユーザー入力だけがプロンプト攻撃として評価され、開発者のシステムプロンプトは評価の対象外になるので、意図しないフィルタリングを避けられる',
           rejected: [
             { option: '入力タグを付けず、ガードレールを指定するだけにする', why: 'InvokeModel / InvokeModelWithResponseStream では、タグが無いとプロンプト攻撃はフィルタリングされない' },
@@ -4127,6 +4349,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'エージェントが外部ツールから取得した結果に、悪意のある指示が混ざることがある。この対策をプロンプト攻撃フィルターだけに任せてよいか',
           chosen: '任せない。プロンプト攻撃フィルターはツール結果とツール定義を評価しないので、ツール結果は別の手段で扱う前提で設計する（具体的な代替策はこのページには書かれていない）',
+          chosenShort: 'ツール結果は評価されないので、別の手段で扱う前提で設計する',
           why: 'messages[].content[].toolResult の内容と、toolConfig.tools[].toolSpec のツール定義は、プロンプト攻撃の評価対象にならないとページに明記されている',
           rejected: [
             { option: 'プロンプト攻撃フィルターを有効にしたので、ツール結果に含まれる指示も検出されると考える', why: 'フィルターはツール結果を評価しない' },
@@ -4155,6 +4378,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'プロンプトインジェクションを防ぐ責任はどこにあり、アプリ側で何をするか',
           chosen: '利用者（アプリ開発者）の責任として対策する。ユーザー入力は Amazon Bedrock の API に渡す前に検証・サニタイズし、入力の文字列連結を避けるなどの安全なコーディングと最小権限を徹底し、ペネトレーションテスト、静的コード解析、DAST で定期的にテストする。加えて Amazon Bedrock Guardrails でプロンプト攻撃を検出する',
+          chosenShort: 'アプリ開発者の責任として、入力の検証、最小権限、定期的なテスト、ガードレールで対策する',
           why: 'Amazon Bedrock は安全な基盤を提供するが、安全なアプリケーション開発と、プロンプトインジェクションのような脆弱性の防止は利用者の責任だとページに明記されている',
           rejected: [
             { option: 'マネージドサービスなので、プロンプトインジェクション対策は AWS 側で完結していると考える', why: 'AWS が担うのは基盤インフラとサービス自体の保護。Amazon RDS や Aurora を使っても SQL インジェクション対策は利用者の責任であるのと同じ、とページは説明している' },
@@ -4167,6 +4391,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'Bedrock エージェントをプロンプトインジェクションから守るために、エージェント側で設定できることは',
           chosen: 'エージェントにガードレールを関連付け、高度なプロンプト（advanced prompts）で既定の前処理プロンプトを有効にし、システムプロンプトでエージェントができることとできないことの範囲を明確に定義する',
+          chosenShort: 'ガードレールを関連付け、前処理プロンプトを有効にし、システムプロンプトで範囲を定義する',
           why: '前処理プロンプトは、ユーザー入力を処理してよいかを基盤モデルで判定する軽量なプロンプトで、すべてのエージェントに既定のものが用意されている（既定の動作のまま使うことも、分類カテゴリを追加してカスタマイズすることもできる）',
           rejected: [
             { option: '前処理プロンプトは無効のまま、アクショングループの Lambda 関数内の入力検証だけに頼る', why: 'ページが挙げるエージェント向けの対策（ガードレールの関連付け、前処理プロンプトの有効化、システムプロンプトでの範囲の定義）を使っていない。Lambda 側の検証だけで足りるかどうかは、ページは述べていない' },
@@ -4202,6 +4427,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '会話の要約では PII を伏せたうえで要約を返したい。公開ドキュメントの Q&A では、PII を含むやり取りそのものを拒否したい。それぞれどのモードを使うか',
           chosen: '会話の要約には Mask（検出した PII を {NAME} や {EMAIL} のような PII タイプに置き換える）、公開ドキュメントの Q&A には Block（内容全体をブロックして、設定したメッセージを返す）を使う',
+          chosenShort: '要約には Mask、Q&A には Block を使う',
           why: 'Mask はリクエストや応答の情報を匿名化・編集したうえで処理を続けられる。Block は、機密情報を含むリクエストや応答そのものを止める',
           rejected: [
             { option: '会話の要約にも Block を使う', why: 'PII が検出されるとコンテンツ全体がブロックされ、要約が返らない（ページは、会話の要約の例に Mask を挙げている）' },
@@ -4214,6 +4440,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'ガードレールで PII をマスクしているのに、モデル呼び出しログ（model invocation logging）には元の PII が残っている。どう対処するか',
           chosen: 'Amazon CloudWatch Logs のログデータ保護（log data protection）を使って、ログ内の機密情報を保護する',
+          chosenShort: 'CloudWatch Logs のログデータ保護で機密情報を保護する',
           why: 'PII のマスクはモデル呼び出しログには適用されない。CloudWatch Logs の input フィールドには、ガードレールが介入したかどうかに関係なく、元のリクエストがそのまま入る',
           rejected: [
             { option: 'ガードレールでマスクしているので、ログにもマスク後の内容が記録されるはずだと考えて何もしない', why: 'マスクが適用されるのは推論モデルとの入出力だけで、モデル呼び出しログには適用されない' },
@@ -4226,6 +4453,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'ツール使用（function calling）のワークロードで、モデルがツールに渡す引数やツール結果に含まれる PII も、機密情報フィルターで保護されるか',
           chosen: '保護されない前提で設計する。ツール呼び出しの引数（toolUse.input）、ツール結果（toolResult）、ツール定義（toolSpec の description / inputSchema）に含まれる PII は、ブロックもマスクもされない',
+          chosenShort: '引数やツール結果の PII はブロックもマスクもされない前提で設計する',
           why: 'このフィルターはテキストコンテンツだけを評価する。例えば、モデルが顧客のメールアドレスをファイル書き込みツールに渡しても、そのアドレスはマスクされない',
           rejected: [
             { option: 'Mask を設定したので、ツールに渡る引数の PII も自動的にマスクされると考える', why: 'ツール呼び出しの引数は評価の対象外だとページに明記されている' },
@@ -4238,6 +4466,7 @@ export const CARDS_DVA_C03 = {
           id: 'd4',
           question: '組み込みの PII タイプには無い、社内独自の形式の ID も検出して伏せたい',
           chosen: '機密情報フィルターにカスタムの正規表現（regex）パターンを追加し、Block か Mask を指定する',
+          chosenShort: 'カスタムの正規表現を追加し、Block か Mask を指定する',
           why: '組み込みの PII タイプで表せない対象は、パターンマッチングで動作するカスタム regex で定義できる',
           rejected: [
             { option: 'lookaround を使った正規表現で、前後の文脈を条件にして検出する', why: 'カスタム regex フィルターは lookaround による一致をサポートしない' },
@@ -4269,6 +4498,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '「投資助言」の拒否トピックをどう定義するか',
           chosen: '名前は名詞か句（Investment Advice）にし、定義にはトピックとその下位トピックの内容を簡潔かつ明確に書く（例: 収益や特定の財務目標の達成を目的とした、資金や資産の管理・配分に関する問い合わせ、ガイダンス、推奨）。必要に応じてサンプルフレーズを付ける',
+          chosenShort: '名前は名詞か句にし、定義にはトピックと下位トピックの内容を簡潔に書く',
           why: '明確で曖昧さのない定義は、トピックの検出精度を高める',
           rejected: [
             { option: '定義に「暗号資産に関する内容はすべてブロックする」と書く', why: 'これは指示であって、トピックの定義ではない。定義に例や指示を含めてはいけない' },
@@ -4282,6 +4512,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '競合他社の名前や特定の人名を含む発言を止めたい',
           chosen: '拒否トピックではなく、単語フィルター（特定の単語やフレーズの一覧）や機密情報フィルター（PII）を使う',
+          chosenShort: '単語フィルターや機密情報フィルターを使う',
           why: 'トピックの定義はテーマや主題を表し、ガードレールは入力を文脈で評価する。個々の単語やエンティティの種類を捕捉する用途ではない',
           rejected: [
             { option: '「競合他社 Y の名前を含む発言」を拒否トピックとして定義する', why: '拒否トピックをエンティティや単語の捕捉に使ってはいけないとページに明記されている' },
@@ -4310,6 +4541,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: '機微なアクションを、エンドユーザーの明示的な同意があるときだけ実行させたい',
           chosen: 'アクショングループの該当アクションでユーザー確認（user confirmation）を有効にする。エージェントはそのアクションを呼ぶと判断すると確認の質問を返し、エンドユーザーが CONFIRM か DENY を選ぶ',
+          chosenShort: '該当アクションのユーザー確認（user confirmation）を有効にする',
           why: '悪意のあるプロンプトインジェクションからアプリを保護するため、アクショングループの関数を呼び出す前にユーザーの確認を求めることを、ページは推奨している',
           rejected: [
             { option: 'エージェントの指示文に「返金の前に必ずユーザーに確認すること」と書くだけにする', why: 'ページの方式ではない。応答に指示が含まれているとエージェントはそれに従うとページは説明しており、指示文だけで防げるとは述べていない' },
@@ -4322,6 +4554,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'アプリは、ユーザーの確認結果をどうやってエージェントに返すか',
           chosen: 'InvokeAgent の応答に含まれる invocationInputs と invocationId を受け取り、ユーザーの選択を次の InvokeAgent リクエストの sessionState.returnControlInvocationResults（apiResult / functionResult の confirmationState）に入れて送る',
+          chosenShort: '次の InvokeAgent の sessionState に確認結果を入れて送る',
           why: 'confirmationState が CONFIRM ならその関数や API は実行され、DENY なら実行されない',
           rejected: [
             { option: 'ユーザーが入力した「はい」を、新しい inputText としてそのまま送る', why: 'ページの手順ではない。確認結果は、sessionState の returnControlInvocationResults にある confirmationState で渡す' },
@@ -4357,6 +4590,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'あるユーザーの会話や一時ファイルが、別のユーザーのリクエストから見えないようにするには',
           chosen: 'ユーザー（または会話）ごとに一意のセッション ID（33 文字以上）を生成し、関連する呼び出しには同じ runtimeSessionId を、別のユーザーや会話には別の ID を渡す',
+          chosenShort: 'ユーザーや会話ごとに一意のセッション ID を生成して渡す',
           why: 'セッションごとに専用の microVM が割り当てられ、あるセッションの実行環境から別のセッションのデータにはアクセスできない',
           rejected: [
             { option: '全ユーザーで 1 つのセッション ID を共有し、プロンプト内のユーザー名で区別する', why: '同じ runtimeSessionId の呼び出しは、同じ実行環境とコンテキストを共有する。ページは、ユーザーごとに一意のセッション ID を使うよう求めている' },
@@ -4369,6 +4603,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '他人のセッション ID を推測したり再利用したりしてアクセスされることを防ぎたい。AgentCore Runtime はどこまで強制してくれるか',
           chosen: 'プラットフォームバージョン V2（microVM）では、セッションピニングが既定で有効になっている。ユーザー ID 付きで作成したセッションはそのユーザーに固定され、別のユーザー ID や別の認証方式のリクエストは AccessDeniedException で拒否される。そのうえで、クライアントのバックエンドでもユーザーとセッション ID の対応を管理する',
+          chosenShort: 'V2 ではセッションがユーザーに固定されるが、バックエンドでもユーザーとの対応を管理する',
           why: 'ピニングは、セッション ID の再利用や推測によって他のユーザーのセッションに到達されることを防ぐ',
           rejected: [
             { option: 'プラットフォームバージョン V1 や Instances のランタイムでも、AgentCore がセッションとユーザーの対応を強制してくれると考える', why: 'V1 と Instances では、セッションとユーザーの対応付けは強制されない。クライアントのバックエンドが対応を管理する必要がある' },
@@ -4381,6 +4616,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'セッションをまたいで残したい会話履歴やユーザーの好みは、どこに保存するか',
           chosen: 'AgentCore Memory に保存する（短期と長期のメモリ機能を持つ、エージェントのワークロード向けの永続ストレージ）',
+          chosenShort: '永続ストレージである AgentCore Memory に保存する',
           why: 'セッションのコンピュートはエフェメラルで、メモリ上のデータやディスクに書いたデータは、コンピュートのライフサイクルの間しか残らない',
           rejected: [
             { option: 'セッションの microVM のローカルディスクに書いておく', why: 'セッションが停止すると microVM は終了し、ディスク上のデータは失われる' },
@@ -4413,6 +4649,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'エージェントが呼べるツールと、その条件（例: 返金は一定額まで）を確実に強制したい。どこで強制するか',
           chosen: 'Policy in AgentCore を使う。ポリシーエンジンを AgentCore Gateway に関連付けると、ゲートウェイを通るすべてのエージェントのリクエストが、ツールへのアクセスを許可する前にポリシーに照らして評価される',
+          chosenShort: 'Policy in AgentCore のポリシーエンジンをゲートウェイに関連付ける',
           why: 'エージェントのコードの外側の境界で決定論的に強制されるので、エージェントの実装に関係なく一貫して効き、エージェントが操作されてポリシーを回避するリスクを減らせる',
           rejected: [
             { option: 'エージェントのシステムプロンプトやコード内の分岐にルールを書いて守らせる', why: 'ページは、セキュリティ制御をエージェントのコードの外に移すことで、独自のセキュリティ実装が不要になり、エージェントの操作によるポリシー回避のリスクが減るとしている' },
@@ -4425,6 +4662,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: 'ユーザーが誰か、ツールにどんな入力値を渡すかによって、許可と拒否を切り替えたい',
           chosen: 'ユーザーのアイデンティティとツールの入力パラメータに基づくきめ細かい権限を、ポリシーとして定義する。強制の判定は CloudWatch のメトリクスとログに記録され、監査に使える',
+          chosenShort: 'ユーザーのアイデンティティと入力パラメータに基づく権限をポリシーとして定義する',
           why: 'Policy in AgentCore は、ユーザーのアイデンティティとツールの入力パラメータに基づくきめ細かいアクセス制御をサポートする',
           rejected: [
             { option: 'ツールごとの「呼べる / 呼べない」だけを決めておき、入力値の条件はエージェントの判断に任せる', why: 'ページの方式ではない。入力パラメータに基づく条件も、ポリシーとしてエージェントのコードの外で決定論的に評価できる' },
@@ -4461,6 +4699,7 @@ export const CARDS_DVA_C03 = {
           id: 'd1',
           question: 'アカウント内のモデル呼び出しの入力と出力を記録するには',
           chosen: 'モデル呼び出しログを有効にし、送信先（CloudWatch Logs、S3、または両方）を設定する。S3 には bedrock.amazonaws.com からの s3:PutObject を許可するバケットポリシーを、CloudWatch Logs にはロググループと、logs:CreateLogStream / logs:PutLogEvents を許可する IAM ロールを用意する',
+          chosenShort: 'モデル呼び出しログを有効にし、送信先と書き込みの許可を設定する',
           why: '既定では無効で、有効にして初めて、対象の呼び出しのリクエスト、レスポンス、メタデータが収集される',
           rejected: [
             { option: '別アカウントにあるログ集約用の S3 バケットを、送信先として直接指定する', why: 'サポートされるのは、同じアカウント・同じリージョンの送信先だけ' },
@@ -4473,6 +4712,7 @@ export const CARDS_DVA_C03 = {
           id: 'd2',
           question: '画像を含む大きな入出力も記録したい。送信先をどう構成するか',
           chosen: 'S3 を送信先に含める（CloudWatch Logs を使う場合も、大きなデータの配信先として S3 の場所を指定する）',
+          chosenShort: '大きなデータの配信先として S3 を送信先に含める',
           why: 'ログのレコードに入る入出力の JSON 本文は 100 KB まで。バイナリデータや 100 KB を超える JSON 本文は、S3 バケットの data プレフィックス配下に個別のオブジェクトとしてアップロードされる',
           rejected: [
             { option: 'CloudWatch Logs だけを送信先にして、画像出力も含めてすべてをログイベントで受け取る', why: '大きな入出力データやバイナリの画像出力をサポートするのは S3 だけ' },
@@ -4485,6 +4725,7 @@ export const CARDS_DVA_C03 = {
           id: 'd3',
           question: 'ログの送信先の S3 バケットを SSE-KMS で暗号化する。追加で必要な設定は',
           chosen: 'KMS キーのポリシーに、サービスプリンシパル bedrock.amazonaws.com に kms:GenerateDataKey を許可するステートメント（aws:SourceAccount と aws:SourceArn の条件付き）を追加する',
+          chosenShort: 'キーポリシーで bedrock.amazonaws.com に kms:GenerateDataKey を許可する',
           why: 'ページは、バケットに SSE-KMS を設定する場合にこのキーポリシーを追加するよう指示している（理由の説明はページには無い）',
           rejected: [
             { option: 'バケットポリシーで s3:PutObject を許可してあるので、KMS キー側の設定は不要と考える', why: 'SSE-KMS を使う場合は、KMS キーのポリシーへの追加が必要だとページに記載されている' },

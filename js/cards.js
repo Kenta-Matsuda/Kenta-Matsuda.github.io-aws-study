@@ -5,7 +5,8 @@
  *   case      architecture exams — a build case mined from an AWS blog/guide:
  *             context, constraints and the DECISION POINTS the architect faced,
  *             each with the chosen option, why, and the rejected alternatives
- *             (which become realistic distractors).
+ *             (which become realistic distractors). `chosenShort` is the chosen
+ *             option at the length of the rejected ones, for the lesson player.
  *   framework framework exams (AIB …) — a framework map: perspective × stage
  *             × capability CELLS with a summary and common misconceptions.
  *   concept   foundational exams — term/definition cards with confusables.
