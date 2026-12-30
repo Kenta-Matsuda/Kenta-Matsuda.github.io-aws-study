@@ -33,6 +33,14 @@ export const CHANGELOG = Object.freeze([
     en: 'Switched to the new exam versions (SAP-C03 and DVA-C03) and added MLA-C02 study content. Your study records carry over.',
   },
   {
+    id: 'bad-vote-reason',
+    date: '2026-12-31',
+    fromFeedback: false,
+    ref: 'bad-vote-reason',
+    ja: 'クイズの Good / Bad を1問ごとに付けられるようにし、Bad のときは「解説が分かりにくい」などの理由も選べるようにしました。',
+    en: 'Good / Bad in quizzes now applies to each question, and after a Bad you can pick a reason such as "The explanation is unclear".',
+  },
+  {
     id: 'architecture-dojo',
     date: '2026-12-25',
     fromFeedback: false,

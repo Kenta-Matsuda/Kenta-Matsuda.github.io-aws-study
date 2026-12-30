@@ -136,6 +136,7 @@ const CHIP_LABELS = {
 
 const REASON_LABELS = {
   wrong_answer: () => t('pulse.report.reasons.wrongAnswer'),
+  unclear_explanation: () => t('pulse.report.reasons.unclearExplanation'),
   ambiguous: () => t('pulse.report.reasons.ambiguous'),
   outdated: () => t('pulse.report.reasons.outdated'),
   typo: () => t('pulse.report.reasons.typo'),
@@ -694,6 +695,8 @@ function currentReportReason() {
 function renderReport({ message = '', xp = 0 } = {}) {
   if (!reportView) return;
   const reason = currentReportReason();
+  const lead = $('pulseReportLead');
+  if (lead) lead.textContent = reportView.ctx.view === 'bad_vote' ? t('pulse.report.leadAfterBad') : t('pulse.report.lead');
   const list = $('pulseReportReasons');
   if (list) {
     clear(list);
@@ -1351,6 +1354,12 @@ export function pulseOnQuizExplanation({ session, question, userAnswer, examId, 
   clear(host);
   host.appendChild(createFlag(questionTarget({ session, question, userAnswer, examId, taskId, view: 'explanation' })));
   host.hidden = false;
+}
+
+/** A question just got a Bad vote: ask what was wrong with it (optional; the vote is already recorded). */
+export function pulseAskBadReason({ session, question, userAnswer, examId, taskId } = {}) {
+  if (!ready || !oneLine(question?.question)) return;
+  openReport(questionTarget({ session, question, userAnswer, examId, taskId, view: 'bad_vote' }), document.activeElement);
 }
 
 /** The history review rendered one <details> per entry: add a report flag to each. */

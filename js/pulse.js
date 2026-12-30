@@ -53,8 +53,8 @@ export const SESSION_CHIPS = Object.freeze({
   high: Object.freeze(['good_explanation', 'like_exam', 'right_level']),
 });
 
-/** Reasons offered by the per-question report flag. */
-export const REPORT_REASONS = Object.freeze(['wrong_answer', 'ambiguous', 'outdated', 'typo', 'other']);
+/** Reasons offered by the per-question report flag and after a Bad vote on a question. */
+export const REPORT_REASONS = Object.freeze(['wrong_answer', 'unclear_explanation', 'ambiguous', 'outdated', 'typo', 'other']);
 
 export const NPS_MIN = 0;
 export const NPS_MAX = 10;

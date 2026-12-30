@@ -46,6 +46,7 @@ import {
   markExamCelebrated,
 } from './storage.js';
 import { clearVote, getExistingVote, submitVote } from './votes.js';
+import { questionKey } from './pulse.js';
 import { initLeaderboardUi } from './leaderboardUi.js';
 import { isPushActive, recheckPush, resetPush } from './push.js';
 import { initPushUi } from './pushUi.js';
@@ -56,6 +57,7 @@ import { initDashboardLayout, setHeaderTitle } from './dashboardLayout.js';
 import { encodeFeedbackImage, isFeedbackApiEnabled, MAX_FEEDBACK_IMAGES, sendFeedback } from './feedbackApi.js';
 import {
   initPulseUi,
+  pulseAskBadReason,
   pulseDecorateHistoryList,
   pulseFeedbackPage,
   pulseMaybeAsk,
@@ -349,10 +351,30 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
       return `explain|${examId}|${String(req.term || '').trim()}`;
     }
     if (req.type === 'quiz') {
-      const taskId = String(req.taskId || '').trim();
-      return taskId ? `quiz|${examId}|${taskId}` : `quiz|${examId}|${String(req.taskTitle || '').trim()}`;
+      // One vote per question, keyed by its text like the question reports (js/pulse.js).
+      // Without a question on screen (loading, results) there is nothing to vote on.
+      return questionOnScreen ? `quiz|${voteExamId(req)}|${questionKey(questionOnScreen.quiz.question)}` : '';
     }
     return '';
+  }
+
+  /** The exam the question belongs to, which can differ from the one open on the page. */
+  function voteExamId(req) {
+    return [questionOnScreen?.quiz.examId, quizSession?.examId].find((id) => isRealExamId(id)) || String(req?.examId || '');
+  }
+
+  function aiVoteMeta(req) {
+    if (req.type === 'explain') return { exam_id: String(req.examId || ''), ai_kind: 'explain', ai_term: String(req.term || '') };
+    const quiz = questionOnScreen?.quiz;
+    return {
+      exam_id: voteExamId(req),
+      ai_kind: 'quiz',
+      // Same `<set id>#<question id>` form as the question reports; joins with the learning events.
+      ai_task_id: [quizSession?.setId, quiz?.id].filter(Boolean).join('#'),
+      ai_task_title: String(req.taskTitle || ''),
+      domain_id: String(quiz?.domainId ?? ''),
+      task_id: String(req.taskId || quiz?.taskId || ''),
+    };
   }
 
   function applyBinaryVoteStyles({ goodBtn, badBtn, value, disabled }) {
@@ -374,37 +396,12 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
   function voteAi(value) {
     const targetId = buildAiVoteTargetId(lastAiRequest);
     if (!targetId) return { ok: false, reason: 'missing_ai_request' };
-    const examId = String(lastAiRequest?.examId || '');
-    const kind = String(lastAiRequest?.type || '');
-
+    const meta = aiVoteMeta(lastAiRequest);
     const existing = getExistingVote({ targetType: 'ai', targetId });
-    if (existing === value) {
-      return clearVote({
-        targetType: 'ai',
-        targetId,
-        meta: {
-          exam_id: examId,
-          ai_kind: kind,
-          ai_term: kind === 'explain' ? String(lastAiRequest?.term || '') : undefined,
-          ai_task_id: kind === 'quiz' ? String(lastAiRequest?.taskId || '') : undefined,
-          ai_task_title: kind === 'quiz' ? String(lastAiRequest?.taskTitle || '') : undefined,
-        },
-      });
-    }
-
-    return submitVote({
-      targetType: 'ai',
-      targetId,
-      value,
-      meta: {
-        exam_id: examId,
-        ai_kind: kind,
-        ai_term: kind === 'explain' ? String(lastAiRequest?.term || '') : undefined,
-        ai_task_id: kind === 'quiz' ? String(lastAiRequest?.taskId || '') : undefined,
-        ai_task_title: kind === 'quiz' ? String(lastAiRequest?.taskTitle || '') : undefined,
-      },
-    });
+    if (existing === value) return { ...clearVote({ targetType: 'ai', targetId, meta }), value: null };
+    return { ...submitVote({ targetType: 'ai', targetId, value, meta }), value };
   }
+  onQuestionOnScreenChange = reflectAiVoteUi;
 
   function updateAiRetryButton({ visible, disabled } = {}) {
     if (!els.aiRetryBtn) return;
@@ -1382,6 +1379,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
   // question arrives (onGeneratedQuestion) or generation ends (finishGeneration).
   function showWaitingForNext(session) {
     session.generation.waiting = true;
+    setQuestionOnScreen(null);
     if (els.quizResult) els.quizResult.classList.add('hidden');
     if (els.quizNextBtn) els.quizNextBtn.classList.add('hidden');
     if (els.quizQuestion) els.quizQuestion.classList.add('hidden');
@@ -2062,6 +2060,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
       quizSession.sessionId = 'qs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
     }
     quizSession.questions[quizSession.currentIndex] = quiz;
+    if (questionOnScreen) questionOnScreen.userAnswer = answerIndex;
     const result = recordAnswer(quizSession, answerIndex, XP_RULES.quiz);
     trackEvent('question_answered', {
       exam_id: quizSession.examId,
@@ -2297,8 +2296,13 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
   });
 
   els.aiVoteBadBtn?.addEventListener('click', () => {
-    voteAi('bad');
+    const result = voteAi('bad');
     reflectAiVoteUi();
+    if (!result.ok || result.value !== 'bad' || lastAiRequest?.type !== 'quiz') return;
+    pulseAskBadReason({
+      session: quizSession, question: questionOnScreen.quiz, userAnswer: questionOnScreen.userAnswer,
+      examId: voteExamId(lastAiRequest), taskId: lastAiRequest.taskId || questionOnScreen.quiz.taskId,
+    });
   });
 
   els.aiCopyBtn?.addEventListener('click', async () => {
@@ -6467,6 +6471,7 @@ function wireThemeSwitch(els) {
 }
 
 function showAiModal(els, title, isLoading) {
+  setQuestionOnScreen(null);
   els.modalTitle.textContent = title;
   openModal(els.aiModal);
 
@@ -6809,6 +6814,7 @@ async function generateQuiz({ els, exam, taskTitle, taskId, taskContext, session
 
 function showQuizSummary({ els, session }) {
   if (!session) return;
+  setQuestionOnScreen(null);
   if (session.attemptId) finishAttempt(session.attemptId, { maxCombo: session.maxCombo }).catch(() => {});
   const summary = getSessionSummary(session);
   trackEvent('quiz_complete', {
@@ -6918,6 +6924,20 @@ function showQuizSummary({ els, session }) {
   notifyShareMoment('result', { session });
 }
 
+/**
+ * The question the quiz dialog shows, from its first render through its explanation
+ * (the "current parsed quiz" is cleared as soon as it is answered). Good / Bad votes
+ * belong to it. null while loading, on the results and outside a quiz.
+ * @type {null | { quiz: object, userAnswer?: number }}
+ */
+let questionOnScreen = null;
+let onQuestionOnScreenChange = () => {};
+
+function setQuestionOnScreen(quiz) {
+  questionOnScreen = quiz ? { quiz } : null;
+  onQuestionOnScreenChange();
+}
+
 function resetQuizUi(els) {
   if (els.quizArea) els.quizArea.classList.add('hidden');
   if (els.quizResult) els.quizResult.classList.add('hidden');
@@ -6964,6 +6984,7 @@ function renderInteractiveQuiz({ els, quiz }) {
   if (typeof window !== 'undefined') {
     window.__currentParsedQuiz = quiz;
   }
+  setQuestionOnScreen(quiz);
 
   els.modalLoading?.classList.add('hidden');
   if (els.aiRetryBtn) {

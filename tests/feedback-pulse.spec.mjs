@@ -456,7 +456,7 @@ test.describe('pulse – reducers', () => {
 
     expect(reportQuestion(state, { question: QUESTION, reason: 'bogus', ctx: REPORT_CTX }, now).changed).toBe(false);
     expect(reportQuestion(state, { question: { question: '  ' }, reason: 'typo', ctx: REPORT_CTX }, now).changed).toBe(false);
-    expect(REPORT_REASONS).toEqual(['wrong_answer', 'ambiguous', 'outdated', 'typo', 'other']);
+    expect(REPORT_REASONS).toEqual(['wrong_answer', 'unclear_explanation', 'ambiguous', 'outdated', 'typo', 'other']);
   });
 
   test('the feature vote is changeable and can be withdrawn', () => {
@@ -935,7 +935,7 @@ test.describe('pulse – in the browser', () => {
         await expect(modal).toBeVisible();
         await expect(modal).toHaveAttribute('role', 'dialog');
         await expect(page.locator('#pulseReportQuestion')).toHaveText(questionText);
-        await expect(page.locator('#pulseReportReasons button')).toContainText(['正解が違うと思う', '選択肢があいまい', '情報が古い', '誤字・表現', 'その他']);
+        await expect(page.locator('#pulseReportReasons button')).toContainText(['正解が違うと思う', '解説が分かりにくい', '選択肢があいまい', '情報が古い', '誤字・表現', 'その他']);
         await expect(modal).toContainText('お名前は送信されません');
         await expect(page.locator('#pulseReportFollowup')).toBeHidden();
 
@@ -987,6 +987,76 @@ test.describe('pulse – in the browser', () => {
     expect(body.page).toContain('view=summary');
     expect(validateFeedback(body).text).toBe(body.text);
     expectBatchesAccepted(calls);
+  });
+
+  test('Good / Bad belong to the question on screen; Bad asks for an optional reason', async ({ page }) => {
+    const { calls } = await mockBackend(page);
+    await boot(page);
+    const good = page.locator('#aiVoteGoodBtn');
+    const bad = page.locator('#aiVoteBadBtn');
+    const modal = page.locator('#pulseReportModal');
+    const quizVotes = () => sentEvents(calls).filter((e) => e.meta.ai_kind === 'quiz');
+    const reports = () => sentEvents(calls).filter((e) => e.meta.ai_kind === 'pulse_report');
+
+    await page.click('#dailyChallengeBtn');
+    await page.waitForSelector('#quizQuestion:not(.hidden)');
+    const first = await page.evaluate(() => ({ id: window.__currentParsedQuiz.id, text: window.__currentParsedQuiz.question }));
+
+    // Before answering: the vote counts, and the report must not invent an answer.
+    await bad.click();
+    await expect(modal).toBeVisible();
+    await expect(page.locator('#pulseReportLead')).toContainText('Bad を記録しました');
+    await expect(page.locator('#pulseReportQuestion')).toHaveText(first.text.trim());
+    await page.locator('#pulseReportReasons [data-reason="wrong_answer"]').click();
+    await page.keyboard.press('Escape');
+    await expect(modal).toBeHidden();
+    await expect(bad).toHaveAttribute('aria-pressed', 'true');
+
+    // Still the same question once its explanation is shown.
+    await page.locator('#quizChoices button').first().click();
+    await expect(page.locator('#quizResult')).toBeVisible();
+    await expect(bad).toHaveAttribute('aria-pressed', 'true');
+
+    // The next question starts without a vote; closing the dialog keeps the Bad.
+    await page.click('#quizNextBtn');
+    await expect(bad).toHaveAttribute('aria-pressed', 'false');
+    await expect(good).toHaveAttribute('aria-pressed', 'false');
+    await page.locator('#quizChoices button').first().click();
+    await bad.click();
+    await expect(modal).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(bad).toHaveAttribute('aria-pressed', 'true');
+    // Taking the Bad back or voting Good never opens the dialog.
+    await bad.click();
+    await expect(bad).toHaveAttribute('aria-pressed', 'false');
+    await good.click();
+    await expect(good).toHaveAttribute('aria-pressed', 'true');
+    await expect(modal).toBeHidden();
+
+    await expect.poll(() => [quizVotes().length, reports().length], { timeout: SEND_TIMEOUT }).toEqual([4, 1]);
+    const [firstBad, ...second] = quizVotes();
+    expect(firstBad).toMatchObject({ targetId: `quiz|clf-c02|${questionKey(first.text)}`, action: 'set', value: 'bad', meta: { exam_id: 'clf-c02' } });
+    expect(first.id).toBeTruthy();
+    expect(firstBad.meta.ai_task_id.split('#').pop()).toBe(first.id);
+    // Ids only: the question text travels with a report, not with a vote.
+    expect(JSON.stringify(firstBad)).not.toContain(first.text.slice(0, 20));
+    expect(second.map((e) => [e.action, e.value])).toEqual([['set', 'bad'], ['clear', 'bad'], ['set', 'good']]);
+    expect(new Set(second.map((e) => e.targetId)).size).toBe(1);
+    expect(second[0].targetId).not.toBe(firstBad.targetId);
+    const [report] = reports();
+    expect(report.targetId).toBe(`pulse|report|clf-c02|${questionKey(first.text)}|wrong_answer`);
+    expect(report.meta.ai_term).toContain('view=bad_vote');
+    expect(report.meta.ai_term).not.toContain('pick=');
+    expect(validateVotes({ events: quizVotes() })).toHaveLength(4);
+
+    // Results: no question on screen, so nothing to vote on.
+    for (let i = 1; i < 5; i += 1) {
+      await page.click('#quizNextBtn');
+      if (i < 4) await page.locator('#quizChoices button').first().click();
+    }
+    await expect(page.locator('#quizSummary')).toBeVisible();
+    await expect(good).toBeDisabled();
+    await expect(bad).toBeDisabled();
   });
 
   test('a report can be continued in the full form with its context and category pre-filled', async ({ page }) => {
@@ -1368,7 +1438,7 @@ test.describe('pulse – in the browser', () => {
 
     await page.click('#quizSumExplanationsToggle');
     await page.locator('#quizSumExplanationsList .pulse-flag').first().click();
-    await expect(page.locator('#pulseReportReasons button')).toContainText(['The answer looks wrong', 'Ambiguous choices', 'Outdated information', 'Typo or wording', 'Something else']);
+    await expect(page.locator('#pulseReportReasons button')).toContainText(['The answer looks wrong', 'The explanation is unclear', 'Ambiguous choices', 'Outdated information', 'Typo or wording', 'Something else']);
     await page.locator('#pulseReportReasons [data-reason="other"]').click();
     await expect(page.locator('#pulseReportThanks')).toContainText('Report received. Thank you!');
     await page.click('#pulseReportFullBtn');
