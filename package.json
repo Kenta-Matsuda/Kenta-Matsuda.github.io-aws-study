@@ -8,6 +8,7 @@
   },
   "scripts": {
     "test": "playwright test",
+    "build:css": "node scripts/build-tailwind.mjs",
     "generate:seo": "node scripts/generate-seo-pages.mjs",
     "check:seo": "node scripts/generate-seo-pages.mjs --check"
   },
@@ -23,6 +24,7 @@
   },
   "homepage": "https://github.com/Kenta-Matsuda/Kenta-Matsuda.github.io-aws-study#readme",
   "devDependencies": {
-    "@playwright/test": "^1.62.1"
+    "@playwright/test": "^1.62.1",
+    "tailwindcss": "3.4.17"
   }
 }

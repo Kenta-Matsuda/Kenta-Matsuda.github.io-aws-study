@@ -8,9 +8,8 @@
  *  - fetch は same-origin の GET のみ stale-while-revalidate で処理する。
  *    キャッシュがあれば即返しつつ裏でネットワーク更新するため、オフラインでも動作し、
  *    オンライン時は次回アクセスで最新化される。
- *  - CDN 由来 (Tailwind) のクロスオリジン要求は
- *    Service Worker で握らず、ブラウザ標準のネットワーク処理に委ねる。
- *    これによりキャッシュ失敗が致命的にならない。
+ *  - クロスオリジンの要求 (Google Analytics 等) は Service Worker で握らず、
+ *    ブラウザ標準のネットワーク処理に委ねる。
  *  - CACHE_VERSION を上げると activate で旧キャッシュが削除され、更新が反映される。
  */
 
@@ -155,6 +154,7 @@ const APP_SHELL = [
   './assets/share.css',
   './assets/daily.css',
   './assets/dashboard.css',
+  './assets/tailwind.css',
   './assets/pulse.css',
   './assets/dojo.css',
   './assets/push.css',
