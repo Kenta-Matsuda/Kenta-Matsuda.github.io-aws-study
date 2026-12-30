@@ -20,7 +20,7 @@ export const CHANGELOG = Object.freeze([
     id: 'name-entry',
     date: '2026-12-30',
     fromFeedback: false,
-    ref: 'feat/name-entry',
+    ref: 'PR #338',
     ja: 'ユーザー名を、トップページと設定からも登録できるようにしました。',
     en: 'You can now add your name from the home page and the settings.',
   },
