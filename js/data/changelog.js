@@ -60,7 +60,7 @@ export const CHANGELOG = Object.freeze([
     id: 'lighter-loading',
     date: '2026-12-31',
     fromFeedback: false,
-    ref: '#277 / PR #344',
+    ref: '#277 / PR #345',
     ja: '最初にページを開いたときの表示を速くしました。',
     en: 'Pages now appear much sooner on your first visit.',
   },
