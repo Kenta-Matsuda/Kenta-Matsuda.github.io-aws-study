@@ -2,7 +2,7 @@
  * Controls for the study-reminder push notifications (js/push.js, issue #107).
  *
  * The same small control is drawn into every `[data-push-slot]`: "settings" (settings
- * dialog) and "hub" (daily hub, next to the calendar reminder). A slot is empty and
+ * dialog) and "hub" (daily hub). A slot is empty and
  * hidden while the backend is not ready, so nothing looks broken before the owner has
  * set it up. The DOM is built once per language and then only updated, so focus and
  * the live region survive a change.
@@ -13,7 +13,7 @@ import { getLocale, onLocaleChange, t } from './i18n.js';
 import {
   disablePush, effectiveSendTime, enablePush, getPushStatus, onPushChange, rememberExamForPush, setPushTime, startPush, syncPush,
 } from './push.js';
-import { onXpAwarded } from './storage.js';
+import { getStudyReminderEnabled, onXpAwarded } from './storage.js';
 import { escapeHtml } from './utils.js';
 
 const START_DELAY_MS = 1500; // after the first paint; nothing here is urgent
@@ -77,10 +77,14 @@ function render() {
   const status = getPushStatus();
   const { view, time } = status;
   const text = statusText(status);
+  // One reminder is enough: the one that needs the page to be open only stays for people
+  // who cannot use push, or who still have it on (so that they can turn it off).
+  const local = document.getElementById('studyReminderLocal');
+  if (local) local.hidden = (view === 'on' || view === 'off') && !getStudyReminderEnabled();
   for (const slot of slots()) {
     const compact = slot.getAttribute('data-push-slot') === 'hub';
-    // The hub offers the calendar right beside it: it does not keep telling people what
-    // their browser cannot do, or that they blocked notifications (unless just now).
+    // The hub does not keep telling people what their browser cannot do, or that they
+    // blocked notifications (unless just now).
     const quiet = view === 'unsupported' || (view === 'denied' && notice !== 'denied');
     const show = view !== 'hidden' && !(compact && quiet);
     slot.hidden = !show;

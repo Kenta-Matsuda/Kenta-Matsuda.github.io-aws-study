@@ -380,6 +380,12 @@ export async function resetPush() {
   if (!load().leave.length) localStorage.removeItem(STORAGE_KEY);
 }
 
+/** The settings are opening: a remembered "not set up yet" is asked again now, not in an hour. */
+export async function recheckPush() {
+  if (!getFeedbackApiBaseUrl() || load().server?.key) return;
+  await exclusive(() => serverKey({ fresh: true }));
+}
+
 /** Start-up: learn whether the backend is ready, then renew or clean up. */
 export async function startPush() {
   if (!getFeedbackApiBaseUrl()) return;
