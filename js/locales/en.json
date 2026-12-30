@@ -538,7 +538,6 @@
     "question": {
       "title": "Question of the day",
       "levelLabel": "{{level}}-level question",
-      "countdownLabel": "Next question in",
       "correct": "Correct!",
       "wrong": "Not quite. The answer is {{letter}}.",
       "correctAnswer": "Correct answer",
@@ -555,26 +554,6 @@
       "lessonsNote": "Read and solve today's case",
       "dojo": "Architecture Dojo",
       "dojoNote": "Design it, then test it against failures"
-    },
-    "ritual": {
-      "title": "Today's routine",
-      "bonusHint": "+{{xp}} XP for all three",
-      "progressAria": "Today's routine: {{done}} of {{total}} done",
-      "done": "done",
-      "steps": {
-        "question": "Answer today's question",
-        "practice": "Finish one practice set",
-        "explore": "Review, or open one study resource"
-      },
-      "actions": {
-        "question": "Answer",
-        "practice": "Start",
-        "explore": "Browse"
-      },
-      "completeTitle": "Daily complete!"
-    },
-    "share": {
-      "today": "Share today's study log"
     },
     "waiting": {
       "label": "Waiting for you",
@@ -1050,10 +1029,8 @@
     }
   },
   "learningStatus": {
-    "selected": "Selected",
     "progress": "Progress:",
-    "accuracy": "Accuracy:",
-    "nextAction": "Next Step"
+    "accuracy": "Accuracy:"
   },
   "aiDisclaimer": "Note: AI-generated results may not always be accurate (may contain errors). For important decisions, verify with primary sources such as AWS official documentation.",
   "search": {

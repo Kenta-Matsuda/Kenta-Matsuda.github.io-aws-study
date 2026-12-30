@@ -538,7 +538,6 @@
     "question": {
       "title": "今日の1問",
       "levelLabel": "{{level}} レベルの問題",
-      "countdownLabel": "次の問題まで",
       "correct": "正解です！",
       "wrong": "惜しい！ 正解は {{letter}} です。",
       "correctAnswer": "正解",
@@ -555,26 +554,6 @@
       "lessonsNote": "今日のケースを読んで解く",
       "dojo": "アーキテクチャ道場",
       "dojoNote": "設計して、障害に耐えるか試す"
-    },
-    "ritual": {
-      "title": "今日のルーティン",
-      "bonusHint": "3つで +{{xp}} XP",
-      "progressAria": "今日のルーティン: {{total}}つのうち{{done}}つ完了",
-      "done": "完了",
-      "steps": {
-        "question": "今日の1問に答える",
-        "practice": "演習を1セット終える",
-        "explore": "復習する、または教材を1つ開く"
-      },
-      "actions": {
-        "question": "答える",
-        "practice": "5問に挑戦",
-        "explore": "見る"
-      },
-      "completeTitle": "デイリーコンプリート！"
-    },
-    "share": {
-      "today": "今日の学習ログをシェア"
     },
     "waiting": {
       "label": "待っているもの",
@@ -1050,10 +1029,8 @@
     }
   },
   "learningStatus": {
-    "selected": "選択中",
     "progress": "学習進捗:",
-    "accuracy": "正答率:",
-    "nextAction": "次の1手"
+    "accuracy": "正答率:"
   },
   "aiDisclaimer": "※注意: AIの生成結果は必ずしも正しくありません（誤りを含む可能性があります）。重要な判断は、AWS公式ドキュメント等の一次情報で確認してください。",
   "search": {

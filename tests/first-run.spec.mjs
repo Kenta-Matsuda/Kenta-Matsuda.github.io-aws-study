@@ -154,21 +154,6 @@ test.describe('ways to study, from the top of the page', () => {
     expect(errors).toEqual([]);
   });
 
-  for (const [name, detail] of [
-    ['asn:dojo-complete', { scenarioId: 'ha-web', stars: 3 }],
-    ['asn:lesson-complete', { examId: 'saa-c03', correct: 3, total: 3 }],
-  ]) {
-    test(`${name} counts as the practice step of the daily routine`, async ({ page }) => {
-      await openHub(page);
-      const practice = page.locator('#dhSteps li[data-step="practice"]');
-      await expect(practice).toHaveAttribute('data-done', 'false');
-      await page.evaluate(([type, payload]) => {
-        window.dispatchEvent(new CustomEvent(type, { detail: payload }));
-      }, [name, detail]);
-      await expect(practice).toHaveAttribute('data-done', 'true');
-    });
-  }
-
   test('the beginner guide has no exam, so only the dojo shortcut is offered', async ({ page }) => {
     await openHub(page, '#beginner');
     await expect(page.locator('#dhQuickDojo')).toBeVisible();

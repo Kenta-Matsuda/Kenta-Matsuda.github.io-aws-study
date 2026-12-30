@@ -2982,12 +2982,10 @@ function getElements() {
 
     // Learning Status Panel
     learningStatusPanel: document.getElementById('learningStatusPanel'),
-    statusExamBadge: document.getElementById('statusExamBadge'),
     statusProgress: document.getElementById('statusProgress'),
     statusAccuracy: document.getElementById('statusAccuracy'),
     statusProgressBar: document.getElementById('statusProgressBar'),
     nextActionPanel: document.getElementById('nextActionPanel'),
-    nextActionText: document.getElementById('nextActionText'),
     mainStudyCtaBtn: document.getElementById('mainStudyCtaBtn'),
     mainStudyCtaLabel: document.getElementById('mainStudyCtaLabel'),
 
@@ -3668,70 +3666,11 @@ function hideMilestoneToast({ els }) {
   els.milestoneToast?.classList?.add('hidden');
 }
 
-function computeNextAction({ exam, analytics, streakInfo }) {
-  if (!analytics || analytics.total === 0) {
-    if (getLocale() === 'ja') return `${exam.code} の学習を始めましょう`;
-    return `Let's start studying for ${exam.code}`;
-  }
-
-  // Find weakest domain
-  const domains = exam.domains || [];
-  let weakestDomain = null;
-  let weakestAccuracy = 1;
-  for (const d of domains) {
-    const domainStats = analytics.byDomain[d.id];
-    if (domainStats && domainStats.total >= 3 && domainStats.accuracy < weakestAccuracy) {
-      weakestAccuracy = domainStats.accuracy;
-      weakestDomain = d;
-    }
-  }
-
-  // Check recent trend (last 10)
-  const recent10 = analytics.recentTrend.slice(-10);
-  const recentCorrect = recent10.filter(Boolean).length;
-  const recentAccuracy = recent10.length > 0 ? recentCorrect / recent10.length : 0;
-
-  if (recentAccuracy >= 0.8 && analytics.accuracy >= 0.7) {
-    if (getLocale() === 'ja') return '好調です！新しいドメインに挑戦しましょう';
-    return 'You\'re on a roll! Try a new domain';
-  }
-
-  if (weakestDomain && weakestAccuracy < 0.5) {
-    const name = localizedTitle(weakestDomain) || weakestDomain.shortName || `Domain ${weakestDomain.id}`;
-    if (getLocale() === 'ja') return `苦手な「${name}」を重点復習しましょう`;
-    return `Focus on your weak area: "${name}"`;
-  }
-
-  if (!streakInfo.hadActivityToday) {
-    if (getLocale() === 'ja') return '今日の学習をスタートしましょう！';
-    return 'Start today\'s study session!';
-  }
-
-  if (analytics.total < 20) {
-    if (getLocale() === 'ja') return 'まずは20問を目標に挑戦しましょう';
-    return 'Aim for 20 questions to build a foundation';
-  }
-
-  if (weakestDomain) {
-    const name = localizedTitle(weakestDomain) || weakestDomain.shortName || `Domain ${weakestDomain.id}`;
-    if (getLocale() === 'ja') return `「${name}」の理解を深めましょう`;
-    return `Deepen your understanding of "${name}"`;
-  }
-
-  if (getLocale() === 'ja') return '全ドメイン横断でチャレンジしましょう';
-  return 'Challenge yourself across all domains';
-}
-
 function renderLearningStatus({ els, exam, state }) {
   if (!els.learningStatusPanel || !exam) return;
 
   const analytics = getQuizAnalytics(exam.id);
   const streakInfo = getStreakInfo();
-
-  // Update exam badge
-  if (els.statusExamBadge) {
-    els.statusExamBadge.textContent = exam.code;
-  }
 
   // Questions answered vs a target per exam; the home view shows the same number (js/home.js)
   const progressPct = examProgressPercent(analytics.total);
@@ -3749,12 +3688,6 @@ function renderLearningStatus({ els, exam, state }) {
     } else {
       els.statusAccuracy.textContent = '-%';
     }
-  }
-
-  // Next action recommendation
-  const nextAction = computeNextAction({ exam, analytics, streakInfo });
-  if (els.nextActionText) {
-    els.nextActionText.textContent = nextAction;
   }
 
   // Main CTA label: start vs resume today's study (issue #40)
@@ -3891,7 +3824,6 @@ function renderXpDashboard({ els, exam, state }) {
     return;
   }
 
-  const name = getUserName();
   const summary = getXpSummary();
 
 
@@ -5143,6 +5075,7 @@ function renderStepCard({ els, step, stepIndex, state, term, exam }) {
       <div class="flex-1 min-w-0">
         <div class="text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Step ${escapeHtml(stepIndex)}</div>
         <h3 class="text-lg font-bold text-gray-900">${escapeHtml(localizedTitle(step))}</h3>
+        ${getLocale() === 'ja' ? `<p class="text-sm text-gray-500 mt-0.5">${escapeHtml(step.title)}</p>` : ''}
       </div>
     </div>
     ${stepDescHtml}
