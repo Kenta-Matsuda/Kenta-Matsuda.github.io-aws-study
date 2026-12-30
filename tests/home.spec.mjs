@@ -456,6 +456,8 @@ test.describe.only('home view (browser)', () => {
       const hero = await box('.home-hero');
       expect(hero.width, `${size.width}: full width`).toBe(size.width);
       const [title, start, mascot, list] = [await box('#homeTitle'), await box('#homeStart'), await box('.home-hero__mascot'), await box('#homeListTitle')];
+      const header = await box('body > header');
+      expect(Math.abs(hero.y - (header.y + header.height)), `${size.width}: no gap under the header`).toBeLessThan(1);
       expect(title.y).toBeGreaterThanOrEqual(hero.y);
       expect(start.y).toBeGreaterThan(title.y + title.height);
       expect(mascot.y).toBeGreaterThanOrEqual(start.y + start.height);

@@ -126,6 +126,8 @@ html[data-view="home"] .aws-gradient {
   color: var(--home-text);
   overflow-wrap: anywhere;
 }
+/* スマホの幅で main に付く上の余白（assets/dashboard.css）を消し、ヘッダーの夜空とつなげる。 */
+body > main.home[class] { padding-top: 0; }
 .home-hero {
   position: relative;
   display: flex;

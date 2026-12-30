@@ -21,6 +21,7 @@ test.only('preview', async ({ browser }) => {
     await page.waitForFunction(() => window.__APP_READY__ === true);
     await page.waitForTimeout(4500);
     out(tag, await page.screenshot({ type: 'jpeg', quality: 72 }));
+    if (tag === 'ret390') { await page.evaluate(() => window.scrollTo(0, 640)); await page.waitForTimeout(400); out('list', await page.screenshot({ type: 'jpeg', quality: 60 })); }
     await ctx.close();
   }
   const ctx = await browser.newContext({ locale: 'ja-JP', viewport: { width: 390, height: 844 }, recordVideo: { dir: 'test-results/v', size: { width: 390, height: 844 } } });
@@ -28,7 +29,7 @@ test.only('preview', async ({ browser }) => {
   const page = await ctx.newPage();
   await page.goto('http://localhost:8877/');
   await page.waitForFunction(() => window.__APP_READY__ === true);
-  await page.waitForTimeout(11500);
+  await page.waitForTimeout(24000);
   await page.locator('#homeMascotBtn').dispatchEvent('click');
   await page.waitForTimeout(4500);
   await ctx.close();

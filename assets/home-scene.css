@@ -81,14 +81,15 @@
 .home-shooting {
   top: 14%;
   left: 78%;
-  width: 110px;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, #ffffff, transparent);
+  width: 170px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #ffffff, rgba(190, 210, 255, 0.7) 30%, transparent);
+  box-shadow: -2px 0 10px rgba(255, 255, 255, 0.35);
   opacity: 0;
   transform: rotate(-32deg);
 }
-.home-shooting--b { top: 4%; left: 46%; width: 80px; }
+.home-shooting--b { top: 4%; left: 46%; width: 110px; }
 
 /* 空を飛ぶ本（ナビ丸の帽子の仲間）。文字の後ろを通らない高さに置く。 */
 .home-flyer {
@@ -192,6 +193,8 @@
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.5;
+  text-wrap: balance;
+  word-break: auto-phrase;
   box-shadow: 0 8px 24px rgba(8, 6, 40, 0.35);
 }
 .home-walker { position: relative; }
@@ -219,8 +222,8 @@
 }
 .home-hero__mascot {
   display: block;
-  width: clamp(108px, 25vh, 240px);
-  height: clamp(108px, 25vh, 240px);
+  width: clamp(108px, 40vh - 90px, 280px);
+  height: clamp(108px, 40vh - 90px, 280px);
 }
 .home-burst {
   position: absolute;
