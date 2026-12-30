@@ -45,7 +45,7 @@
 
   position: relative;
   display: block;
-  min-height: 1300px; /* 描画前に場所を確保して、下の内容が動かないようにする（幅ごとに下で調整） */
+  min-height: 1070px; /* 描画前に場所を確保して、下の内容が動かないようにする（幅ごとに下で調整） */
   border-radius: 16px;
   border: 1px solid var(--dh-border);
   background: var(--dh-surface);
@@ -1124,6 +1124,11 @@ html.dark .dh[data-daypart='night'] {
   margin-top: 12px;
 }
 
+/* 押し終わってボタンが消えたら、余白も残さない */
+.dh-stamp-action:has(> [hidden]) {
+  display: none;
+}
+
 /* 行全体が押せるボタン（タッチしやすいよう 44px 以上） */
 /* ── フッター（待っているもの / カレンダー） ──────────────────── */
 
@@ -1139,12 +1144,6 @@ html.dark .dh[data-daypart='night'] {
   flex-wrap: wrap;
   gap: 6px 8px;
   padding: 6px 0;
-}
-
-.dh-waiting-label {
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--dh-ink-2);
 }
 
 .dh-waiting-items {
@@ -1311,7 +1310,7 @@ button.dh-pill:hover {
 
 @media (min-width: 640px) {
   .dh {
-    min-height: 920px;
+    min-height: 820px;
   }
 
   .dh-hero {
@@ -1362,7 +1361,7 @@ button.dh-pill:hover {
 
 @media (min-width: 1280px) {
   .dh {
-    min-height: 765px;
+    min-height: 620px;
   }
 
   .dh-body {

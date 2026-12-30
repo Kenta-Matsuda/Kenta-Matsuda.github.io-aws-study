@@ -382,7 +382,6 @@ function template() {
 
     <footer class="dh-foot">
       <div class="dh-waiting" id="dhWaiting" hidden>
-        <span class="dh-waiting-label">${escapeHtml(t('daily.waiting.label'))}</span>
         <span class="dh-waiting-items" id="dhWaitingItems"></span>
       </div>
       <div data-push-slot="hub" hidden></div>

@@ -556,7 +556,6 @@
       "dojoNote": "設計して、障害に耐えるか試す"
     },
     "waiting": {
-      "label": "待っているもの",
       "reviews": "復習待ち {{count}}問",
       "missions": "今日のミッション あと{{count}}つ",
       "exam": "{{exam}} の受験日まであと{{days}}日",

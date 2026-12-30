@@ -556,7 +556,6 @@
       "dojoNote": "Design it, then test it against failures"
     },
     "waiting": {
-      "label": "Waiting for you",
       "reviews": "To review: {{count}}",
       "missions": "Daily missions left: {{count}}",
       "exam": "Days until your {{exam}} exam: {{days}}",
