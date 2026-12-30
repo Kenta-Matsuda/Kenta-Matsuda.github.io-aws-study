@@ -630,8 +630,8 @@
     "book": "Book color",
     "itemsTitle": "Items",
     "owned": "Owned",
-    "exchange": "Get the {{item}} for {{xp}} XP",
-    "short": "{{xp}} XP more to get this",
+    "exchange": "Get for {{xp}} XP",
+    "short": "{{xp}} XP to go",
     "done": "You got the {{item}}!",
     "books": {
       "auto": "Match body",
@@ -642,8 +642,7 @@
       "blue": "Blue",
       "purple": "Purple",
       "pink": "Pink",
-      "white": "White",
-      "black": "Black"
+      "white": "White"
     },
     "items": {
       "clover": "Clover",

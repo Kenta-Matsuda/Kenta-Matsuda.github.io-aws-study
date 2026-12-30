@@ -30,7 +30,6 @@ export const MASCOT_BOOK_COLORS = Object.freeze({
   purple: '#7a5cf0',
   pink: '#ff8fb5',
   white: '#fff6e6',
-  black: '#5a5470',
 });
 
 export const MASCOT_SLOTS = Object.freeze(['hat', 'face', 'wear', 'back', 'side']);

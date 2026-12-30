@@ -630,8 +630,8 @@
     "book": "本の色",
     "itemsTitle": "アイテム",
     "owned": "持っている",
-    "exchange": "{{item}}を {{xp}} XP で交換",
-    "short": "あと {{xp}} XP で交換できます",
+    "exchange": "{{xp}} XP で交換",
+    "short": "あと {{xp}} XP",
     "done": "{{item}}を手に入れました！",
     "books": {
       "auto": "おまかせ",
@@ -642,8 +642,7 @@
       "blue": "青",
       "purple": "紫",
       "pink": "ピンク",
-      "white": "白",
-      "black": "黒"
+      "white": "白"
     },
     "items": {
       "clover": "四つ葉",

@@ -101,7 +101,7 @@ function render({ mood } = {}) {
     exchange.disabled = short > 0;
     exchange.textContent = short > 0
       ? t('wardrobe.short', { xp: number(short) })
-      : t('wardrobe.exchange', { item: t(`wardrobe.items.${trying}`), xp: number(price) });
+      : t('wardrobe.exchange', { xp: number(price) });
   }
 }
 

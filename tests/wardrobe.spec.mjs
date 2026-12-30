@@ -86,11 +86,11 @@ test.describe('exchanging XP', () => {
     await item('cape').click();
     await expect(item('cape')).toHaveAttribute('aria-pressed', 'true');
     await expect(exchange).toBeDisabled();
-    await expect(exchange).toHaveText('あと 3,650 XP で交換できます');
+    await expect(exchange).toHaveText('あと 3,650 XP');
 
     await item('clover').click();
     await expect(item('cape')).toHaveAttribute('aria-pressed', 'false');
-    await expect(exchange).toHaveText('四つ葉を 100 XP で交換');
+    await expect(exchange).toHaveText('100 XP で交換');
     await exchange.click();
     await expect(exchange).toBeHidden();
     await expect(dialog.locator('#wardrobeStatus')).toHaveText('四つ葉を手に入れました！');
