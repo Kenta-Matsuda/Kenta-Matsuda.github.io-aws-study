@@ -14,7 +14,8 @@ import { EXAM_CATEGORIES, EXAM_ID_TO_HASH, toCurrentExamId } from './exams.js';
 import { EXAM_LIFECYCLE } from './data/exam-lifecycle.js';
 import { getActiveLifecyclePhase } from './examLifecycle.js';
 import { describeExamSchedule, parseExamDate } from './examSchedule.js';
-import { getExamDateEntry, getLastExamId, getQuizHistory } from './storage.js';
+import { getExamDateEntry, getLastExamId, getQuizHistory, getUserName } from './storage.js';
+import { showHomeScene } from './homeScene.js';
 import { getLocale, t } from './i18n.js';
 
 /** 試験の一覧（js/ui.js の試験メニュー）でトップページを表す、試験ではない ID。 */
@@ -23,7 +24,7 @@ export const HOME_VIEW_ID = '__home__';
 /** 進み具合 100% とみなす回答数（1 試験あたり）。 */
 export const PROGRESS_TARGET_QUESTIONS = 100;
 
-/** 「はじめての方」にすすめる試験。どちらも Foundational。 */
+/** まだ何も始めていない人に、一覧の中ですすめる試験。どちらも Foundational。 */
 export const FIRST_EXAM_IDS = Object.freeze(['clf-c02', 'aif-c01']);
 
 // ─── 純粋関数 ────────────────────────────────────────────────
@@ -35,14 +36,35 @@ export function isHomeHash(hash) {
 }
 
 /**
- * ページを開いたときに、トップページから始めるか。
- * カレンダーのリマインダー（utm_medium=reminder）は「今日の学習」へ戻るためのリンクなので、
- * これまでどおり前回の試験を直接開く。index.html のインラインスクリプトも同じ判定をする。
+ * ページを開いたときに、トップページから始めるか。index.html のインラインスクリプトも同じ判定をする。
+ *
+ * - ハッシュなし・`#home` … トップページ
+ * - `#saa` など … その試験。ただし、前回の試験のハッシュが付いたままの URL を開き直しただけなら
+ *   トップページ（#329）。試験を見ているあいだは URL に `#saa` が付くので、ブックマークや
+ *   アドレスバーの候補からは、いつもこの形で開かれる。リンクをたどって来たとき（referrer あり）と
+ *   再読み込み・「戻る」では、これまでどおり試験を開く。
+ * - utm_medium=reminder … 前回の試験。リマインダーや通知は「今日の学習」へ直接戻るためのリンク
+ *
+ * @param {{ hash?: string, search?: string, lastExamId?: string, referrer?: string, navigationType?: string }} input
  */
-export function startsAtHome({ hash = '', search = '' } = {}) {
-  const name = String(hash || '').replace(/^#/, '');
-  if (name) return isHomeHash(name);
-  return !/[?&]utm_medium=reminder(&|$)/.test(String(search || ''));
+export function startsAtHome({ hash = '', search = '', lastExamId = '', referrer = '', navigationType = '' } = {}) {
+  const name = String(hash || '').replace(/^#/, '').toLowerCase();
+  if (name === 'home') return true;
+  if (/[?&]utm_medium=reminder(&|$)/.test(String(search || ''))) return false;
+  if (!name) return true;
+  const last = String(lastExamId || '');
+  return Boolean(last) && (name === last || name === last.split('-')[0]) && !referrer && navigationType === 'navigate';
+}
+
+/** startsAtHome() に渡す、いま開いたページの情報。 */
+export function pageVisit() {
+  return {
+    hash: location.hash,
+    search: location.search,
+    lastExamId: getLastExamId(),
+    referrer: document.referrer,
+    navigationType: performance.getEntriesByType('navigation')[0]?.type || '',
+  };
 }
 
 /** 回答数から進み具合（0〜100 の整数）を求める。 */
@@ -51,9 +73,16 @@ export function examProgressPercent(answered) {
   return Math.min(100, Math.round((count / PROGRESS_TARGET_QUESTIONS) * 100));
 }
 
-/** 試験名から、一覧で繰り返しになる "AWS Certified" を除く。 */
+/** 試験名から、どの試験にも付く "AWS Certified" を除く。 */
 export function shortExamName(exam) {
   return String(exam?.title || '').replace(/^AWS Certified\s+/, '').replace(/\s+-\s+/g, ' – ');
+}
+
+/** 一覧での試験名。見出しにレベルがあるので、末尾の " – Associate" なども除く。 */
+export function listExamName(exam, levelName) {
+  const name = shortExamName(exam);
+  const suffix = ` – ${levelName}`;
+  return name.endsWith(suffix) ? name.slice(0, -suffix.length) : name;
 }
 
 export function examHref(examId) {
@@ -118,7 +147,11 @@ export function buildHomeModel({ exams, history = [], lastExamId = '', examDateO
 
   const groups = EXAM_CATEGORIES
     .map(({ id, labelJa, labelEn, examIds }) => ({
-      id, labelJa, labelEn, exams: examIds.map((examId) => cards.get(examId)).filter(Boolean),
+      id,
+      labelJa,
+      labelEn,
+      exams: examIds.map((examId) => cards.get(examId)).filter(Boolean)
+        .map((card) => ({ ...card, name: listExamName(exams.find((exam) => exam.id === card.id), labelEn) })),
     }))
     .filter((group) => group.exams.length > 0);
 
@@ -129,16 +162,15 @@ export function buildHomeModel({ exams, history = [], lastExamId = '', examDateO
 
 function formatDate(date) {
   const locale = getLocale();
-  return date.toLocaleDateString(locale === 'en' ? 'en-US' : locale, { year: 'numeric', month: locale === 'ja' ? 'long' : 'short', day: 'numeric' });
+  return date.toLocaleDateString(locale === 'en' ? 'en-US' : locale, { year: 'numeric', month: locale === 'ja' ? 'numeric' : 'short', day: 'numeric' });
 }
 
-function statusText({ status, kind, date, successor }) {
-  const badge = t(`examLifecycle.badge.${status}`);
-  if (!date) return badge;
-  let detail = t('home.lastDay', { date: formatDate(date) });
-  if (kind === 'from') detail = t('home.availableFrom', { date: formatDate(date) });
-  if (kind === 'replaced') detail = t('home.replacedOn', { date: formatDate(date), successor });
-  return t('home.statusWithDate', { status: badge, detail });
+/** 改定・廃止・一般提供前の試験に添える日付。 */
+function statusDetail({ kind, date, successor }) {
+  if (!date) return '';
+  if (kind === 'from') return t('home.availableFrom', { date: formatDate(date) });
+  if (kind === 'replaced') return t('home.replacedOn', { date: formatDate(date), successor });
+  return t('home.lastDay', { date: formatDate(date) });
 }
 
 function daysText(days) {
@@ -168,30 +200,73 @@ function progressBar(progress) {
   return track;
 }
 
+/** 部分の間に空白を入れて、読み上げで単語がつながらないようにする。 */
+function appendParts(link, parts) {
+  parts.filter(Boolean).forEach((part, index) => link.append(...(index ? [' ', part] : [part])));
+  return link;
+}
+
+function examName(name) {
+  const node = el('span', 'home-exam__name', name);
+  node.lang = 'en';
+  return node;
+}
+
 /**
- * 試験へのリンク。リンクの名前は中の文字そのもの（「SAA-C03 Solutions Architect – Associate 進み 40%」）。
- * 各部分の間に空白を入れて、読み上げで単語がつながらないようにする。
+ * 一覧の試験へのリンク。リンクの名前は中の文字そのもの（「SAA-C03 Solutions Architect 進み 40%」）。
+ * @param {string} hint はじめての方へのひとこと（無ければ空文字）
  */
-function examLink(exam, { className, showProgress, days = null }) {
-  const link = el('a', className);
+function examCard(exam, hint) {
+  const link = el('a', 'home-exam');
   link.href = exam.href;
   link.dataset.homeExam = exam.id;
-
-  const name = el('span', 'home-exam__name', exam.name);
-  name.lang = 'en';
-  link.append(el('span', 'home-exam__code', exam.code), ' ', name);
-
+  let badge = null;
+  let detail = '';
   if (exam.status) {
-    const badge = el('span', 'home-badge', statusText(exam.status));
+    badge = el('span', 'home-badge', t(`examLifecycle.badge.${exam.status.status}`));
     badge.dataset.status = exam.status.status;
-    link.append(' ', badge);
+    detail = statusDetail(exam.status);
   }
-  if (showProgress) {
-    link.append(' ', el('span', 'home-exam__meta', t('home.progress', { percent: exam.progress })));
-    if (days !== null) link.append(' ', el('span', 'home-exam__meta home-exam__days', daysText(days)));
-    link.append(progressBar(exam.progress));
-  }
+  appendParts(link, [
+    el('span', 'home-exam__code', exam.code),
+    badge,
+    examName(exam.name),
+    detail && el('span', 'home-exam__meta', detail),
+    hint && el('span', 'home-exam__meta', hint),
+    exam.started && el('span', 'home-exam__meta', t('home.progress', { percent: exam.progress })),
+  ]);
+  if (exam.started) link.append(progressBar(exam.progress));
   return link;
+}
+
+/** 前回の続きへ入る、いちばん大きなボタン。 */
+function continueLink(exam) {
+  const link = el('a', 'home-cta');
+  link.href = exam.href;
+  link.dataset.homeExam = exam.id;
+  appendParts(link, [
+    el('span', 'home-cta__label', t('home.continueTitle')),
+    el('span', 'home-cta__code', exam.code),
+    examName(exam.name),
+    el('span', 'home-cta__meta', t('home.progress', { percent: exam.progress })),
+    exam.days !== null && el('span', 'home-cta__meta', daysText(exam.days)),
+  ]);
+  link.append(progressBar(exam.progress));
+  return link;
+}
+
+/** 試験の一覧まで下りるボタン。ハッシュは画面の切り替えに使っているので、リンクにはしない。 */
+function chooseButton(className) {
+  const button = el('button', className, t('home.choose'));
+  button.type = 'button';
+  button.addEventListener('click', () => {
+    const heading = $('homeListTitle');
+    heading.setAttribute('tabindex', '-1');
+    heading.focus({ preventScroll: true });
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    heading.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+  });
+  return button;
 }
 
 function beginnerGuideLink() {
@@ -200,39 +275,16 @@ function beginnerGuideLink() {
   return link;
 }
 
-function renderStart(box, { current, groups }) {
-  if (current) {
-    box.replaceChildren(
-      el('h2', 'home-h2', t('home.continueTitle')),
-      examLink(current, { className: 'home-continue', showProgress: true, days: current.days }),
-    );
-    return;
-  }
-  const all = groups.flatMap((group) => group.exams);
-  const list = el('ul', 'home-grid');
-  list.setAttribute('role', 'list');
-  for (const id of FIRST_EXAM_IDS) {
-    const exam = all.find((item) => item.id === id);
-    if (!exam) continue;
-    const item = el('li');
-    const link = el('a', 'home-exam home-exam--first');
-    link.href = exam.href;
-    link.append(el('span', 'home-exam__code', exam.code), ' ', el('span', 'home-exam__name', t(`home.firstExam.${id}`)));
-    item.append(link);
-    list.append(item);
-  }
-  box.replaceChildren(
-    el('h2', 'home-h2', t('home.firstTitle')),
-    el('p', 'home-text', t('home.firstText')),
-    list,
-  );
+function renderStart(box, { current }) {
+  if (current) box.replaceChildren(continueLink(current), chooseButton('home-choose'));
+  else box.replaceChildren(chooseButton('home-cta home-cta--choose'));
 }
 
-function renderGroups(box, { groups }) {
+function renderGroups(box, { current, groups }) {
   const isJa = getLocale() === 'ja';
   const nodes = [];
   for (const group of groups) {
-    const heading = el('h2', 'home-h2', isJa ? group.labelJa : group.labelEn);
+    const heading = el('h3', 'home-h3', isJa ? group.labelJa : group.labelEn);
     heading.id = `homeGroup-${group.id}`;
     // 見出しも試験レベルの英語名（Foundational など）。
     heading.lang = 'en';
@@ -242,7 +294,8 @@ function renderGroups(box, { groups }) {
     list.setAttribute('aria-labelledby', heading.id);
     for (const exam of group.exams) {
       const item = el('li');
-      item.append(examLink(exam, { className: 'home-exam', showProgress: exam.started }));
+      // まだ何も始めていない人にだけ、最初の一歩になる試験を示す。
+      item.append(examCard(exam, !current && FIRST_EXAM_IDS.includes(exam.id) ? t(`home.firstExam.${exam.id}`) : ''));
       list.append(item);
     }
     nodes.push(heading, list);
@@ -262,6 +315,7 @@ export function renderHome({ exams, now = new Date() }) {
   renderGroups(list, model);
   const more = $('homeMore');
   more?.replaceChildren(beginnerGuideLink());
+  showHomeScene({ name: getUserName(), returning: Boolean(model.current) });
   document.title = t('home.docTitle');
 }
 

@@ -5,10 +5,12 @@ import { PUBLIC_EXAM_IDS } from '../js/config.js';
 import { getExamById, getPublicExams, resolveExamFromHash } from '../js/exams.js';
 import { LIFECYCLE_STATUSES } from '../js/examLifecycle.js';
 import {
-  FIRST_EXAM_IDS, buildHomeModel, daysToExam, examHref, examProgressPercent, examStatus, isHomeHash, shortExamName, startsAtHome,
+  FIRST_EXAM_IDS, buildHomeModel, daysToExam, examHref, examProgressPercent, examStatus, isHomeHash, listExamName, shortExamName, startsAtHome,
 } from '../js/home.js';
 
 // The home view: every exam on one page, shown for no hash and #home (docs/issues/exam-home.md).
+import { HOME_ACTS, homeGreeting } from '../js/homeScene.js';
+import { MASCOT_MOODS } from '../js/mascot.js';
 
 const read = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
 const LOCALES = { ja: JSON.parse(read('js/locales/ja.json')), en: JSON.parse(read('js/locales/en.json')) };
@@ -36,23 +38,38 @@ test.describe('which view a URL opens', () => {
     { hash: '#saa', search: '?lang=en&utm_medium=internal', home: false },
     { hash: '#beginner', search: '', home: false },
     { hash: '#no-such-exam', search: '', home: false },
+    // #329: reopening the address of the exam opened last (a bookmark, the address bar) starts at the home view.
+    { hash: '#saa', search: '', lastExamId: 'saa-c03', home: true },
+    { hash: '#SAA-C03', search: '', lastExamId: 'saa-c03', home: true },
+    { hash: '#mla-c01', search: '', lastExamId: 'mla-c01', home: true },
+    { hash: '#mla-c01', search: '', lastExamId: 'mla-c02', home: false },
+    // ...but not a link to it, a reload, Back, another exam, a reminder or a push notification.
+    { hash: '#saa', search: '', lastExamId: 'saa-c03', referrer: 'https://example.com/', home: false },
+    { hash: '#saa', search: '', lastExamId: 'saa-c03', navigationType: 'reload', home: false },
+    { hash: '#saa', search: '', lastExamId: 'saa-c03', navigationType: 'back_forward', home: false },
+    { hash: '#clf', search: '', lastExamId: 'saa-c03', home: false },
+    { hash: '#saa', search: '?utm_medium=reminder', lastExamId: 'saa-c03', home: false },
   ];
 
   test('the start view, also as decided before the app has loaded', () => {
     const html = read('index.html');
     const script = html.match(/<\/main>\s*<script>([\s\S]*?)<\/script>/)[1];
-    for (const { home, ...location } of CASES) {
-      expect(startsAtHome(location), JSON.stringify(location)).toBe(home);
+    for (const { home, lastExamId = '', referrer = '', navigationType = 'navigate', ...location } of CASES) {
+      const visit = { ...location, lastExamId, referrer, navigationType };
+      expect(startsAtHome(visit), JSON.stringify(visit)).toBe(home);
       const attributes = {};
       const elements = { homeMain: { hidden: true }, homeBrand: { hidden: true } };
       vm.runInNewContext(script, {
         location,
+        localStorage: { getItem: (key) => (key === 'asn_last_exam' ? lastExamId || null : null) },
+        performance: { getEntriesByType: () => [{ type: navigationType }] },
         document: {
+          referrer,
           documentElement: { setAttribute: (name, value) => { attributes[name] = value; } },
           getElementById: (id) => elements[id],
         },
       });
-      expect(attributes['data-view'] === 'home', `inline: ${JSON.stringify(location)}`).toBe(home);
+      expect(attributes['data-view'] === 'home', `inline: ${JSON.stringify(visit)}`).toBe(home);
       expect(elements.homeMain.hidden).toBe(!home);
       expect(elements.homeBrand.hidden).toBe(!home);
     }
@@ -82,6 +99,9 @@ test.describe('what the home view shows', () => {
   test('names are short, and both MLA versions keep their own link', () => {
     expect(shortExamName(getExamById('saa-c03'))).toBe('Solutions Architect – Associate');
     expect(shortExamName(getExamById('aib-c01'))).toBe('AI Business Strategist');
+    // The level is the heading of the list.
+    expect(listExamName(getExamById('saa-c03'), 'Associate')).toBe('Solutions Architect');
+    expect(listExamName(getExamById('aib-c01'), 'Business')).toBe('AI Business Strategist');
     expect(examHref('saa-c03')).toBe('#saa');
     expect(examHref('mla-c01')).toBe('#mla-c01');
     expect(examHref('mla-c02')).toBe('#mla');
@@ -150,6 +170,40 @@ test.describe('what the home view shows', () => {
   });
 });
 
+test.describe('the entrance scene (js/homeScene.js)', () => {
+  test('the greeting uses the registered name', () => {
+    expect(homeGreeting({ name: ' Hana ', returning: true })).toEqual({ key: 'home.greetingName', params: { name: 'Hana' } });
+    expect(homeGreeting({ returning: true }).key).toBe('home.greetingBack');
+    expect(homeGreeting({ name: '  ' }).key).toBe('home.lead');
+    for (const locale of Object.values(LOCALES)) {
+      expect(locale.home.greetingName).toContain('{{name}}');
+      for (const key of ['greetingBack', 'lead', 'motionStop', 'motionPlay']) expect(locale.home[key], key).toBeTruthy();
+    }
+  });
+
+  test('the acts use moods that exist, stay in range, return to the middle and end asleep', () => {
+    for (const { mood, to, ms } of HOME_ACTS) {
+      if (mood) {
+        expect(MASCOT_MOODS).toContain(mood);
+        expect(ms).toBeGreaterThanOrEqual(0);
+      } else expect([-1, 0, 1]).toContain(to);
+    }
+    expect(HOME_ACTS.filter((a) => 'to' in a).at(-1).to).toBe(0);
+    expect(HOME_ACTS.at(-1)).toEqual({ mood: 'sleep', ms: 0 });
+  });
+
+  test('every animation stops for reduced motion: they are all declared inside the media query', () => {
+    const css = read('assets/home-scene.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    const start = css.indexOf('@media (prefers-reduced-motion: no-preference)');
+    const end = css.indexOf('\n}', start);
+    expect(css.slice(0, start) + css.slice(end)).not.toMatch(/\banimation(-name)?\s*:/);
+    // Moving anything but these makes phones repaint the whole sky.
+    const frames = css.slice(css.indexOf('@keyframes'));
+    const properties = [...frames.matchAll(/([a-z-]+):\s/g)].map((m) => m[1]);
+    expect([...new Set(properties)].sort()).toEqual(['opacity', 'transform']);
+  });
+});
+
 test.describe('the page around it', () => {
   test('one main per view, a skip link, and no mascot name in the texts', () => {
     const html = read('index.html');
@@ -177,13 +231,18 @@ test.describe('the page around it', () => {
       const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
       return (hi + 0.05) / (lo + 0.05);
     };
+    // The entrance is a night sky in both themes.
+    const night = tokens('\n.home-hero');
+    for (const [text, background] of [
+      ['night-text', 'night'], ['night-text', 'night-end'], ['cta-text', 'cta-bg'], ['bubble-text', 'bubble-bg'],
+    ]) expect(ratio(night[text], night[background]), `${text} on ${background}`).toBeGreaterThanOrEqual(4.5);
     const light = tokens('\n:root');
     const dark = tokens('\nhtml.dark');
     expect(Object.keys(dark)).toEqual(Object.keys(light));
     for (const [theme, c] of Object.entries({ light, dark })) {
       for (const [text, background] of [
         ['text', 'surface'], ['text', 'page'], ['muted', 'surface'], ['muted', 'page'],
-        ['accent', 'surface'], ['accent', 'page'], ['badge-text', 'badge-bg'], ['cta-text', 'cta-bg'],
+        ['accent', 'surface'], ['accent', 'page'], ['badge-text', 'badge-bg'],
       ]) {
         expect(ratio(c[text], c[background]), `${theme}: ${text} on ${background}`).toBeGreaterThanOrEqual(4.5);
       }
@@ -194,7 +253,7 @@ test.describe('the page around it', () => {
 test.describe('home view (browser)', () => {
   test.describe.configure({ timeout: 90000 });
 
-  async function open(page, { url = '/', locale = 'ja', theme = 'light', history = [], lastExamId = '', examDates = null } = {}) {
+  async function open(page, { url = '/', locale = 'ja', theme = 'light', history = [], lastExamId = '', examDates = null, name = '' } = {}) {
     await page.addInitScript((seed) => {
       if (sessionStorage.getItem('home_seeded')) return;
       sessionStorage.setItem('home_seeded', '1');
@@ -202,8 +261,9 @@ test.describe('home view (browser)', () => {
       localStorage.setItem('asn_theme', seed.theme);
       if (seed.history.length) localStorage.setItem('asn_quiz_history_v1', JSON.stringify(seed.history));
       if (seed.lastExamId) localStorage.setItem('asn_last_exam', seed.lastExamId);
+      if (seed.name) localStorage.setItem('asn_study_state_v1', JSON.stringify({ schemaVersion: 2, profile: { name: seed.name } }));
       if (seed.examDates) localStorage.setItem('asn_exam_date_v1', JSON.stringify(seed.examDates));
-    }, { locale, theme, history, lastExamId, examDates });
+    }, { locale, theme, history, lastExamId, examDates, name });
     await page.goto(url);
     await page.waitForFunction(() => window.__APP_READY__ === true, null, { timeout: 60000 });
   }
@@ -228,11 +288,16 @@ test.describe('home view (browser)', () => {
     const hrefs = await page.locator('#homeExams ul a').evaluateAll((els) => els.map((el) => [el.dataset.homeExam, el.getAttribute('href')]));
     expect(hrefs.map(([id]) => id).sort()).toEqual([...PUBLIC_EXAM_IDS].sort());
     for (const [id, href] of hrefs) expect(resolveExamFromHash(href)).toBe(id);
-    await expect(page.locator('#homeExams h2')).toHaveText(['Foundational', 'Associate', 'Professional', 'Specialty', 'Business']);
+    await expect(page.locator('#homeExams h3')).toHaveText(['Foundational', 'Associate', 'Professional', 'Specialty', 'Business']);
 
-    // A newcomer gets a suggestion instead of "continue".
-    await expect(page.locator('#homeStart h2')).toHaveText(LOCALES.ja.home.firstTitle);
-    await expect(page.locator('#homeStart a')).toHaveCount(2);
+    // A newcomer enters through the list, where two exams are suggested.
+    await expect(page.locator('#homeStart a')).toHaveCount(0);
+    for (const id of FIRST_EXAM_IDS) await expect(card(page, id)).toContainText(LOCALES.ja.home.firstExam[id]);
+    await expect(card(page, 'clf-c02')).not.toBeInViewport();
+    await page.locator('#homeStart button').click();
+    await expect(page.locator('#homeListTitle')).toBeFocused();
+    await expect(card(page, 'clf-c02')).toBeInViewport();
+    expect(new URL(page.url()).hash).toBe('');
     expect(errors).toEqual([]);
   });
 
@@ -249,9 +314,9 @@ test.describe('home view (browser)', () => {
     });
     const link = page.locator('#homeStart a');
     await expect(link).toHaveCount(1);
-    await expect(link).toHaveAccessibleName('SAA-C03 Solutions Architect – Associate 進み 40% 受験予定日まであと12日');
+    await expect(link).toHaveAccessibleName('続きから SAA-C03 Solutions Architect – Associate 進み 40% 受験予定日まであと12日');
     await expect(card(page, 'clf-c02')).toHaveAccessibleName('CLF-C02 Cloud Practitioner 進み 5%');
-    await expect(card(page, 'dva-c03')).toHaveAccessibleName('DVA-C03 Developer – Associate');
+    await expect(card(page, 'dva-c03')).toHaveAccessibleName('DVA-C03 Developer');
 
     await link.click();
     await expect(page).toHaveURL(/#saa$/);
@@ -339,10 +404,10 @@ test.describe('home view (browser)', () => {
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
       await expect(page.locator('#homeTitle')).toHaveText(texts.title);
       await expect(page.locator('#homeMain')).not.toContainText(/home\.|examLifecycle\.|\{\{/);
-      const badge = (id) => card(page, id).locator('.home-badge');
-      await expect(badge('ans-c01')).toHaveText(locale === 'ja' ? '廃止予定（2026年12月31日まで受験可）' : 'Retiring (last exam day Dec 31, 2026)');
-      await expect(badge('mla-c01')).toHaveText(locale === 'ja' ? '改定予定（2027年1月14日に MLA-C02 へ）' : 'Updating (MLA-C02 replaces it on Jan 14, 2027)');
-      await expect(badge('mla-c02')).toHaveText(locale === 'ja' ? '新版（2027年1月14日から一般提供）' : 'New (generally available from Jan 14, 2027)');
+      const status = (id) => card(page, id);
+      await expect(status('ans-c01')).toHaveText(locale === 'ja' ? 'ANS-C01 廃止予定 Advanced Networking 2026/12/31まで受験可' : 'ANS-C01 Retiring Advanced Networking last exam day Dec 31, 2026');
+      await expect(status('mla-c01')).toHaveText(locale === 'ja' ? 'MLA-C01 改定予定 Machine Learning Engineer 2027/1/14に MLA-C02 へ' : 'MLA-C01 Updating Machine Learning Engineer MLA-C02 replaces it on Jan 14, 2027');
+      await expect(status('mla-c02')).toHaveText(locale === 'ja' ? 'MLA-C02 新版 Machine Learning Engineer 2027/1/14から一般提供' : 'MLA-C02 New Machine Learning Engineer generally available from Jan 14, 2027');
       await expect(page.locator('.home-badge')).toHaveCount(3);
 
       // Switching the language redraws the list in place.
@@ -352,7 +417,7 @@ test.describe('home view (browser)', () => {
       const select = page.locator('#langSelect');
       if (await select.count()) await select.selectOption(other);
       else await page.locator(`#langSwitch button[data-lang="${other}"]`).click();
-      await expect(page.locator('#homeStart h2')).toHaveText(LOCALES[other].home.firstTitle);
+      await expect(page.locator('#homeStart button')).toHaveText(LOCALES[other].home.choose);
       await expect(page).toHaveTitle(LOCALES[other].home.docTitle);
       await expect(page.locator('#examMain')).toBeHidden();
     });
@@ -364,7 +429,7 @@ test.describe('home view (browser)', () => {
       await open(page, { theme, history: answers('saa-c03', 12), lastExamId: 'saa-c03' });
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow).toBeLessThanOrEqual(0);
-      const small = await page.locator('#homeMain a').evaluateAll((els) => els
+      const small = await page.locator('#homeMain :is(a, button)').evaluateAll((els) => els
         .map((el) => el.getBoundingClientRect())
         .filter((box) => box.height < 43.5 || box.width < 43.5).length);
       expect(small).toBe(0);
@@ -382,6 +447,109 @@ test.describe('home view (browser)', () => {
       await expect(page.locator('#homeTitle')).toBeVisible();
     });
   }
+
+  test('the entrance fills the first screen, and the mascot and the list stay clear of the buttons', async ({ page }) => {
+    for (const size of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 1280, height: 800 }, { width: 740, height: 360 }]) {
+      await page.setViewportSize(size);
+      await open(page, { history: answers('saa-c03', 12), lastExamId: 'saa-c03' });
+      const box = async (selector) => page.locator(selector).boundingBox();
+      const hero = await box('.home-hero');
+      expect(hero.width, `${size.width}: full width`).toBe(size.width);
+      const [title, start, mascot, list] = [await box('#homeTitle'), await box('#homeStart'), await box('.home-hero__mascot'), await box('#homeListTitle')];
+      const header = await box('body > header');
+      expect(Math.abs(hero.y - (header.y + header.height)), `${size.width}: no gap under the header`).toBeLessThan(1);
+      expect(title.y).toBeGreaterThanOrEqual(hero.y);
+      expect(start.y).toBeGreaterThan(title.y + title.height);
+      expect(mascot.y).toBeGreaterThanOrEqual(start.y + start.height);
+      expect(mascot.y + mascot.height).toBeLessThanOrEqual(hero.y + hero.height);
+      expect(list.y).toBeGreaterThanOrEqual(hero.y + hero.height);
+      // On an upright screen, the list starts just below the fold.
+      if (size.height > 700) expect(hero.y + hero.height).toBeGreaterThan(size.height * 0.85);
+    }
+  });
+
+  test('the mascot walks in, greets by name and answers when it is tapped', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await open(page, { name: '<b>Hana</b>', lastExamId: 'saa-c03' });
+    const bubble = page.locator('#homeGreeting');
+    await expect(bubble).toHaveText('おかえり、<b>Hana</b>さん！');
+    await expect(bubble.locator('b')).toHaveCount(0);
+    const mascot = page.locator('#homeMascot');
+    await expect(mascot).toHaveAttribute('data-mascot-mood', 'happy');
+    await expect(mascot).toHaveAttribute('data-mascot-mood', 'wave');
+    await expect(page.locator('#homeWalker')).toBeVisible();
+    await expect.poll(() => page.locator('#homeWalker').evaluate((el) => el.style.transform), { timeout: 8000 }).toMatch(/translateX\([1-9]\d*px\)/);
+
+    const button = page.getByRole('button', { name: LOCALES.ja.mascot.talk }).and(page.locator('#homeMascotBtn'));
+    const lines = LOCALES.ja.mascot.colors.sky;
+    await button.dispatchEvent('click');
+    await expect(bubble).toHaveText(lines.line1);
+    await expect(mascot).toHaveAttribute('data-mascot-mood', 'focus');
+    await button.press('Enter');
+    await expect(bubble).toHaveText(lines.line2);
+    await expect(page.locator('.home-burst')).toHaveCount(0);
+
+    // Another page of the site: nothing keeps running behind it.
+    await page.locator('#homeStart a').click();
+    await expect(page.locator('#homeMain')).toBeHidden();
+    await expect(page.locator('#homeHero')).toHaveAttribute('data-away', '');
+    expect(errors).toEqual([]);
+  });
+
+  test('the motion can be stopped, stays stopped, and starts again', async ({ page }) => {
+    await open(page);
+    const running = () => page.evaluate(() => document.querySelector('#homeHero').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length);
+    await expect.poll(running).toBeGreaterThan(20);
+    const stop = page.getByRole('button', { name: LOCALES.ja.home.motionStop });
+    await stop.click();
+    await expect.poll(running).toBe(0);
+    await expect(page.locator('#homeTitle')).toBeVisible();
+    await expect(page.locator('#homeStart button')).toBeVisible();
+
+    await page.reload();
+    await page.waitForFunction(() => window.__APP_READY__ === true);
+    await expect(page.locator('#homeHero')).toHaveAttribute('data-motion', 'off');
+    await expect(page.locator('#homeMascotBtn')).toBeVisible();
+    await expect.poll(running).toBe(0);
+    await page.locator('#homeMascotBtn').click();
+    await expect(page.locator('#homeGreeting')).toHaveText(LOCALES.ja.mascot.colors.sky.line1);
+    await page.getByRole('button', { name: LOCALES.ja.home.motionPlay }).click();
+    await expect.poll(running).toBeGreaterThan(20);
+
+    // The list below is quiet: the sky pauses once it is out of sight.
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect.poll(running).toBe(0);
+  });
+
+  test('with reduced motion the scene is a still picture', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, { name: 'Hana' });
+    await expect(page.locator('#homeGreeting')).toHaveText('おかえり、Hanaさん！');
+    await expect(page.locator('#homeMascotBtn')).toBeVisible();
+    await expect(page.locator('#homeHero')).toHaveAttribute('data-motion', 'on');
+    await expect(page.locator('#homeMotionBtn')).toBeHidden();
+    expect(await page.evaluate(() => document.querySelector('#homeHero').getAnimations({ subtree: true }).length)).toBe(0);
+  });
+
+  test('the address of the exam opened last starts at the home view again (#329)', async ({ page }) => {
+    await open(page, { url: '/#saa' });
+    await expect(page.locator('#examMain')).toBeVisible();
+    await page.reload();
+    await expect(page.locator('#examMain')).toBeVisible();
+
+    await page.goto('about:blank');
+    await page.goto('/#saa');
+    await expect(page.locator('#homeTitle')).toBeVisible();
+    await expect(page.locator('#examMain')).toBeHidden();
+    expect(new URL(page.url()).hash).toBe('');
+    await expect(page.locator('#homeStart a')).toHaveAttribute('data-home-exam', 'saa-c03');
+    // Another exam's address still opens that exam.
+    await page.goto('about:blank');
+    await page.goto('/#dva');
+    await expect(page.locator('#examMain')).toBeVisible();
+    await expect(page.locator('#examCodeBadge')).toHaveText('DVA-C03');
+  });
 
   test('a start failure is reported on the home view too', async ({ page }) => {
     await page.route('**/js/chat.js', (route) => route.abort());

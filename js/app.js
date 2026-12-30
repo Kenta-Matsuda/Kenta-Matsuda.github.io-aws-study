@@ -7,7 +7,7 @@ import { getLastExamId } from './storage.js';
 import { initI18n, setLocale, getLocale, translateStaticElements } from './i18n.js';
 import { getRegisteredLocaleCodes, nextLocale } from './localeRegistry.js';
 import { initGrowthAnalytics } from './analytics.js';
-import { isHomeHash, startsAtHome } from './home.js';
+import { isHomeHash, pageVisit, startsAtHome } from './home.js';
 
 function handleBootError(e) {
   // index.html のフォールバックバナーで表示する
@@ -72,13 +72,16 @@ async function boot() {
   // its successor before the UI reads them.
   migrateStoredExamRecords(EXAM_SUCCESSIONS, { domainOfTask: getDomainIdOfTask });
 
+  const startAtHome = startsAtHome(pageVisit());
   const initialExamId = getInitialExamId();
+  // Reopened with the hash of the last exam: the home view has none (js/home.js startsAtHome).
+  if (startAtHome && !isHomeHash(location.hash)) history.replaceState(null, '', location.pathname + location.search);
 
   const appApi = initApp({
     exams: getPublicExams(),
     getExamById,
     defaultExamId: initialExamId,
-    startAtHome: startsAtHome(location),
+    startAtHome,
   });
 
   // Listen for hash changes to switch between the home view and the exams

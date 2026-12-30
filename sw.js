@@ -101,6 +101,7 @@ const APP_SHELL = [
   './js/gemini.js',
   './js/geminiBatch.js',
   './js/home.js',
+  './js/homeScene.js',
   './js/i18n.js',
   './js/leaderboard.js',
   './js/leaderboardUi.js',
@@ -134,6 +135,7 @@ const APP_SHELL = [
   './js/locales/urls.json',
   './assets/a11y.css',
   './assets/home.css',
+  './assets/home-scene.css',
   './assets/lessons.css',
   './assets/share.css',
   './assets/daily.css',
@@ -309,7 +311,7 @@ async function openApp() {
     }
   }
   const exam = pushText((await readPushStash()).exam, 32);
-  return self.clients.openWindow(new URL(/^[a-z0-9-]+$/.test(exam) ? `./#${exam}` : './', scope).href);
+  return self.clients.openWindow(new URL(/^[a-z0-9-]+$/.test(exam) ? `./?utm_medium=reminder#${exam}` : './', scope).href);
 }
 
 // ブラウザが通知の宛先を取り替えたとき。サイトが開かれるのを待たずに登録し直す。

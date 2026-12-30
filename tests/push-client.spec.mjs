@@ -146,7 +146,7 @@ test.describe('service worker', () => {
   });
 
   test('otherwise it opens this site at the exam used last, never an address from the message', async () => {
-    expect((await click({ stash: { exam: 'saa-c03' } })).opened).toEqual([`${SCOPE}#saa-c03`]);
+    expect((await click({ stash: { exam: 'saa-c03' } })).opened).toEqual([`${SCOPE}?utm_medium=reminder#saa-c03`]);
     expect((await click({ windows: [{ url: `${SCOPE}#clf`, stuck: true }] })).opened).toEqual([SCOPE]);
     for (const exam of ['//evil.example', '__beginner__', undefined, 7]) expect((await click({ stash: { exam } })).opened).toEqual([SCOPE]);
   });
