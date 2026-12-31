@@ -61,6 +61,11 @@ test.describe('LLM-translated locales (#197)', () => {
     expect(stepTitle && stepTitle !== 'Practice with sample questions').toBeTruthy();
     await expect(page.locator('#contentArea')).toContainText(stepTitle);
 
+    // Today's question and the names in the domain chart's legend, too.
+    await expect(page.locator('#dhQuestionText')).toHaveText(/[가-힣]/);
+    await expect(page.locator('.dh-choice-text').first()).toBeVisible();
+    await expect(page.locator('#domainLegend')).toContainText(koSoa['Security and Compliance']);
+
     const text = await mainScreenText(page);
     expect(text.match(KANA), 'no kana on the main screens').toBeNull();
     expect(errors).toHaveLength(0);

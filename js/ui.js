@@ -4805,7 +4805,7 @@ function renderChart({ els, exam, onDomainSelect }) {
     item.addEventListener('click', () => onDomainSelect(domain.id));
     item.innerHTML = `
       <div class="w-3 h-3 rounded-full" style="background-color: ${domain.color}"></div>
-      <span class="text-gray-700 flex-1">${escapeHtml(domain.title)}</span>
+      <span class="text-gray-700 flex-1">${escapeHtml(localizedTitle(domain))}</span>
       <span class="font-bold text-gray-900">${domain.weight}%</span>
     `;
     els.domainLegend.appendChild(item);
