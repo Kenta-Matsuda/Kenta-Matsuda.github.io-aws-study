@@ -303,6 +303,16 @@
     "Amazon SageMaker Projects (standardizing MLOps)": "Amazon SageMaker Projects（MLOps 标准化）",
     "Using templates to move from experiments to production repeatably": "使用模板以可重复的方式从实验过渡到生产",
     "Generative AI on AWS (adoption and scaling stories)": "AWS 上的生成式 AI（采用和扩展案例）",
-    "Where to find customer stories that scaled from pilot to enterprise": "查找从试点扩展到企业范围的客户案例的途径"
+    "Where to find customer stories that scaled from pilot to enterprise": "查找从试点扩展到企业范围的客户案例的途径",
+    "AWS Blog": "AWS 博客",
+    "What is Amazon SageMaker AI?": "什么是 Amazon SageMaker AI？",
+    "AWS Whitepapers": "AWS 白皮书",
+    "Choosing a generative AI service (AWS Decision Guide)": "选择生成式 AI 服务（AWS 决策指南）",
+    "What is Amazon Bedrock AgentCore?": "什么是 Amazon Bedrock AgentCore？",
+    "Effective cost optimization strategies for Amazon Bedrock": "适用于 Amazon Bedrock 的有效成本优化策略",
+    "Managing costs with AWS Budgets": "使用 AWS Budgets 管理成本",
+    "AWS Black Belt Online Seminar": "AWS Black Belt Online Seminar",
+    "Accelerating DX with AWS Cloud Adoption Framework (AWS CAF)": "借助 AWS Cloud Adoption Framework（AWS CAF）加速数字化转型",
+    "PDF | Youtube: 2023/07 (Archived)": "PDF | Youtube：2023/07（已归档）"
   }
 }

@@ -94,6 +94,7 @@
       "reviewBtn": "過去の問題を見直す",
       "dailyChallengeBtn": "デイリーチャレンジ",
       "dailyChallengeBadge": "APIキー不要",
+      "resumeExam": "模擬試験の続き（{{current}} / {{total}}問目）",
       "offlineExamBtn": "本番形式（APIキー不要）",
       "offlineExamHint": "最大65問・時間制限あり",
       "offlineExamBtnMini": "ミニ模試（APIキー不要）",

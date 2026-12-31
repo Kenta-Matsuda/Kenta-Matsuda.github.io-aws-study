@@ -94,6 +94,7 @@
       "reviewBtn": "回顾已做题目",
       "dailyChallengeBtn": "每日挑战",
       "dailyChallengeBadge": "无需 API 密钥",
+      "resumeExam": "继续模拟考试（第 {{current}} / {{total}} 题）",
       "offlineExamBtn": "模拟考试（无需 API 密钥）",
       "offlineExamHint": "最多 65 道题，限时",
       "offlineExamBtnMini": "迷你模拟考试（无需 API 密钥）",

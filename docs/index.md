@@ -49,6 +49,7 @@
 - [画像つきで X にシェアできる「シェアカード」](issues/share-cards.md)
 - [称号と XP（累計 XP・所持 XP）](issues/titles.md)
 - [ナビ丸の着せ替え（所持 XP で交換するアイテム）](issues/mascot-wardrobe.md)
+- [模擬試験を途中から再開する](issues/resume-practice-exam.md)
 - [デイリーハブ: 毎日 2〜3 分で終わる「今日」のエリアと、初回の名前入力の廃止](issues/daily-hub.md)
 - [スマホを先に考えたトップページ（カルーセルの廃止・カード化・並び順）](issues/mobile-first-dashboard.md)
 - [最初の読み込みを軽くする](issues/loading-speed.md)

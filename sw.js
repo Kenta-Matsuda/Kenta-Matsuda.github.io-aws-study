@@ -124,6 +124,7 @@ const APP_SHELL = [
   './js/push.js',
   './js/pushUi.js',
   './js/quiz.js',
+  './js/resumeExam.js',
   './js/quizCsv.js',
   './js/resourceSearch.js',
   './js/roadmapTaskStatement.js',

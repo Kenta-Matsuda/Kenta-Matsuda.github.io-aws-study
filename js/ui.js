@@ -5,6 +5,7 @@ import { trackEvent } from './analytics.js';
 import { hydrateMascots, renderMascot, mascotMoodForEmoji, mascotMoodForMilestone } from './mascot.js';
 import { initMascotColor } from './mascotColor.js';
 import { initWardrobe } from './wardrobe.js';
+import { clearExam, loadExam, restoreSession, saveExam, snapshotExam } from './resumeExam.js';
 import { COMMON_STEPS, COMMON_STEP_TITLES } from './data/common-steps.js';
 import { applyResourceGroupDefaults } from './data/common-defaults.js';
 import {
@@ -1247,6 +1248,24 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
     }
   }
 
+  // --- Practice exam left halfway (#314, js/resumeExam.js) ---
+  function keepExamForLater() {
+    if (quizSession?.mode !== 'mock') return;
+    const remainingSec = quizTimerPaused ? quizTimerRemaining : (quizTimerDeadline - Date.now()) / 1000;
+    const snapshot = snapshotExam(quizSession, {
+      remainingSec: quizTimerExpired ? 0 : remainingSec, title: els.modalTitle?.textContent, request: lastAiRequest,
+    });
+    if (snapshot) saveExam(snapshot);
+    else if (loadExam()?.session.sessionId === quizSession.sessionId) clearExam();
+  }
+  window.addEventListener('pagehide', keepExamForLater);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) keepExamForLater(); });
+
+  document.getElementById('resumeExamBtn')?.addEventListener('click', () => {
+    const saved = loadExam();
+    if (saved) beginPreparedSession(restoreSession(saved), saved.request, saved);
+  });
+
   function onQuizTimeUp() {
     if (!quizSession) return;
     // Overtime mode: don't auto-end, let user continue
@@ -1934,7 +1953,8 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
   }
 
   // Start a session whose questions already exist (batch result or saved set).
-  function beginPreparedSession(session, request) {
+  // `resumed`: a practice exam left halfway goes on at its question, with the time it had left.
+  function beginPreparedSession(session, request, resumed = null) {
     // A session that is still generating must not keep spending API calls unseen.
     if (quizSession !== session) quizSession?.generation?.controller?.abort();
     quizSession = session;
@@ -1943,7 +1963,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
     const config = QUIZ_MODE_CONFIG[session.mode] || QUIZ_MODE_CONFIG.mock;
 
     // Open the AI modal and prepare the quiz UI (mirrors preGenerateQuestions tail).
-    showAiModal(els, `${localizedModeLabel(config)}: ${request.taskTitle}`, true);
+    showAiModal(els, resumed?.title || `${localizedModeLabel(config)}: ${request.taskTitle}`, true);
     if (els.modalContent) els.modalContent.innerHTML = '';
     if (els.modalLoading) els.modalLoading.classList.add('hidden');
     resetQuizUi(els);
@@ -1951,11 +1971,11 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
     if (els.quizPregenOverlay) els.quizPregenOverlay.classList.add('hidden');
 
     if (session.timeLimitSec > 0) {
-      startQuizTimer(session.timeLimitSec);
+      startQuizTimer(resumed ? resumed.remainingSec : session.timeLimitSec);
     }
 
-    session.startedAt = Date.now();
-    renderInteractiveQuiz({ els, quiz: session.questions[0] });
+    if (!resumed) session.startedAt = Date.now();
+    renderInteractiveQuiz({ els, quiz: session.questions[session.currentIndex] });
     updateQuizProgress();
 
     const comboBar = els.quizArea?.querySelector('#quizComboBar');
@@ -1983,10 +2003,12 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-close-modal="aiModal"]');
     if (!btn) return;
+    keepExamForLater();
     stopQuizTimer();
     quizTimerExpired = false;
     quizSession?.generation?.controller?.abort();
     quizSession = null;
+    if (state.view !== 'home' && isRealExamId(state.examId)) renderOfflineExamEntry({ els, exam: getExamById(state.examId) });
   });
 
   // Explanation review toggle in quiz summary
@@ -2243,6 +2265,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
       }
       if (els.aiRetryBtn) els.aiRetryBtn.classList.add('hidden');
     }
+    keepExamForLater();
     // The chosen button is disabled now and would drop focus to the page: hand it on.
     if (els.quizNextBtn && !els.quizNextBtn.classList.contains('hidden')) {
       els.quizNextBtn.focus({ preventScroll: true });
@@ -3879,6 +3902,15 @@ function showMissionToast({ els, mission, xpAwarded }) {
 /** 内蔵バンクの模擬試験ボタンに、選択中の試験で実際に出る問題数と時間を表示する。 */
 function renderOfflineExamEntry({ els, exam }) {
   if (!exam?.id) return;
+  const resumeBtn = document.getElementById('resumeExamBtn');
+  if (resumeBtn) {
+    const saved = loadExam();
+    resumeBtn.hidden = saved?.session.examId !== exam.id;
+    if (!resumeBtn.hidden) {
+      const { currentIndex, questionCount } = saved.session;
+      document.getElementById('resumeExamLabel').textContent = t('dashboard.quizCarousel.resumeExam', { current: currentIndex + 1, total: questionCount });
+    }
+  }
   const plan = getOfflineExamPlan(exam.id);
   if (els.offlineExamLabel) {
     els.offlineExamLabel.textContent = t(plan.isFullLength ? 'dashboard.quizCarousel.offlineExamBtn' : 'dashboard.quizCarousel.offlineExamBtnMini');

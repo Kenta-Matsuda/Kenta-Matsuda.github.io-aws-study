@@ -594,6 +594,10 @@
     "Configuring DNSSEC signing and validation with Amazon Route 53": "Configuración de la firma y la validación de DNSSEC con Amazon Route 53",
     "AWS Certificate Manager Private Certificate Authority best practices": "Prácticas recomendadas de AWS Certificate Manager Private Certificate Authority",
     "User Guide: AWS Certificate Manager Private Certificate Authority": "Guía del usuario: AWS Certificate Manager Private Certificate Authority",
-    "User Guide: Amazon Route 53": "Guía del usuario: Amazon Route 53"
+    "User Guide: Amazon Route 53": "Guía del usuario: Amazon Route 53",
+    "Read the exam guide (HTML version on AWS Documentation) to understand the exam scope, scoring weights, and question formats. Grasp the big picture before diving into each domain.": "Lea la guía del examen (versión HTML en AWS Documentation) para comprender el alcance del examen, las ponderaciones de la puntuación y los formatos de las preguntas. Obtenga una visión general antes de profundizar en cada dominio.",
+    "Review the exam scope, domain weightings, task statements, and in-scope services (HTML version on AWS Documentation, split into per-domain pages)": "Revise el alcance del examen, las ponderaciones de los dominios, los enunciados de las tareas y los servicios incluidos (versión HTML en AWS Documentation, dividida en páginas por dominio)",
+    "Knowledge of:": "Conocimientos de:",
+    "Skills in:": "Habilidades en:"
   }
 }

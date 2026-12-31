@@ -94,6 +94,7 @@
       "reviewBtn": "Rivedi le domande passate",
       "dailyChallengeBtn": "Sfida giornaliera",
       "dailyChallengeBadge": "Senza chiave API",
+      "resumeExam": "Riprendi l'esame di prova ({{current}} di {{total}})",
       "offlineExamBtn": "Esame di prova (senza chiave API)",
       "offlineExamHint": "Fino a 65 domande a tempo",
       "offlineExamBtnMini": "Mini esame (senza chiave API)",

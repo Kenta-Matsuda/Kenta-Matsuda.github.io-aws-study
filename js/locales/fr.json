@@ -94,6 +94,7 @@
       "reviewBtn": "Revoir les questions passées",
       "dailyChallengeBtn": "Défi du jour",
       "dailyChallengeBadge": "Sans clé API",
+      "resumeExam": "Reprendre l'examen blanc ({{current}} sur {{total}})",
       "offlineExamBtn": "Examen blanc (sans clé API)",
       "offlineExamHint": "Jusqu'à 65 questions chronométrées",
       "offlineExamBtnMini": "Mini-examen (sans clé API)",

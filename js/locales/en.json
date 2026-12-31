@@ -94,6 +94,7 @@
       "reviewBtn": "Review Past Questions",
       "dailyChallengeBtn": "Daily Challenge",
       "dailyChallengeBadge": "No API key",
+      "resumeExam": "Resume practice exam ({{current}} of {{total}})",
       "offlineExamBtn": "Practice Exam (no API key)",
       "offlineExamHint": "Up to 65 questions, timed",
       "offlineExamBtnMini": "Mini Exam (no API key)",
