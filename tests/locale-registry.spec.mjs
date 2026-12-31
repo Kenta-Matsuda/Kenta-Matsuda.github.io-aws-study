@@ -67,10 +67,10 @@ test.describe('locale registry – pure logic (#197)', () => {
 
   /**
    * Key prefixes whose values in the 9 machine-translated dictionaries are still
-   * the English text (docs/action-required/issue-197-multilanguage-support.md,
-   * 残作業 6). Remove a prefix once its keys are translated.
+   * the English text (none since 2026-12-31). Add a prefix only for new screens that
+   * ship before their translation, and remove it once its keys are translated.
    */
-  const AWAITING_UI_TRANSLATION = ['share.', 'dojo.', 'lessons.'];
+  const AWAITING_UI_TRANSLATION = [];
 
   test('UI strings awaiting translation are exactly the listed prefixes', () => {
     const read = (code) => flatEntries(JSON.parse(readFileSync(`js/locales/${code}.json`, 'utf8')));
