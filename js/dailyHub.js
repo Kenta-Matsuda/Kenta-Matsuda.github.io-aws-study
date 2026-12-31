@@ -65,6 +65,8 @@ import {
   normalizeQuestionLocale,
 } from './dailyQuestion.js';
 import { loadLessonItems } from './caseLessons.js';
+import { loadContentOverlays } from './localeContent.js';
+import { isMachineTranslatedLocale } from './localeRegistry.js';
 import { getActiveMascotColor, getActiveMascotLook, mascotImageSrc } from './mascot.js';
 import { MASCOT_COLOR_EVENT } from './mascotColor.js';
 
@@ -694,6 +696,23 @@ function examQuestionItems(examId) {
   return examItems.get(examId);
 }
 
+/** 言語ごとに、問題の訳を読み終えたか。読めなかったときも true（英語で出す）。 */
+const questionTranslations = new Map();
+
+/** 表示中の言語の問題を出せるか。訳がまだなら読み込みを始め、届いたら描き直す。 */
+function questionTranslationReady() {
+  const locale = getLocale();
+  if (!isMachineTranslatedLocale(locale)) return true;
+  if (!questionTranslations.has(locale)) {
+    questionTranslations.set(locale, false);
+    loadContentOverlays(locale, ['offline-exam-bank']).catch(() => false).then(() => {
+      questionTranslations.set(locale, true);
+      renderQuestion(loadDailyState());
+    });
+  }
+  return questionTranslations.get(locale);
+}
+
 /**
  * 今日出す 1 問。回答済みなら、答えたときと同じ問題を返す（あとで試験や言語を変えても変わらない）。
  * @returns {object|null|undefined} undefined は読み込み中
@@ -710,6 +729,7 @@ function todaysQuestion(record) {
     const q = getExamQuestionOfTheDay({ day: session.day, examId, items });
     if (q || answeredFrom) return q;
   }
+  if (!questionTranslationReady()) return undefined;
   return getQuestionOfTheDay({ day: session.day, level: answeredFrom || currentLevel(), locale: getLocale() });
 }
 
