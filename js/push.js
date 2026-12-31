@@ -17,14 +17,16 @@
  */
 
 import { loadDailyState } from './dailyStore.js';
-import { toDayString } from './dailyRitual.js';
+import { activeDaysFromOffsets, toDayString } from './dailyRitual.js';
 import { getFeedbackApiBaseUrl } from './feedbackApi.js';
-import { getLocale } from './i18n.js';
-import { getLastExamId, getStreakInfo } from './storage.js';
+import { getLocale, t } from './i18n.js';
+import { buildReminders } from './pushMessage.js';
+import { getLastExamId, getRecentDailyXp, getStreakInfo, getXpSummary } from './storage.js';
 
 const STORAGE_KEY = 'asn_push_v1';
 // Read by sw.js (it has no localStorage): what it needs to renew a registration the
-// browser replaced, and the exam to open. Keep the names in step with sw.js.
+// browser replaced, the texts of the next reminders, and the exam to open. Keep the names
+// in step with sw.js.
 export const PUSH_STASH_CACHE = 'asn-push';
 export const PUSH_STASH_URL = './push-registration.json';
 
@@ -192,12 +194,31 @@ async function serviceWorker() {
   try { return await Promise.race([navigator.serviceWorker.ready, timeout]); } finally { clearTimeout(timer); }
 }
 
-async function writeStash(changes) {
-  try {
+let stashQueue = Promise.resolve();
+function writeStash(changes) {
+  stashQueue = stashQueue.then(async () => {
+    if (!load().on) return; // switched off meanwhile
     const cache = await caches.open(PUSH_STASH_CACHE);
     const old = await (await cache.match(PUSH_STASH_URL))?.json().catch(() => null);
     await cache.put(PUSH_STASH_URL, new Response(JSON.stringify({ ...old, ...changes }), { headers: { 'content-type': 'application/json' } }));
-  } catch { /* only a convenience for sw.js */ }
+  }).catch(() => { /* only a convenience for sw.js */ });
+  return stashQueue;
+}
+
+/** Write the texts of the next reminders for sw.js. They stay on the device. */
+function writeReminders() {
+  try {
+    const { today: day, offsets } = getRecentDailyXp();
+    const daily = loadDailyState();
+    const { remainingXp, nextTitle } = getXpSummary();
+    const messages = buildReminders({
+      daily, activeDays: activeDaysFromOffsets({ today: day, offsets, log: daily.log }), today: day, remainingXp, nextTitle, t,
+    });
+    return writeStash({ messages, lang: getLocale() });
+  } catch (err) {
+    console.warn('[push] reminder texts failed:', err); // sw.js has a general text
+    return Promise.resolve();
+  }
 }
 
 async function browserSubscription(key) {
@@ -286,6 +307,7 @@ async function leaveNow() {
   const { time, server } = s;
   const leave = [...new Set([...s.leave, s.token].filter(Boolean))].slice(-MAX_PENDING_LEAVES);
   patch({ ...emptyState(), time, server, leave });
+  await stashQueue;
   try { await caches.delete(PUSH_STASH_CACHE); } catch { /* nothing to delete */ }
   const [left] = await Promise.all([flushLeaves(), dropBrowserSubscription()]);
   return left;
@@ -318,6 +340,7 @@ export function syncPush() {
     if (load().on && environment().permission !== 'granted') await leaveNow();
     const left = await flushLeaves();
     if (load().on) {
+      await writeReminders();
       result = await register();
       const day = today();
       if (result === 'ok' && load().studiedDay !== day && studiedToday()) {
@@ -347,6 +370,7 @@ export async function enablePush() {
   if (permission !== 'granted') return permission === 'denied' ? 'denied' : 'dismissed';
   return exclusive(async () => {
     if (!load().on) patch({ on: true, token: randomToken(), sent: '', seenDay: '', studiedDay: '' });
+    await writeReminders();
     const result = await register();
     if (['paused', 'unsupported', 'failed'].includes(result)) await leaveNow();
     else scheduleRetry(result === 'retry');
@@ -396,7 +420,9 @@ export async function startPush() {
   else if (environment().permission === 'granted') await exclusive(() => (load().on ? null : dropBrowserSubscription()));
 }
 
-/** The exam a tapped notification opens; stays on the device. */
-export function rememberExamForPush() {
-  if (load().on) writeStash({ exam: getLastExamId() });
+/** The page is being left: the exam a tapped notification opens, and the texts as of now. */
+export function prepareReminder() {
+  if (!load().on) return;
+  writeStash({ exam: getLastExamId() });
+  writeReminders();
 }

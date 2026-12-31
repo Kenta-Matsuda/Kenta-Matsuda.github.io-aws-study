@@ -203,9 +203,9 @@ issue #117 は「バックエンドが欲しい。人間側の作業も含めた
 
 ### フェーズ 3: プッシュ通知基盤（#107 / #119 の共通土台）
 
-> 2026-12 更新: 既存の `infra/feedback` スタックに実装済みです。残りの作業は [`streak-push-notifications.md`](streak-push-notifications.md) の手順だけで、以下のコマンド例は使いません。
+> 2026-12 更新: 既存の `infra/feedback` スタックに実装済みです。設定も済み、2027-01-01 に実機で受信を確認しました（[`study-push-notifications.md`](../issues/study-push-notifications.md)）。以下のコマンド例は使いません。
 
-> 詳細は既存ドキュメント [`streak-push-notifications.md`](streak-push-notifications.md)（関連 #107）、およびバックグラウンド生成 + 通知の計画（intended filename: `issue-119-background-generation-notifications.md` / 関連 #119）を参照。ここでは共通の Push 基盤としての位置づけのみ示し、重複させません。
+> 詳細は既存ドキュメント [`study-push-notifications.md`](../issues/study-push-notifications.md)（関連 #107）、およびバックグラウンド生成 + 通知の計画（intended filename: `issue-119-background-generation-notifications.md` / 関連 #119）を参照。ここでは共通の Push 基盤としての位置づけのみ示し、重複させません。
 
 **⚠️ 要人間対応: AWS操作が必要**
 - **必要な操作内容:**
@@ -321,7 +321,7 @@ issue #117 は「バックエンドが欲しい。人間側の作業も含めた
 
 1. **フェーズ 0 → 1（共通 API 基盤）**: すべての機能の土台。まずここを固める。
 2. **フェーズ 2（DynamoDB + リーダーボード / #32）**: 永続層の最初の実利用。コスト試算（#32 / PR #114）もここで確定。
-3. **フェーズ 3（Push 基盤 / #107・#119）**: 既存の action-required ドキュメント（`streak-push-notifications.md`、`issue-119-background-generation-notifications.md`）の設計をこの基盤に載せる。
+3. **フェーズ 3（Push 基盤 / #107・#119）**: 既存の action-required ドキュメント（`study-push-notifications.md`、`issue-119-background-generation-notifications.md`）の設計をこの基盤に載せる。
 4. **フェーズ 4（AI プロキシ / MCP グラウンディング / #109・PR #113）**: プライバシー方針の意思決定を伴うため任意 / 最後。BYO-key フォールバックを維持。
 
 > 各フェーズの **[エージェント可]** 部分（API クライアント、設定、フォールバック、UI、i18n、テスト、ドキュメント）は、対応する AWS リソースが人間により用意され次第、通常の PR として順次実装できます。**⚠️ 要人間対応** 部分は本ファイルの想定コマンドを参考に人間が実行してください。エージェントは `aws` コマンドを一切実行していません。

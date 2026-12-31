@@ -643,7 +643,16 @@
     "iosStep3": "Abra o app pelo novo ícone e ative as notificações em Configurações.",
     "iosNote": "Requer iOS / iPadOS 16.4 ou posterior. O app da Tela de Início pode guardar o registro de estudos separadamente do navegador.",
     "note": "Pode chegar com até cerca de 15 minutos de atraso. Se você não abrir o site por duas semanas, os lembretes são pausados e voltam na próxima visita. Ao desativar, os dados registrados no servidor são excluídos.",
-    "privacyLink": "Quais dados são armazenados"
+    "privacyLink": "Quais dados são armazenados",
+    "message": {
+      "streakTitle": "Certificação da AWS: {{days}} dias seguidos com a questão de hoje",
+      "freshTitle": "Certificação da AWS: +{{xp}} XP pela questão de hoje",
+      "xp": "Com o carimbo de acesso, você pode ganhar até {{total}} XP hoje.",
+      "memory": "Um pouco por dia fica mais na memória do que uma sessão longa. Hoje, até {{total}} XP.",
+      "ticket": "Continue por mais {{days}} dias e ganhe um vale-descanso, que protege sua sequência em um dia de folga. Hoje, até {{total}} XP.",
+      "ticketToday": "Estude hoje e ganhe um vale-descanso, que protege sua sequência em um dia de folga. E até {{total}} XP.",
+      "rank": "Faltam só {{xp}} XP para o próximo título, \"{{title}}\". Hoje, até {{total}} XP."
+    }
   },
   "wardrobe": {
     "title": "Guarda-roupa do Navimaru",

@@ -643,7 +643,16 @@
     "iosStep3": "Apri l'app dalla nuova icona e attiva le notifiche nelle Impostazioni.",
     "iosNote": "Richiede iOS / iPadOS 16.4 o versioni successive. L'app nella schermata Home può conservare il registro di studio separatamente dal browser.",
     "note": "Può arrivare con un ritardo massimo di circa 15 minuti. Se non apri il sito per due settimane, i promemoria si sospendono e riprendono alla visita successiva. La disattivazione elimina i dati registrati sul server.",
-    "privacyLink": "Quali dati vengono conservati"
+    "privacyLink": "Quali dati vengono conservati",
+    "message": {
+      "streakTitle": "Certificazione AWS: {{days}} giorni di fila con la domanda di oggi",
+      "freshTitle": "Certificazione AWS: +{{xp}} XP per la domanda di oggi",
+      "xp": "Con il timbro di accesso, oggi puoi ottenere fino a {{total}} XP.",
+      "memory": "Un po' ogni giorno si ricorda meglio di una lunga sessione. Oggi fino a {{total}} XP.",
+      "ticket": "Continua per altri {{days}} giorni e ottieni un buono di riposo, che protegge la serie in un giorno di pausa. Oggi fino a {{total}} XP.",
+      "ticketToday": "Studia oggi e ottieni un buono di riposo, che protegge la serie in un giorno di pausa. E fino a {{total}} XP.",
+      "rank": "Mancano solo {{xp}} XP al prossimo titolo, \"{{title}}\". Oggi fino a {{total}} XP."
+    }
   },
   "wardrobe": {
     "title": "Guardaroba di Navimaru",

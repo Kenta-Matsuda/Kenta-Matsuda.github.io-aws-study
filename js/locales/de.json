@@ -643,7 +643,16 @@
     "iosStep3": "Öffnen Sie die App über das neue Symbol und schalten Sie die Benachrichtigungen in den Einstellungen ein.",
     "iosNote": "Erfordert iOS / iPadOS 16.4 oder neuer. Die App auf dem Home-Bildschirm speichert Ihren Lernverlauf möglicherweise getrennt vom Browser.",
     "note": "Die Benachrichtigung kann bis zu etwa 15 Minuten später kommen. Wenn Sie die Website zwei Wochen lang nicht öffnen, werden die Erinnerungen pausiert und beim nächsten Besuch fortgesetzt. Beim Ausschalten werden die auf dem Server registrierten Daten gelöscht.",
-    "privacyLink": "Was gespeichert wird"
+    "privacyLink": "Was gespeichert wird",
+    "message": {
+      "streakTitle": "AWS-Zertifizierung: {{days}} Tage in Folge mit der heutigen Frage",
+      "freshTitle": "AWS-Zertifizierung: +{{xp}} XP für die Frage des Tages",
+      "xp": "Zusammen mit dem Anmeldestempel sind heute bis zu {{total}} XP möglich.",
+      "memory": "Jeden Tag ein wenig bleibt besser im Gedächtnis als eine lange Lerneinheit. Heute bis zu {{total}} XP.",
+      "ticket": "Noch {{days}} Tage bis zum Ruheticket, das Ihre Serie an einem freien Tag schützt. Heute bis zu {{total}} XP.",
+      "ticketToday": "Lernen Sie heute und erhalten Sie ein Ruheticket, das Ihre Serie an einem freien Tag schützt. Dazu bis zu {{total}} XP.",
+      "rank": "Nur noch {{xp}} XP bis zum nächsten Titel „{{title}}“. Heute bis zu {{total}} XP."
+    }
   },
   "wardrobe": {
     "title": "Navimarus Kleiderschrank",

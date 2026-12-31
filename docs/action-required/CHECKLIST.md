@@ -5,7 +5,7 @@
 - 生成元: `scripts/list-action-required.mjs`（各ファイルの冒頭ステータス行・タイトル・種別・関連 issue を機械的に抽出）。`node scripts/list-action-required.mjs --write` で再生成できます。手で編集せず、元ファイルを直してから再生成してください。
 - 出典/参照: issue #184 / `docs/action-required/README.md`
 
-未対応: 13 件 / 完了: 1 件 / 合計: 14 件
+未対応: 12 件 / 完了: 1 件 / 合計: 13 件
 
 ## 未対応（要対応）
 
@@ -21,7 +21,6 @@
 - [ ] [Good / Bad フィードバックを DynamoDB に集約し BI で可視化する](issue-167-feedback-analytics-dynamodb.md) — 🟡 対応中 / 種別: 要人間対応（バックエンド / AWS インフラ / データ保持方針） — 関連: #167（本件） / #162（同じ API 基盤に載る） / [バックエンド実装計画（アンブレラ）](issue-117-backend-implementation-plan.md)
 - [ ] [推奨リソースに基づく模擬試験の生成（エージェント型パイプラインの検討）](issue-225-resource-grounded-exam-generation.md) — 🟡 対応中 / 種別: 要人間対応（プロダクト判断 / LLM トークンコスト・プロバイダ方針の決定。AWS 操作は現段階では不要） — 関連: #225（関連 #109 #138 #124 / `mcp-grounding-llm-judge.md` / `issue-138-ai-chat-exam-grounding.md`）
 - [ ] [AWS ドキュメント MCP サーバによる問題生成の grounding と LLM as a judge による検証](mcp-grounding-llm-judge.md) — 🔴 未対応（要対応） / 種別: 要人間対応（バックエンドプロキシ / LLM パイプライン） — 関連: #109
-- [ ] [スマホへの学習リマインダー（プッシュ通知）を有効にする](streak-push-notifications.md) — 🟡 対応中 / 種別: 要人間対応（AWS 操作: SSM へ鍵を保存・`infra/feedback` の再デプロイ / 実機での確認） — 関連: #107（通知基盤は #119 の完了通知でも再利用できる）
 
 ## 完了
 

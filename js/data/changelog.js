@@ -17,6 +17,14 @@
 
 export const CHANGELOG = Object.freeze([
   {
+    id: 'phone-reminders',
+    date: '2027-01-01',
+    fromFeedback: false,
+    ref: '#107',
+    ja: '学習のお知らせがスマホに届くようになりました。続けた日数や、今日もらえる XP が分かります。設定でオンにできます。',
+    en: 'Study reminders can now arrive on your phone, with your streak and the XP you can earn today. Turn them on in the settings.',
+  },
+  {
     id: 'materials-nine-languages',
     date: '2026-12-31',
     fromFeedback: true,

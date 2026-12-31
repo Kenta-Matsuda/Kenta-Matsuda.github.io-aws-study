@@ -14,7 +14,7 @@
  *  - CACHE_VERSION を上げると activate で旧キャッシュが削除され、更新が反映される。
  */
 
-const CACHE_VERSION = 'v18';
+const CACHE_VERSION = 'v19';
 const CACHE_NAME = `aws-study-nav-${CACHE_VERSION}`;
 
 // スコープ (登録元ディレクトリ) を基準にした相対パス。
@@ -122,6 +122,7 @@ const APP_SHELL = [
   './js/pulse.js',
   './js/pulseUi.js',
   './js/push.js',
+  './js/pushMessage.js',
   './js/pushUi.js',
   './js/quiz.js',
   './js/resumeExam.js',
@@ -179,6 +180,7 @@ const APP_SHELL = [
   './assets/favicon.svg',
   './assets/favicon-32.png',
   './assets/notification-badge.png',
+  './assets/notification-icon.png',
   './assets/mascot.css',
   './assets/mascot/mascot-idle.svg',
   './assets/mascot/mascot-happy.svg',
@@ -297,21 +299,57 @@ function parsePushData(data) {
 
 const pushText = (value, max) => (typeof value === 'string' ? value.slice(0, max) : '');
 
+// 端末に文面の控えがないとき（この版を入れてからまだサイトを開いていない、など）の文面。
+const DEFAULT_REMINDER = {
+  ja: { title: 'AWS認定：今日の1問に正解で+10 XP', body: 'まとめて学ぶより、毎日少しずつのほうが記憶に残りやすくなります。' },
+  en: { title: "AWS certification: +10 XP for today's question", body: 'A little every day stays in memory better than one long session.' },
+};
+
+/** 学習リマインダーの文面。連続日数や XP はサーバーに送らないので、js/push.js が控えた文から選ぶ。 */
+function reminderText(stash, lang) {
+  const now = new Date();
+  const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+  const saved = stash.messages && stash.messages[day];
+  if (saved && pushText(saved.title, 80)) return { title: saved.title, body: saved.body, lang: pushText(stash.lang, 10) || lang };
+  return { ...DEFAULT_REMINDER[lang], lang };
+}
+
+/**
+ * 保存済みの画像を data: URL にする。通知の画像は表示する瞬間に読み込まれ、省電力中などで
+ * 読み込めないと、Android の Chrome はサイトのアドレスの頭文字（K）を代わりに出す。
+ */
+async function pushImage(path) {
+  const url = new URL(path, self.registration.scope).href;
+  try {
+    const response = await (await caches.open(CACHE_NAME)).match(path);
+    if (!response || !response.ok) return url;
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    let binary = '';
+    for (const byte of bytes) binary += String.fromCharCode(byte);
+    return `data:image/png;base64,${btoa(binary)}`;
+  } catch {
+    return url;
+  }
+}
+
 self.addEventListener('push', (event) => {
-  // 中身が読めなくても必ず表示する。表示しないと、ブラウザが通知の許可を取り消すことがある。
-  const data = parsePushData(event.data);
-  const type = pushText(data.type, 40).replace(/[^a-z0-9-]/g, '') || 'notice';
-  const asset = (path) => new URL(path, self.registration.scope).href;
-  event.waitUntil(
-    self.registration.showNotification(pushText(data.title, 80) || 'AWS Study Navigator', {
-      body: pushText(data.body, 200),
-      lang: data.lang === 'ja' ? 'ja' : 'en',
-      icon: asset('./assets/icon-192.png'),
-      badge: asset('./assets/notification-badge.png'),
-      tag: `asn-${type}`, // 同じ種類の古い通知は置き換える（たまらないように）
-    })
-  );
+  event.waitUntil(showPush(parsePushData(event.data)));
 });
+
+// 中身が読めなくても必ず表示する。表示しないと、ブラウザが通知の許可を取り消すことがある。
+async function showPush(data) {
+  const type = pushText(data.type, 40).replace(/[^a-z0-9-]/g, '') || 'notice';
+  const lang = data.lang === 'ja' ? 'ja' : 'en';
+  const text = type === 'study-reminder' ? reminderText(await readPushStash(), lang) : { title: data.title, body: data.body, lang };
+  const [icon, badge] = await Promise.all([pushImage('./assets/notification-icon.png'), pushImage('./assets/notification-badge.png')]);
+  await self.registration.showNotification(pushText(text.title, 80) || 'AWS Study Navigator', {
+    body: pushText(text.body, 200),
+    lang: text.lang,
+    icon,
+    badge,
+    tag: `asn-${type}`, // 同じ種類の古い通知は置き換える（たまらないように）
+  });
+}
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();

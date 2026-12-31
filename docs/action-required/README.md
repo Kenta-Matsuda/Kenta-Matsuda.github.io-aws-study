@@ -78,7 +78,6 @@ node scripts/list-action-required.mjs --check    # 最新かどうかを検証�
 
 - [グローバルリーダーボード（毎日 / 毎週 / 毎月 / 累積の XP ランキング）](global-leaderboard.md) — 🔴 未対応（要対応） / 種別: 要人間対応（バックエンド / AWS インフラ） / 関連: #32
 - [AWS ドキュメント MCP サーバによる問題生成の grounding と LLM as a judge による検証](mcp-grounding-llm-judge.md) — 🔴 未対応（要対応） / 種別: 要人間対応（バックエンドプロキシ / LLM パイプライン。grounding は AWS 公式リモート MCP 利用で自前ホスト不要） / 関連: #109
-- [スマホへの学習リマインダー（プッシュ通知）を有効にする](streak-push-notifications.md) — 🟡 対応中 / 種別: 要人間対応（AWS 操作: SSM へ鍵を保存・`infra/feedback` の再デプロイ / 実機での確認） / 関連: #107
 - [サイトを離れても続くバックグラウンド問題生成と、完了時のプッシュ通知](issue-119-background-generation-notifications.md) — 🔴 未対応（要対応） / 種別: 要人間対応（バックエンド / Web Push サービス） / 関連: #119
 - [バックエンド実装計画（コマンドレベルの具体案 / 人間対応事項を含む）](issue-117-backend-implementation-plan.md) — 🔴 未対応（要対応） / 種別: 要人間対応（バックエンド / AWS インフラ） / 関連: #117（関連 #109 #119 #32 #107）
 - [Web/AI 検索での発見性向上（SEO / AI 検索対策）](issue-125-seo-discoverability.md) — 🔴 未対応（要対応） / 種別: 外部サービス設定 / 手動確認 / 関連: #125

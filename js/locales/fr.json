@@ -643,7 +643,16 @@
     "iosStep3": "Ouvrez l'application depuis la nouvelle icône, puis activez les notifications dans les paramètres.",
     "iosNote": "Nécessite iOS / iPadOS 16.4 ou version ultérieure. L'application de l'écran d'accueil peut conserver son historique d'étude séparément du navigateur.",
     "note": "La notification peut arriver avec jusqu'à 15 minutes de retard environ. Si vous n'ouvrez pas le site pendant deux semaines, les rappels sont suspendus et reprennent à votre prochaine visite. La désactivation supprime les données enregistrées sur le serveur.",
-    "privacyLink": "Données conservées"
+    "privacyLink": "Données conservées",
+    "message": {
+      "streakTitle": "Certification AWS : {{days}} jours de suite avec la question du jour",
+      "freshTitle": "Certification AWS : +{{xp}} XP pour la question du jour",
+      "xp": "Avec votre tampon de connexion, vous pouvez gagner jusqu'à {{total}} XP aujourd'hui.",
+      "memory": "Un peu chaque jour se retient mieux qu'une longue séance. Jusqu'à {{total}} XP aujourd'hui.",
+      "ticket": "Encore {{days}} jours pour gagner un ticket de repos, qui protège votre série un jour de pause. Jusqu'à {{total}} XP aujourd'hui.",
+      "ticketToday": "Étudiez aujourd'hui pour gagner un ticket de repos, qui protège votre série un jour de pause. Et jusqu'à {{total}} XP.",
+      "rank": "Plus que {{xp}} XP avant votre prochain titre, « {{title}} ». Jusqu'à {{total}} XP aujourd'hui."
+    }
   },
   "wardrobe": {
     "title": "Garde-robe de Navimaru",
