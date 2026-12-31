@@ -70,7 +70,7 @@ function post(path, body, { origin = ORIGIN, ip = '203.0.113.5' } = {}) {
   return {
     rawPath: path,
     headers: { origin },
-    requestContext: { http: { method: 'POST', sourceIp: ip } },
+    requestContext: { http: { method: 'POST', sourceIp: ip }, domainName: 'api.example' },
     body: JSON.stringify(body),
   };
 }
@@ -249,7 +249,7 @@ test.describe('feedback Lambda (#162 / #167)', () => {
       fetchImpl,
       getGithubToken: async () => 'tok',
       putImage: async (key, bytes, type) => uploads.push({ key, bytes, type }),
-      env: makeEnv({ IMAGES_BASE_URL: 'https://cdn.example/' }),
+      env: makeEnv(),
     });
     const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(16)]);
     const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(16)]);
@@ -262,8 +262,8 @@ test.describe('feedback Lambda (#162 / #167)', () => {
     expect(uploads.map((u) => u.type)).toEqual(['image/png', 'image/jpeg']);
     expect(uploads[0].key).toMatch(/^fb\/\d{4}\/\d{2}\/[0-9a-f]{32}\.png$/);
     const body = fetchImpl.calls[0].body.body;
-    expect(body).toContain(`![screenshot 1](https://cdn.example/${uploads[0].key})`);
-    expect(body).toContain(`![screenshot 2](https://cdn.example/${uploads[1].key})`);
+    expect(body).toContain(`![screenshot 1](https://api.example/img/${uploads[0].key})`);
+    expect(body).toContain(`![screenshot 2](https://api.example/img/${uploads[1].key})`);
     expect(ddb.puts[0].image_urls.L).toHaveLength(2);
   });
 
@@ -274,7 +274,7 @@ test.describe('feedback Lambda (#162 / #167)', () => {
       fetchImpl: makeFetch(),
       getGithubToken: async () => null,
       putImage: async (key) => uploads.push(key),
-      env: makeEnv({ IMAGES_BASE_URL: 'https://cdn.example' }),
+      env: makeEnv(),
     });
     const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(16)]);
     const cases = [

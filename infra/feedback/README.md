@@ -12,11 +12,21 @@ GitHub アカウント無しのフィードバック送信（#162）と、Good /
 Lambda Function URL（API Gateway は使わない）── CORS / Origin を GitHub Pages に限定
    │ 入力検証・ハニーポット・送信までの経過時間チェック・IP 単位レート制限・停止スイッチ
    ├─▶ DynamoDB（オンデマンド, TTL で自動削除）… フィードバック本文・投票イベント・レート制限カウンタ・ランキング集計
-   ├─▶ S3（非公開）+ CloudFront（OAC）… 添付スクリーンショット（最大 3 枚）。issue 本文に CloudFront の URL で埋め込む
+   ├─▶ S3（非公開）… 添付スクリーンショット（最大 3 枚）。issue 本文には、この API の GET /img/... の URL で埋め込む
    └─▶ GitHub REST API … SSM の fine-grained PAT で issue を代理作成（ラベル feedback / from-app）
+CostGuardFunction（10 分ごと）… 今月の費用を見積もり、予算の 80% で上の全体を止める
 ```
 
 添付画像はブラウザ側で縮小・WebP（非対応なら JPEG）に再エンコードしてから送ります（EXIF の位置情報なども消えます）。Lambda はファイルシグネチャで JPEG / PNG / WebP だけを受け付け、推測できないランダムなキーで保存します。画像は issue に埋め込まれるため**公開**扱いで、期限による自動削除はしていません（削除すると issue の画像が切れるため）。
+
+## 使いすぎを止める仕組み
+
+このスタックの予算は**月 5 ドル**です。攻撃や使いすぎで近づくと、自動で止まります。仕組み、最悪の場合の金額、止まったときの操作は [`docs/issues/aws-cost-guard.md`](../../docs/issues/aws-cost-guard.md) にまとめています。
+
+新しいリソースや機能を足すときは、次の 2 つを守ってください。
+
+- 外から呼べるものは `FeedbackFunction` の後ろに置く（CloudFront や API Gateway を直接足さない）。止められるのは、このスタックの 2 つの関数だけです。
+- 費用の種類が増えるなら `costGuard.mjs` の見積もりに足し、`Project` タグを付ける。
 
 ## グローバル XP ランキング（#32）
 
@@ -25,7 +35,7 @@ Lambda Function URL（API Gateway は使わない）── CORS / Origin を Git
 | ルート | 内容 |
 | --- | --- |
 | `POST /leaderboard/xp` | `{ token, name, xp, batchId }`。`xp` は 1〜1000 の整数。日 / 週 / 月 / 累計の 4 バケットへ 1 回のトランザクションで加算 |
-| `GET /leaderboard?period=daily\|weekly\|monthly\|all&limit=50&me=<公開ID>` | 上位 N 件（最大 100）と、`me` を渡した場合は本人の順位 |
+| `GET /leaderboard?period=daily\|weekly\|monthly\|all&limit=50&me=<公開ID>` | 上位 N 件（最大 50）と、`me` を渡した場合は本人の順位 |
 | `POST /leaderboard/leave` | `{ token }`。現在と直前の各期間バケットから本人を削除（参加をオフにしたときにクライアントが送る） |
 
 - **識別子**: アカウントは無く、ブラウザが生成したランダムな 128 bit の `token`（書き込み用の秘密値）だけで識別します。保存・表示されるのは `sha256("lb|" + token)` 先頭 20 桁の公開 ID だけで、token 自体は保存しません。公開 ID からは書き込めません。
@@ -77,7 +87,7 @@ EventBridge Scheduler（15 分ごと）─▶ PushSenderFunction ─▶ プッ�
 - **二重に送らない**: 送る前に「その日の分」を条件付き書き込みで確保します。同時に 2 回起動しても、送るのは 1 回です。
 - **失敗したとき**: 429 / 5xx は 1 回の実行で 2 回まで、次の実行でも（予定から 45 分後まで）やり直します。404 / 410 は登録を削除します。応答がなかった場合は、届いた可能性があるのでその日は送り直しません。時間切れで残った人は次の実行で送ります。
 - **自動休止**: 最後にサイトを開いてから 14 日を過ぎると送るのをやめ、次に開くと再開します。
-- **同時実行数の予約はしていません。** 予約には、予約なしの同時実行数を 100 残す必要があり（[Lambda のドキュメント](https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html)）、上限の小さいアカウントではデプロイが失敗するためです。タイムアウト（120 秒）は起動間隔より短く、重なっても上の確保で二重送信を防ぎます。
+- **送信用の関数は同時実行数を予約していません。** 起動するのは自分のスケジュールだけで、タイムアウト（120 秒）は起動間隔より短く、重なっても上の確保で二重送信を防ぎます。
 - **ログ**: `/aws/lambda/<スタック名>-push-sender`（14 日保持）。毎回 `push_run` に件数を出します。宛先の URL は記録しません。
 
   | `counts` | 意味 |
@@ -103,7 +113,7 @@ EventBridge Scheduler（15 分ごと）─▶ PushSenderFunction ─▶ プッ�
 | DynamoDB オンデマンド | 25 GB ストレージ（常時無料） | 書き込みは 100 万件あたり約 $0.7 程度の従量。投票 1 件 = 書き込み約 2 件 |
 | SSM Parameter Store（Standard） | 無料 | Secrets Manager（$0.40/月）は使わない |
 | CloudWatch Logs | 5 GB 取り込み（常時無料） | 保持 14 日 |
-| S3 + CloudFront | CloudFront は月 1 TB 転送 / 1,000 万リクエスト（常時無料） | S3 保存は約 $0.025/GB 月。スクリーンショット数千枚でも月数セント |
+| S3 | なし | 保存は約 $0.025/GB 月。スクリーンショット数千枚でも月数セント |
 
 - **ランキング**: XP 送信 1 回 = 6 アイテムのトランザクション（約 12 WRU）。クライアントは最大約 2 分に 1 回にまとめて送ります。例: 参加者 300 人 × 月 15 日 × 1 日 8 回 ≒ 3.6 万リクエスト ≒ 43 万 WRU ≒ **月 $0.6 程度**（東京リージョン単価）。閲覧は 30 秒キャッシュのため読み取りはごくわずかです。
 - **プッシュ通知**: 300 人が毎日サイトを開く場合で**月 $0.05 程度**、3,000 人でも月 $0.4 程度の見込みです（東京リージョン、2026-12-29 時点の単価）。
@@ -112,8 +122,8 @@ EventBridge Scheduler（15 分ごと）─▶ PushSenderFunction ─▶ プッ�
   - Lambda: 256 MB × 平均 3 秒 × 2,976 回 ≒ 2,200 GB 秒。[月 40 万 GB 秒・100 万リクエストまで無料](https://aws.amazon.com/lambda/pricing/)（API 側の呼び出しも同じ枠）
   - SSM は Standard なので無料。復号の KMS リクエストは月 2,976 回（[月 2 万回まで無料、超えると 1 万回 $0.03](https://aws.amazon.com/kms/pricing/)）
   - 東京リージョンの単価は AWS Price List の公開データ（[DynamoDB](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/current/ap-northeast-1/index.json)）で確認
-- `BudgetEmail` パラメータを渡すと月 $1 の予算アラートも作成します（AWS Budgets は 2 個まで無料）。
-- 濫用でコストが出そうなときは `AcceptSubmissions=false` で再デプロイすれば即停止できます。
+- `BudgetEmail` パラメータを渡すと、費用の警告と「止めた・再開した」の知らせがそのアドレスに届きます。
+- 濫用でコストが出そうなときは[手動で止められます](../../docs/issues/aws-cost-guard.md#手動で止める再開する)。再デプロイは要りません。
 
 ## デプロイ手順（ap-northeast-1）
 

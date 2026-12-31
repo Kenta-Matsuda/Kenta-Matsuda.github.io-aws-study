@@ -38,7 +38,8 @@ export const MAX_XP_PER_REQUEST = 1000;
 export const MAX_XP_PER_DAY = 5000;
 export const MAX_DISPLAY_NAME_LENGTH = 30;
 export const DEFAULT_LIMIT = 50;
-export const MAX_LIMIT = 100;
+// The client asks for 50. The size of this answer bounds the data transfer cost (costGuard.mjs).
+export const MAX_LIMIT = 50;
 export const READ_CACHE_MS = 30 * 1000;
 export const MAX_READ_PAGES = 10;
 
