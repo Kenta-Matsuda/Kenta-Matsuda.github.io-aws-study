@@ -11,7 +11,7 @@
 import { getFeedbackApiBaseUrl } from './feedbackApi.js';
 import { getLocale, onLocaleChange, t } from './i18n.js';
 import {
-  disablePush, effectiveSendTime, enablePush, getPushStatus, onPushChange, rememberExamForPush, setPushTime, startPush, syncPush,
+  disablePush, effectiveSendTime, enablePush, getPushStatus, onPushChange, prepareReminder, setPushTime, startPush, syncPush,
 } from './push.js';
 import { getStudyReminderEnabled, onXpAwarded } from './storage.js';
 import { escapeHtml } from './utils.js';
@@ -180,7 +180,7 @@ export function initPushUi() {
   window.addEventListener('online', () => syncPush());
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      rememberExamForPush();
+      prepareReminder();
       return;
     }
     render(); // the permission may have been changed in the settings meanwhile

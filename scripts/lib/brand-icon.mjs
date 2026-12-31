@@ -10,6 +10,9 @@
  *   - iconSvg({ maskable: true }): 全面塗り。OS が円や角丸で切り抜くので、モチーフ全体を
  *                                  中央 80% のセーフゾーン（半径 205px の円）に収める。
  *   - faviconSvg()               : 16〜48px 専用の簡略マーク（顔のアップ）。
+ *   - notificationIconSvg()      : 通知用。40〜48px ほどで表示され、丸く切り抜かれることもあるので、
+ *                                  本のぼうしと顔を大きく、明るい背景に置く。
+ *   - notificationBadgeSvg()     : Android のステータスバー用。透過部分だけが使われるので白一色。
  */
 
 import { MASCOT_COLORS, MASCOT_DEFAULT_COLOR, MASCOT_PALETTES, mascotParts } from '../../js/mascot.js';
@@ -82,6 +85,32 @@ export function faviconSvg() {
   <ellipse cx="11" cy="44" rx="4" ry="2.6" fill="${p.cheek}"/>
   <ellipse cx="53" cy="44" rx="4" ry="2.6" fill="${p.cheek}"/>
   <path d="M25 45Q32 53 39 45" fill="none" stroke="${c.ink}" stroke-width="3.4" stroke-linecap="round"/>
+</svg>
+`;
+}
+
+/** @returns {string} 512x512 の SVG 文字列 */
+export function notificationIconSvg() {
+  const { defs, figure } = mascotParts('idle');
+  // 本の背（y=39）からからだの下端までを、半径 256 の円に収める。足は切れてよい。
+  const scale = 2.42;
+  const tx = +(ICON_SIZE / 2 - BODY_CENTER.x * scale).toFixed(2);
+  const ty = +(ICON_SIZE / 2 - 122 * scale).toFixed(2);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${ICON_SIZE}" height="${ICON_SIZE}" viewBox="0 0 ${ICON_SIZE} ${ICON_SIZE}">
+  <defs>${defs.replace(/^<defs>|<\/defs>$/g, '')}</defs>
+  <rect width="${ICON_SIZE}" height="${ICON_SIZE}" fill="#fff4d6"/>
+  <g transform="translate(${tx} ${ty}) scale(${scale})">
+  ${figure}
+  </g>
+</svg>
+`;
+}
+
+/** @returns {string} 96x96 の SVG 文字列 */
+export function notificationBadgeSvg() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <path d="M48 6L92 24V41L48 23L4 41V24Z" fill="#fff"/>
+  <path fill-rule="evenodd" d="M48 30L83 44.5C85 49 86 53 86 57C86 77 70 91 48 91C26 91 10 77 10 57C10 53 11 49 13 44.5ZM34 50A5.5 8 0 1 0 34 66A5.5 8 0 1 0 34 50ZM62 50A5.5 8 0 1 0 62 66A5.5 8 0 1 0 62 50ZM38 72Q48 82 58 72L55 69.5Q48 76 41 69.5Z" fill="#fff"/>
 </svg>
 `;
 }

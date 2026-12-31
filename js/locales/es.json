@@ -643,7 +643,16 @@
     "iosStep3": "Abra la aplicación desde el nuevo icono y active las notificaciones en Configuración.",
     "iosNote": "Requiere iOS / iPadOS 16.4 o posterior. La aplicación de la pantalla de inicio puede guardar su registro de estudio por separado del navegador.",
     "note": "Puede llegar con hasta unos 15 minutos de retraso. Si no abre el sitio durante dos semanas, los recordatorios se pausan y se reanudan en su próxima visita. Al desactivarlo, se eliminan los datos registrados en el servidor.",
-    "privacyLink": "Qué datos se guardan"
+    "privacyLink": "Qué datos se guardan",
+    "message": {
+      "streakTitle": "Certificación de AWS: {{days}} días seguidos con la pregunta de hoy",
+      "freshTitle": "Certificación de AWS: +{{xp}} XP por la pregunta de hoy",
+      "xp": "Con tu sello de acceso, hoy puedes ganar hasta {{total}} XP.",
+      "memory": "Un poco cada día se recuerda mejor que una sesión larga. Hoy, hasta {{total}} XP.",
+      "ticket": "Sigue {{days}} días más y ganarás un vale de descanso, que protege tu racha un día libre. Hoy, hasta {{total}} XP.",
+      "ticketToday": "Estudia hoy y ganarás un vale de descanso, que protege tu racha un día libre. Además, hasta {{total}} XP.",
+      "rank": "Solo te faltan {{xp}} XP para tu próximo título, «{{title}}». Hoy, hasta {{total}} XP."
+    }
   },
   "wardrobe": {
     "title": "Vestuario de Navimaru",

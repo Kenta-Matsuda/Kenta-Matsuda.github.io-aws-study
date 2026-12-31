@@ -643,7 +643,16 @@
     "iosStep3": "Open the app from the new icon and turn notifications on in Settings.",
     "iosNote": "Requires iOS / iPadOS 16.4 or later. The Home Screen app may keep its study record separately from the browser.",
     "note": "It can arrive up to about 15 minutes late. If you do not open the site for two weeks, reminders pause and resume on your next visit. Turning this off deletes the data registered on the server.",
-    "privacyLink": "What is stored"
+    "privacyLink": "What is stored",
+    "message": {
+      "streakTitle": "AWS certification: {{days}}-day streak with today's question",
+      "freshTitle": "AWS certification: +{{xp}} XP for today's question",
+      "xp": "With your login stamp, you can earn up to {{total}} XP today.",
+      "memory": "A little every day stays in memory better than one long session. Up to {{total}} XP today.",
+      "ticket": "Keep going for {{days}} more days to earn a rest ticket, which protects your streak on a day off. Up to {{total}} XP today.",
+      "ticketToday": "Study today to earn a rest ticket, which protects your streak on a day off. Up to {{total}} XP as well.",
+      "rank": "Only {{xp}} XP to go until your next title, \"{{title}}\". Up to {{total}} XP today."
+    }
   },
   "wardrobe": {
     "title": "Navimaru's wardrobe",

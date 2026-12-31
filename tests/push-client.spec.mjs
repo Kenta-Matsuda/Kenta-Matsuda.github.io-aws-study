@@ -2,8 +2,12 @@ import { createECDH } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { test, expect } from '@playwright/test';
+import { createDailyState, toDayString } from '../js/dailyRitual.js';
+import { REMINDER_DAYS, buildReminders, reminderFor } from '../js/pushMessage.js';
 import { effectiveSendTime, isIosDevice, pickPushView } from '../js/push.js';
+import { PAUSE_AFTER_DAYS } from '../infra/feedback/src/pushSender.mjs';
 import { idForToken, toSendTime, validateSubscribe } from '../infra/feedback/src/push.mjs';
+import { LOCALE_REGISTRY } from '../js/localeRegistry.js';
 import { generateVapidKeys } from '../infra/feedback/src/webpush.mjs';
 
 /**
@@ -53,7 +57,8 @@ test.describe('which controls are shown', () => {
   });
 
   test('ja and en have the same texts', () => {
-    const [ja, en] = [readLocale('ja').push, readLocale('en').push];
+    const flat = ({ message, ...rest }) => ({ ...rest, ...Object.fromEntries(Object.entries(message).map(([k, v]) => [`message.${k}`, v])) });
+    const [ja, en] = [flat(readLocale('ja').push), flat(readLocale('en').push)];
     expect(Object.keys(en)).toEqual(Object.keys(ja));
     for (const key of Object.keys(ja)) {
       expect(ja[key].trim() && en[key].trim(), key).toBeTruthy();
@@ -62,10 +67,65 @@ test.describe('which controls are shown', () => {
   });
 });
 
+test.describe('what the reminder says', () => {
+  const t = (key, vars = {}) => `${key.split('.').pop()} ${JSON.stringify(vars)}`;
+  const daily = (streak, stamp = {}) => ({ ...createDailyState(), streak: { ...createDailyState().streak, ...streak }, stamp: { lastDay: '', day: 0, total: 0, ...stamp } });
+  const at = (over) => reminderFor({ daily: daily({}), activeDays: [], today: '2027-01-10', day: '2027-01-10', t, ...over });
+  const bodies = (over) => ['2027-01-10', '2027-01-11', '2027-01-12', '2027-01-13'].map((day) => at({ today: day, day, ...over(day) }).body.split(' ')[0]);
+
+  test('a streak: how long it becomes by studying today', () => {
+    const over = { daily: daily({ count: 4, through: '2027-01-09', lastActive: '2027-01-09' }, { lastDay: '2027-01-09', day: 4 }) };
+    expect(at(over).title).toBe('streakTitle {"days":5}');
+    // 10 XP for a right answer, 15 for the fifth stamp.
+    expect(at(over).body).toContain('"total":25');
+    // Not studied on the 10th either: the streak is over the day after, and so is the stamp card.
+    const next = at({ ...over, day: '2027-01-11' });
+    expect(next.title).toBe('freshTitle {"xp":10}');
+    expect(next.body).toContain('"total":15');
+    // With a rest ticket it goes on.
+    const kept = daily({ count: 4, through: '2027-01-09', lastActive: '2027-01-09', freezes: 1 });
+    expect(at({ daily: kept, day: '2027-01-11' }).title).toBe('streakTitle {"days":5}');
+    expect(at({ daily: kept, day: '2027-01-12' }).title).toBe('freshTitle {"xp":10}');
+  });
+
+  test('the day that earns a rest ticket says so', () => {
+    const six = { count: 6, through: '2027-01-09', lastActive: '2027-01-09' };
+    expect(at({ daily: daily(six) })).toEqual({ title: 'streakTitle {"days":7}', body: 'ticketToday {"total":15}' });
+    expect(at({ daily: daily({ ...six, freezes: 2 }) }).body).not.toContain('ticket'); // cannot hold more
+  });
+
+  test('the reasons take turns, and only true ones are given', () => {
+    const yesterday = { '2027-01-10': '2027-01-09', '2027-01-11': '2027-01-10', '2027-01-12': '2027-01-11', '2027-01-13': '2027-01-12' };
+    const streak = (day) => ({ daily: daily({ count: 2, through: yesterday[day], lastActive: yesterday[day] }) });
+    expect(new Set(bodies((day) => ({ ...streak(day), remainingXp: 40, nextTitle: 'X' })))).toEqual(new Set(['xp', 'memory', 'ticket', 'rank']));
+    expect(new Set(bodies((day) => ({ ...streak(day), remainingXp: 4000, nextTitle: 'X' })))).toEqual(new Set(['xp', 'memory', 'ticket']));
+    expect(new Set(bodies(() => ({})))).toEqual(new Set(['xp', 'memory']));
+  });
+
+  test('there is a text for every day the server may send one', () => {
+    const texts = buildReminders({ daily: daily({}), activeDays: ['2027-01-10'], today: '2027-01-10', t });
+    expect(REMINDER_DAYS).toBeGreaterThan(PAUSE_AFTER_DAYS);
+    expect(Object.keys(texts)).toHaveLength(REMINDER_DAYS);
+    expect(texts['2027-01-11'].title).toBe('streakTitle {"days":2}');
+    expect(texts['2027-01-24'].title).toBe('freshTitle {"xp":10}');
+  });
+
+  test('every language names AWS in the title and fits a notification', () => {
+    for (const { code } of LOCALE_REGISTRY) {
+      const { message } = readLocale(code).push;
+      for (const key of ['streakTitle', 'freshTitle']) {
+        expect(message[key], `${code} ${key}`).toContain('AWS');
+        expect(message[key].length, `${code} ${key}`).toBeLessThanOrEqual(80);
+      }
+      for (const [key, text] of Object.entries(message)) expect(text.length, `${code} ${key}`).toBeLessThanOrEqual(160);
+    }
+  });
+});
+
 test.describe('service worker', () => {
   const SCOPE = 'https://example.com/site/';
 
-  function loadWorker({ windows = [], stash = null } = {}) {
+  function loadWorker({ windows = [], stash = null, images = true } = {}) {
     const handlers = {};
     const seen = { shown: [], opened: [], focused: [], posted: [], subscribed: [] };
     const self = {
@@ -90,8 +150,15 @@ test.describe('service worker', () => {
       },
     };
     vm.runInNewContext(readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), {
-      self, URL, Request, Response, console, Promise,
-      caches: { open: async () => ({ match: async () => (stash ? new Response(JSON.stringify(stash)) : undefined) }) },
+      self, URL, Request, Response, console, Promise, btoa,
+      caches: {
+        open: async (name) => ({
+          match: async (path) => {
+            if (name === 'asn-push') return stash ? new Response(JSON.stringify(stash)) : undefined;
+            return images ? new Response(readFileSync(new URL(`../${path}`, import.meta.url))) : undefined;
+          },
+        }),
+      },
       fetch: async (url, init) => { seen.posted.push({ url, body: JSON.parse(init.body), type: init.headers['content-type'] }); return new Response('{}'); },
     });
     const fire = async (type, event) => {
@@ -104,16 +171,36 @@ test.describe('service worker', () => {
   }
   const data = (value) => ({ json: () => JSON.parse(value) });
 
-  test('a push shows the reminder with the app icon and replaces an older one', async () => {
-    const { fire, seen } = loadWorker();
-    await fire('push', { data: data(JSON.stringify({ v: 1, type: 'study-reminder', lang: 'ja', title: 'AWS学習の時間です', body: '今日の1問' })) });
-    expect(seen.shown).toEqual([{
-      title: 'AWS学習の時間です', body: '今日の1問', lang: 'ja', tag: 'asn-study-reminder',
-      icon: `${SCOPE}assets/icon-192.png`, badge: `${SCOPE}assets/notification-badge.png`,
-    }]);
-    for (const file of ['icon-192.png', 'notification-badge.png']) {
-      expect(readFileSync(new URL(`../assets/${file}`, import.meta.url)).subarray(1, 4).toString()).toBe('PNG');
+  const reminder = data(JSON.stringify({ v: 1, type: 'study-reminder', lang: 'ja', title: 'サーバーの題名', body: 'サーバーの本文' }));
+
+  test('a push shows the text written on this device for today, and replaces an older one', async () => {
+    const day = toDayString(new Date());
+    const { fire, seen } = loadWorker({ stash: { lang: 'ko', messages: { [day]: { title: '5일 연속', body: '오늘' }, '2020-01-01': { title: 'old', body: '' } } } });
+    await fire('push', { data: reminder });
+    expect(seen.shown).toHaveLength(1);
+    expect(seen.shown[0]).toMatchObject({ title: '5일 연속', body: '오늘', lang: 'ko', tag: 'asn-study-reminder' });
+  });
+
+  test('without one it still says what it is about', async () => {
+    for (const stash of [null, { exam: 'saa-c03' }, { lang: 'ja', messages: { '2020-01-01': { title: 'old', body: '' } } }]) {
+      const { fire, seen } = loadWorker({ stash });
+      await fire('push', { data: reminder });
+      expect(seen.shown[0].title).toContain('AWS認定');
+      expect(seen.shown[0].lang).toBe('ja');
     }
+  });
+
+  test('the pictures need no network when the notification appears', async () => {
+    const { fire, seen } = loadWorker();
+    await fire('push', { data: reminder });
+    for (const [option, file] of [['icon', 'notification-icon.png'], ['badge', 'notification-badge.png']]) {
+      const bytes = readFileSync(new URL(`../assets/${file}`, import.meta.url));
+      expect(bytes.subarray(1, 4).toString()).toBe('PNG');
+      expect(seen.shown[0][option]).toBe(`data:image/png;base64,${bytes.toString('base64')}`);
+    }
+    const uncached = loadWorker({ images: false });
+    await uncached.fire('push', { data: reminder });
+    expect(uncached.seen.shown[0]).toMatchObject({ icon: `${SCOPE}assets/notification-icon.png`, badge: `${SCOPE}assets/notification-badge.png` });
   });
 
   test('a push that cannot be read still shows a notification', async () => {
@@ -311,6 +398,21 @@ test.describe('in the page', () => {
     await expect.poll(async () => (await pushState(page))?.server?.key, SLOW).toBe('');
     await openSettings(page);
     await expect(settings(page)).toBeHidden();
+  });
+
+  test('the texts of the next reminders stay on the device, in the display language', async ({ page }) => {
+    const server = await mockBackend(page);
+    await boot(page);
+    await turnOn(page);
+    const today = () => page.evaluate(async () => {
+      const { toDayString } = await import('/js/dailyRitual.js');
+      const stash = await (await (await caches.open('asn-push')).match('./push-registration.json'))?.json();
+      return { lang: stash?.lang, count: Object.keys(stash?.messages || {}).length, title: stash?.messages?.[toDayString(new Date())]?.title };
+    });
+    await expect.poll(today, SLOW).toEqual({ lang: 'ja', count: REMINDER_DAYS, title: 'AWS認定：今日の1問に正解で+10 XP' });
+    await page.evaluate(async () => { await (await import('/js/i18n.js')).setLocale('en'); });
+    await expect.poll(async () => (await today()).title, SLOW).toBe("AWS certification: +10 XP for today's question");
+    expect(JSON.stringify(server.calls)).not.toContain('XP');
   });
 
   test('on, new time, a study day, off: the server hears each once', async ({ page }) => {

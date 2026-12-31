@@ -643,7 +643,16 @@
     "iosStep3": "Buka aplikasi dari ikon baru, lalu aktifkan notifikasi di Pengaturan.",
     "iosNote": "Memerlukan iOS / iPadOS 16.4 atau yang lebih baru. Aplikasi di Layar Utama mungkin menyimpan catatan belajar secara terpisah dari browser.",
     "note": "Notifikasi dapat terlambat hingga sekitar 15 menit. Jika Anda tidak membuka situs selama dua minggu, pengingat akan dijeda dan dilanjutkan pada kunjungan berikutnya. Menonaktifkannya akan menghapus data yang terdaftar di server.",
-    "privacyLink": "Data yang disimpan"
+    "privacyLink": "Data yang disimpan",
+    "message": {
+      "streakTitle": "Sertifikasi AWS: {{days}} hari berturut-turut dengan soal hari ini",
+      "freshTitle": "Sertifikasi AWS: +{{xp}} XP untuk soal hari ini",
+      "xp": "Bersama stempel masuk, Anda bisa mendapat hingga {{total}} XP hari ini.",
+      "memory": "Belajar sedikit setiap hari lebih mudah diingat daripada satu sesi panjang. Hari ini hingga {{total}} XP.",
+      "ticket": "Lanjutkan {{days}} hari lagi untuk mendapat tiket istirahat yang menjaga rangkaian belajar saat Anda libur. Hari ini hingga {{total}} XP.",
+      "ticketToday": "Belajar hari ini untuk mendapat tiket istirahat yang menjaga rangkaian belajar saat Anda libur. Juga hingga {{total}} XP.",
+      "rank": "Tinggal {{xp}} XP lagi menuju gelar berikutnya, \"{{title}}\". Hari ini hingga {{total}} XP."
+    }
   },
   "wardrobe": {
     "title": "Lemari Navimaru",

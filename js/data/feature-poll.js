@@ -26,7 +26,7 @@ export const FEATURE_POLL = Object.freeze({
       id: 'push_reminders',
       ja: 'アプリを閉じていても届く学習リマインダー',
       en: 'Study reminders that arrive even when the app is closed',
-      ref: 'docs/action-required/streak-push-notifications.md（#107）',
+      ref: 'docs/issues/study-push-notifications.md（#107）',
     }),
     Object.freeze({
       id: 'device_sync',
