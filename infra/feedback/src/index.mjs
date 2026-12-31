@@ -9,7 +9,7 @@
 //        when it is missing or GitHub fails/times out, the feedback is still
 //        stored and the failure is logged (github_issue_skipped / _failed).
 //        Optional screenshots (base64) go to a private S3 bucket and are
-//        embedded in the issue through CloudFront.
+//        embedded in the issue through GET /img/*.
 //   POST /votes     { events: [{ targetType, targetId, action, value, at, meta }] }
 //     -> appends Good/Bad vote events to DynamoDB for later analysis.
 //   POST /events    { events: [{ type, at, examId, mode, setId, questionId, taskId, unitId, ... }] }
@@ -20,7 +20,13 @@
 //   GET /push/key, POST /push/subscribe, /push/studied, /push/unsubscribe
 //     -> opt-in study-reminder push notifications (issue #107), see push.mjs.
 //        They are sent by a separate function on a schedule (pushSender.mjs).
+//   GET  /img/fb/<yyyy>/<mm>/<random>.<ext>
+//     -> a screenshot embedded in an issue. Served from here and not from a CDN so
+//        that the one place strangers can reach is capped (see limits.mjs).
 //   GET  /health
+//
+// Everything here is reachable by anyone, so its cost is bounded: see
+// docs/issues/aws-cost-guard.md.
 //
 // CORS is handled by the Function URL config (template.yaml); this handler
 // must NOT add Access-Control-* headers itself or browsers see duplicates.
@@ -29,9 +35,10 @@
 // is called with the built-in fetch. The handler is built by createHandler()
 // so tests can inject fakes for DynamoDB / SSM / fetch / clock.
 
-import { createHash, randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { HttpError, json } from './http.mjs';
 import { createLeaderboard } from './leaderboard.mjs';
+import { createLimits, hashIp } from './limits.mjs';
 import { assertPushBodySize, createPushRoutes } from './push.mjs';
 
 export const FEEDBACK_MAX_LENGTH = 1000;
@@ -43,6 +50,8 @@ export const MAX_IMAGES = 3;
 export const MAX_IMAGE_BYTES = 1.5 * 1024 * 1024;
 // Function URLs accept up to 6 MB; 3 base64 images of 1.5 MB fit under this.
 export const MAX_BODY_BYTES = 5.5 * 1024 * 1024;
+// Every other route takes small JSON (the client sends at most 50 events).
+export const MAX_SMALL_BODY_BYTES = 256 * 1024;
 // Keep the GitHub call well inside the 10 s Lambda timeout so the browser
 // always gets a quick answer and the DynamoDB write still happens.
 export const GITHUB_TIMEOUT_MS = 5000;
@@ -55,21 +64,11 @@ const IMAGE_SIGNATURES = [
   { type: 'image/webp', ext: 'webp', test: (b) => b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP' },
 ];
 
+const IMAGE_PATH_RE = /^\/img\/(fb\/\d{4}\/\d{2}\/[0-9a-f]{32}\.(?:jpg|png|webp))$/;
+
 const FEEDBACK_TTL_DAYS = 400;
 const VOTE_TTL_DAYS = 800;
 const LEARNING_EVENT_TTL_DAYS = 800;
-
-// Per-IP limits: [bucket seconds, max requests per bucket]
-const RATE_LIMITS = {
-  feedback: [600, 3],
-  votes: [60, 30],
-  events: [60, 60],
-  leaderboard: [60, 20],
-  leaderboard_leave: [600, 5],
-  // Phones on a mobile network share addresses, so leave room for several people.
-  push: [600, 60],
-  push_leave: [600, 30],
-};
 
 const CATEGORIES = {
   general: { ja: '全般', label: '' },
@@ -90,12 +89,17 @@ function clip(value, max) {
   return String(value ?? '').slice(0, max);
 }
 
-function randomSuffix() {
-  return randomBytes(6).toString('hex');
+const describeError = (err) => clip(err?.stack || err, 600);
+
+const THROTTLE_CODES = ['ThrottlingException', 'ProvisionedThroughputExceededException', 'RequestLimitExceeded', 'ThrottlingError', 'ProvisionedThroughputExceeded'];
+
+function isThrottled(err) {
+  return THROTTLE_CODES.includes(err?.name)
+    || (err?.CancellationReasons || []).some((r) => THROTTLE_CODES.includes(r?.Code));
 }
 
-export function hashIp(ip, salt) {
-  return createHash('sha256').update(`${salt}|${ip}`).digest('hex').slice(0, 32);
+function randomSuffix() {
+  return randomBytes(6).toString('hex');
 }
 
 // Neutralise @mentions so a submission cannot ping arbitrary GitHub users, and
@@ -111,10 +115,10 @@ export function countUrls(text) {
   return (String(text).match(/https?:\/\//gi) || []).length;
 }
 
-export function parseBody(event) {
+export function parseBody(event, maxBytes = MAX_BODY_BYTES) {
   let raw = event?.body ?? '';
   if (event?.isBase64Encoded) raw = Buffer.from(raw, 'base64').toString('utf8');
-  if (Buffer.byteLength(raw, 'utf8') > MAX_BODY_BYTES) throw new HttpError(413, 'payload_too_large');
+  if (Buffer.byteLength(raw, 'utf8') > maxBytes) throw new HttpError(413, 'payload_too_large');
   try {
     const parsed = JSON.parse(raw || '{}');
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('not object');
@@ -251,6 +255,7 @@ export function createHandler(deps) {
     getGithubToken, // async () => string | null
     invalidateGithubToken = () => {}, // drop a cached token (e.g. after 401)
     putImage, // async (key, bytes, contentType) => void
+    getImage, // async (key) => Buffer | null
     fetchImpl = fetch,
     now = () => new Date(),
     env = process.env,
@@ -258,32 +263,10 @@ export function createHandler(deps) {
 
   const table = env.TABLE_NAME;
   const repo = env.GITHUB_REPO; // "owner/name"
-  const imagesBaseUrl = String(env.IMAGES_BASE_URL || '').replace(/\/+$/, '');
   const allowedOrigins = String(env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
 
-  async function enforceRateLimit(kind, ipHash) {
-    const [bucketSec, max] = RATE_LIMITS[kind];
-    const nowSec = Math.floor(now().getTime() / 1000);
-    const bucket = Math.floor(nowSec / bucketSec);
-    try {
-      await ddb.updateItem({
-        TableName: table,
-        Key: { pk: { S: `rl#${kind}#${ipHash}` }, sk: { S: String(bucket) } },
-        UpdateExpression: 'ADD n :one SET #ttl = :ttl',
-        ConditionExpression: 'attribute_not_exists(n) OR n < :max',
-        ExpressionAttributeNames: { '#ttl': 'ttl' },
-        ExpressionAttributeValues: {
-          ':one': { N: '1' },
-          ':max': { N: String(max) },
-          ':ttl': { N: String((bucket + 2) * bucketSec) },
-        },
-      });
-    } catch (err) {
-      if (err?.name === 'ConditionalCheckFailedException') throw new HttpError(429, 'rate_limited');
-      throw err;
-    }
-  }
-
+  const limits = createLimits({ ddb, table, now });
+  const enforceRateLimit = limits.perIp;
   const leaderboard = createLeaderboard({ ddb, table, now, enforceRateLimit });
   const push = createPushRoutes({ ddb, table, now, env, enforceRateLimit });
 
@@ -315,16 +298,34 @@ export function createHandler(deps) {
     if (!res.ok) {
       // A revoked/rotated token: re-read SSM on the next submission.
       if (res.status === 401) invalidateGithubToken();
-      console.error('github_issue_failed', res.status, await res.text().catch(() => ''));
+      console.error('github_issue_failed', res.status, clip(await res.text().catch(() => ''), 500));
       return null;
     }
     const data = await res.json();
     return { number: data.number, url: data.html_url };
   }
 
-  async function handleFeedback(body, ipHash) {
+  async function handleImage(key) {
+    await limits.daily('image_view');
+    const bytes = getImage ? await getImage(key) : null;
+    if (!bytes) throw new HttpError(404, 'not_found');
+    return {
+      statusCode: 200,
+      headers: {
+        'content-type': IMAGE_SIGNATURES.find((s) => key.endsWith(`.${s.ext}`)).type,
+        'cache-control': 'public, max-age=31536000, immutable',
+        'content-security-policy': "default-src 'none'",
+        'x-content-type-options': 'nosniff',
+      },
+      body: bytes.toString('base64'),
+      isBase64Encoded: true,
+    };
+  }
+
+  async function handleFeedback(body, ipHash, imagesBaseUrl) {
     const fb = validateFeedback(body);
     await enforceRateLimit('feedback', ipHash);
+    await limits.daily('feedback');
 
     const ts = now();
     // Random, unguessable keys: the images are public via CloudFront once
@@ -332,6 +333,7 @@ export function createHandler(deps) {
     const imageKeys = [];
     if (fb.images.length) {
       if (!putImage || !imagesBaseUrl) throw new HttpError(400, 'images_unavailable');
+      await limits.daily('image_upload', fb.images.length);
       const month = ts.toISOString().slice(0, 7).replace('-', '/');
       for (const img of fb.images) {
         const key = `fb/${month}/${randomBytes(16).toString('hex')}.${img.ext}`;
@@ -348,7 +350,7 @@ export function createHandler(deps) {
     try {
       issue = await createGithubIssue(buildIssue({ ...fb, imageUrls }));
     } catch (err) {
-      console.error('github_issue_error', err);
+      console.error('github_issue_error', describeError(err));
     }
 
     const item = {
@@ -434,6 +436,15 @@ export function createHandler(deps) {
 
     try {
       if (method === 'GET' && path === '/health') return json(200, { ok: true });
+
+      const ip = event?.requestContext?.http?.sourceIp || 'unknown';
+      const ipHash = hashIp(ip, env.HASH_SALT || '');
+      limits.burst(ipHash);
+
+      // Before the origin check: GitHub fetches these for the issue page.
+      const image = method === 'GET' && path.match(IMAGE_PATH_RE);
+      if (image) return await handleImage(image[1]);
+
       if (method !== 'POST' && !(method === 'GET' && ['/leaderboard', '/push/key'].includes(path))) throw new HttpError(404, 'not_found');
 
       // Function URL CORS stops browsers on other origins from reading the
@@ -447,17 +458,18 @@ export function createHandler(deps) {
       if (method === 'GET' && path === '/push/key') return await push.handleKey();
       if (method === 'GET') return await leaderboard.handleRead(event?.queryStringParameters || {});
 
-      const ip = event?.requestContext?.http?.sourceIp || 'unknown';
-      const ipHash = hashIp(ip, env.HASH_SALT || '');
       if (path.startsWith('/push/')) assertPushBodySize(event);
-      const body = parseBody(event);
+      const body = parseBody(event, path === '/feedback' ? MAX_BODY_BYTES : MAX_SMALL_BODY_BYTES);
       if (path === '/leaderboard/leave') return await leaderboard.handleLeave(body, ipHash);
       if (path === '/push/unsubscribe') return await push.handleUnsubscribe(body, ipHash);
 
       // Kill switch: flip ACCEPT_SUBMISSIONS to "false" to stop all writes.
       if (env.ACCEPT_SUBMISSIONS !== 'true') throw new HttpError(503, 'paused');
 
-      if (path === '/feedback') return await handleFeedback(body, ipHash);
+      if (path === '/feedback') {
+        const host = event?.requestContext?.domainName;
+        return await handleFeedback(body, ipHash, host && `https://${host}/img`);
+      }
       if (path === '/votes') return await handleVotes(body, ipHash);
       if (path === '/events') return await handleLearningEvents(body, ipHash);
       if (path === '/leaderboard/xp') return await leaderboard.handleXp(body, ipHash);
@@ -466,7 +478,10 @@ export function createHandler(deps) {
       throw new HttpError(404, 'not_found');
     } catch (err) {
       if (err instanceof HttpError) return json(err.status, { ok: false, error: err.code });
-      console.error('unhandled', err);
+      // The table is at its maximum throughput (template.yaml). Expected under abuse, so
+      // not logged: log lines cost money too, and DynamoDB counts these in a metric.
+      if (isThrottled(err)) return json(503, { ok: false, error: 'busy' });
+      console.error('unhandled', describeError(err));
       return json(500, { ok: false, error: 'internal' });
     }
   };
@@ -482,7 +497,7 @@ async function buildAwsHandler() {
     TransactWriteItemsCommand, GetItemCommand, QueryCommand,
   } = await import('@aws-sdk/client-dynamodb');
   const { SSMClient, GetParameterCommand } = await import('@aws-sdk/client-ssm');
-  const { S3Client, PutObjectCommand } = await import('@aws-sdk/client-s3');
+  const { S3Client, GetObjectCommand, PutObjectCommand } = await import('@aws-sdk/client-s3');
   const dynamo = new DynamoDBClient({});
   const ssm = new SSMClient({});
   const s3 = new S3Client({});
@@ -494,6 +509,17 @@ async function buildAwsHandler() {
     ContentType: contentType,
     CacheControl: 'public, max-age=31536000, immutable',
   }));
+
+  const getImage = async (key) => {
+    try {
+      const out = await s3.send(new GetObjectCommand({ Bucket: process.env.IMAGES_BUCKET, Key: key }));
+      return Buffer.from(await out.Body.transformToByteArray());
+    } catch (err) {
+      // Without s3:ListBucket a missing key is reported as AccessDenied.
+      if (['NoSuchKey', 'AccessDenied'].includes(err?.name)) return null;
+      throw err;
+    }
+  };
 
   let tokenPromise = null;
   const getGithubToken = () => {
@@ -536,7 +562,7 @@ async function buildAwsHandler() {
 
   const invalidateGithubToken = () => { tokenPromise = null; };
 
-  return createHandler({ ddb, getGithubToken, invalidateGithubToken, putImage });
+  return createHandler({ ddb, getGithubToken, invalidateGithubToken, putImage, getImage });
 }
 
 export async function handler(event) {

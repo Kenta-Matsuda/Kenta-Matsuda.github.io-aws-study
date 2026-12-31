@@ -55,6 +55,7 @@
 - [最初の読み込みを軽くする](issues/loading-speed.md)
 - [フィードバックを増やす仕組み（ワンタップ評価・問題の報告・機能投票・改善のお知らせ）](issues/feedback-pulse.md)
 - [スマホへの学習リマインダー（プッシュ通知） (#107)](issues/study-push-notifications.md)
+- [AWS の費用を月 5 ドルで止める仕組み](issues/aws-cost-guard.md) — 上限、最悪の場合の金額、デプロイと再開の手順
 
 ## 成長・配布（docs/growth/）
 
