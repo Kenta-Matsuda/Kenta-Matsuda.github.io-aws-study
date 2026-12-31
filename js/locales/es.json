@@ -94,6 +94,7 @@
       "reviewBtn": "Revisar preguntas anteriores",
       "dailyChallengeBtn": "Desafío diario",
       "dailyChallengeBadge": "Sin clave de API",
+      "resumeExam": "Continuar el examen de práctica ({{current}} de {{total}})",
       "offlineExamBtn": "Examen de práctica (sin clave de API)",
       "offlineExamHint": "Hasta 65 preguntas con límite de tiempo",
       "offlineExamBtnMini": "Miniexamen (sin clave de API)",
@@ -399,8 +400,10 @@
       "title": "Reportar esta pregunta",
       "questionLabel": "Pregunta",
       "lead": "¿Qué tiene de malo? El reporte se envía con un toque.",
+      "leadAfterBad": "Voto Bad registrado. ¿Qué falló? Opcional: con un toque se envía el motivo.",
       "reasons": {
         "wrongAnswer": "La respuesta parece incorrecta",
+        "unclearExplanation": "La explicación no es clara",
         "ambiguous": "Opciones ambiguas",
         "outdated": "Información desactualizada",
         "typo": "Errata o redacción",

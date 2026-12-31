@@ -94,6 +94,7 @@
       "reviewBtn": "Tinjau Soal Sebelumnya",
       "dailyChallengeBtn": "Tantangan Harian",
       "dailyChallengeBadge": "Tanpa kunci API",
+      "resumeExam": "Lanjutkan ujian latihan ({{current}} dari {{total}})",
       "offlineExamBtn": "Ujian Latihan (tanpa kunci API)",
       "offlineExamHint": "Hingga 65 soal dengan batas waktu",
       "offlineExamBtnMini": "Ujian Mini (tanpa kunci API)",
@@ -399,8 +400,10 @@
       "title": "Laporkan soal ini",
       "questionLabel": "Soal",
       "lead": "Apa yang salah? Sekali ketuk mengirim laporan.",
+      "leadAfterBad": "Bad tercatat. Apa yang kurang? Opsional, satu ketukan mengirim alasannya.",
       "reasons": {
         "wrongAnswer": "Jawabannya tampak salah",
+        "unclearExplanation": "Penjelasannya tidak jelas",
         "ambiguous": "Pilihan ambigu",
         "outdated": "Informasi usang",
         "typo": "Salah ketik atau susunan kata",
