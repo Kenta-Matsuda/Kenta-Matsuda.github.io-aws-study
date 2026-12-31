@@ -27,6 +27,10 @@ for (const [i, lang] of ['de', 'fr', 'es', 'it', 'pt-BR', 'id', 'ko', 'zh-CN', '
     await step('dojo', async () => { await page.evaluate(() => document.querySelector('#dojoEntryBtn').click()); await page.locator('.dojo-cards').first().waitFor({ timeout: 8000 }); });
     await step('dojoplay', async () => { await page.locator('.dojo-cards [data-dojo-action="pick-scenario"]').first().click({ timeout: 8000 }); });
     await step('dojodesign', async () => { await page.locator('.dojo-start').first().click({ timeout: 8000 }); });
+    const dir = lang.toLowerCase();
+    await step('seo', async () => { await page.goto(`/${dir}/exams/mla-c01/`); });
+    await step('seomenu', async () => { await page.locator('.languages summary').click({ timeout: 5000 }); });
+    await step('seoindex', async () => { await page.goto(`/${dir}/exams/`); });
     await ctx.close();
   });
 }
