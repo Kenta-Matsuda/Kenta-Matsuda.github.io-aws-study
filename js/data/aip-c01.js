@@ -104,11 +104,11 @@ export const AIP_C01 = {
           iconColorClass: 'text-green-600',
           items: [
             {
-              title: 'Exam Prep Standard Course: AWS Certified Generative AI Developer - Professional',
-              titleEn: 'Exam Prep Standard Course: AWS Certified Generative AI Developer - Professional',
-              url: 'https://skillbuilder.aws/search?searchText=exam-prep-standard-course-aws-certified-generative-ai-developer-professional-aip-c01',
-              note: 'AWS Skill Builder: 試験対策コース（無料）',
-              noteEn: 'AWS Skill Builder: Exam preparation course (free)',
+              title: 'Exam Prep: AWS Certified Generative AI Developer - Professional (AIP-C01)',
+              titleEn: 'Exam Prep: AWS Certified Generative AI Developer - Professional (AIP-C01)',
+              url: 'https://skillbuilder.aws/category/exam-prep/generative-ai-developer-professional-AIP-C01',
+              note: 'AWS Skill Builder: 公式の試験対策ページへの直リンク（試験対策コース・公式練習問題セットの入口。検索不要・無料）',
+              noteEn: 'AWS Skill Builder: direct link to the official exam prep page (entry point for the exam prep course and official practice question set; no search needed, free)',
               recommend: true,
             },
           ],
@@ -191,7 +191,8 @@ export const AIP_C01 = {
             {
               title: 'AWS Certification 公式練習問題集（日本語）',
               titleEn: 'AWS Certification Official Practice Question Set',
-              url: 'https://skillbuilder.aws/search?searchText=aws-certified-generative-ai-developer-professional-official-practice-question-set-aip-c01-japanese',
+              url: 'https://skillbuilder.aws/learn/HSEKTD11NX/official-practice-question-set-aws-certified-generative-ai-developer--professional-aipc01--/R7GESTUCDW',
+              urlEn: 'https://skillbuilder.aws/learn/HSEKTD11NX/official-practice-question-set-aws-certified--generative-ai-developer--professional-aipc01--english/ZDANP82P4V',
               note: 'AWS Skill Builder: 無料',
               noteEn: 'AWS Skill Builder: Free',
               recommend: true,

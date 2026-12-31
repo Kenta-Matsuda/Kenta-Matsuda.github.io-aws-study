@@ -85,7 +85,6 @@ node scripts/list-action-required.mjs --check    # 最新かどうかを検証�
 - [GitHub アカウント無しで issue を登録できるようにする（Lambda 経由の投稿プロキシ）](issue-162-account-free-issue-submission.md) — 🔴 未対応（要対応） / 種別: 要人間対応（バックエンド / GitHub App の資格情報管理） / 関連: #162（関連 #101 #100 #166 #117）
 - [Good / Bad フィードバックを DynamoDB に集約し BI で可視化する](issue-167-feedback-analytics-dynamodb.md) — 🔴 未対応（要対応） / 種別: 要人間対応（バックエンド / データ保持方針） / 関連: #167（関連 #162 #117）
 - [AIチャットが実在する試験を否定し別試験にすり替える問題（一次情報グラウンディング）](issue-138-ai-chat-exam-grounding.md) — 🔴 未対応（要対応） / 種別: 要人間対応（AWS リモート MCP をブラウザから使うためのプロキシ設置の意思決定 / トークンコストの方針） / 関連: #138（関連 #109 PR #113 PR #135 PR #139）※ AWS 公式ドキュメント確認済み・CORS 制約を実地検証済み。クライアント側は `url_context` グラウンディングで対応完了
-- [AWS Skill Builder のコース URL が全試験で失効している](skillbuilder-course-urls.md) — 🔴 未対応（要対応） / 種別: 手動確認（ブラウザ操作 / Skill Builder サインイン） / 関連: #69
 - [NotebookLM 向け学習パックと学習分析 API（保存 / 他 SaaS 連携）](issue-165-notebooklm-pack-and-apis.md) — 🔴 未対応（要対応） / 種別: 要人間対応（バックエンド / 検索基盤 / API 提供。問題集 CSV はクライアント側で実装済み） / 関連: #165 / PR #180
 - [AWS 公式ドキュメントが対応する全言語へのサイト対応（多言語化）](issue-197-multilanguage-support.md) — 🟢 対応済み（11 言語の UI・AI 出力言語・全試験コンテンツの翻訳。残りは原文データの修正などの任意改善） / 種別: エージェント作業（翻訳の量産）＋ 任意の人間レビュー / 関連: #197
 - [推奨リソースに基づく模擬試験の生成（エージェント型パイプラインの検討）](issue-225-resource-grounded-exam-generation.md) — 🔴 未対応（要対応） / 種別: 要人間対応（プロダクト判断 / LLM トークンコスト・プロバイダ方針。AWS 操作は現段階では不要） / 関連: #225（関連 #109 #138）

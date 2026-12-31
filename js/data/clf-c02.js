@@ -239,6 +239,7 @@ export const CLF_C02 = {
               title: 'Official Practice Question Set: AWS Certified Cloud Practitioner (CLF-C02 - 日本語)',
               titleEn: 'Official Practice Question Set: AWS Certified Cloud Practitioner (CLF-C02)',
               url: 'https://skillbuilder.aws/learn/E4W52ZKK6P/official-practice-question-set-aws-certified-cloud-practitioner-clfc02--/7Z82N2MBYU',
+              urlEn: 'https://skillbuilder.aws/learn/E4W52ZKK6P/official-practice-question-set-aws-certified-cloud-practitioner-clfc02--english/RJSZKD3MG3',
               note: 'AWS Skill Builder: 無料',
               noteEn: 'AWS Skill Builder: Free',
               recommend: true,

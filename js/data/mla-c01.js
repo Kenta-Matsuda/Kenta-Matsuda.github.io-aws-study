@@ -104,11 +104,11 @@ export const MLA_C01 = {
           iconColorClass: 'text-green-600',
           items: [
             {
-              title: 'Exam Prep Standard Course: AWS Certified Machine Learning Engineer - Associate',
-              titleEn: 'Exam Prep Standard Course: AWS Certified Machine Learning Engineer - Associate',
-              url: 'https://skillbuilder.aws/search?searchText=exam-prep-standard-course-aws-certified-machine-learning-engineer-associate-mla-c01',
-              note: 'AWS Skill Builder: 試験対策コース（無料）',
-              noteEn: 'AWS Skill Builder: Exam preparation course (free)',
+              title: 'Exam Prep: AWS Certified Machine Learning Engineer - Associate (MLA-C01)',
+              titleEn: 'Exam Prep: AWS Certified Machine Learning Engineer - Associate (MLA-C01)',
+              url: 'https://skillbuilder.aws/category/exam-prep/machine-learning-engineer-associate-MLA-C01',
+              note: 'AWS Skill Builder: 公式の試験対策ページへの直リンク（試験対策コース・公式練習問題セットの入口。検索不要・無料）',
+              noteEn: 'AWS Skill Builder: direct link to the official exam prep page (entry point for the exam prep course and official practice question set; no search needed, free)',
               recommend: true,
             },
           ],
@@ -189,7 +189,8 @@ export const MLA_C01 = {
             {
               title: 'AWS Certification 公式練習問題集（日本語）',
               titleEn: 'AWS Certification Official Practice Question Set (MLA-C01)',
-              url: 'https://skillbuilder.aws/search?searchText=aws-certified-machine-learning-engineer-associate-official-practice-question-set-mla-c01-japanese',
+              url: 'https://skillbuilder.aws/learn/H9QT54A6FP/--20270115-official-practice-question-set-aws-certified-machine-learning-engineer--associate-mlac01--/8GABYAARR5',
+              urlEn: 'https://skillbuilder.aws/category/exam-prep/machine-learning-engineer-associate-MLA-C01',
               note: 'AWS Skill Builder: 無料',
               noteEn: 'AWS Skill Builder: Free',
               recommend: true,
