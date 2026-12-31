@@ -5,8 +5,8 @@
  * Styles, icons, fonts and charts now come from this site, and only stylesheets block the first paint.
  */
 import { test, expect } from '@playwright/test';
-import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
@@ -47,4 +47,13 @@ test('the page is styled, has its icons and draws its chart with every other sit
   await page.waitForFunction(() => window.Chart?.getChart('examWeightChart')?.config.type === 'doughnut');
   await page.locator('#skillRadarDetails').evaluate((el) => { el.open = true; });
   await page.waitForFunction(() => window.Chart.getChart('skillRadarChart')?.config.type === 'radar');
+});
+
+// Two pull requests can each be fine and still declare the same name twice once both are merged;
+// the browser then refuses the whole file and the app does not start.
+test('every script parses as a module', () => {
+  const files = readdirSync(`${root}js`, { recursive: true }).filter((file) => file.endsWith('.js'));
+  expect(files.length).toBeGreaterThan(80);
+  const broken = files.filter((file) => spawnSync(process.execPath, ['--input-type=module', '--check'], { input: read(`js/${file}`) }).status !== 0);
+  expect(broken).toEqual([]);
 });
