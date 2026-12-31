@@ -185,6 +185,10 @@ const OG_LOCALES = {
   de: 'de_DE', es: 'es_ES', it: 'it_IT', 'pt-BR': 'pt_BR', id: 'id_ID',
 };
 
+// Pages written mainly for readers in the EU. The site has no cookie consent screen, so these
+// pages do not load Google Analytics (assets/ga.js).
+export const LOCALES_WITHOUT_ANALYTICS = new Set(['de', 'es', 'fr', 'it']);
+
 function renderHead({ locale, title, description, canonical, alternates, jsonLd, root, homeHref, languagePath }) {
   const copy = COPY[locale];
   return `<!doctype html>
@@ -213,8 +217,7 @@ ${alternates.map(([lang, href]) => `  <link rel="alternate" hreflang="${lang}" h
   <meta name="twitter:title" content="${escapeHtml(title)}">
   <meta name="twitter:description" content="${escapeHtml(description)}">
   <link rel="stylesheet" href="${root}assets/seo.css">
-  <script src="${root}assets/ga.js" defer></script>
-  <script type="application/ld+json">${safeJson(jsonLd)}</script>
+${LOCALES_WITHOUT_ANALYTICS.has(locale) ? '' : `  <script src="${root}assets/ga.js" defer></script>\n`}  <script type="application/ld+json">${safeJson(jsonLd)}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">${copy.skip}</a>

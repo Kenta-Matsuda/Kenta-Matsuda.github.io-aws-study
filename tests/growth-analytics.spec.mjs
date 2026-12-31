@@ -165,6 +165,14 @@ test.describe('page views on the static pages', () => {
     }
   });
 
+  test('exam guides in EU languages do not load the tag', () => {
+    for (const locale of ['de', 'es', 'fr', 'it']) {
+      for (const file of [`${locale}/exams/index.html`, `${locale}/exams/saa-c03/index.html`]) {
+        expect(fs.readFileSync(path.join(ROOT, file), 'utf8'), file).not.toMatch(/ga\.js|googletagmanager/);
+      }
+    }
+  });
+
   async function countTagRequests(page, url) {
     const requests = [];
     await page.route('https://www.googletagmanager.com/**', (route) => {
