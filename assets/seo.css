@@ -114,6 +114,7 @@ h1 span { display: block; margin-top: 12px; font-size: 0.5em; letter-spacing: -0
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .actions a {
   display: inline-flex;
+  text-align: center;
   align-items: center;
   justify-content: center;
   min-height: 48px;
