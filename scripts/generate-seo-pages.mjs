@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Generate crawlable, bilingual exam landing pages for GitHub Pages.
+ * Generate crawlable exam landing pages for GitHub Pages in every site language.
  *
  * The app itself remains a build-free static site. These pages provide a
  * distinct indexable URL for each exam and language, then hand off to the app
@@ -12,6 +12,9 @@ import { fileURLToPath } from 'node:url';
 import { ALL_EXAMS, EXAM_CATEGORIES, EXAM_ID_TO_HASH, getExamOfficialRefs, loadAllExams } from '../js/exams.js';
 import { EXAM_LIFECYCLE } from '../js/data/exam-lifecycle.js';
 import { getExamLifecycleNotice } from '../js/examLifecycle.js';
+import { localizedField, registerContentOverlay } from '../js/localeContent.js';
+import { LOCALE_METADATA, isMachineTranslatedLocale } from '../js/localeRegistry.js';
+import { TRANSLATED_SEO_COPY } from './lib/seo-copy.mjs';
 
 await loadAllExams(); // js/exams.js starts with the outlines only
 
@@ -19,8 +22,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = 'https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study';
 // Bump both when the content changes. GENERATED_ON also fixes which lifecycle notice a page
 // carries (for example "last day to take" vs "retired"), so regenerate after such a date passes.
-const CONTENT_LASTMOD = '2026-12-25';
-const GENERATED_ON = new Date('2026-12-25T00:00:00+09:00');
+const CONTENT_LASTMOD = '2027-01-01';
+const GENERATED_ON = new Date('2027-01-01T00:00:00+09:00');
 // Title share pages (share/<id>.html), in rank order. tests/seo-pages.spec.mjs checks this
 // list against the files in share/.
 export const SHARE_PAGE_IDS = Object.freeze([
@@ -30,14 +33,11 @@ export const SHARE_PAGE_IDS = Object.freeze([
 ]);
 const SHARE_LASTMOD = '2026-12-30';
 
+const SITE_NAME = 'AWS Study Navigator';
+
 const COPY = {
   ja: {
-    htmlLang: 'ja',
-    home: 'AWS Study Navigator',
     directory: '資格別ガイド',
-    directoryPath: 'exams/',
-    alternatePath: 'en/exams/',
-    alternateLabel: 'English',
     titleSuffix: '学習ロードマップ・無料問題',
     description: (exam) => `${exam.code}（${exam.title}）の出題範囲、ドメイン配点、タスク別学習手順、公式試験ガイドへのリンク。無料・登録不要で学習できます。`,
     lead: (exam) => `${exam.subtitle}。公式試験ガイドの構成に沿って、${exam.domains.length}ドメインを順番に学習できます。`,
@@ -48,7 +48,6 @@ const COPY = {
     examPage: 'AWS 公式試験ページ',
     overview: '試験の出題範囲',
     domains: 'ドメイン別の学習範囲',
-    tasks: 'タスク別チェックリスト',
     steps: '学習の進め方',
     related: 'ほかの資格',
     note: 'このページは AWS の公式サイトではありません。最新の受験条件・料金・提供状況は AWS 公式ページで確認してください。',
@@ -56,20 +55,17 @@ const COPY = {
     relatedVersion: (code) => `${code} の学習ガイドを見る`,
     ctaNote: 'アプリでは、公式リソース、AI クイズ、API キー不要の問題バンクを利用できます。',
     breadcrumbHome: 'ホーム',
-    breadcrumbDirectory: '資格別ガイド',
     weight: '配点',
+    domain: 'ドメイン',
+    skip: '本文へ移動',
+    language: '言語',
     domainCount: 'ドメイン',
     taskCount: 'タスク',
     sitemapTitle: '資格別 AWS 認定学習ガイド',
     sitemapLead: '受験する資格を選び、公式試験ガイドに沿った学習範囲と無料問題へ進めます。',
   },
   en: {
-    htmlLang: 'en',
-    home: 'AWS Study Navigator',
     directory: 'Exam guides',
-    directoryPath: 'en/exams/',
-    alternatePath: 'exams/',
-    alternateLabel: '日本語',
     titleSuffix: 'Study roadmap & free practice',
     description: (exam) => `Study ${exam.code} (${exam.title}): domain weights, task-level roadmap, official AWS exam guide links, and free practice.`,
     lead: (exam) => `${exam.subtitleEn} Follow a structured path through ${exam.domains.length} domains based on the official exam guide.`,
@@ -80,7 +76,6 @@ const COPY = {
     examPage: 'Official AWS exam page',
     overview: 'Exam scope',
     domains: 'Domain study plan',
-    tasks: 'Task checklist',
     steps: 'How to study',
     related: 'Other certifications',
     note: 'This is an independent, unofficial site. Check the official AWS pages for current exam policies, pricing, and availability.',
@@ -88,14 +83,43 @@ const COPY = {
     relatedVersion: (code) => `See the ${code} study guide`,
     ctaNote: 'The app includes official resources, AI quizzes, and an API-key-free question bank.',
     breadcrumbHome: 'Home',
-    breadcrumbDirectory: 'Exam guides',
     weight: 'Weight',
+    domain: 'Domain',
+    skip: 'Skip to content',
+    language: 'Language',
     domainCount: 'Domains',
     taskCount: 'Tasks',
     sitemapTitle: 'AWS Certification Exam Study Guides',
     sitemapLead: 'Choose your certification and follow a task-level study plan based on the official AWS exam guide.',
   },
 };
+
+const fill = (text, values) => text.replace(/\{\{(\w+)\}\}/g, (_, key) => values[key]);
+
+for (const [locale, copy] of Object.entries(TRANSLATED_SEO_COPY)) {
+  COPY[locale] = {
+    ...copy,
+    description: (exam) => fill(copy.description, exam),
+    lead: (exam) => fill(copy.lead, { subtitle: sentence(localizedField(exam, 'subtitle', locale)), count: exam.domains.length }),
+    relatedVersion: (code) => fill(copy.relatedVersion, { code }),
+  };
+  for (const id of ['common', ...ALL_EXAMS.map((exam) => exam.id)]) {
+    registerContentOverlay(locale, JSON.parse(fs.readFileSync(path.join(ROOT, 'js', 'data', 'i18n', locale, `${id}.json`), 'utf8')).strings);
+  }
+}
+
+/** Languages that have pages, Japanese first. */
+export const SEO_LOCALES = Object.freeze(Object.keys(COPY));
+
+/** Directory of a language's pages: '' for Japanese, else the lower-case code (`pt-br/`). */
+export function localeDir(locale) {
+  return locale === 'ja' ? '' : `${locale.toLowerCase()}/`;
+}
+
+/** The subtitles are sentences in some languages and phrases in others; close the phrases. */
+function sentence(text) {
+  return /[.!?。！？]$/.test(text) ? text : `${text}${/[\u3000-\u9fff]$/.test(text) ? '。' : '.'}`;
+}
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -115,20 +139,17 @@ function safeJson(value) {
 }
 
 function pageUrl(locale, examId = '') {
-  const prefix = locale === 'en' ? '/en/exams/' : '/exams/';
-  return `${ORIGIN}${prefix}${examId ? `${examId}/` : ''}`;
+  return `${ORIGIN}/${localeDir(locale)}exams/${examId ? `${examId}/` : ''}`;
 }
 
-function appUrl(locale, examId) {
-  const hash = EXAM_ID_TO_HASH[examId] || examId;
-  const params = new URLSearchParams({
-    lang: locale,
-    utm_source: 'site',
-    utm_medium: 'internal',
-    utm_campaign: 'exam_seo',
-    utm_content: `${examId}-${locale}`,
-  });
-  return `${ORIGIN}/?${params.toString()}#${hash}`;
+/** Relative path from a page `depth` directories inside its language's root to the site root. */
+function rootPath(locale, depth) {
+  return '../'.repeat(depth + (locale === 'ja' ? 0 : 1));
+}
+
+/** <link> / sitemap alternates: every language's address of the same page. */
+function alternatesOf(url) {
+  return [...SEO_LOCALES.map((locale) => [locale, url(locale)]), ['x-default', url('ja')]];
 }
 
 function relativeAppUrl(locale, examId) {
@@ -140,21 +161,13 @@ function relativeAppUrl(locale, examId) {
     utm_campaign: 'exam_seo',
     utm_content: `${examId}-${locale}`,
   });
-  return `${locale === 'en' ? '../../../' : '../../'}?${params.toString()}#${hash}`;
+  return `${rootPath(locale, 2)}?${params.toString()}#${hash}`;
 }
 
 function levelFor(examId, locale) {
   const category = EXAM_CATEGORIES.find((entry) => entry.examIds.includes(examId));
   if (!category) return '';
-  return locale === 'en' ? category.labelEn : category.labelJa;
-}
-
-function domainTitle(domain, locale) {
-  return locale === 'en' ? domain.title : domain.jpTitle || domain.title;
-}
-
-function taskTitle(task, locale) {
-  return locale === 'en' ? task.title : task.jpTitle || task.title;
+  return localizedField(category, 'label', locale);
 }
 
 function relatedExams(examId) {
@@ -166,7 +179,13 @@ function relatedExams(examId) {
     .map((id) => ALL_EXAMS.find((exam) => exam.id === id));
 }
 
-function renderHead({ locale, title, description, canonical, alternates, jsonLd, cssPath, homeHref, languageHref }) {
+// Territory form that Open Graph expects.
+const OG_LOCALES = {
+  ja: 'ja_JP', en: 'en_US', ko: 'ko_KR', 'zh-CN': 'zh_CN', 'zh-TW': 'zh_TW', fr: 'fr_FR',
+  de: 'de_DE', es: 'es_ES', it: 'it_IT', 'pt-BR': 'pt_BR', id: 'id_ID',
+};
+
+function renderHead({ locale, title, description, canonical, alternates, jsonLd, root, homeHref, languagePath }) {
   const copy = COPY[locale];
   return `<!doctype html>
 <html lang="${locale}">
@@ -178,13 +197,11 @@ function renderHead({ locale, title, description, canonical, alternates, jsonLd,
   <meta name="robots" content="index, follow">
   <meta name="author" content="Kenta Matsuda">
   <link rel="canonical" href="${canonical}">
-  <link rel="alternate" hreflang="ja" href="${alternates.ja}">
-  <link rel="alternate" hreflang="en" href="${alternates.en}">
-  <link rel="alternate" hreflang="x-default" href="${alternates.ja}">
-  <link rel="icon" type="image/svg+xml" href="${cssPath}favicon.svg">
+${alternates.map(([lang, href]) => `  <link rel="alternate" hreflang="${lang}" href="${href}">`).join('\n')}
+  <link rel="icon" type="image/svg+xml" href="${root}assets/favicon.svg">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AWS Study Navigator">
-  <meta property="og:locale" content="${locale === 'ja' ? 'ja_JP' : 'en_US'}">
+  <meta property="og:locale" content="${OG_LOCALES[locale]}">
   <meta property="og:url" content="${canonical}">
   <meta property="og:title" content="${escapeHtml(title)}">
   <meta property="og:description" content="${escapeHtml(description)}">
@@ -195,17 +212,20 @@ function renderHead({ locale, title, description, canonical, alternates, jsonLd,
   <meta name="twitter:image" content="${ORIGIN}/assets/og/default.png">
   <meta name="twitter:title" content="${escapeHtml(title)}">
   <meta name="twitter:description" content="${escapeHtml(description)}">
-  <link rel="stylesheet" href="${cssPath}seo.css">
+  <link rel="stylesheet" href="${root}assets/seo.css">
   <script type="application/ld+json">${safeJson(jsonLd)}</script>
 </head>
 <body>
-  <a class="skip-link" href="#main">${{ ja: '本文へ移動', en: 'Skip to content' }[locale]}</a>
+  <a class="skip-link" href="#main">${copy.skip}</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="${homeHref}">${copy.home}</a>
-      <nav aria-label="${{ ja: '言語', en: 'Language' }[locale]}">
-        <a class="language" href="${languageHref}">${copy.alternateLabel}</a>
-      </nav>
+      <a class="brand" href="${homeHref}">${SITE_NAME}</a>
+      <details class="languages">
+        <summary><span class="visually-hidden">${copy.language}: </span>${LOCALE_METADATA[locale].label}</summary>
+        <ul>
+          ${SEO_LOCALES.map((code) => `<li><a href="${root}${localeDir(code)}${languagePath}" lang="${code}" hreflang="${code}"${code === locale ? ' aria-current="page"' : ''}>${LOCALE_METADATA[code].label}</a></li>`).join('\n          ')}
+        </ul>
+      </details>
     </div>
   </header>`;
 }
@@ -214,8 +234,8 @@ function renderFooter(locale, homeHref, directoryHref) {
   const copy = COPY[locale];
   return `  <footer class="site-footer">
     <div class="wrap">
-      <p>${copy.note}</p>
-      <p><a href="${homeHref}">${copy.home}</a> · <a href="${directoryHref}">${copy.directory}</a></p>
+      <p>${copy.note}</p>${isMachineTranslatedLocale(locale) ? `\n      <p>${copy.translated}</p>` : ''}
+      <p><a href="${homeHref}">${SITE_NAME}</a> · <a href="${directoryHref}">${copy.directory}</a></p>
     </div>
   </footer>
 </body>
@@ -228,7 +248,7 @@ function renderExamPage(exam, locale) {
   const title = `${exam.code} ${copy.titleSuffix} | AWS Study Navigator`;
   const description = copy.description(exam);
   const canonical = pageUrl(locale, exam.id);
-  const alternates = { ja: pageUrl('ja', exam.id), en: pageUrl('en', exam.id) };
+  const alternates = alternatesOf((code) => pageUrl(code, exam.id));
   const refs = getExamOfficialRefs(exam.id, { locale });
   const guide = refs.find((ref) => ref.key === 'guide') || refs[0];
   const examPage = refs.find((ref) => ref.key === 'official-page');
@@ -237,7 +257,7 @@ function renderExamPage(exam, locale) {
   // The other version of the same certification, when this site lists it.
   const relatedExam = lifecycle?.relatedExam && ALL_EXAMS.some((entry) => entry.id === lifecycle.relatedExam.id) ? lifecycle.relatedExam : null;
   const taskCount = (exam.domains || []).reduce((sum, domain) => sum + (domain.tasks?.length || 0), 0);
-  const cssPath = locale === 'en' ? '../../../assets/' : '../../assets/';
+  const root = rootPath(locale, 2);
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -259,7 +279,7 @@ function renderExamPage(exam, locale) {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: copy.breadcrumbHome, item: `${ORIGIN}/` },
-          { '@type': 'ListItem', position: 2, name: copy.breadcrumbDirectory, item: pageUrl(locale) },
+          { '@type': 'ListItem', position: 2, name: copy.directory, item: pageUrl(locale) },
           { '@type': 'ListItem', position: 3, name: exam.code, item: canonical },
         ],
       },
@@ -269,18 +289,18 @@ function renderExamPage(exam, locale) {
   const domains = (exam.domains || []).map((domain) => `
         <article class="domain-card">
           <div class="domain-heading">
-            <h3>${{ ja: 'ドメイン', en: 'Domain' }[locale]} ${domain.id}: ${escapeHtml(domainTitle(domain, locale))}</h3>
+            <h3>${copy.domain} ${domain.id}: ${escapeHtml(localizedField(domain, 'title', locale))}</h3>
             <span class="weight">${copy.weight} ${domain.weight}%</span>
           </div>
           <div class="meter" role="img" aria-label="${copy.weight} ${domain.weight}%"><span style="width:${Number(domain.weight) || 0}%"></span></div>
-          <p>${escapeHtml(locale === 'en' ? domain.descriptionEn || domain.description : domain.description)}</p>
+          <p>${escapeHtml(localizedField(domain, 'description', locale))}</p>
           <ul class="task-list">
-            ${(domain.tasks || []).map((task) => `<li><span class="task-id">${escapeHtml(task.id)}</span>${escapeHtml(taskTitle(task, locale))}</li>`).join('\n            ')}
+            ${(domain.tasks || []).map((task) => `<li><span class="task-id">${escapeHtml(task.id)}</span>${escapeHtml(localizedField(task, 'title', locale))}</li>`).join('\n            ')}
           </ul>
         </article>`).join('\n');
 
   const steps = (exam.steps || []).map((step) => `
-          <li><span>${escapeHtml(step.id)}</span><div><strong>${escapeHtml(locale === 'en' ? step.title : step.jpTitle || step.title)}</strong></div></li>`).join('\n');
+          <li><span>${escapeHtml(step.id)}</span><div><strong>${escapeHtml(localizedField(step, 'title', locale))}</strong></div></li>`).join('\n');
 
   const related = relatedExams(exam.id).map((item) => `
           <a class="related-card" href="../${item.id}/">
@@ -289,9 +309,9 @@ function renderExamPage(exam, locale) {
           </a>`).join('\n');
 
   return `${renderHead({
-    locale, title, description, canonical, alternates, jsonLd, cssPath,
-    homeHref: locale === 'en' ? '../../../?lang=en' : '../../?lang=ja',
-    languageHref: locale === 'en' ? `../../../exams/${exam.id}/` : `../../en/exams/${exam.id}/`,
+    locale, title, description, canonical, alternates, jsonLd, root,
+    homeHref: `${root}?lang=${locale}`,
+    languagePath: `exams/${exam.id}/`,
   })}
   <main id="main">
     <section class="hero">
@@ -314,7 +334,7 @@ function renderExamPage(exam, locale) {
         <div class="stats">
           <div><strong>${exam.domains.length}</strong><span>${copy.domainCount}</span></div>
           <div><strong>${taskCount}</strong><span>${copy.taskCount}</span></div>
-          <div><strong>${escapeHtml(exam.code)}</strong><span>${copy.breadcrumbDirectory}</span></div>
+          <div><strong>${escapeHtml(exam.code)}</strong><span>${copy.directory}</span></div>
         </div>
       </section>
       <section aria-labelledby="domains">
@@ -334,7 +354,7 @@ function renderExamPage(exam, locale) {
       ${examPage ? `<p class="official-link"><a href="${escapeHtml(examPage.url)}" rel="noopener noreferrer">${copy.examPage}</a></p>` : ''}
     </div>
   </main>
-${renderFooter(locale, locale === 'en' ? '../../../?lang=en' : '../../?lang=ja', '../')}`;
+${renderFooter(locale, `${root}?lang=${locale}`, '../')}`;
 }
 
 function renderIndex(locale) {
@@ -364,13 +384,13 @@ function renderIndex(locale) {
       },
     ],
   };
-  const cssPath = locale === 'en' ? '../../assets/' : '../assets/';
+  const root = rootPath(locale, 1);
   const categories = EXAM_CATEGORIES.map((category) => {
     const cards = category.examIds.map((id) => {
       const exam = ALL_EXAMS.find((entry) => entry.id === id);
       return `<a class="exam-card" href="${exam.id}/"><strong>${escapeHtml(exam.code)}</strong><span>${escapeHtml(exam.title)}</span><small>${exam.domains.length} ${copy.domainCount} · ${exam.domains.reduce((sum, domain) => sum + (domain.tasks?.length || 0), 0)} ${copy.taskCount}</small></a>`;
     }).join('\n          ');
-    return `<section class="category"><h2>${escapeHtml(locale === 'en' ? category.labelEn : category.labelJa)}</h2><div class="exam-grid">${cards}</div></section>`;
+    return `<section class="category"><h2>${escapeHtml(localizedField(category, 'label', locale))}</h2><div class="exam-grid">${cards}</div></section>`;
   }).join('\n      ');
 
   return `${renderHead({
@@ -378,11 +398,11 @@ function renderIndex(locale) {
     title,
     description,
     canonical,
-    alternates: { ja: pageUrl('ja'), en: pageUrl('en') },
+    alternates: alternatesOf((code) => pageUrl(code)),
     jsonLd,
-    cssPath,
-    homeHref: locale === 'en' ? '../../?lang=en' : '../?lang=ja',
-    languageHref: locale === 'en' ? '../../exams/' : '../en/exams/',
+    root,
+    homeHref: `${root}?lang=${locale}`,
+    languagePath: 'exams/',
   })}
   <main id="main">
     <section class="hero compact">
@@ -394,7 +414,7 @@ function renderIndex(locale) {
     </section>
     <div class="wrap content">${categories}</div>
   </main>
-${renderFooter(locale, locale === 'en' ? '../../?lang=en' : '../?lang=ja', './')}`;
+${renderFooter(locale, `${root}?lang=${locale}`, './')}`;
 }
 
 // Element order follows the sitemap 0.9 schema (loc, lastmod, changefreq,
@@ -406,10 +426,17 @@ function sitemapUrl({ loc, alternates = null, changefreq = 'weekly', priority = 
     <lastmod>${lastmod}</lastmod>
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>${alternates ? `
-    <xhtml:link rel="alternate" hreflang="ja" href="${alternates.ja}" />
-    <xhtml:link rel="alternate" hreflang="en" href="${alternates.en}" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${alternates.ja}" />` : ''}
+${alternates.map(([lang, href]) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${href}" />`).join('\n')}` : ''}
   </url>`;
+}
+
+/** One sitemap entry per language of a page; Japanese has the highest priority. */
+function localizedEntries(url, priority) {
+  const alternates = alternatesOf(url);
+  return SEO_LOCALES.map((locale) => {
+    const rank = { ja: 0, en: 0.1 }[locale] ?? 0.2;
+    return sitemapUrl({ loc: url(locale), alternates, priority: (priority - rank).toFixed(1) });
+  });
 }
 
 function buildSitemap() {
@@ -423,7 +450,7 @@ function buildSitemap() {
   const entries = [
     sitemapUrl({
       loc: `${ORIGIN}/`,
-      alternates: { ja: `${ORIGIN}/`, en: `${ORIGIN}/` },
+      alternates: [['ja', `${ORIGIN}/`], ['en', `${ORIGIN}/`], ['x-default', `${ORIGIN}/`]],
       changefreq: 'weekly',
       priority: '1.0',
     }),
@@ -433,48 +460,34 @@ function buildSitemap() {
       priority: '0.3',
       lastmod: SHARE_LASTMOD,
     })),
-    sitemapUrl({ loc: pageUrl('ja'), alternates: { ja: pageUrl('ja'), en: pageUrl('en') }, priority: '0.9' }),
-    sitemapUrl({ loc: pageUrl('en'), alternates: { ja: pageUrl('ja'), en: pageUrl('en') }, priority: '0.8' }),
+    ...localizedEntries((code) => pageUrl(code), 0.9),
     // Trust / privacy pages are hand-written policy pages (#281); keep the
     // monthly changefreq their sitemap entries were published with on main.
     ...optionalLocalizedPages.flatMap((page) => [
       sitemapUrl({
         loc: `${ORIGIN}/${page.ja}`,
-        alternates: { ja: `${ORIGIN}/${page.ja}`, en: `${ORIGIN}/${page.en}` },
+        alternates: [['ja', `${ORIGIN}/${page.ja}`], ['en', `${ORIGIN}/${page.en}`], ['x-default', `${ORIGIN}/${page.ja}`]],
         changefreq: 'monthly',
         priority: page.priority,
       }),
       sitemapUrl({
         loc: `${ORIGIN}/${page.en}`,
-        alternates: { ja: `${ORIGIN}/${page.ja}`, en: `${ORIGIN}/${page.en}` },
+        alternates: [['ja', `${ORIGIN}/${page.ja}`], ['en', `${ORIGIN}/${page.en}`], ['x-default', `${ORIGIN}/${page.ja}`]],
         changefreq: 'monthly',
         priority: page.priority,
       }),
     ]),
-    ...ALL_EXAMS.flatMap((exam) => [
-      sitemapUrl({
-        loc: pageUrl('ja', exam.id),
-        alternates: { ja: pageUrl('ja', exam.id), en: pageUrl('en', exam.id) },
-        priority: '0.8',
-      }),
-      sitemapUrl({
-        loc: pageUrl('en', exam.id),
-        alternates: { ja: pageUrl('ja', exam.id), en: pageUrl('en', exam.id) },
-        priority: '0.7',
-      }),
-    ]),
+    ...ALL_EXAMS.flatMap((exam) => localizedEntries((code) => pageUrl(code, exam.id), 0.8)),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join('\n')}\n</urlset>\n`;
 }
 
 export function buildSeoFiles() {
   const files = new Map();
-  for (const exam of ALL_EXAMS) {
-    files.set(path.join('exams', exam.id, 'index.html'), renderExamPage(exam, 'ja'));
-    files.set(path.join('en', 'exams', exam.id, 'index.html'), renderExamPage(exam, 'en'));
+  for (const locale of SEO_LOCALES) {
+    for (const exam of ALL_EXAMS) files.set(path.join(localeDir(locale), 'exams', exam.id, 'index.html'), renderExamPage(exam, locale));
+    files.set(path.join(localeDir(locale), 'exams', 'index.html'), renderIndex(locale));
   }
-  files.set(path.join('exams', 'index.html'), renderIndex('ja'));
-  files.set(path.join('en', 'exams', 'index.html'), renderIndex('en'));
   files.set('sitemap.xml', buildSitemap());
   return files;
 }
@@ -483,7 +496,7 @@ export function buildSeoFiles() {
 export function listStaleExamDirs() {
   const known = new Set(ALL_EXAMS.map((exam) => exam.id));
   const stale = [];
-  for (const base of ['exams', path.join('en', 'exams')]) {
+  for (const base of SEO_LOCALES.map((locale) => path.join(localeDir(locale), 'exams'))) {
     const dir = path.join(ROOT, base);
     if (!fs.existsSync(dir)) continue;
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

@@ -23,7 +23,6 @@
     "Work through resources for each task and verify understanding with AI quizzes": "태스크별 리소스를 학습하고 AI 퀴즈로 이해도 확인",
     "Revisit domains where you score lower": "점수가 낮은 도메인 다시 학습",
     "General AWS Learning Resources": "AWS 일반 학습 리소스",
-    "AWS Black Belt Online Seminar": "AWS Black Belt Online Seminar",
     "AWS Well-Architected Framework": "AWS Well-Architected Framework",
     "Best practices for architecture design": "아키텍처 설계 모범 사례",
     "Practice with sample questions": "샘플 문제로 연습",
@@ -37,6 +36,7 @@
     "Official practice question sets available for each exam": "시험별로 제공되는 공식 연습 문제 세트",
     "AWS Certification Preparation Page": "AWS 자격증 준비 페이지",
     "Preparation guide and recommended learning path for each exam": "시험별 준비 가이드와 추천 학습 경로",
+    "AWS Black Belt Online Seminar": "AWS Black Belt Online Seminar",
     "Official Documentation": "공식 문서",
     "AWS Blog": "AWS 블로그",
     "Whitepapers & Guides": "백서 및 가이드",
@@ -48,6 +48,17 @@
     "Associate": "Associate",
     "Professional": "Professional",
     "Specialty": "Specialty",
-    "Business": "비즈니스"
+    "Business": "비즈니스",
+    "MLA-C01 can be taken in Japanese, Korean, and Simplified Chinese through January 13, 2027 (the English version closed on September 28, 2026). According to AWS, its successor, MLA-C02, becomes generally available in all languages on January 14, 2027. If you will sit the exam on or after that date, use the MLA-C02 study page.": "MLA-C01은 2027년 1월 13일까지 일본어, 한국어, 중국어 간체로 응시할 수 있습니다(영어 버전은 2026년 9월 28일에 종료되었습니다). AWS에 따르면 후속 시험인 MLA-C02는 2027년 1월 14일부터 모든 언어로 정식 제공됩니다. 그날 이후에 응시한다면 MLA-C02 학습 페이지를 이용하세요.",
+    "According to AWS, MLA-C01 closes on January 13, 2027, and MLA-C02 is available in all languages from January 14, 2027. The study content on this page follows the MLA-C01 exam guide. If you are preparing now, use the MLA-C02 study page.": "AWS에 따르면 MLA-C01은 2027년 1월 13일에 종료되고, 2027년 1월 14일부터 MLA-C02가 모든 언어로 제공됩니다. 이 페이지의 학습 콘텐츠는 MLA-C01 시험 가이드를 따릅니다. 지금 준비 중이라면 MLA-C02 학습 페이지를 이용하세요.",
+    "Certification updates from AWS Training and Certification: September 2026 (AWS Blog)": "AWS Training and Certification 자격증 업데이트: 2026년 9월(AWS 블로그)",
+    "Updates to AWS Certified Machine Learning Engineer - Associate (MLA-C02) (AWS Blog)": "AWS Certified Machine Learning Engineer - Associate(MLA-C02) 업데이트(AWS 블로그)",
+    "AWS Certified Machine Learning Engineer - Associate (MLA-C02) Exam Guide": "AWS Certified Machine Learning Engineer - Associate(MLA-C02) 시험 안내서",
+    "Comparison of MLA-C01 and MLA-C02": "MLA-C01과 MLA-C02 비교",
+    "AWS Certified Machine Learning Engineer - Associate Official Page": "AWS Certified Machine Learning Engineer - Associate 공식 페이지",
+    "According to AWS, MLA-C02 becomes generally available in all languages on January 14, 2027. Until then only the English beta exam (exam code ME1-C02) can be taken. If you will sit the exam in Japanese by January 13, 2027, use the MLA-C01 study page. The study content on this page follows the MLA-C02 exam guide.": "AWS에 따르면 MLA-C02는 2027년 1월 14일부터 모든 언어로 정식 제공됩니다. 그전까지는 영어 베타 시험(시험 코드 ME1-C02)만 응시할 수 있습니다. 2027년 1월 13일까지 한국어로 응시한다면 MLA-C01 학습 페이지를 이용하세요. 이 페이지의 학습 콘텐츠는 MLA-C02 시험 가이드를 따릅니다.",
+    "The last day to take ANS-C01 is December 31, 2026, and there is no successor exam. Certifications earned before the retirement remain active for the standard three-year period.": "ANS-C01에 응시할 수 있는 마지막 날은 2026년 12월 31일이며, 후속 시험은 없습니다. 폐지 전에 취득한 자격증은 일반적인 3년의 유효 기간 동안 유지됩니다.",
+    "ANS-C01 was retired after December 31, 2026, and can no longer be taken or earned. Certifications already earned stay active until they expire. This page remains available as a networking study resource.": "ANS-C01은 2026년 12월 31일을 끝으로 폐지되어 더 이상 응시하거나 취득할 수 없습니다. 이미 취득한 자격증은 만료될 때까지 유효합니다. 이 페이지는 네트워킹 학습 자료로 계속 이용할 수 있습니다.",
+    "AWS Certified Advanced Networking - Specialty Official Page": "AWS Certified Advanced Networking - Specialty 공식 페이지"
   }
 }
