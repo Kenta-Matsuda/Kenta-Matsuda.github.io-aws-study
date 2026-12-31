@@ -1,4 +1,7 @@
 import { test, expect } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   ANALYTICS_EVENTS,
   isAnalyticsEnabled,
@@ -9,6 +12,7 @@ import {
 } from '../js/analytics.js';
 
 const PRODUCTION = 'kenta-matsuda.github.io';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 test.describe('growth analytics contract', () => {
   test('sends only on the production hostname with gtag available', () => {
@@ -140,5 +144,53 @@ test.describe('growth analytics browser wiring', () => {
       expect(event[2]).not.toHaveProperty('question');
       expect(event[2]).not.toHaveProperty('user_answer');
     }
+  });
+});
+
+test.describe('page views on the static pages', () => {
+  const MEASUREMENT_ID = /G-[A-Z0-9]{8,}/g;
+  const STATIC_PAGES = ['exams/index.html', 'exams/saa-c03/index.html', 'ko/exams/saa-c03/index.html', 'trust/index.html', 'privacy/index.html', 'en/trust/index.html', 'en/privacy/index.html'];
+
+  test('the app and the static pages report to the same property', () => {
+    const ids = ['index.html', 'assets/ga.js', 'privacy/index.html', 'en/privacy/index.html']
+      .flatMap((file) => fs.readFileSync(path.join(ROOT, file), 'utf8').match(MEASUREMENT_ID) || []);
+    expect(new Set(ids).size).toBe(1);
+  });
+
+  test('every static page loads the tag', () => {
+    for (const file of STATIC_PAGES) {
+      const src = fs.readFileSync(path.join(ROOT, file), 'utf8').match(/<script src="([^"]*ga\.js)" defer><\/script>/)?.[1];
+      expect(src, file).toBeTruthy();
+      expect(path.resolve(path.dirname(path.join(ROOT, file)), src), file).toBe(path.join(ROOT, 'assets', 'ga.js'));
+    }
+  });
+
+  async function countTagRequests(page, url) {
+    const requests = [];
+    await page.route('https://www.googletagmanager.com/**', (route) => {
+      requests.push(route.request().url());
+      return route.fulfill({ contentType: 'text/javascript', body: '' });
+    });
+    await page.goto(url);
+    return requests;
+  }
+
+  test('sends nothing outside the production host', async ({ page }) => {
+    const requests = await countTagRequests(page, '/exams/saa-c03/');
+    expect(requests).toEqual([]);
+    expect(await page.evaluate(() => typeof window.gtag)).toBe('undefined');
+  });
+
+  test('loads the tag once on the production host', async ({ page }) => {
+    const base = '/Kenta-Matsuda.github.io-aws-study/';
+    await page.route(`https://${PRODUCTION}/**`, (route) => {
+      const { pathname } = new URL(route.request().url());
+      const file = path.join(ROOT, pathname.replace(base, '/').replace(/\/$/, '/index.html'));
+      return fs.existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404, body: '' });
+    });
+    const requests = await countTagRequests(page, `https://${PRODUCTION}${base}exams/saa-c03/`);
+    await expect.poll(() => requests.length).toBe(1);
+    expect(requests[0]).toMatch(/id=G-[A-Z0-9]{8,}$/);
+    expect(await page.evaluate(() => window.dataLayer.map((entry) => entry[0]))).toEqual(['js', 'config']);
   });
 });

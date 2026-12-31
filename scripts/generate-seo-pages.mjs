@@ -213,6 +213,7 @@ ${alternates.map(([lang, href]) => `  <link rel="alternate" hreflang="${lang}" h
   <meta name="twitter:title" content="${escapeHtml(title)}">
   <meta name="twitter:description" content="${escapeHtml(description)}">
   <link rel="stylesheet" href="${root}assets/seo.css">
+  <script src="${root}assets/ga.js" defer></script>
   <script type="application/ld+json">${safeJson(jsonLd)}</script>
 </head>
 <body>
