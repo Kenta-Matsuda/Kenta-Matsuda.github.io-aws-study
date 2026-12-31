@@ -594,6 +594,10 @@
     "Configuring DNSSEC signing and validation with Amazon Route 53": "使用 Amazon Route 53 設定 DNSSEC 簽署與驗證",
     "AWS Certificate Manager Private Certificate Authority best practices": "AWS Certificate Manager Private Certificate Authority 最佳實務",
     "User Guide: AWS Certificate Manager Private Certificate Authority": "使用者指南：AWS Certificate Manager Private Certificate Authority",
-    "User Guide: Amazon Route 53": "使用者指南：Amazon Route 53"
+    "User Guide: Amazon Route 53": "使用者指南：Amazon Route 53",
+    "Read the exam guide (HTML version on AWS Documentation) to understand the exam scope, scoring weights, and question formats. Grasp the big picture before diving into each domain.": "閱讀考試指南（AWS Documentation 上的 HTML 版本），了解考試範圍、計分權重與題型。在深入各個領域之前，先掌握整體概況。",
+    "Review the exam scope, domain weightings, task statements, and in-scope services (HTML version on AWS Documentation, split into per-domain pages)": "檢視考試範圍、領域權重、任務說明與範圍內的服務（AWS Documentation 上的 HTML 版本，依領域分頁）",
+    "Knowledge of:": "具備以下知識：",
+    "Skills in:": "具備以下技能："
   }
 }
