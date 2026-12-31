@@ -949,7 +949,6 @@
     "offline": "Parece que no tiene conexión. Vuelva a conectarse a la red e inténtelo de nuevo.",
     "aborted": "Se canceló la solicitud. Inténtelo de nuevo.",
     "streamingUnsupported": "El streaming no es compatible con este entorno.",
-    "chartLoadFailed": "No se pudo cargar la biblioteca de gráficos (Chart.js).",
     "apiKeyMissing": "No se ha configurado ninguna clave de API.",
     "examDataNotFound": "Los datos de este examen aún no están registrados.",
     "domainTaskNotFound": "No se encontraron tareas para este dominio.",

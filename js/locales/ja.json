@@ -949,7 +949,6 @@
     "offline": "オフラインのようです。ネットワークに接続してから、もう一度お試しください。",
     "aborted": "リクエストが中断されました。もう一度お試しください。",
     "streamingUnsupported": "ストリーミングに対応していない環境です。",
-    "chartLoadFailed": "チャートライブラリを読み込めませんでした（Chart.js）。",
     "apiKeyMissing": "API キーが設定されていません。",
     "examDataNotFound": "この試験のデータは未登録です。",
     "domainTaskNotFound": "このドメインのタスクが見つかりませんでした。",

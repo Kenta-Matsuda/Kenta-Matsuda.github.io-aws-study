@@ -2,38 +2,52 @@ import { PUBLIC_EXAM_IDS } from './config.js';
 import { EXAM_SUCCESSIONS } from './data/exam-successions.js';
 import { resolveCurrentExamId } from './examMigration.js';
 
-import { CLF_C02 } from './data/clf-c02.js';
-import { AIF_C01 } from './data/aif-c01.js';
-import { SAA_C03 } from './data/saa-c03.js';
-import { SAP_C03 } from './data/sap-c03.js';
-import { ANS_C01 } from './data/ans-c01.js';
-import { DVA_C03 } from './data/dva-c03.js';
-import { MLA_C01 } from './data/mla-c01.js';
-import { MLA_C02 } from './data/mla-c02.js';
-import { DEA_C01 } from './data/dea-c01.js';
-import { SOA_C03 } from './data/soa-c03.js';
-import { DOP_C02 } from './data/dop-c02.js';
-import { AIP_C01 } from './data/aip-c01.js';
-import { SCS_C03 } from './data/scs-c03.js';
-import { AIB_C01 } from './data/aib-c01.js';
+import { EXAM_OUTLINES } from './data/exam-outlines.js';
+import { loadExamFile } from './examFiles.js';
 
+/**
+ * Every exam. At first an exam holds only its outline (names, domains, task titles);
+ * `loadExam` fills the same object with the full study content (js/data/<exam>.js).
+ * The content fields are empty until then, so code that reads them finds nothing
+ * instead of failing.
+ */
+export const ALL_EXAMS = EXAM_OUTLINES.map((outline) => ({
+  ...outline,
+  steps: [],
+  domains: outline.domains.map((domain) => ({
+    ...domain,
+    description: '',
+    descriptionEn: '',
+    tasks: domain.tasks.map((task) => ({
+      ...task, description: [], descriptionEn: [], knowledge: [], knowledgeEn: [], resources: [],
+    })),
+  })),
+}));
 
-export const ALL_EXAMS = [
-  CLF_C02,
-  AIF_C01,
-  SAA_C03,
-  SAP_C03,
-  ANS_C01,
-  DVA_C03,
-  MLA_C01,
-  MLA_C02,
-  DEA_C01,
-  SOA_C03,
-  DOP_C02,
-  AIP_C01,
-  SCS_C03,
-  AIB_C01,
-];
+const loadedExams = new Map(); // examId -> Promise
+const readyExams = new Set();
+
+/** Load the study content of one exam. Repeated calls share one request; a failed one can be tried again. */
+export async function loadExam(examId) {
+  const exam = getExamById(examId);
+  if (!loadedExams.has(exam.id)) {
+    loadedExams.set(exam.id, loadExamFile(exam.id).then(
+      (content) => { readyExams.add(exam.id); return Object.assign(exam, content); },
+      (error) => { loadedExams.delete(exam.id); throw error; },
+    ));
+  }
+  return loadedExams.get(exam.id);
+}
+
+/** Whether `loadExam` has finished for this exam. */
+export function isExamLoaded(examId) {
+  return readyExams.has(getExamById(examId).id);
+}
+
+/** Load every exam: for the search and the exports that go across exams, and for scripts and tests. */
+export function loadAllExams() {
+  return Promise.all(ALL_EXAMS.map((exam) => loadExam(exam.id)));
+}
 
 /**
  * Exam categories with display order.

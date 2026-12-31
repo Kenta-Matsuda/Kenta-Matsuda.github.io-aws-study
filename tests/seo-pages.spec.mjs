@@ -3,8 +3,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { ALL_EXAMS, EXAM_ID_TO_HASH, getExamOfficialRefs } from '../js/exams.js';
+import { ALL_EXAMS, EXAM_ID_TO_HASH, getExamOfficialRefs, loadAllExams } from '../js/exams.js';
 import { SHARE_PAGE_IDS, listStaleExamDirs } from '../scripts/generate-seo-pages.mjs';
+
+await loadAllExams(); // js/exams.js starts with the outlines only
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = 'https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study';

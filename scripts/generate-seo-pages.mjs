@@ -9,9 +9,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ALL_EXAMS, EXAM_CATEGORIES, EXAM_ID_TO_HASH, getExamOfficialRefs } from '../js/exams.js';
+import { ALL_EXAMS, EXAM_CATEGORIES, EXAM_ID_TO_HASH, getExamOfficialRefs, loadAllExams } from '../js/exams.js';
 import { EXAM_LIFECYCLE } from '../js/data/exam-lifecycle.js';
 import { getExamLifecycleNotice } from '../js/examLifecycle.js';
+
+await loadAllExams(); // js/exams.js starts with the outlines only
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = 'https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study';

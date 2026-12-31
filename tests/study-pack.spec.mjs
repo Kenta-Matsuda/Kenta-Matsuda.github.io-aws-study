@@ -8,7 +8,9 @@ import {
   RESOURCE_CSV_HEADERS,
   GLOSSARY_CSV_HEADERS,
 } from '../js/studyPack.js';
-import { ALL_EXAMS } from '../js/exams.js';
+import { ALL_EXAMS, loadAllExams } from '../js/exams.js';
+
+await loadAllExams(); // js/exams.js starts with the outlines only
 
 // Pure-logic spec (no browser) for issue #165: turn the static exam data into
 // NotebookLM-ready study assets (per-domain resource link lists in Markdown/CSV,

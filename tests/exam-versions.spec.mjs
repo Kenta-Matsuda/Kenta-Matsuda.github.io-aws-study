@@ -13,12 +13,15 @@ import {
   getDomainIdOfTask,
   resolveExamFromHash,
   toCurrentExamId,
+  loadAllExams,
 } from '../js/exams.js';
 import { EXAM_SUCCESSIONS } from '../js/data/exam-successions.js';
 import { EXAM_LIFECYCLE } from '../js/data/exam-lifecycle.js';
 import { EXAM_MOCK_CONFIG } from '../js/quiz.js';
 import { MIGRATED_STORAGE_KEYS, migrateQuizHistory } from '../js/examMigration.js';
 import { DOJO_SCENARIOS } from '../js/data/dojo-scenarios.js';
+
+await loadAllExams(); // js/exams.js starts with the outlines only
 
 // The switch to the exam versions that can be taken now (2026-12):
 //   SAP-C02 → SAP-C03 (since 2026-11-17) and DVA-C02 → DVA-C03 (since 2026-12-01):

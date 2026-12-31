@@ -949,7 +949,6 @@
     "offline": "你似乎处于离线状态。请重新连接网络后重试。",
     "aborted": "请求已取消。请重试。",
     "streamingUnsupported": "当前环境不支持流式传输。",
-    "chartLoadFailed": "无法加载图表库（Chart.js）。",
     "apiKeyMissing": "尚未设置 API 密钥。",
     "examDataNotFound": "该考试的数据尚未登记。",
     "domainTaskNotFound": "未找到该领域的任务。",

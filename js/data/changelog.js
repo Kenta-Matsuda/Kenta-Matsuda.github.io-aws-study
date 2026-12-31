@@ -65,6 +65,14 @@ export const CHANGELOG = Object.freeze([
     en: 'Added the Architecture Dojo, where you assemble a design and test it against failures and traffic surges.',
   },
   {
+    id: 'lighter-loading',
+    date: '2026-12-31',
+    fromFeedback: false,
+    ref: '#277 / PR #345',
+    ja: '最初にページを開いたときの表示を速くしました。',
+    en: 'Pages now appear much sooner on your first visit.',
+  },
+  {
     id: 'slim-texts',
     date: '2026-12-30',
     fromFeedback: false,

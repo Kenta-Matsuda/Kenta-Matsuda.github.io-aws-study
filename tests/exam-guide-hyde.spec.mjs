@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { loadAllExams } from '../js/exams.js';
 import {
   buildResourceIndex,
   searchResourcesMulti,
@@ -8,6 +9,8 @@ import {
   buildAugmentedScoringQuery,
   selectAiCandidates,
 } from '../js/resourceSearch.js';
+
+await loadAllExams(); // js/exams.js starts with the outlines only
 
 // Pure-logic spec (no browser) for issue #209 (exam-guide-informed HyDE). The AI
 // search HyDE flow (js/ui.js) relied ENTIRELY on the model to guess concrete AWS

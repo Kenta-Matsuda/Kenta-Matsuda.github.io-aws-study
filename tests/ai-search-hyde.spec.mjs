@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test';
+import { loadAllExams } from '../js/exams.js';
 import { buildResourceIndex, searchResources, searchResourcesMulti } from '../js/resourceSearch.js';
+
+await loadAllExams(); // js/exams.js starts with the outlines only
 
 // Pure-logic spec (no browser) for issue #201 (HyDE — Hypothetical Document
 // Embeddings). AI search used to run a keyword search on the raw query FIRST and

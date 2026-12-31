@@ -949,7 +949,6 @@
     "offline": "Tampaknya Anda sedang offline. Sambungkan kembali ke jaringan lalu coba lagi.",
     "aborted": "Permintaan dibatalkan. Silakan coba lagi.",
     "streamingUnsupported": "Streaming tidak didukung di lingkungan ini.",
-    "chartLoadFailed": "Tidak dapat memuat pustaka grafik (Chart.js).",
     "apiKeyMissing": "Kunci API belum diatur.",
     "examDataNotFound": "Data untuk ujian ini belum terdaftar.",
     "domainTaskNotFound": "Tidak ada tugas untuk domain ini.",

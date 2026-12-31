@@ -949,7 +949,6 @@
     "offline": "Vous semblez être hors ligne. Reconnectez-vous au réseau et réessayez.",
     "aborted": "La requête a été annulée. Veuillez réessayer.",
     "streamingUnsupported": "Le streaming n'est pas pris en charge dans cet environnement.",
-    "chartLoadFailed": "Impossible de charger la bibliothèque de graphiques (Chart.js).",
     "apiKeyMissing": "Aucune clé API n'est définie.",
     "examDataNotFound": "Les données de cet examen ne sont pas encore enregistrées.",
     "domainTaskNotFound": "Aucune tâche trouvée pour ce domaine.",

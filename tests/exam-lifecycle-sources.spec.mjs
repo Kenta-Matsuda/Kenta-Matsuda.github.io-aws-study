@@ -3,7 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EXAM_LIFECYCLE } from '../js/data/exam-lifecycle.js';
-import { getExamOfficialRefs } from '../js/exams.js';
+import { getExamOfficialRefs, loadAllExams } from '../js/exams.js';
+
+await loadAllExams(); // js/exams.js starts with the outlines only
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
