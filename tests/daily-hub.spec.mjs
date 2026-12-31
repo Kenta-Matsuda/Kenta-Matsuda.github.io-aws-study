@@ -44,6 +44,7 @@ import {
 } from '../js/dailyQuestion.js';
 import { loadLessonItems } from '../js/caseLessons.js';
 import { getPublicExams } from '../js/exams.js';
+import { clearContentOverlays, registerContentOverlay } from '../js/localeContent.js';
 
 // Daily hub (the "today" area at the top of the page).
 //
@@ -251,11 +252,28 @@ test.describe("daily hub – today's question", () => {
     expect(a.explanation.length).toBeGreaterThan(0);
   });
 
+  test('the AI-translated languages get the translation, in the same order', () => {
+    const { strings } = JSON.parse(readFileSync('js/data/i18n/ko/offline-exam-bank.json', 'utf8'));
+    registerContentOverlay('ko', strings);
+    for (const level of ['Foundational', 'Professional']) {
+      const en = getQuestionOfTheDay({ day: '2026-12-31', level, locale: 'en' });
+      const ko = getQuestionOfTheDay({ day: '2026-12-31', level, locale: 'ko' });
+      expect(ko.question).toBe(strings[en.question]);
+      expect(ko.explanation).toBe(strings[en.explanation]);
+      expect(ko.correctIndex).toBe(en.correctIndex);
+      expect(ko.choices).toHaveLength(en.choices.length);
+      expect(ko.question).toMatch(/[가-힣]/);
+      expect(ko.reference).toContain('/ko_kr/');
+    }
+    clearContentOverlays();
+  });
+
   test('language tags are normalised, and both languages show the same question in the same order', () => {
     expect(normalizeQuestionLocale('ja-JP')).toBe('ja');
     expect(normalizeQuestionLocale('JA_jp')).toBe('ja');
     expect(normalizeQuestionLocale('en-US')).toBe('en');
-    expect(normalizeQuestionLocale('fr')).toBe('en');
+    expect(normalizeQuestionLocale('fr')).toBe('fr');
+    expect(normalizeQuestionLocale('nl')).toBe('en');
 
     const ja = getQuestionOfTheDay({ day: '2026-12-24', level: 'Foundational', locale: 'ja-JP' });
     const en = getQuestionOfTheDay({ day: '2026-12-24', level: 'Foundational', locale: 'en-US' });

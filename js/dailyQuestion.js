@@ -28,6 +28,8 @@ import {
   BUSINESS_QUESTIONS,
 } from './data/offline-exam-bank.js';
 import { dayToNumber, seededShuffle } from './dailyRitual.js';
+import { localizedField } from './localeContent.js';
+import { isMachineTranslatedLocale, localizeAwsDocsUrl } from './localeRegistry.js';
 
 /** 出題に使えるレベル（`js/quiz.js` の getExamLevel が返す値と同じ）。 */
 export const QUESTION_LEVELS = Object.freeze(['Foundational', 'Associate', 'Professional', 'Specialty', 'Business']);
@@ -66,12 +68,13 @@ export function normalizeQuestionLevel(level) {
 }
 
 /**
- * 表示言語を問題文の言語（ja / en）に丸める。日本語以外のロケールは英語で出題する
- * （サイトの他の箇所と同じフォールバック）。未指定は日本語。
+ * 表示言語を問題文の言語に直す。AI 翻訳の 9 言語はそのまま（訳は js/data/i18n/<言語>/
+ * offline-exam-bank.json。無い文は英語）、ほかは ja / en。未指定は日本語。
  * @param {string} locale
- * @returns {'ja'|'en'}
+ * @returns {string}
  */
 export function normalizeQuestionLocale(locale) {
+  if (isMachineTranslatedLocale(locale)) return locale;
   const value = String(locale || '').trim().toLowerCase();
   if (!value) return 'ja';
   return value === 'ja' || value.startsWith('ja-') || value.startsWith('ja_') ? 'ja' : 'en';
@@ -130,7 +133,7 @@ function stripChoicePrefix(text) {
  * locale を変えても問題と並びは変わらず、言語だけが切り替わる。
  *
  * @param {{ day: string, level?: string, locale?: string }} input day は `YYYY-MM-DD`（ローカル暦日）
- * @returns {?{ id: string, day: string, level: string, sourceLevel: string, locale: 'ja'|'en', question: string, choices: string[], correctIndex: number, explanation: string, reference: string }}
+ * @returns {?{ id: string, day: string, level: string, sourceLevel: string, locale: string, question: string, choices: string[], correctIndex: number, explanation: string, reference: string }}
  *   choices は記号（A. など）を除いた本文。correctIndex は並べ替え後の位置。
  */
 export function getQuestionOfTheDay({ day, level, locale } = {}) {
@@ -147,12 +150,10 @@ export function getQuestionOfTheDay({ day, level, locale } = {}) {
   const { raw } = entry;
 
   const lang = normalizeQuestionLocale(locale);
-  const useEn = lang === 'en';
-  const sourceChoices = useEn && Array.isArray(raw.choicesEn) && raw.choicesEn.length === raw.choices.length
-    ? raw.choicesEn
-    : raw.choices;
+  const localChoices = localizedField(raw, 'choices', lang);
+  const sourceChoices = localChoices?.length === raw.choices.length ? localChoices : raw.choices;
 
-  // 並び順は言語に依存させない（ja / en で同じ位置に同じ選択肢が来る）。
+  // 並び順は言語に依存させない（どの言語でも同じ位置に同じ選択肢が来る）。
   const order = seededShuffle(range(raw.choices.length), `asn-qotd-choices|${day}|${entry.id}`);
   const reference = typeof raw.reference === 'string' && /^https:\/\//.test(raw.reference) ? raw.reference : '';
 
@@ -162,11 +163,11 @@ export function getQuestionOfTheDay({ day, level, locale } = {}) {
     level: levelKey,
     sourceLevel: entry.sourceLevel,
     locale: lang,
-    question: String((useEn && raw.questionEn) || raw.question || ''),
+    question: String(localizedField(raw, 'question', lang) || ''),
     choices: order.map((i) => stripChoicePrefix(sourceChoices[i])),
     correctIndex: order.indexOf(raw.correctIndex),
-    explanation: String((useEn && raw.explanationEn) || raw.explanation || ''),
-    reference,
+    explanation: String(localizedField(raw, 'explanation', lang) || ''),
+    reference: isMachineTranslatedLocale(lang) ? localizeAwsDocsUrl(reference, lang) : reference,
   };
 }
 
