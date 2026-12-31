@@ -226,7 +226,7 @@ node scripts/list-aws-doc-pages.mjs <guide-url> --anchors
 | 意思決定ガイドのフラット化 | `docs.aws.amazon.com/decision-guides/latest/<slug>/<slug>.html` | `docs.aws.amazon.com/decision-guides/latest/decision-guides/<slug>.html` | 2026-10-17 の検索ではストレージの選択が新形式（`decision-guides/choosing-aws-storage-service.html`）、分析と IoT の選択は旧形式で出た。ガイドごとに検索で確かめる。例: `waf-or-shield.html` / `genai-guide.html`。旧形式の URL は新形式へ転送される（2026-10-17 に分析の選択で実測）。**2026-10-17 の実測では `ja_jp/decision-guides/latest/decision-guides/...` に機械翻訳の日本語版がある**（以前の「日本語版は無い」は古い情報）。`url` は日本語版、題名は実際のページ題にする |
 | 意思決定ガイドの `aws.amazon.com/getting-started/` からの移設 | `aws.amazon.com/getting-started/decision-guides/...` | `docs.aws.amazon.com/decision-guides/latest/decision-guides/...` | 旧 URL は **404** |
 | ElastiCache ドキュメントのガイド統合 | `.../AmazonElastiCache/latest/red-ug/*`<br>`.../AmazonElastiCache/latest/UserGuide/*` | `.../AmazonElastiCache/latest/dg/*` | Redis/Memcached 別ガイドが `dg` に統合 |
-| Skill Builder の移転 | `explore.skillbuilder.aws/learn/course/internal/view/elearning/<id>/<slug>` | （個別コース URL は未確定） | 旧 URL は `skillbuilder.aws/search?searchText=<slug>&showRedirectNotFoundBanner=true` へ飛ぶ。**`showRedirectNotFoundBanner=true` は AWS 自身が「移行先を見つけられなかった」と示すフラグ**であり、旧コース ID が失効した確定的な証拠。SPA なのでステータスでは検証できない |
+| Skill Builder の移転 | `explore.skillbuilder.aws/learn/course/internal/view/elearning/<id>/<slug>` | `skillbuilder.aws/learn/<コース ID>/<slug>/<言語版 ID>`（調べ方は下の「Skill Builder の直リンクの調べ方」） | 旧 URL は `skillbuilder.aws/search?searchText=<slug>&showRedirectNotFoundBanner=true` へ飛ぶ。**`showRedirectNotFoundBanner=true` は AWS 自身が「移行先を見つけられなかった」と示すフラグ**であり、旧コース ID が失効した確定的な証拠。SPA なのでステータスでは検証できない |
 | Amazon Quick（旧 Quick Suite） | `aws.amazon.com/quicksuite/` | `aws.amazon.com/quick/` | AIB-C01 試験ガイドの表記も「Amazon Quick」 |
 | Lambda 開発者ガイドのページ題（URL は不変） | 「Lambda functions」 | 「Lambda Event Functions」（例: `Best practices for working with AWS Lambda Event Functions`） | 2026-10-17 の検索結果で、`lambda/latest/dg/` の多くのページ題がこの表記になっていることを確認。`titleEn` は実際のページ題に合わせる（誤記と見なして「Lambda functions」に戻さない） |
 | Builders' Library の Builder Center への移転（2026-10-17 実測） | `aws.amazon.com/(jp/)builders-library/<slug>/` | `builder.aws.com/content/<id>/<slug>` | 英語の記事だけ。`/jp/` の旧 URL も英語の記事へ転送されるか、空のページになる。`url` に builder.aws.com の URL を入れ、`urlEn` は付けず note に「英語」と書く |
@@ -238,6 +238,13 @@ node scripts/list-aws-doc-pages.mjs <guide-url> --anchors
 | ガイドのディレクトリ URL | `prescriptive-guidance/latest/<guide>/`、`whitepapers/latest/<paper>/` | `introduction.html` / `welcome.html` / `abstract-and-introduction.html` など、ガイドごとに違う | ディレクトリ URL は中身の無い JS / meta refresh のスタブ。日本語版と英語版で 1 ページ目のファイル名が違うことがある（例: 大規模移行ガイドは日本語 `welcome.html`、英語 `introduction.html`） |
 | 試験ガイドの改訂履歴のページ | `<slug>/<slug>-revisions.html` | `<slug>/<略号>-revisions.html`（例: `soa-03-revisions.html`、`aif-01-revisions.html`） | 前者はスタブ。改訂履歴のページが無い試験もある |
 | MLA-C01 の英語の試験ガイド（2026-10-17 実測） | `aws-certification/latest/machine-learning-engineer-associate-01/...`（英語） | 英語は 404（MLA-C02 へ切り替え）。C01 の英語は `d1.awsstatic.com` の PDF だけ残っている | 日本語の HTML 版は残っている |
+
+### Skill Builder の直リンクの調べ方（2026-12-31 実測）
+
+- **試験対策ページ**: `https://skillbuilder.aws/category/exam-prep/<試験名>-<試験コード>`。AWS 認定の各試験の公式ページにある「4-step plan」のリンク先がこれです。推測せず、そこから写します。旧形式の `/exam-prep/<試験名>` は多くが転送されますが、SOA-C03 では「Page not found」になりました。
+- **公式練習問題集**: Skill Builder の検索に `&languageCode=ja-JP` または `&languageCode=en-US` を付けて `Official Practice Question Set` を探し、結果のリンク先から `?` より後ろを除きます。コース ID は共通で、末尾の ID が言語ごとに違います。日本語版は `url`、英語版は `urlEn` に入れます。
+- **検索 URL を載せない**: 旧コースのスラッグをそのまま検索語にした長い URL は「0 results」になります。`tests/skill-builder-links.spec.mjs` が検査します。
+- **表示の確認にはブラウザが要る**: SPA なので、`curl` では存在しないページも 200 です。
 
 ### Black Belt 一覧ページの照合の注意（2026-10-17 実測）
 

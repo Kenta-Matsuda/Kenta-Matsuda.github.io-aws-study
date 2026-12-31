@@ -106,7 +106,7 @@ export const SAA_C03 = {
             {
               title: 'Exam Prep: AWS Certified Solutions Architect - Associate (SAA-C03)',
               titleEn: 'Exam Prep: AWS Certified Solutions Architect - Associate (SAA-C03)',
-              url: 'https://skillbuilder.aws/exam-prep/solutions-architect-associate',
+              url: 'https://skillbuilder.aws/category/exam-prep/solutions-architect-associate-SAA-C03',
               note: 'AWS Skill Builder: 公式の試験対策ページへの直リンク（試験対策コース・公式練習問題セットの入口。検索不要・無料）',
               noteEn: 'AWS Skill Builder: direct link to the official exam prep page (entry point for the exam prep course and official practice question set; no search needed, free)',
               recommend: true,
@@ -188,7 +188,8 @@ export const SAA_C03 = {
             {
               title: 'AWS Certification 公式練習問題集（日本語）',
               titleEn: 'AWS Certification Official Practice Question Set (SAA-C03)',
-              url: 'https://skillbuilder.aws/search?searchText=aws-certified-solutions-architect-associate-official-practice-question-set-saa-c03-japanese',
+              url: 'https://skillbuilder.aws/learn/6NV91XYP1P/official-practice-question-set-aws-certified-solutions-architect--associate-saac03--/DGD9JUJV5F',
+              urlEn: 'https://skillbuilder.aws/learn/6NV91XYP1P/official-practice-question-set-aws-certified-solutions-architect--associate-saac03--english/N1HSPV1K17',
               note: 'AWS Skill Builder: 無料',
               noteEn: 'AWS Skill Builder: Free',
               recommend: true,

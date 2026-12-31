@@ -113,7 +113,7 @@ export const ANS_C01 = {
             {
               title: 'Exam Prep: AWS Certified Advanced Networking - Specialty (ANS-C01)',
               titleEn: 'Exam Prep: AWS Certified Advanced Networking - Specialty (ANS-C01)',
-              url: 'https://skillbuilder.aws/exam-prep/advanced-networking-specialty',
+              url: 'https://skillbuilder.aws/category/exam-prep/advanced-networking-specialty-ANS-C01',
               note: 'AWS Skill Builder: 公式の試験対策ページへの直リンク（試験対策コース・公式練習問題セットの入口。検索不要・無料）',
               noteEn: 'AWS Skill Builder: direct link to the official exam prep page (entry point for the exam prep course and official practice question set; no search needed, free)',
               recommend: true,
@@ -203,7 +203,8 @@ export const ANS_C01 = {
             {
               title: 'AWS Certification 公式練習問題集（日本語）',
               titleEn: 'AWS Certification Official Practice Question Set (ANS-C01)',
-              url: 'https://skillbuilder.aws/search?searchText=aws-certified-advanced-networking-specialty-official-practice-question-set-ans-c01-japanese',
+              url: 'https://skillbuilder.aws/learn/VCYQ5V8ZXS/--20261231-official-practice-question-set-aws-certified-advanced-networking--specialty-ansc01--/7VVTM3WEX4',
+              urlEn: 'https://skillbuilder.aws/learn/VCYQ5V8ZXS/retiring--20261231-official-practice-question-set-aws-certified-advanced-networking--specialty-ansc01--english/Y7JQK1D6P1',
               note: 'AWS Skill Builder: 無料',
               noteEn: 'AWS Skill Builder: Free',
               recommend: true,

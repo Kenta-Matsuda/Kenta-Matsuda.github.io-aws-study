@@ -104,11 +104,11 @@ export const SCS_C03 = {
           iconColorClass: 'text-green-600',
           items: [
             {
-              title: 'Exam Prep: AWS Certified Security - Specialty',
-              titleEn: 'Exam Prep: AWS Certified Security - Specialty',
-              url: 'https://skillbuilder.aws/exam-prep/security-specialty',
-              note: 'AWS Skill Builder: 公式の試験対策ページへの直リンク（試験対策コース・公式練習問題セットの入口。検索不要・無料）。SCS-C03 版が未公開の場合は SCS-C02 版が表示される',
-              noteEn: 'AWS Skill Builder: direct link to the official exam prep page (entry point for the exam prep course and official practice question set; no search needed, free). Shows the SCS-C02 edition until an SCS-C03 edition is published',
+              title: 'Exam Prep: AWS Certified Security - Specialty (SCS-C03)',
+              titleEn: 'Exam Prep: AWS Certified Security - Specialty (SCS-C03)',
+              url: 'https://skillbuilder.aws/category/exam-prep/security-specialty-SCS-C03',
+              note: 'AWS Skill Builder: 公式の試験対策ページへの直リンク（試験対策コース・公式練習問題セットの入口。検索不要・無料）',
+              noteEn: 'AWS Skill Builder: direct link to the official exam prep page (entry point for the exam prep course and official practice question set; no search needed, free)',
               recommend: true,
             },
           ],
@@ -194,7 +194,8 @@ export const SCS_C03 = {
             {
               title: 'AWS Certification 公式練習問題集（日本語）',
               titleEn: 'AWS Certification Official Practice Question Set',
-              url: 'https://skillbuilder.aws/search?searchText=aws-certified-security-specialty-official-practice-question-set-scs-c02-japanese',
+              url: 'https://skillbuilder.aws/learn/N1GXANWHB1/official-practice-question-set-aws-certified-security--specialty-scsc03--/8R47F6MDHB',
+              urlEn: 'https://skillbuilder.aws/learn/N1GXANWHB1/official-practice-question-set-aws-certified--security--specialty-scsc03--english/ZM6FBMH6NB',
               note: 'AWS Skill Builder: 無料',
               noteEn: 'AWS Skill Builder: Free',
               recommend: true,
