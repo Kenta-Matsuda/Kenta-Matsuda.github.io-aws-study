@@ -1,6 +1,6 @@
 # AWS 公式ドキュメントが対応する全言語へのサイト対応（多言語化）
 
-🟢 対応済み（フェーズ 1 = 機構・UI 辞書、フェーズ 2 = 全試験コンテンツの 9 言語翻訳。残りは main の原文改訂に追随する再翻訳と任意の改善）
+🟢 対応済み（フェーズ 1 = 機構・UI 辞書、フェーズ 2 = 全試験コンテンツの 9 言語翻訳。残りは一部の画面の文言と任意の改善）
 
 - 種別: エージェント作業（翻訳の量産）＋ 人間による任意の品質確認
 - 関連: #197
@@ -70,6 +70,7 @@ issue #197（フィードバックフォームからの要望）:
   - 全試験のトップページ・スマホ通知・ナビ丸（6 色と性格を含む）（`home.*` / `push.*` / `dashboard.cards.*` / `mascot.*`）の画面の文言は 9 言語に訳した。届く通知の本文は、配信側（`infra/feedback/`）が日本語と英語だけなので、9 言語では英語になる。
 
 - **2026-12-31**: `mla-c02`（696 文字列）を 9 言語すべてで翻訳した。あわせて、ほかの試験の未翻訳の文字列のうち、別の試験に同じ原文の訳があるもの（1 言語あたり 1,003）にその訳を入れた。残りの未翻訳は、重複を除いて 1 言語あたり 3,965 文字列（約 44 万字）。
+- **2026-12-31（再翻訳の完了）**: 残りの 3,965 文字列を 9 言語すべてで翻訳し、使われなくなった旧原文のキーを消した。全 153 ファイルが `validate --strict` を通る（未翻訳・stale ゼロ）。`AWAITING_RETRANSLATION` は空になった。
 
 ### 3. UI 辞書・切替 UI・注記
 
@@ -80,20 +81,20 @@ issue #197（フィードバックフォームからの要望）:
 
 ### 4. テスト
 
-- `tests/locale-content.spec.mjs`: `localizedField` のフォールバック順、オーバーレイのローダ、プロンプトの出力言語、問題バンク等の新ロケール挙動、オーバーレイ検証スクリプト、コミット済みオーバーレイの全件検証（未翻訳・stale・プレースホルダ欠落ゼロ）。再翻訳待ちの試験ソースは同ファイルの `AWAITING_RETRANSLATION` に列挙し、未翻訳・stale の検査だけを免除している（形式検査は全件に掛かる。列挙したソースが同期済みに戻るとテストが失敗し、列挙の消し忘れを防ぐ）。
+- `tests/locale-content.spec.mjs`: `localizedField` のフォールバック順、オーバーレイのローダ、プロンプトの出力言語、問題バンク等の新ロケール挙動、オーバーレイ検証スクリプト、コミット済みオーバーレイの全件検証（未翻訳・stale・プレースホルダ欠落ゼロ）。原文を大きく改訂して再翻訳待ちになった試験ソースは、同ファイルの `AWAITING_RETRANSLATION` に列挙する（2026-12-31 時点で 0 件）。列挙した分は未翻訳・stale の検査だけを免除する（形式検査は全件に掛かる。列挙したソースが同期済みに戻るとテストが失敗し、列挙の消し忘れを防ぐ）。
 - `tests/locale-registry.spec.mjs`: 全辞書のキーミラー・プレースホルダ・配列長、SW プリキャッシュ、言語検出、docs URL 変換、言語メニュー。
 - `tests/i18n-locales-e2e.spec.mjs`: 韓国語で UI・注記・オーバーレイが表示され主要画面に日本語が漏れないこと、言語切替、注記からのフィードバック導線、`zh-HK` / `pt-PT` ブラウザの検出。
 
-## 残作業（5・6 以外は任意の改善）
+## 残作業（6 以外は任意の改善）
 
 1. **原文データの修正**。翻訳中に見つかった原文側の問題（訳文は原文どおりに訳しているため、原文を直したら該当ソースを `extract --prune` → 再翻訳）:
-   - 英語の対訳が無く日本語のみの項目は、main の改訂でほぼ解消した（2026-12-29 時点で残りは dva-c03 の「Serverlessモニタリング」1 件）。
+   - 英語の対訳が無く日本語のみの項目は、解消した（最後の 1 件、dva-c03 の「Serverlessモニタリング」は 2026-12-31 に英題を付けた）。
    - サービス名の誤り: ans-c01「Amazon Transit Gateway」→ AWS Transit Gateway、「AWS Route 53」→ Amazon Route 53／aip-c01「AWS Transcribe」→ Amazon Transcribe／daily-challenge「Amazon IAM」→ AWS IAM／offline-exam-bank「Amazon Snowball」→ AWS Snowball。
    - 表記: ans-c01 の Task 1.4 先頭の余分な空白、「Youtube」/「YouTube」の混在、dea-c01「Amazon Athena Athena SQL 編」の重複、「AWS CloudFormation#1」の空白欠落、clf-c02 の「6Rs」（sap-c02 は 7Rs）、offline-exam-bank の「Egress-Only Internet Gateway (IPv4)」（IPv6 専用）。
 2. **学習パック（studyPack.js）の固定見出し**は ja 以外で英語（データ部分はオーバーレイで翻訳される）。必要なら辞書キー化する。
 3. **静的 HTML の SEO 部分**（`<noscript>` 内の紹介文・JSON-LD・`og:locale`）は日本語のまま。`hreflang` は既存の ja/en と同じく全言語が同一 URL（canonical はルート）のため増やしていない。`?lang=` を言語別 URL として検索エンジンに出す場合は、canonical・`hreflang`・`sitemap.xml` をまとめて設計し直す。
 4. 新しい UI 文言を ja.json / en.json に追加したら、9 言語の辞書にも同じキーを追加する（`tests/locale-registry.spec.mjs` がキーミラーとプレースホルダを検査する）。英語の文言を書き換えた場合はキーが同じでもテストでは検出されないため、該当キーの訳も更新する。
-5. **原文改訂に追随する再翻訳**（試験 13 ソース × 9 言語。任意ではなく、フェーズ 2 の状態に戻すための作業）。ソースごとに次を行い、終わったら `tests/locale-content.spec.mjs` の `AWAITING_RETRANSLATION` からその ID を消す。
+5. **原文改訂に追随する再翻訳**（2026-12-31 時点で残りなし。今後、教材の英語の原文を直したときの手順）。原文を直した PR の中で、ソースごとに次を行う。
    1. 全言語で `node scripts/content-overlay.mjs extract --locale <code> --source <id> --prune`（stale キーを落とし、未翻訳を `""` で追記）。旧訳を下訳に使う場合は `--prune` の前に stale キーを控えておく（未翻訳のうち約 3 割は、既訳の文字列と同一か小さな書き換え）。
    2. `""` の値を翻訳する（上の「翻訳の約束」に従う）。
    3. `node scripts/content-overlay.mjs validate --source <id> --strict` と `node scripts/content-overlay.mjs index`。

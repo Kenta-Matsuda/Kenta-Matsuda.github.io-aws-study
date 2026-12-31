@@ -17,6 +17,14 @@
 
 export const CHANGELOG = Object.freeze([
   {
+    id: 'materials-nine-languages',
+    date: '2026-12-31',
+    fromFeedback: true,
+    ref: '#197 / #276',
+    ja: '韓国語や中国語、フランス語など 9 言語で、全 14 試験の教材を読めるようにしました。',
+    en: 'The study materials for all 14 exams are now available in nine more languages, including Korean, Chinese and French.',
+  },
+  {
     id: 'name-entry',
     date: '2026-12-30',
     fromFeedback: false,
