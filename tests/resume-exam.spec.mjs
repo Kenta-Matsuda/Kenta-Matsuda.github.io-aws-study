@@ -3,7 +3,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { createQuizSession, recordAnswer } from '../js/quiz.js';
-import { RESUME_EXAM_MAX_AGE_MS, clearExam, loadExam, restoreSession, saveExam, snapshotExam } from '../js/resumeExam.js';
+import { RESUME_EXAM_MAX_AGE_MS, clearExam, loadSavedExam, restoreSession, saveExam, snapshotExam } from '../js/resumeExam.js';
 
 const NOW = Date.UTC(2026, 11, 31);
 const question = (n) => ({ question: `Q${n}`, choices: ['A', 'B', 'C', 'D'], correctIndex: 0, explanation: '' });
@@ -27,14 +27,14 @@ test.describe('what is kept', () => {
   test('the answers, the position, the combo and the time left come back', () => {
     const storage = memoryStorage();
     saveExam(snapshotExam(halfway(), { remainingSec: 4321.4, title: 'Practice', now: NOW }), storage);
-    const saved = loadExam({ storage, now: NOW + 86400000 });
+    const saved = loadSavedExam({ storage, now: NOW + 86400000 });
     expect([saved.remainingSec, saved.title]).toEqual([4321, 'Practice']);
     const session = restoreSession(saved, NOW + 86400000);
     expect(session).toMatchObject({ examId: 'saa-c03', mode: 'mock', currentIndex: 2, answers: [0, 0], combo: 2, sessionId: 'qs_1', questionCount: 4 });
     // The day in between is not counted as time spent.
     expect(session.startedAt).toBe(NOW + 86400000 - 60000);
     clearExam(storage);
-    expect(loadExam({ storage, now: NOW })).toBeNull();
+    expect(loadSavedExam({ storage, now: NOW })).toBeNull();
   });
 
   test('nothing is kept without an answer, after the last one, or for short quizzes', () => {
@@ -54,10 +54,10 @@ test.describe('what is kept', () => {
   test('old or broken records are ignored', () => {
     const storage = memoryStorage();
     saveExam(snapshotExam(halfway(), { remainingSec: 10, now: NOW }), storage);
-    expect(loadExam({ storage, now: NOW + RESUME_EXAM_MAX_AGE_MS })).toBeNull();
+    expect(loadSavedExam({ storage, now: NOW + RESUME_EXAM_MAX_AGE_MS })).toBeNull();
     for (const broken of ['{', '{}', '{"v":1,"savedAt":1,"session":{}}']) {
       storage.setItem('asn_resume_exam_v1', broken);
-      expect(loadExam({ storage, now: 2 }), broken).toBeNull();
+      expect(loadSavedExam({ storage, now: 2 }), broken).toBeNull();
     }
   });
 });
