@@ -1,11 +1,11 @@
 # 要人間対応チェックリスト
 
-- 最終更新日: 2026-12-29
+- 最終更新日: 2026-12-31
 - 対象範囲: `docs/action-required/` にある人間側の要対応事項（AWS 操作など、エージェントが実行できない作業）を、リポジトリ上で俯瞰できるチェックリストにしたもの
 - 生成元: `scripts/list-action-required.mjs`（各ファイルの冒頭ステータス行・タイトル・種別・関連 issue を機械的に抽出）。`node scripts/list-action-required.mjs --write` で再生成できます。手で編集せず、元ファイルを直してから再生成してください。
 - 出典/参照: issue #184 / `docs/action-required/README.md`
 
-未対応: 14 件 / 完了: 1 件 / 合計: 15 件
+未対応: 13 件 / 完了: 1 件 / 合計: 14 件
 
 ## 未対応（要対応）
 
@@ -21,7 +21,6 @@
 - [ ] [Good / Bad フィードバックを DynamoDB に集約し BI で可視化する](issue-167-feedback-analytics-dynamodb.md) — 🟡 対応中 / 種別: 要人間対応（バックエンド / AWS インフラ / データ保持方針） — 関連: #167（本件） / #162（同じ API 基盤に載る） / [バックエンド実装計画（アンブレラ）](issue-117-backend-implementation-plan.md)
 - [ ] [推奨リソースに基づく模擬試験の生成（エージェント型パイプラインの検討）](issue-225-resource-grounded-exam-generation.md) — 🟡 対応中 / 種別: 要人間対応（プロダクト判断 / LLM トークンコスト・プロバイダ方針の決定。AWS 操作は現段階では不要） — 関連: #225（関連 #109 #138 #124 / `mcp-grounding-llm-judge.md` / `issue-138-ai-chat-exam-grounding.md`）
 - [ ] [AWS ドキュメント MCP サーバによる問題生成の grounding と LLM as a judge による検証](mcp-grounding-llm-judge.md) — 🔴 未対応（要対応） / 種別: 要人間対応（バックエンドプロキシ / LLM パイプライン） — 関連: #109
-- [ ] [AWS Skill Builder のコース URL が全試験で失効している（新 URL の特定にブラウザ操作が必要）](skillbuilder-course-urls.md) — 🔴 未対応（要対応） / 種別: 手動確認（ブラウザ操作 / Skill Builder サインイン） — 関連: #69 / PR #142（リンクチェッカ）/ PR #157（sitemap 由来の直リンク化）および各試験の `content/*-resource-refresh` PR
 - [ ] [スマホへの学習リマインダー（プッシュ通知）を有効にする](streak-push-notifications.md) — 🟡 対応中 / 種別: 要人間対応（AWS 操作: SSM へ鍵を保存・`infra/feedback` の再デプロイ / 実機での確認） — 関連: #107（通知基盤は #119 の完了通知でも再利用できる）
 
 ## 完了
@@ -30,4 +29,4 @@
 
 ## 更新履歴
 
-- 2026-12-29: `scripts/list-action-required.mjs` により生成 / 更新。
+- 2026-12-31: `scripts/list-action-required.mjs` により生成 / 更新。

@@ -2,7 +2,7 @@
 
 - 最終更新日: 2026-10-17
 - 対象範囲: `js/data/` 配下の全 13 試験のリソース（`steps[].resources[].items[]` の `url` / `urlEn`）棚卸し状況・カバレッジ状況・リソース規模の統計
-- 出典/参照: issue #69 / `.kiro/agents/exam-content-maintainer.md` / `js/data/*.js` / `scripts/check-resource-links.mjs` / `docs/action-required/skillbuilder-course-urls.md`
+- 出典/参照: issue #69 / `.kiro/agents/exam-content-maintainer.md` / `js/data/*.js` / `scripts/check-resource-links.mjs`
 
 > 各試験のリンク鮮度・品質の棚卸し状況を記録する台帳です。エージェントは棚卸しを行うたびに該当行の「最終棚卸し日 / 状態 / 備考」を更新します。スキーマ（メタデータ + 更新履歴）は [README](README.md) を参照してください。
 
@@ -33,7 +33,7 @@
 | SCS-C03 | `js/data/scs-c03.js` | 2026-10-17 | 棚卸し済み / 保留あり | 320 (304) | #155 | 13 試験で**最も不具合が少なかった**（修正 5 箇所）。Security Reference Architecture / インシデント対応ガイドのソフト 404 を是正。保留: Skill Builder が**SCS-C02 版**を指している点・Skill Builder 2 件 Audit Manager は受付終了だが試験ガイドのスコープ内のため例外掲載（注記あり）。インシデント対応ガイドは後継の AWS Security Incident Response ユーザーガイドへ差し替え。 **2026-10-17**: ANS-C01 基準でタスク別リソースを入れ替え（items 64 → 181）。2026-10-17 に HTTP の死活・題名・note の本文・タスクステートメントの文言（公式 HTML 版ガイド）を確認済み（[HTTP 確認と本文確認](#2026-10-17-http-確認と本文確認)）。 |
 | SOA-C03 | `js/data/soa-c03.js` | 2026-10-17 | 棚卸し済み / 保留あり | 301 (296) | #156 | 削除済みの SSM 運用イベント自動化ブログを現行記事 + 公式ドキュメントへ。ElastiCache / VPC エンドポイントのリネームに追随。保留: Skill Builder が**SOA-C02 版**を指している点・差し替えブログの選定・Skill Builder 2 件 **2026-10-17**: ANS-C01 基準でタスク別リソースを入れ替え（items 43 → 147）。2026-10-17 に HTTP の死活・題名・note の本文・タスクステートメントの文言（公式 HTML 版ガイド）を確認済み（[HTTP 確認と本文確認](#2026-10-17-http-確認と本文確認)）。 |
 
-> 各行の「保留: Skill Builder N 件」について: 2026-09-06 の第 2 次対応で、AWS 自身の sitemap（`https://skillbuilder.aws/sitemap.xml`）に載っている**試験対策ページの直リンク**を特定し、ANS-C01 / DEA-C01 / DOP-C02 / DVA-C02 / SAA-C03 / SAP-C02 / SCS-C03 / SOA-C03 の 8 試験で検索 URL から差し替えました。残る保留は「公式練習問題集の個別コース URL」と「sitemap に試験対策ページが無い AIF-C01 / AIP-C01 / MLA-C01」です。詳細と要人間対応の範囲は [Skill Builder のコース URL 失効](../action-required/skillbuilder-course-urls.md) を参照してください。
+> 各行の「保留: Skill Builder N 件」について: 2026-09-06 の第 2 次対応で、AWS 自身の sitemap（`https://skillbuilder.aws/sitemap.xml`）に載っている**試験対策ページの直リンク**を特定し、ANS-C01 / DEA-C01 / DOP-C02 / DVA-C02 / SAA-C03 / SAP-C02 / SCS-C03 / SOA-C03 の 8 試験で検索 URL から差し替えました。2026-12-31 に残りの試験対策ページと公式練習問題集も直リンクへ差し替え、この保留は解消しました。調べ方は [AWS 公式リソース探索ノウハウ](aws-resource-discovery.md#skill-builder-の直リンクの調べ方2026-12-31-実測) を参照してください。
 
 ## 2026-10-17 ANS-C01 基準の見直し
 
@@ -238,11 +238,12 @@
 - **リンク先の内容と説明文のずれ**: リンクを変更した箇所について `scripts/check-link-descriptions.mjs` で `title` / `note` とページの実際の内容を突き合わせました（全 13 試験で計 126 件）。この過程で上記の meta refresh スタブと、セキュリティインシデント対応ガイドの世代交代を発見しています。
 - **撤回された記事**: AWS CodeCommit ベースの CI/CD ブログ（DOP-C02 / DVA-C02）は記事自体が撤回され、プロダクト一覧ページへ転送されます。
 - **プロダクトページ統廃合による誤誘導**: AWS Migration Hub（CLF-C02）は別サービス（AWS Transform）のページへ転送されます。
-- **Skill Builder のコース URL が全 11 試験で失効**: 詳細と人間対応事項は [docs/action-required/skillbuilder-course-urls.md](../action-required/skillbuilder-course-urls.md) を参照。
+P26-12-31 に直リンクへ差し替えて解消済み。調べ方は [AWS 公式リソース探索ノウハウ](aws-resource-discovery.md#skill-builder-の直リンクの調べ方2026-12-31-実測) を参照。
 - **既知の URL 移転パターン**（AI/ML プロダクトの `ai/` 配下再編、意思決定ガイドのフラット化、`welcome.html` のディレクトリルート化、ElastiCache のガイド統合など）は [AWS 公式リソース探索ノウハウ](aws-resource-discovery.md#既知の-url-移転パターン2026-09-06-実測) に表としてまとめました。次回はまずこの表を確認してください。
 
 ## 更新履歴
 
+- 2026-12-31: Skill Builder の試験対策ページと公式練習問題集のリンクを、ブラウザで開いて確かめた直リンクへ差し替え。
 - 2026-10-17: 同日 3 回目の対応（ネットワークが使える環境で PR #246 の未確認事項を確認）を「HTTP 確認と本文確認」節に記録。12 試験の台帳の状態を「要対応（新 URL は HTTP 未確認）」から「棚卸し済み」に戻し、最終棚卸し日と URL 数を更新。ANS-C01 行にオーナーの判断による修正を追記。
 - 2026-10-17: 同日 2 回目の対応（オーナーの指示: CodeCommit 前提の資料を戻す・試験ガイドの更新を反映する・具体的な学びの無い資料は含めない）を「追加対応」節に記録し、カバレッジ台帳を再集計（items 2,103）。
 - 2026-10-17: 「2026-10-17 ANS-C01 基準の見直し」節を新設（試験別の before/after、主な変更、残っている穴）。カバレッジ台帳とリソース規模の統計を再集計（items 979 → 2,079、薄いタスク 16 → 0、単一種別 15 → 1。ユニーク文書 656 → 1,168）。見直しでリソースを入れ替えた 12 試験の台帳の状態を「要対応（新 URL は HTTP 未確認）」にし、URL 数を更新。DOP-C02 / DVA-C02 行の「CodeCommit は新規受付終了」を訂正（2025-11-24 に一般提供へ復帰）。HTTP 確認は `docs/action-required/exam-resource-review-2026-10-verification.md` に切り出した。

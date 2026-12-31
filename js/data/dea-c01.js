@@ -106,7 +106,7 @@ export const DEA_C01 = {
             {
               title: 'Exam Prep: AWS Certified Data Engineer - Associate (DEA-C01)',
               titleEn: 'Exam Prep: AWS Certified Data Engineer - Associate (DEA-C01)',
-              url: 'https://skillbuilder.aws/exam-prep/data-engineer-associate',
+              url: 'https://skillbuilder.aws/category/exam-prep/data-engineer-associate-DEA-C01',
               note: 'AWS Skill Builder: 公式の試験対策ページへの直リンク（試験対策コース・公式練習問題セットの入口。検索不要・無料）',
               noteEn: 'AWS Skill Builder: direct link to the official exam prep page (entry point for the exam prep course and official practice question set; no search needed, free)',
               recommend: true,
@@ -197,7 +197,8 @@ export const DEA_C01 = {
             {
               title: 'AWS Certification 公式練習問題集（日本語）',
               titleEn: 'AWS Certification Official Practice Question Set',
-              url: 'https://skillbuilder.aws/search?searchText=aws-certified-data-engineer-associate-official-practice-question-set-dea-c01-japanese',
+              url: 'https://skillbuilder.aws/learn/2JS5H1Z9KP/official-practice-question-set-aws-certified-data-engineer--associate-deac01--/NJ3V6DQJ6U',
+              urlEn: 'https://skillbuilder.aws/learn/2JS5H1Z9KP/official-practice-question-set-aws-certified-data-engineer--associate-deac01--english/VX268Y5VBA',
               note: 'AWS Skill Builder: 無料',
               noteEn: 'AWS Skill Builder: Free',
               recommend: true,

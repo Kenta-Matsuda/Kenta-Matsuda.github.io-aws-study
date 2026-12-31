@@ -106,7 +106,7 @@ export const DOP_C02 = {
             {
               title: 'Exam Prep: AWS Certified DevOps Engineer - Professional (DOP-C02)',
               titleEn: 'Exam Prep: AWS Certified DevOps Engineer - Professional (DOP-C02)',
-              url: 'https://skillbuilder.aws/exam-prep/devops-engineer-professional',
+              url: 'https://skillbuilder.aws/category/exam-prep/devops-engineer-professional-DOP-C02',
               note: 'AWS Skill Builder: 公式の試験対策ページへの直リンク（試験対策コース・公式練習問題セットの入口。検索不要・無料）',
               noteEn: 'AWS Skill Builder: direct link to the official exam prep page (entry point for the exam prep course and official practice question set; no search needed, free)',
               recommend: true,
@@ -194,7 +194,8 @@ export const DOP_C02 = {
             {
               title: 'AWS Certification 公式練習問題集（日本語）',
               titleEn: 'AWS Certification Official Practice Question Set',
-              url: 'https://skillbuilder.aws/search?searchText=aws-certified-devops-engineer-professional-official-practice-question-set-dop-c02-japanese',
+              url: 'https://skillbuilder.aws/learn/KE7KPXG5TV/official-practice-question-set-aws-certified-devops-engineer--professional-dopc02--/VJG1AX9C86',
+              urlEn: 'https://skillbuilder.aws/learn/KE7KPXG5TV/official-practice-question-set-aws-certified-devops-engineer--professional-dopc02--english/B1S6SB2JP6',
               note: 'AWS Skill Builder: 無料',
               noteEn: 'AWS Skill Builder: Free',
               recommend: true,

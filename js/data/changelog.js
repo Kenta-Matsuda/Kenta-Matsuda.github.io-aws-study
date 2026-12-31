@@ -33,6 +33,14 @@ export const CHANGELOG = Object.freeze([
     en: 'You can now add your name from the home page and the settings.',
   },
   {
+    id: 'skill-builder-links',
+    date: '2026-12-31',
+    fromFeedback: false,
+    ref: 'Skill Builder links',
+    ja: 'AWS Skill Builder の練習問題集と試験対策ページが、リンクから直接開くようになりました。',
+    en: 'Links now open the AWS Skill Builder practice question sets and exam prep pages directly.',
+  },
+  {
     id: 'mascot-wardrobe',
     date: '2026-12-30',
     fromFeedback: true,

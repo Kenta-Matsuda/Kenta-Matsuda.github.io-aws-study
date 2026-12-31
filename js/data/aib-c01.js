@@ -259,7 +259,8 @@ export const AIB_C01 = {
             {
               title: 'AWS Certification 公式練習問題セット（Exam Prep Plan 内）',
               titleEn: 'AWS Certification Official Practice Question Set (in the Exam Prep Plan)',
-              url: 'https://skillbuilder.aws/category/exam-prep/ai-business-strategist-business-AIB-C01',
+              url: 'https://skillbuilder.aws/learn/NN5MQE4G3M/official-practice-question-set-aws-certified-ai-business-strategist-aibc01--/B3F7Q7CP37',
+              urlEn: 'https://skillbuilder.aws/learn/NN5MQE4G3M/official-practice-question-set-aws-certified-ai-business-strategist-aibc01--english/9TUSJ7NJ7N',
               note: 'AWS Skill Builder: 無料の公式練習問題セット',
               noteEn: 'AWS Skill Builder: free official practice question set',
               recommend: true,
