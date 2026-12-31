@@ -14,6 +14,9 @@
 
 /* Text contrast of at least 4.5:1 (WCAG 1.4.3). Tailwind's gray-400 is 2.5:1 on white. */
 html:not(.dark) .text-gray-400:not(footer, footer *) { color: #6b7280 !important; }
+html:not(.dark) .text-emerald-600 { color: #047857; } /* 3.8:1 on white before */
+#pwaInstallBtn { background-color: #c2410c; } /* white on orange-500 is 2.8:1 */
+#pwaInstallBtn:hover { background-color: #9a3412; }
 html.dark .text-gray-500,
 html.dark .text-gray-400,
 html.dark .recommend-card .text-gray-500,

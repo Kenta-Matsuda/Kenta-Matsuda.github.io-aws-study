@@ -36,3 +36,20 @@ export function shuffleChoices(choices, correctIndex, rand) {
     correctIndex: order.indexOf(correctIndex),
   };
 }
+
+function luminance(rgb) {
+  const [r, g, b] = rgb.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/**
+ * The same hue, dark enough for white text on it (WCAG AA, 4.5:1). Colors that already are stay as they are.
+ * @param {string} hex e.g. '#f59e0b'
+ */
+export function labelFill(hex) {
+  const rgb = String(hex).match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i)?.slice(1).map((v) => parseInt(v, 16));
+  if (!rgb) return hex;
+  let shade = rgb;
+  for (let k = 1; 1.05 / (luminance(shade) + 0.05) < 4.6; k -= 0.02) shade = rgb.map((v) => Math.round(v * k));
+  return `#${shade.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+}
