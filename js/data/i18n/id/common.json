@@ -23,7 +23,6 @@
     "Work through resources for each task and verify understanding with AI quizzes": "Pelajari sumber belajar untuk setiap tugas dan verifikasi pemahaman dengan kuis AI",
     "Revisit domains where you score lower": "Ulangi domain dengan skor yang lebih rendah",
     "General AWS Learning Resources": "Sumber Belajar AWS Umum",
-    "AWS Black Belt Online Seminar": "AWS Black Belt Online Seminar",
     "AWS Well-Architected Framework": "AWS Well-Architected Framework",
     "Best practices for architecture design": "Praktik terbaik untuk desain arsitektur",
     "Practice with sample questions": "Berlatih dengan contoh soal",
@@ -37,6 +36,7 @@
     "Official practice question sets available for each exam": "Set soal latihan resmi tersedia untuk setiap ujian",
     "AWS Certification Preparation Page": "Halaman Persiapan Sertifikasi AWS",
     "Preparation guide and recommended learning path for each exam": "Panduan persiapan dan jalur pembelajaran yang direkomendasikan untuk setiap ujian",
+    "AWS Black Belt Online Seminar": "AWS Black Belt Online Seminar",
     "Official Documentation": "Dokumentasi Resmi",
     "AWS Blog": "Blog AWS",
     "Whitepapers & Guides": "Whitepaper & Panduan",
@@ -48,6 +48,17 @@
     "Associate": "Associate",
     "Professional": "Professional",
     "Specialty": "Specialty",
-    "Business": "Bisnis"
+    "Business": "Bisnis",
+    "MLA-C01 can be taken in Japanese, Korean, and Simplified Chinese through January 13, 2027 (the English version closed on September 28, 2026). According to AWS, its successor, MLA-C02, becomes generally available in all languages on January 14, 2027. If you will sit the exam on or after that date, use the MLA-C02 study page.": "MLA-C01 dapat diikuti dalam bahasa Jepang, Korea, dan Tionghoa Sederhana hingga 13 Januari 2027 (versi bahasa Inggris ditutup pada 28 September 2026). Menurut AWS, penerusnya, MLA-C02, tersedia dalam semua bahasa mulai 14 Januari 2027. Jika Anda mengikuti ujian pada atau setelah tanggal tersebut, gunakan halaman belajar MLA-C02.",
+    "According to AWS, MLA-C01 closes on January 13, 2027, and MLA-C02 is available in all languages from January 14, 2027. The study content on this page follows the MLA-C01 exam guide. If you are preparing now, use the MLA-C02 study page.": "Menurut AWS, MLA-C01 ditutup pada 13 Januari 2027, dan MLA-C02 tersedia dalam semua bahasa mulai 14 Januari 2027. Konten belajar di halaman ini mengikuti panduan ujian MLA-C01. Jika Anda sedang bersiap sekarang, gunakan halaman belajar MLA-C02.",
+    "Certification updates from AWS Training and Certification: September 2026 (AWS Blog)": "Pembaruan sertifikasi dari AWS Training and Certification: September 2026 (Blog AWS)",
+    "Updates to AWS Certified Machine Learning Engineer - Associate (MLA-C02) (AWS Blog)": "Pembaruan AWS Certified Machine Learning Engineer - Associate (MLA-C02) (Blog AWS)",
+    "AWS Certified Machine Learning Engineer - Associate (MLA-C02) Exam Guide": "Panduan Ujian AWS Certified Machine Learning Engineer - Associate (MLA-C02)",
+    "Comparison of MLA-C01 and MLA-C02": "Perbandingan MLA-C01 dan MLA-C02",
+    "AWS Certified Machine Learning Engineer - Associate Official Page": "Halaman Resmi AWS Certified Machine Learning Engineer - Associate",
+    "According to AWS, MLA-C02 becomes generally available in all languages on January 14, 2027. Until then only the English beta exam (exam code ME1-C02) can be taken. If you will sit the exam in Japanese by January 13, 2027, use the MLA-C01 study page. The study content on this page follows the MLA-C02 exam guide.": "Menurut AWS, MLA-C02 tersedia dalam semua bahasa mulai 14 Januari 2027. Sebelum itu, hanya ujian beta bahasa Inggris (kode ujian ME1-C02) yang dapat diikuti. Jika Anda mengikuti ujian dalam bahasa Jepang, Korea, atau Tionghoa Sederhana hingga 13 Januari 2027, gunakan halaman belajar MLA-C01. Konten belajar di halaman ini mengikuti panduan ujian MLA-C02.",
+    "The last day to take ANS-C01 is December 31, 2026, and there is no successor exam. Certifications earned before the retirement remain active for the standard three-year period.": "Hari terakhir untuk mengikuti ANS-C01 adalah 31 Desember 2026, dan tidak ada ujian penerusnya. Sertifikasi yang diperoleh sebelum penghentian tetap aktif selama masa berlaku standar tiga tahun.",
+    "ANS-C01 was retired after December 31, 2026, and can no longer be taken or earned. Certifications already earned stay active until they expire. This page remains available as a networking study resource.": "ANS-C01 dihentikan setelah 31 Desember 2026 dan tidak dapat lagi diikuti atau diperoleh. Sertifikasi yang sudah diperoleh tetap aktif hingga masa berlakunya habis. Halaman ini tetap tersedia sebagai sumber belajar jaringan.",
+    "AWS Certified Advanced Networking - Specialty Official Page": "Halaman Resmi AWS Certified Advanced Networking - Specialty"
   }
 }

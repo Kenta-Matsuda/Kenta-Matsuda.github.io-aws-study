@@ -17,7 +17,7 @@
  *
  * ソース ID:
  *   <examId>            js/data/<examId>.js（例: clf-c02）
- *   common              js/data/common-steps.js + common-defaults.js + 試験カテゴリ
+ *   common              js/data/common-steps.js + common-defaults.js + 試験カテゴリ + 改定・廃止のお知らせ
  *   daily-challenge     js/data/daily-challenge.js
  *   offline-exam-bank   js/data/offline-exam-bank.js
  *
@@ -50,7 +50,7 @@ export const OVERLAY_DIR = path.join(dataDir, 'i18n');
 /** Field bases that hold learner-facing text (see js/localeContent.js). */
 export const CONTENT_FIELD_BASES = Object.freeze([
   'title', 'subtitle', 'description', 'knowledge', 'label', 'note', 'level',
-  'question', 'choices', 'explanation',
+  'question', 'choices', 'explanation', 'message',
 ]);
 
 function capitalize(s) {
@@ -121,12 +121,13 @@ export async function listSourceIds() {
  */
 export async function loadSource(id) {
   if (id === 'common') {
-    const [steps, defaults, exams] = await Promise.all([
+    const [steps, defaults, lifecycle, exams] = await Promise.all([
       importData('common-steps.js'),
       importData('common-defaults.js'),
+      importData('exam-lifecycle.js'),
       import(pathToFileURL(path.join(root, 'js', 'exams.js')).href),
     ]);
-    return [steps.COMMON_STEPS, Object.values(defaults.RESOURCE_GROUP_DEFAULTS), exams.EXAM_CATEGORIES];
+    return [steps.COMMON_STEPS, Object.values(defaults.RESOURCE_GROUP_DEFAULTS), exams.EXAM_CATEGORIES, lifecycle.EXAM_LIFECYCLE];
   }
   if (id === 'daily-challenge') return (await importData('daily-challenge.js')).DAILY_CHALLENGE_QUESTIONS;
   if (id === 'offline-exam-bank') {
