@@ -9,6 +9,7 @@
  */
 
 import { EXAM_LIFECYCLE } from './data/exam-lifecycle.js';
+import { localizedField } from './localeContent.js';
 
 /**
  * お知らせの状態。i18n キー（examLifecycle.title.* / examLifecycle.badge.*）と 1:1 対応する。
@@ -53,10 +54,6 @@ export function getActiveLifecyclePhase(entry, now = new Date()) {
   );
 }
 
-function pickLocalized(obj, jaKey, enKey, isEn) {
-  return isEn ? obj[enKey] || obj[jaKey] || '' : obj[jaKey] || obj[enKey] || '';
-}
-
 /**
  * 試験の改定・廃止のお知らせを、表示ロケールに合わせて返す。
  * 発表済みの予定が無い試験（または今日に当たるフェーズが無い場合）は null。
@@ -79,12 +76,11 @@ export function getExamLifecycleNotice(examId, { now = new Date(), locale = 'ja'
   const phase = getActiveLifecyclePhase(entry, now);
   if (!phase) return null;
 
-  // ja は日本語、それ以外（en と AI 翻訳の 9 言語）は英語の文言・出典を使う。
-  const isEn = locale !== 'ja';
   const sources = (Array.isArray(entry.sources) ? entry.sources : [])
     .map((source) => ({
-      title: pickLocalized(source, 'title', 'titleEn', isEn),
-      url: pickLocalized(source, 'url', 'urlEn', isEn),
+      title: localizedField(source, 'title', locale) || '',
+      // 日本語以外は英語版の URL（翻訳は文言だけ）
+      url: localizedField(source, 'url', locale === 'ja' ? 'ja' : 'en') || '',
     }))
     .filter((source) => /^https:\/\//.test(source.url));
 
@@ -100,7 +96,7 @@ export function getExamLifecycleNotice(examId, { now = new Date(), locale = 'ja'
     status: phase.status,
     successorCode: entry.successorCode || null,
     relatedExam,
-    message: pickLocalized(phase, 'message', 'messageEn', isEn),
+    message: localizedField(phase, 'message', locale) || '',
     sources,
   };
 }

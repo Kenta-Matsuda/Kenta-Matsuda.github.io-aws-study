@@ -4,7 +4,9 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ALL_EXAMS, EXAM_ID_TO_HASH, getExamOfficialRefs, loadAllExams } from '../js/exams.js';
-import { SHARE_PAGE_IDS, listStaleExamDirs } from '../scripts/generate-seo-pages.mjs';
+import { localizedField } from '../js/localeContent.js';
+import { LOCALE_REGISTRY, isMachineTranslatedLocale } from '../js/localeRegistry.js';
+import { SEO_LOCALES, SHARE_PAGE_IDS, listStaleExamDirs, localeDir } from '../scripts/generate-seo-pages.mjs';
 
 await loadAllExams(); // js/exams.js starts with the outlines only
 
@@ -12,9 +14,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = 'https://kenta-matsuda.github.io/Kenta-Matsuda.github.io-aws-study';
 
 function pageFile(locale, examId) {
-  return locale === 'en'
-    ? path.join(ROOT, 'en', 'exams', examId, 'index.html')
-    : path.join(ROOT, 'exams', examId, 'index.html');
+  return path.join(ROOT, localeDir(locale), 'exams', examId, 'index.html');
 }
 
 function readPage(locale, examId) {
@@ -26,6 +26,8 @@ function readJsonLd(html) {
   expect(match, 'JSON-LD script exists').toBeTruthy();
   return JSON.parse(match[1]);
 }
+
+const escapeHtml = (value) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 function localHrefExists(fromFile, href) {
   if (/^(?:https?:|mailto:|tel:|javascript:|#)/.test(href)) return true;
@@ -47,18 +49,19 @@ test.describe('static exam landing pages', () => {
   });
 
   for (const exam of ALL_EXAMS) {
-    for (const locale of ['ja', 'en']) {
+    for (const locale of SEO_LOCALES) {
       test(`${locale}/${exam.id} has indexable, localized content`, () => {
         const file = pageFile(locale, exam.id);
         expect(fs.existsSync(file), `${file} exists`).toBe(true);
         const html = readPage(locale, exam.id);
-        const canonical = `${ORIGIN}/${locale === 'en' ? 'en/' : ''}exams/${exam.id}/`;
+        const canonical = `${ORIGIN}/${localeDir(locale)}exams/${exam.id}/`;
 
         expect(html).toContain(`<html lang="${locale}">`);
         expect(html).toContain(`<title>${exam.code}`);
         expect(html).toContain(`rel="canonical" href="${canonical}"`);
-        expect(html).toContain(`hreflang="ja" href="${ORIGIN}/exams/${exam.id}/"`);
-        expect(html).toContain(`hreflang="en" href="${ORIGIN}/en/exams/${exam.id}/"`);
+        for (const code of SEO_LOCALES) {
+          expect(html).toContain(`rel="alternate" hreflang="${code}" href="${ORIGIN}/${localeDir(code)}exams/${exam.id}/"`);
+        }
         expect(html).toContain(`hreflang="x-default" href="${ORIGIN}/exams/${exam.id}/"`);
         expect(html).toContain(exam.title);
         expect(html).toContain(`data-app-cta`);
@@ -67,12 +70,10 @@ test.describe('static exam landing pages', () => {
 
         for (const domain of exam.domains || []) {
           expect(html).toContain(`${domain.weight}%`);
-          const title = locale === 'en' ? domain.title : domain.jpTitle || domain.title;
-          expect(html).toContain(title);
+          expect(html).toContain(escapeHtml(localizedField(domain, 'title', locale)));
         }
         for (const task of (exam.domains || []).flatMap((domain) => domain.tasks || [])) {
-          const title = locale === 'en' ? task.title : task.jpTitle || task.title;
-          expect(html).toContain(title);
+          expect(html).toContain(escapeHtml(localizedField(task, 'title', locale)));
         }
 
         const refs = getExamOfficialRefs(exam.id, { locale });
@@ -95,20 +96,29 @@ test.describe('static exam landing pages', () => {
   }
 
   test('exam indexes list every exam and sitemap includes all localized pages', () => {
-    const jaIndex = fs.readFileSync(path.join(ROOT, 'exams', 'index.html'), 'utf8');
-    const enIndex = fs.readFileSync(path.join(ROOT, 'en', 'exams', 'index.html'), 'utf8');
     const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
 
-    for (const exam of ALL_EXAMS) {
-      expect(jaIndex).toContain(`/exams/${exam.id}/`);
-      expect(enIndex).toContain(`/en/exams/${exam.id}/`);
-      for (const prefix of ['exams', 'en/exams']) {
-        const loc = `${ORIGIN}/${prefix}/${exam.id}/`;
-        expect(sitemap).toContain(`<loc>${loc}</loc>`);
+    for (const locale of SEO_LOCALES) {
+      const index = fs.readFileSync(path.join(ROOT, localeDir(locale), 'exams', 'index.html'), 'utf8');
+      for (const exam of ALL_EXAMS) {
+        const url = `${ORIGIN}/${localeDir(locale)}exams/${exam.id}/`;
+        expect(index).toContain(url);
+        expect(sitemap).toContain(`<loc>${url}</loc>`);
+        expect(sitemap).toContain(`hreflang="${locale}" href="${url}"`);
       }
     }
-    expect(sitemap).toContain(`hreflang="ja" href="${ORIGIN}/exams/clf-c02/"`);
-    expect(sitemap).toContain(`hreflang="en" href="${ORIGIN}/en/exams/clf-c02/"`);
+  });
+
+  test('every site language has pages, and the AI-translated ones say so and hold no Japanese', () => {
+    expect([...SEO_LOCALES].sort()).toEqual(LOCALE_REGISTRY.map((l) => l.code).sort());
+    for (const locale of SEO_LOCALES.filter(isMachineTranslatedLocale)) {
+      for (const examId of ['clf-c02', 'mla-c01', 'ans-c01']) {
+        const html = readPage(locale, examId).replace(/<details class="languages">[\s\S]*?<\/details>/, '');
+        expect(html, `${locale}/${examId}`).not.toMatch(/[\u3041-\u30fa]/);
+        expect(html).not.toMatch(/undefined|\{\{/);
+        expect(html.match(/<footer[\s\S]*<\/footer>/)[0]).toMatch(/AI|KI|IA/);
+      }
+    }
   });
 
   test('replaced exam versions have no page, and MLA-C01 points to MLA-C02', () => {
@@ -151,10 +161,16 @@ test.describe('static exam landing pages', () => {
     expect(html).toContain('href="exams/"');
   });
 
-  test('English landing page opens the app in English', async ({ page }) => {
+  test('English landing page switches language and opens the app in English', async ({ page }) => {
     await page.goto('/en/exams/clf-c02/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page).toHaveTitle(/CLF-C02/);
+
+    await page.locator('.languages summary').click();
+    await page.locator('.languages a[lang="ko"]').click();
+    await expect(page).toHaveURL(/\/ko\/exams\/clf-c02\/$/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ko');
+    await page.goto('/en/exams/clf-c02/');
 
     const href = await page.locator('[data-app-cta]').getAttribute('href');
     expect(href).toContain('lang=en');

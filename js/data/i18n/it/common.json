@@ -23,7 +23,6 @@
     "Work through resources for each task and verify understanding with AI quizzes": "Studia le risorse di ogni attività e verifica la comprensione con i quiz IA",
     "Revisit domains where you score lower": "Riprendi i domini in cui ottieni punteggi più bassi",
     "General AWS Learning Resources": "Risorse di apprendimento AWS generali",
-    "AWS Black Belt Online Seminar": "AWS Black Belt Online Seminar",
     "AWS Well-Architected Framework": "AWS Well-Architected Framework",
     "Best practices for architecture design": "Best practice per la progettazione dell'architettura",
     "Practice with sample questions": "Esercitati con domande di esempio",
@@ -37,6 +36,7 @@
     "Official practice question sets available for each exam": "Set di domande di pratica ufficiali disponibili per ogni esame",
     "AWS Certification Preparation Page": "Pagina di preparazione alle certificazioni AWS",
     "Preparation guide and recommended learning path for each exam": "Guida alla preparazione e percorso di apprendimento consigliato per ogni esame",
+    "AWS Black Belt Online Seminar": "AWS Black Belt Online Seminar",
     "Official Documentation": "Documentazione ufficiale",
     "AWS Blog": "Blog AWS",
     "Whitepapers & Guides": "Whitepaper e guide",
@@ -48,6 +48,17 @@
     "Associate": "Associate",
     "Professional": "Professional",
     "Specialty": "Specialty",
-    "Business": "Business"
+    "Business": "Business",
+    "MLA-C01 can be taken in Japanese, Korean, and Simplified Chinese through January 13, 2027 (the English version closed on September 28, 2026). According to AWS, its successor, MLA-C02, becomes generally available in all languages on January 14, 2027. If you will sit the exam on or after that date, use the MLA-C02 study page.": "L'esame MLA-C01 può essere sostenuto in giapponese, coreano e cinese semplificato fino al 13 gennaio 2027 (la versione in inglese è terminata il 28 settembre 2026). Secondo AWS, il suo successore, MLA-C02, sarà disponibile in tutte le lingue dal 14 gennaio 2027. Se sosterrai l'esame in quella data o dopo, usa la pagina di studio MLA-C02.",
+    "According to AWS, MLA-C01 closes on January 13, 2027, and MLA-C02 is available in all languages from January 14, 2027. The study content on this page follows the MLA-C01 exam guide. If you are preparing now, use the MLA-C02 study page.": "Secondo AWS, MLA-C01 termina il 13 gennaio 2027 e MLA-C02 è disponibile in tutte le lingue dal 14 gennaio 2027. I contenuti di questa pagina seguono la guida all'esame MLA-C01. Se ti stai preparando ora, usa la pagina di studio MLA-C02.",
+    "Certification updates from AWS Training and Certification: September 2026 (AWS Blog)": "Aggiornamenti sulle certificazioni da AWS Training and Certification: settembre 2026 (blog AWS)",
+    "Updates to AWS Certified Machine Learning Engineer - Associate (MLA-C02) (AWS Blog)": "Aggiornamenti ad AWS Certified Machine Learning Engineer - Associate (MLA-C02) (blog AWS)",
+    "AWS Certified Machine Learning Engineer - Associate (MLA-C02) Exam Guide": "Guida all'esame AWS Certified Machine Learning Engineer - Associate (MLA-C02)",
+    "Comparison of MLA-C01 and MLA-C02": "Confronto tra MLA-C01 e MLA-C02",
+    "AWS Certified Machine Learning Engineer - Associate Official Page": "Pagina ufficiale di AWS Certified Machine Learning Engineer - Associate",
+    "According to AWS, MLA-C02 becomes generally available in all languages on January 14, 2027. Until then only the English beta exam (exam code ME1-C02) can be taken. If you will sit the exam in Japanese by January 13, 2027, use the MLA-C01 study page. The study content on this page follows the MLA-C02 exam guide.": "Secondo AWS, MLA-C02 sarà disponibile in tutte le lingue dal 14 gennaio 2027. Fino ad allora si può sostenere solo l'esame beta in inglese (codice esame ME1-C02). Se sosterrai l'esame in giapponese, coreano o cinese semplificato entro il 13 gennaio 2027, usa la pagina di studio MLA-C01. I contenuti di questa pagina seguono la guida all'esame MLA-C02.",
+    "The last day to take ANS-C01 is December 31, 2026, and there is no successor exam. Certifications earned before the retirement remain active for the standard three-year period.": "L'ultimo giorno per sostenere l'esame ANS-C01 è il 31 dicembre 2026 e non c'è un esame successore. Le certificazioni ottenute prima del ritiro restano valide per il consueto periodo di tre anni.",
+    "ANS-C01 was retired after December 31, 2026, and can no longer be taken or earned. Certifications already earned stay active until they expire. This page remains available as a networking study resource.": "L'esame ANS-C01 è stato ritirato dopo il 31 dicembre 2026 e non può più essere sostenuto né ottenuto. Le certificazioni già ottenute restano valide fino alla scadenza. Questa pagina resta disponibile come risorsa di studio sulle reti.",
+    "AWS Certified Advanced Networking - Specialty Official Page": "Pagina ufficiale di AWS Certified Advanced Networking - Specialty"
   }
 }

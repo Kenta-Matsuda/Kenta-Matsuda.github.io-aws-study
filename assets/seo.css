@@ -63,7 +63,32 @@ a:focus-visible, button:focus-visible {
   gap: 16px;
 }
 .brand { color: var(--text); font-weight: 800; text-decoration: none; }
-.language { font-weight: 700; }
+.languages { position: relative; }
+.languages summary { display: flex; align-items: center; min-height: 44px; color: var(--brand); font-weight: 700; cursor: pointer; }
+.languages summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.languages ul {
+  position: absolute;
+  right: 0;
+  z-index: 5;
+  min-width: 12rem;
+  margin: 0;
+  padding: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+  list-style: none;
+}
+.languages li a { display: flex; align-items: center; min-height: 44px; padding: 4px 16px; text-decoration: none; }
+.languages li a[aria-current] { font-weight: 700; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .hero { background: var(--hero); color: var(--hero-text); padding: 64px 0 56px; }
 .hero.compact { padding-block: 48px; }
 .eyebrow {

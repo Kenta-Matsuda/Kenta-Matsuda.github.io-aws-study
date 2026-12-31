@@ -49,7 +49,7 @@ issue #197（フィードバックフォームからの要望）:
   ```
 
 - **キーは原文そのもの**（英語。英語の無い項目だけ日本語）。重複する文字列は 1 回訳せば全箇所に効き、データ側で原文が変わると旧キーは stale になり新しい原文は英語のまま表示される（検証スクリプトが検出）。
-- ソース ID: 試験 ID（`clf-c02` 等）/ `common`（共通ステップ・リソース群の既定ラベル・試験カテゴリ）/ `daily-challenge` / `offline-exam-bank`。
+- ソース ID: 試験 ID（`clf-c02` 等）/ `common`（共通ステップ・リソース群の既定ラベル・試験カテゴリ・改定や廃止のお知らせ）/ `daily-challenge` / `offline-exam-bank`。
 - 実行時は `js/data/i18n/index.json`（目録）にあるファイルだけを、表示中のロケールと試験について遅延取得する（ja / en は取得しない）。試験切替・言語切替のたびに必要分を読み、届いたら再描画する。
 - ツール: `scripts/content-overlay.mjs`
 
@@ -92,7 +92,7 @@ issue #197（フィードバックフォームからの要望）:
    - サービス名の誤り: ans-c01「Amazon Transit Gateway」→ AWS Transit Gateway、「AWS Route 53」→ Amazon Route 53／aip-c01「AWS Transcribe」→ Amazon Transcribe／daily-challenge「Amazon IAM」→ AWS IAM／offline-exam-bank「Amazon Snowball」→ AWS Snowball。
    - 表記: ans-c01 の Task 1.4 先頭の余分な空白、「Youtube」/「YouTube」の混在、dea-c01「Amazon Athena Athena SQL 編」の重複、「AWS CloudFormation#1」の空白欠落、clf-c02 の「6Rs」（sap-c02 は 7Rs）、offline-exam-bank の「Egress-Only Internet Gateway (IPv4)」（IPv6 専用）。
 2. **学習パック（studyPack.js）の固定見出し**は ja 以外で英語（データ部分はオーバーレイで翻訳される）。必要なら辞書キー化する。
-3. **静的 HTML の SEO 部分**（`<noscript>` 内の紹介文・JSON-LD・`og:locale`）は日本語のまま。`hreflang` は既存の ja/en と同じく全言語が同一 URL（canonical はルート）のため増やしていない。`?lang=` を言語別 URL として検索エンジンに出す場合は、canonical・`hreflang`・`sitemap.xml` をまとめて設計し直す。
+3. **トップページの静的 HTML**（`<noscript>` 内の紹介文・JSON-LD・`og:locale`）は日本語のまま。検索から来る人向けの試験ページ（`/exams/`、`/ko/exams/` など。`scripts/generate-seo-pages.mjs`）は 11 言語にあり、canonical・`hreflang`・`sitemap.xml` もそろえてある。固定の文は `scripts/lib/seo-copy.mjs`、試験の内容はオーバーレイから取る。
 4. 新しい UI 文言を ja.json / en.json に追加したら、9 言語の辞書にも同じキーを追加する（`tests/locale-registry.spec.mjs` がキーミラーとプレースホルダを検査する）。英語の文言を書き換えた場合はキーが同じでもテストでは検出されないため、該当キーの訳も更新する。
 5. **原文改訂に追随する再翻訳**（2026-12-31 時点で残りなし。今後、教材の英語の原文を直したときの手順）。原文を直した PR の中で、ソースごとに次を行う。
    1. 全言語で `node scripts/content-overlay.mjs extract --locale <code> --source <id> --prune`（stale キーを落とし、未翻訳を `""` で追記）。旧訳を下訳に使う場合は `--prune` の前に stale キーを控えておく（未翻訳のうち約 3 割は、既訳の文字列と同一か小さな書き換え）。
