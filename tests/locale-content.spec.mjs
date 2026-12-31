@@ -284,20 +284,15 @@ test.describe('content overlay script (#197)', () => {
     expect(buildOverlayTemplate('ko', 'x', ['A', 'B'], prev, { prune: true }).strings).toEqual({ A: '가', B: '' });
   });
 
-  // Exam sources whose English text was revised on main (#246) after the phase-2
-  // translation of 2026-10-13. Their overlays still hold the old strings: revised
-  // text falls back to English at runtime and the old keys are unused (4,592 of
-  // the 7,379 exam strings per locale as of 2026-12-25). They are exempt from the
-  // completeness checks below, never from the format checks.
-  // To bring one back in sync, for every locale run
+  // Exam sources whose English text was revised and whose overlays still wait for
+  // a new translation: the revised text shows in English until then. A source
+  // listed here is exempt from the completeness checks below, never from the
+  // format checks. To bring one back in sync, for every locale run
   //   node scripts/content-overlay.mjs extract --locale <code> --source <id> --prune
   // translate the empty values, check with `validate --strict`, and delete the id
   // here. The last assertion fails once a listed source is complete again, so an
   // entry cannot outlive the drift it excuses.
-  const AWAITING_RETRANSLATION = new Set([
-    'aib-c01', 'aif-c01', 'aip-c01', 'ans-c01', 'clf-c02', 'dea-c01', 'dop-c02',
-    'dva-c03', 'mla-c01', 'saa-c03', 'sap-c03', 'scs-c03', 'soa-c03',
-  ]);
+  const AWAITING_RETRANSLATION = new Set([]);
 
   test('every committed overlay validates against the current data and the manifest is current', async () => {
     const dir = 'js/data/i18n';

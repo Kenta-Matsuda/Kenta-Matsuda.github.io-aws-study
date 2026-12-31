@@ -2422,7 +2422,7 @@ export const DVA_C03 = {
                 },
                 {
                   title: 'Serverlessモニタリング',
-                  titleEn: 'Serverlessモニタリング',
+                  titleEn: 'Serverless Monitoring',
                   url: 'https://aws.amazon.com/jp/blogs/news/aws-blackbelt-overview/#:~:text=Serverless%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%AA%E3%83%B3%E3%82%B0',
                   note: 'PDF | Youtube: 2019/08 (Archived)',
                   noteEn: 'PDF | YouTube: 2019/08 (Archived)',
