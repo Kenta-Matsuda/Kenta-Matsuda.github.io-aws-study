@@ -1,7 +1,7 @@
 import { test } from '@playwright/test';
 const out = (name, buf) => { const b = buf.toString('base64'); for (let i = 0; i < b.length; i += 12000) console.log(`\n@@${name}@@${b.slice(i, i + 12000)}`); console.log(`\n@@${name}@@END`); };
-for (const [i, lang] of ['de', 'fr', 'es', 'it', 'pt-BR', 'id', 'ko', 'zh-CN', 'zh-TW'].entries()) {
-  test(`tr ${lang}`, async ({ browser }) => {
+for (const [i, lang] of ['de', 'ko'].entries()) {
+  test.only(`tr ${lang}`, async ({ browser }) => {
     test.setTimeout(120_000);
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
     const page = await ctx.newPage();
@@ -16,7 +16,7 @@ for (const [i, lang] of ['de', 'fr', 'es', 'it', 'pt-BR', 'id', 'ko', 'zh-CN', '
       console.log(`@P ${lang} ${name} ${JSON.stringify(r)}`);
       if (['de', 'ko', 'pt-BR'].includes(lang)) out(`${lang.replace('-', '')}_${name}`, await page.screenshot({ type: 'jpeg', quality: 45 }));
     };
-    const step = async (name, fn) => { try { await fn(); await shot(name); } catch (e) { console.log(`@P ${lang} ${name} ERR ${String(e.message).split('\n')[0]}`); } };
+    const step = async (name, fn) => { try { await fn(); await shot(name); } catch (e) { console.log(`\n@P ${lang} ${name} ERR ${String(e.message).split('\n').slice(0, 14).join(' / ').slice(0, 900)}`); out(`${lang}_${name}ERR`, await page.screenshot({ type: 'jpeg', quality: 45 })); } };
     await page.goto('/#sap'); await page.waitForFunction(() => window.__APP_READY__ === true);
     await step('lessons', async () => { await page.locator('#lessonsEntry [data-lessons-open="home"]').click({ timeout: 8000 }); });
     await step('lesson', async () => { await page.locator('[data-lsn-act="quick"]').first().click({ timeout: 8000 }); });
