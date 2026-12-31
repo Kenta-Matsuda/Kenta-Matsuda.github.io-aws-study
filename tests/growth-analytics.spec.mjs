@@ -102,6 +102,29 @@ test.describe('growth analytics contract', () => {
 });
 
 test.describe('growth analytics browser wiring', () => {
+  test('exam_view is sent after the page title names the exam', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__ASN_ANALYTICS_TEST__ = true;
+      window.__examViews = [];
+      window.gtag = (type, name, params) => {
+        if (name === 'exam_view') window.__examViews.push([params.exam_id, document.title, location.hash]);
+      };
+      localStorage.setItem('asn_locale', 'en');
+    });
+    await page.goto('/#clf');
+    await expect.poll(() => page.evaluate(() => window.__examViews.length)).toBe(1);
+    await page.evaluate(() => { location.hash = '#saa'; });
+    await expect.poll(() => page.evaluate(() => window.__examViews.length)).toBe(2);
+    await page.evaluate(() => { location.hash = '#beginner'; });
+    await expect.poll(() => page.evaluate(() => window.__examViews.length)).toBe(3);
+
+    const [clf, saa, beginner] = await page.evaluate(() => window.__examViews);
+    expect(clf).toEqual(['clf-c02', expect.stringContaining('Cloud Practitioner'), '#clf']);
+    expect(saa).toEqual(['saa-c03', expect.stringContaining('Solutions Architect'), '#saa']);
+    expect(beginner[0]).toBe('__beginner__');
+    expect(beginner[1]).not.toContain('Solutions Architect');
+  });
+
   test('emits exam, resource, quiz, answer, completion and share events without content', async ({ page }) => {
     await page.addInitScript(() => {
       window.__ASN_ANALYTICS_TEST__ = true;
