@@ -2107,7 +2107,8 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
 
     // Show explanation
     if (els.quizExplanation && quiz.explanation) {
-      const { html, usedMarkdown } = renderMarkdownToSafeHtml(quiz.explanation);
+      const explanation = withoutTrailingReference(quiz.explanation);
+      const { html, usedMarkdown } = renderMarkdownToSafeHtml(explanation);
       if (usedMarkdown) {
         els.quizExplanation.innerHTML = html;
         // Harden links (mirror updateAiModalContent): open safely in a new tab.
@@ -2116,7 +2117,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
           a.setAttribute('rel', 'noopener noreferrer');
         });
       } else {
-        els.quizExplanation.textContent = quiz.explanation;
+        els.quizExplanation.textContent = explanation;
       }
       // Surface AWS official documentation citations as a distinct "Sources"
       // block so they are not buried in the explanation prose (issue #109).
@@ -6599,6 +6600,14 @@ function extractAwsDocUrls(text) {
     }
   }
   return urls;
+}
+
+/**
+ * An explanation without its last line when that is only "Reference: <docs URL>":
+ * the sources block right below shows the same link.
+ */
+function withoutTrailingReference(text) {
+  return text.replace(/\n\s*[^\n:：]{1,16}[:：]\s*https:\/\/docs\.aws\.amazon\.com\/\S+\s*$/, '');
 }
 
 /**

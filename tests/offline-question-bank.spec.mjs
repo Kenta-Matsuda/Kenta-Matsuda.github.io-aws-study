@@ -121,4 +121,16 @@ test.describe('practice exam entry on the dashboard', () => {
     await expect(page.locator('#modalTitle')).toContainText('Mini Exam');
     await expect(page.locator('#quizTimerValue')).toHaveText(new RegExp(`^(${plan.timeLimitMin}:00|${plan.timeLimitMin - 1}:\\d\\d)$`));
   });
+
+  test('on a phone the explanation shows its source link once, inside the dialog', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('/#saa');
+    await page.locator('#offlineExamBtn').click();
+    await page.locator('.quiz-choice-btn').first().click();
+    const box = page.locator('#quizExplanation');
+    await expect(box.locator('[data-quiz-sources] a')).toHaveCount(1);
+    expect((await box.innerText()).match(/https:\/\//g)).toHaveLength(1);
+    expect(await box.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  });
 });
