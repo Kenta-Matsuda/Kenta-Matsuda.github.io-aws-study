@@ -1180,6 +1180,19 @@
       "security": "安全性",
       "operations": "卓越營運"
     },
+    "genre": {
+      "web": "Web 與傳遞",
+      "app": "無伺服器與整合",
+      "resilience": "災難復原與遷移",
+      "security": "安全",
+      "network": "網路",
+      "data": "資料與 AI",
+      "ops": "維運與成本"
+    },
+    "source": {
+      "case": "AWS 部落格案例",
+      "pattern": "AWS 建議模式"
+    },
     "picker": {
       "lead": "選擇情境，填好架構圖中的「?」方框，然後開始模擬。觀察您的設計如何因應 AZ 故障、流量暴增、攻擊等事件，再透過解說了解原因。",
       "progress": "已獲得星星 {{stars}} / {{max}}（獲得 3 星：{{mastered}} / {{total}} 個情境）",
@@ -1189,10 +1202,11 @@
       "new": "未挑戰",
       "play": "開始挑戰",
       "replay": "再次挑戰",
-      "slots": "{{count}} 處選擇",
-      "events": "{{count}} 個事件",
       "related": "與所選考試相關",
-      "note": "這是為學習而簡化的模型，不代表 AWS 的實際行為、效能或價格。"
+      "note": "這是為學習而簡化的模型，不代表 AWS 的實際行為、效能或價格。",
+      "genres": "主題",
+      "loading": "載入中…",
+      "loadError": "無法載入此情境。請檢查網路連線後再選一次。"
     },
     "play": {
       "brief": "任務",
@@ -1276,7 +1290,8 @@
       "next": "下一個情境",
       "list": "情境清單",
       "share": "分享結果",
-      "learnMore": "在 AWS 官方文件中查證"
+      "learnMore": "在 AWS 官方文件中查證",
+      "source": "此情境的參考資料"
     }
   },
   "leaderboard": {

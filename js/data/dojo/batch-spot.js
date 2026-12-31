@@ -1,0 +1,410 @@
+/** Purchasing options for a steady website and an interruptible batch. Format: docs/issues/architecture-dojo.md */
+import { L, USERS } from './shared.js';
+
+const BS_SPOT = { slot: 'batch', option: ['spot-one', 'spot-many'] };
+
+export const scenario = {
+  id: 'batch-spot',
+  genre: 'ops',
+  level: 'foundational',
+  exams: ['clf-c02', 'saa-c03', 'soa-c03'],
+  title: L('昼の Web と夜の動画変換を安く動かす', 'A website by day, video conversion by night, at low cost'),
+  brief: L(
+    '動画サイトを EC2 で動かします。Web サーバーは一日中ほぼ同じ台数が必要で、この先も変わりません。集まった動画の変換は毎晩数時間で、朝までに終われば、途中で止まってもかまいません。2 つの仕事それぞれに合う買い方と、中断への備えを選んでください。',
+    'A video site runs on EC2. The web servers need about the same number of instances all day, and that will not change. The collected videos are converted for a few hours each night; interruptions are acceptable as long as the work is done by morning. Choose a way to buy capacity for each job, and a way to cope with interruptions.',
+  ),
+  source: {
+    kind: 'pattern',
+    site: L('AWS 決定ガイド', 'AWS Decision Guides'),
+    title: L('Amazon EC2 の購入オプションの選択', 'Choosing a purchasing option for Amazon EC2'),
+    url: L(
+      'https://docs.aws.amazon.com/ja_jp/decision-guides/latest/decision-guides/ec2-purchasing-options-aws-how-to-choose.html',
+      'https://docs.aws.amazon.com/decision-guides/latest/decision-guides/ec2-purchasing-options-aws-how-to-choose.html',
+    ),
+    note: L(
+      '予測できる一定の利用には Savings Plans、変動する分にはオンデマンドやスポットを重ねる、という考え方を参考にしました。中断への備えは Amazon EC2 ユーザーガイドに基づきます。出来事と数値はこの教材の創作です。',
+      'We took the idea of layering: Savings Plans for the predictable baseline, On-Demand or Spot for what varies on top. The preparation for interruptions follows the Amazon EC2 User Guide. The events and numbers are ours.',
+    ),
+  },
+  layers: 4,
+  zones: [],
+  nodes: [
+    { id: 'viewers', layer: 0, lane: 0, glyph: 'users', label: USERS },
+    { id: 'uploads', layer: 0, lane: 2, glyph: 'storage', label: L('変換を待つ動画', 'Videos waiting for conversion'), short: L('変換待ち\nの動画', 'Videos to\nconvert') },
+    { id: 'alb', layer: 1, lane: 0, glyph: 'lb', label: L('Application Load Balancer', 'Application Load Balancer'), short: L('ALB', 'ALB') },
+    { id: 'resume-node', layer: 1, lane: 2, slot: 'resume', unit: 'q' },
+    { id: 'web', layer: 2, lane: 0, slot: 'steady', unit: 'w' },
+    { id: 'conv-a', layer: 2, lane: 1, slot: 'batch', unit: 'a' },
+    { id: 'conv-b', layer: 2, lane: 2, slot: 'batch', unit: 'b' },
+    { id: 'done', layer: 3, lane: 2, glyph: 'storage', label: L('変換済みの動画（Amazon S3）', 'Converted videos (Amazon S3)'), short: L('変換済み\n（S3）', 'Converted\n(S3)') },
+  ],
+  slots: [
+    {
+      id: 'steady',
+      label: L('Web サーバーの買い方', 'Buying the web servers'),
+      ask: L('一日中動く Web サーバーの EC2 を、どう買いますか？', 'How do you buy EC2 for the web servers that run all day?'),
+      options: [
+        {
+          id: 'spot',
+          name: L('全台をスポットインスタンスにする', 'Spot Instances for every server'),
+          short: L('Web\nスポット', 'Web\nSpot'),
+          desc: L('EC2 の空き容量を割引価格で使います。EC2 が容量を必要とすると、インスタンスは回収されます。', 'Uses spare EC2 capacity at a discount. EC2 takes the instances back when it needs the capacity.'),
+          glyph: 'compute',
+          attrs: { cost: 1, ops: 1 },
+          units: { w: 'active' },
+        },
+        {
+          id: 'savings',
+          name: L('Savings Plans を契約する', 'Commit to Savings Plans'),
+          short: L('Web\nSavings Plans', 'Web\nSavings Plans'),
+          desc: L('1 時間あたりの利用額を 1 年または 3 年の期間で約束し、その分の割引を受けます。', 'You commit to an amount of usage per hour for one or three years and get a discount on it.'),
+          glyph: 'compute',
+          attrs: { cost: 2, ops: 0 },
+          units: { w: 'active' },
+        },
+        {
+          id: 'ondemand',
+          name: L('オンデマンドインスタンスのまま使う', 'Stay on On-Demand Instances'),
+          short: L('Web\nオンデマンド', 'Web\nOn-Demand'),
+          desc: L('長期の約束をせず、起動している時間の分だけ払います。いつでも起動、停止できます。', 'You pay for the time the instances run, with no long-term commitment, and start or stop them whenever you like.'),
+          glyph: 'compute',
+          attrs: { cost: 3, ops: 0 },
+          units: { w: 'active' },
+        },
+      ],
+    },
+    {
+      id: 'batch',
+      label: L('動画変換の買い方', 'Buying the conversion servers'),
+      ask: L('夜だけ動く動画変換の EC2 を、どう買いますか？', 'How do you buy EC2 for the conversion that runs only at night?'),
+      options: [
+        {
+          id: 'plan-peak',
+          name: L('変換に必要な台数の分も Savings Plans を契約', 'More Savings Plans, sized for the conversion'),
+          short: L('変換用\nSavings Plans', 'Batch\nSavings Plans'),
+          desc: L('夜の変換で使う台数に合わせて、1 時間あたりの利用額を 1 年または 3 年の期間で約束します。', 'You commit, for one or three years, to an hourly amount that matches the servers used at night.'),
+          glyph: 'compute',
+          attrs: { cost: 4, ops: 0 },
+          units: { a: 'active', b: 'active' },
+        },
+        {
+          id: 'ondemand-night',
+          name: L('毎晩オンデマンドインスタンスを起動', 'On-Demand Instances started each night'),
+          short: L('変換用\nオンデマンド', 'Batch\nOn-Demand'),
+          desc: L('変換を始めるときにオンデマンドインスタンスを起動し、終わったら終了します。', 'On-Demand Instances are started when the conversion begins and terminated when it is done.'),
+          glyph: 'compute',
+          attrs: { cost: 3, ops: 0 },
+          units: { a: 'active', b: 'active' },
+        },
+        {
+          id: 'spot-many',
+          name: L('スポット（複数のインスタンスタイプと AZ）', 'Spot, several instance types and AZs'),
+          short: L('スポット\n（複数）', 'Spot\n(several)'),
+          desc: L('Auto Scaling グループに、変換に使える複数のインスタンスタイプと AZ を指定し、スポットで起動します。', 'An Auto Scaling group lists several suitable instance types and AZs and launches Spot Instances.'),
+          glyph: 'compute',
+          attrs: { autoScaling: true, cost: 1, ops: 1 },
+          units: { a: 'active', b: 'active' },
+        },
+        {
+          id: 'spot-one',
+          name: L('スポット（最も速い 1 タイプ、1 つの AZ）', 'Spot, the fastest type in one AZ'),
+          short: L('スポット\n（1 種類）', 'Spot\n(one type)'),
+          desc: L('Auto Scaling グループに、変換が最も速いインスタンスタイプと AZ を 1 つずつ指定し、スポットで起動します。', 'An Auto Scaling group lists only the instance type that converts fastest, in one AZ, and launches Spot Instances.'),
+          glyph: 'compute',
+          attrs: { autoScaling: true, cost: 1, ops: 1 },
+          units: { a: 'active', b: 'active' },
+        },
+      ],
+    },
+    {
+      id: 'resume',
+      label: L('中断への備え', 'Coping with interruption'),
+      ask: L('変換の途中でインスタンスが止まったら、どう続けますか？', 'How does the conversion go on if an instance stops halfway?'),
+      options: [
+        {
+          id: 'queue',
+          name: L('短い区間に分けて SQS に入れ、結果を S3 に保存', 'Short segments in SQS, results saved to S3'),
+          short: L('SQS キュー\n＋ S3', 'SQS queue\n+ S3'),
+          desc: L('動画を短い区間に分け、1 区間を 1 つのメッセージとしてキューに入れます。変換できた区間は S3 に保存します。', 'Each video is split into short segments, one message per segment. Every converted segment is saved to S3.'),
+          glyph: 'queue',
+          attrs: { cost: 0, ops: 1 },
+          units: { q: 'active' },
+        },
+        {
+          id: 'local',
+          name: L('途中経過をインスタンスストアに保存', 'Progress saved to the instance store'),
+          short: L('インスタンス\nストア', 'Instance\nstore'),
+          desc: L('変換の途中経過を、インスタンスに付属する高速なディスクへこまめに書き込みます。', 'Progress is written frequently to the fast disks that come with the instance.'),
+          glyph: 'storage',
+          attrs: { cost: 0, ops: 0 },
+          units: { q: 'active' },
+        },
+        {
+          id: 'restart',
+          name: L('1 晩分を 1 つの処理で動かし、止まったら最初から', 'One job for the whole night, restarted if it stops'),
+          short: L('最初から\nやり直し', 'Restart\nfrom zero'),
+          desc: L('1 晩分の動画を 1 つの長い処理でまとめて変換します。止まったら、処理をもう一度実行します。', 'One long job converts all videos of the night. If it stops, the job is run again.'),
+          glyph: 'none',
+          attrs: { cost: 0, ops: 0 },
+          units: { q: 'bypass' },
+        },
+      ],
+    },
+  ],
+  flows: [
+    { id: 'web-req', kind: 'request', label: L('Web へのアクセス', 'Web requests'), path: ['viewers', 'alb', 'steady'] },
+    { id: 'video', kind: 'request', label: L('動画の変換', 'Video conversion'), path: ['uploads', 'resume', 'batch', 'done'] },
+  ],
+  requirements: [
+    {
+      id: 'web',
+      pillar: 'reliability',
+      text: L('Web サーバーに必要な台数を、いつも保つ', 'Always keep the number of web servers that the site needs'),
+      check: { event: 'reclaim', flow: 'web-req', step: 'overall', min: 0.99 },
+      pass: L('スポットの容量が回収されても、Web サーバーは動き続けました。', 'The web servers kept running when Spot capacity was reclaimed.'),
+      fail: L('Web サーバーの台数が足りなくなり、アクセスの一部を処理できませんでした。', 'Too few web servers were left, and some requests were not served.'),
+    },
+    {
+      id: 'morning',
+      pillar: 'reliability',
+      text: L('途中で中断されても、朝までに動画の変換を終える', 'Finish the conversion by morning even after an interruption'),
+      check: { event: 'reclaim', flow: 'video', step: 'settled', min: 0.99, maxLatency: 1 },
+      pass: L('朝までに、すべての動画を変換できました。', 'Every video was converted by morning.'),
+      fail: L('朝になっても、変換が終わりませんでした。', 'The conversion was not finished by morning.'),
+    },
+    {
+      id: 'unused',
+      pillar: 'cost',
+      text: L('変換する動画が少ない月に、使わない分を払わない', 'Do not pay for unused capacity in a month with few videos'),
+      check: { event: 'quiet', slot: 'batch' },
+      pass: L('変換が減った分だけ、変換用の費用も減りました。', 'With less to convert, the cost of the conversion servers fell too.'),
+      fail: L('ほとんど変換していないのに、約束した額を払い続けました。', 'Hardly anything was converted, but the committed amount was still paid.'),
+    },
+    {
+      id: 'cost',
+      pillar: 'cost',
+      text: L('コスト指数を 3 以下に抑える', 'Keep the cost index at 3 or below'),
+      check: { metric: 'cost', max: 3 },
+      pass: L('割引のある買い方を使い、コスト指数を目安の範囲に収めました。', 'Discounted ways to buy capacity keep the cost index within the target.'),
+      fail: L('コスト指数が目安を超えました。一日中動く分には長期の約束による割引、中断できる分にはスポットの割引を使えます。', 'The cost index is over the target. Work that runs all day can use a commitment discount, and work that can be interrupted can use Spot.'),
+    },
+  ],
+  events: [
+    {
+      id: 'reclaim',
+      icon: 'outage',
+      title: L('夜中に、スポットの容量が回収される', 'Spot capacity is reclaimed at night'),
+      desc: L('動画の変換中に、EC2 が一部のインスタンスタイプと AZ のスポット容量を必要とし、回収しました。', 'During the conversion, EC2 needed the Spot capacity of some instance types and AZs back and reclaimed it.'),
+      rules: [
+        {
+          slot: 'steady',
+          when: { option: 'spot' },
+          verdict: 'bad',
+          impact: { pass: { 'web-req': 0.4 }, units: { w: 'overload' }, badge: L('一部が回収', 'Some reclaimed') },
+          settled: { pass: { 'web-req': 0.7 }, units: { w: 'overload' }, badge: L('台数が不足', 'Too few servers') },
+          why: L(
+            'スポットは空き容量なので、必要な台数がいつもそろうとは限りません。この Web のように、台数が足りない時間を許せない用途には、全台をスポットにする方法は向きません。',
+            'Spot is spare capacity, so the number you need is not guaranteed to be there. Running every server on Spot does not suit a site like this one, which cannot accept periods with too few servers.',
+          ),
+        },
+        {
+          slot: 'steady',
+          when: { option: 'savings' },
+          verdict: 'good',
+          why: L(
+            'Savings Plans は料金の割引で、インスタンスの種類ではありません。割引の対象になっているのは、スポットと違って EC2 の都合で回収されないオンデマンドのインスタンスです。',
+            'Savings Plans are a billing discount, not a kind of instance. The discount applied to On-Demand Instances, which, unlike Spot, are not reclaimed when EC2 needs capacity.',
+          ),
+        },
+        {
+          slot: 'steady',
+          verdict: 'good',
+          why: L(
+            'オンデマンドインスタンスは、いつ止めるかを自分で決めます。スポットの容量が回収されても、影響はありませんでした。',
+            'You decide when an On-Demand Instance stops. Reclaimed Spot capacity did not affect it.',
+          ),
+        },
+        {
+          slot: 'batch',
+          when: { option: 'spot-one' },
+          verdict: 'bad',
+          pass: { video: 0 },
+          stop: { video: 'queue' },
+          latency: { video: 3 },
+          units: { a: 'down', b: 'down' },
+          badge: { a: L('回収', 'Reclaimed'), b: L('空きがない', 'No capacity') },
+          why: L(
+            'スポットの容量は、インスタンスタイプと AZ の組み合わせごとに分かれています（キャパシティプール）。1 つのプールだけに頼っていたので、代わりのインスタンスを起動できず、変換は止まったままです。',
+            'Spot capacity comes in pools, one for each combination of instance type and AZ. With only one pool to draw on, no replacement could be launched, and the conversion stays stopped.',
+          ),
+        },
+        {
+          slot: 'batch',
+          when: { option: 'spot-many' },
+          verdict: 'good',
+          impact: { units: { a: 'down' }, badge: { a: L('回収', 'Reclaimed') } },
+          settled: { units: { a: 'scaled' }, badge: { a: L('別のプール', 'Other pool') } },
+          why: L(
+            '複数のインスタンスタイプと AZ を指定したので、回収されたのは一部だけで、Auto Scaling が別のキャパシティプールから代わりを起動しました。ただし、止まったインスタンスの作業を引き継ぐのは、アプリの役目です。',
+            'Several instance types and AZs were allowed, so only some instances were reclaimed and Auto Scaling launched replacements from another capacity pool. Taking over the work of a stopped instance is still up to the application.',
+          ),
+        },
+        {
+          slot: 'batch',
+          verdict: 'good',
+          why: L(
+            '変換用のインスタンスはオンデマンドで起動しているので、スポットの容量が回収されても止まりませんでした。',
+            'The conversion servers are launched as On-Demand Instances, so they kept running when Spot capacity was reclaimed.',
+          ),
+        },
+        {
+          slot: 'resume',
+          when: { all: [{ option: 'queue' }, BS_SPOT] },
+          verdict: 'good',
+          impact: { badge: L('残りの区間を保持', 'Holding the rest') },
+          why: L(
+            '終わった区間は S3 にあり、処理中だった区間は、削除されていないのでキューに戻ります。やり直すのは、その短い区間だけです。中断の 2 分前に通知が届きますが、届く前に止まる場合もあるので、この形が安全です。',
+            'Finished segments are in S3, and a segment in progress was never deleted from the queue, so it becomes available again. Only that short segment is redone. A notice comes two minutes before an interruption, but an instance can stop before it arrives, which makes this approach the safe one.',
+          ),
+        },
+        {
+          slot: 'resume',
+          when: { option: 'queue' },
+          verdict: 'good',
+          why: L(
+            '今回、変換は中断されませんでした。インスタンスが故障で止まっても、終わった区間は S3 に残り、残りはキューから続けられます。',
+            'The conversion was not interrupted this time. If an instance fails, finished segments remain in S3 and the rest continues from the queue.',
+          ),
+        },
+        {
+          slot: 'resume',
+          at: 'batch',
+          when: { all: [{ option: 'local' }, BS_SPOT] },
+          verdict: 'bad',
+          impact: { pass: { video: 0.3 } },
+          settled: { pass: { video: 0.5 } },
+          why: L(
+            'インスタンスストアのデータは、インスタンスが停止または終了すると失われます。途中経過も一緒に消え、回収されたインスタンスの分は最初からやり直しです。途中経過は、S3 などインスタンスの外に置きます。',
+            'Data in an instance store is lost when the instance stops or terminates. The progress vanished with it, and the work of the reclaimed instances starts over. Keep progress outside the instance, for example in S3.',
+          ),
+        },
+        {
+          slot: 'resume',
+          at: 'batch',
+          when: { all: [{ option: 'restart' }, BS_SPOT] },
+          verdict: 'bad',
+          impact: { pass: { video: 0.3 } },
+          settled: { pass: { video: 0.5 } },
+          why: L(
+            '長い 1 つの処理は、途中で止まると、それまでの計算がすべて無駄になります。スポットで動かす処理は、小さく分けるか、途中経過をこまめに保存して、中断の影響を小さくします。',
+            'When one long job is stopped, all the computing so far is wasted. Work on Spot should be split into small tasks or save its progress often, so that an interruption costs little.',
+          ),
+        },
+        {
+          slot: 'resume',
+          verdict: 'warn',
+          why: L(
+            '今回、変換は中断されませんでした。ただし、インスタンスが停止または終了すると、途中経過は残らず、最初からやり直しになります。',
+            'The conversion was not interrupted this time. But when an instance stops or terminates, its progress is gone and the work starts over.',
+          ),
+        },
+      ],
+    },
+    {
+      id: 'quiet',
+      icon: 'idle',
+      title: L('動画がほとんど届かない月', 'A month with hardly any videos'),
+      desc: L('この月は、変換する動画がほとんどありませんでした。Web サーバーに必要な台数は、いつもと同じです。', 'This month there was hardly anything to convert. The site needed the same number of web servers as always.'),
+      load: { video: 0.15 },
+      rules: [
+        {
+          slot: 'steady',
+          when: { option: 'savings' },
+          verdict: 'good',
+          why: L(
+            'Web サーバーは毎時間同じだけ動くので、約束した利用額を使い切り、割引を受け続けました。リザーブドインスタンスも 1 年または 3 年の約束による割引ですが、約束するのは利用額ではなく、インスタンスタイプなどの構成です。',
+            'The web servers run the same amount every hour, so the commitment was fully used and the discount kept applying. Reserved Instances are also a discount for a one or three year commitment, but to an instance configuration such as the instance type, not to an amount of usage.',
+          ),
+        },
+        // The batch rule below explains that this plan also covers the On-Demand web servers.
+        { slot: 'steady', when: { all: [{ option: 'ondemand' }, { slot: 'batch', option: 'plan-peak' }] } },
+        {
+          slot: 'steady',
+          when: { option: 'ondemand' },
+          verdict: 'warn',
+          why: L(
+            '問題なく動きましたが、一日中動き続けることがわかっている分に、割引なしの料金を払っています。オンデマンドは、期間が短い、または予測できない仕事に向きます。',
+            'It ran without trouble, but servers known to run all day are paid for without a discount. On-Demand suits work that is short-lived or unpredictable.',
+          ),
+        },
+        {
+          slot: 'batch',
+          when: { all: [{ option: 'plan-peak' }, { slot: 'steady', option: 'ondemand' }] },
+          verdict: 'bad',
+          units: { b: 'idle' },
+          badge: L('約束した額は発生', 'Commitment still due'),
+          why: L(
+            'Savings Plans の割引は、対象になる利用に自動で適用されるので、Web のオンデマンドにも使われました。それでも、変換が減ったときに約束した額を減らすことはできません。契約する量は、夜の変換ではなく、一日中続く利用に合わせます。',
+            'Savings Plans apply automatically to eligible usage, so the On-Demand web servers used the discount as well. Even so, the committed amount cannot be lowered when there is less to convert. Size the commitment for usage that lasts all day, not for the nightly conversion.',
+          ),
+        },
+        {
+          slot: 'batch',
+          when: { option: 'plan-peak' },
+          verdict: 'bad',
+          units: { b: 'idle' },
+          badge: L('約束した額は発生', 'Commitment still due'),
+          why: L(
+            'Savings Plans は 1 時間ごとの約束で、使わなかった分を別の時間に回せず、原則として途中で解約もできません。夜の数時間しか使わない変換用に契約すると、昼間も、動画の少ない月も、約束した額を払い続けます。',
+            'Savings Plans are a commitment for every hour. What is not used cannot be carried over to another hour, and as a rule the plan cannot be cancelled during its term. Bought for a few hours of work at night, it is paid for all day and in quiet months too.',
+          ),
+        },
+        {
+          slot: 'batch',
+          when: { option: 'ondemand-night' },
+          verdict: 'good',
+          why: L(
+            'オンデマンドは起動している時間の分だけ払うので、変換が減れば費用も減りました。ただし、中断しても困らない仕事なら、スポットのほうが安く済みます。',
+            'On-Demand is paid for only while instances run, so less conversion meant a lower cost. For work that can be interrupted, though, Spot costs less.',
+          ),
+        },
+        {
+          slot: 'batch',
+          verdict: 'good',
+          why: L(
+            'スポットには長期の約束がないので、変換が減れば費用も減りました。Savings Plans の割引はスポットには適用されません。',
+            'Spot has no long-term commitment, so less conversion meant a lower cost. Savings Plans discounts do not apply to Spot.',
+          ),
+        },
+      ],
+    },
+  ],
+  solution: { steady: 'savings', batch: 'spot-many', resume: 'queue' },
+  traps: [
+    { pick: { steady: 'spot' }, fails: 'web' },
+    { pick: { steady: 'ondemand' }, fails: 'cost' },
+    { pick: { batch: 'plan-peak' }, fails: 'unused' },
+    { pick: { batch: 'ondemand-night' }, fails: 'cost' },
+    { pick: { batch: 'spot-one' }, fails: 'morning' },
+    { pick: { resume: 'local' }, fails: 'morning' },
+    { pick: { resume: 'restart' }, fails: 'morning' },
+  ],
+  learnMore: [
+    {
+      title: L('Amazon EC2 スポットのベストプラクティス', 'Best practices for Amazon EC2 Spot'),
+      url: L('https://docs.aws.amazon.com/ja_jp/AWSEC2/latest/UserGuide/spot-best-practices.html', 'https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-best-practices.html'),
+    },
+    {
+      title: L('スポットインスタンスの中断に対する準備', 'Prepare for Spot Instance interruptions'),
+      url: L('https://docs.aws.amazon.com/ja_jp/AWSEC2/latest/UserGuide/prepare-for-interruptions.html', 'https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/prepare-for-interruptions.html'),
+    },
+    {
+      title: L('Savings Plans とは', 'What are Savings Plans?'),
+      url: L('https://docs.aws.amazon.com/ja_jp/savingsplans/latest/userguide/what-is-savings-plans.html', 'https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html'),
+    },
+    {
+      title: L('Compute Savings Plans とリザーブドインスタンス', 'Compute Savings Plans and Reserved Instances'),
+      url: L('https://docs.aws.amazon.com/ja_jp/savingsplans/latest/userguide/sp-ris.html', 'https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-ris.html'),
+    },
+  ],
+};

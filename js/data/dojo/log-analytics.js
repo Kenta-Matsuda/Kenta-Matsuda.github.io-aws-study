@@ -1,0 +1,441 @@
+/** Log analytics on Amazon S3. Format: docs/issues/architecture-dojo.md */
+import { L } from './shared.js';
+
+const LA_RDS = { slot: 'engine', option: 'rds' };
+
+/** With everything loaded into RDS, queries are answered by the database and never read S3. */
+const LA_SQL_ENDS_IN_RDS = { slot: 'engine', when: LA_RDS, pass: { sql: 0 }, stop: { sql: 'hit' } };
+
+export const scenario = {
+  id: 'log-analytics',
+  genre: 'data',
+  level: 'associate',
+  exams: ['dea-c01', 'saa-c03', 'sap-c03'],
+  title: L('増え続けるログの分析基盤', 'Log analytics that keeps up with growth'),
+  brief: L(
+    'Web サーバーとアプリのログを S3 に集め、SQL で調べる仕組みを作ります。ログは一日中届き、量は毎月増えます。アナリストが調べるのは 1 日に数回で、日付と一部の列を指定した集計がほとんどです。読むデータが少なく、使わない時間の費用も小さい構成を選んでください。',
+    'You collect web server and application logs in S3 and examine them with SQL. Logs arrive all day and grow every month. Analysts run queries a few times a day, mostly totals for given dates and a few columns. Choose a design that reads little data and costs little while nobody uses it.',
+  ),
+  source: {
+    kind: 'pattern',
+    site: L('Amazon Athena ユーザーガイド', 'Amazon Athena User Guide'),
+    title: L('データを最適化する', 'Optimize data'),
+    url: L(
+      'https://docs.aws.amazon.com/ja_jp/athena/latest/ug/performance-tuning-data-optimization-techniques.html',
+      'https://docs.aws.amazon.com/athena/latest/ug/performance-tuning-data-optimization-techniques.html',
+    ),
+    note: L(
+      'パーティション、列指向形式、ファイルの大きさについての推奨を参考にしました。取り込み方の比較は Amazon Data Firehose などのドキュメントに基づきます。出来事と数値はこの教材の創作です。',
+      'We took the advice on partitions, columnar formats and file sizes from this page. The ingestion options are based on the documentation of Amazon Data Firehose and other services. The events and numbers are ours.',
+    ),
+  },
+  layers: 5,
+  zones: [
+    { id: 's3', kind: 'plain', label: L('Amazon S3', 'Amazon S3'), short: L('S3', 'S3'), layers: [2, 2], lanes: [0, 2] },
+  ],
+  nodes: [
+    { id: 'servers', layer: 0, lane: 1, glyph: 'compute', label: L('Web サーバーとアプリ', 'Web servers and apps'), short: L('Web と\nアプリ', 'Web and\napps') },
+    { id: 'in-t', layer: 1, lane: 0, slot: 'ingest', unit: 't' },
+    { id: 'in-m', layer: 1, lane: 1, slot: 'ingest', unit: 'm' },
+    { id: 'in-b', layer: 1, lane: 2, slot: 'ingest', unit: 'b' },
+    { id: 'st-a', layer: 2, lane: 0, slot: 'layout', unit: 'a', zone: 's3' },
+    { id: 'st-b', layer: 2, lane: 1, slot: 'layout', unit: 'b', zone: 's3' },
+    { id: 'st-c', layer: 2, lane: 2, slot: 'layout', unit: 'c', zone: 's3' },
+    { id: 'sql-engine', layer: 3, lane: 1, slot: 'engine', unit: 'e' },
+    { id: 'analysts', layer: 4, lane: 1, glyph: 'report', label: L('アナリスト', 'Analysts') },
+  ],
+  links: [
+    { from: 'st-b', to: 'sql-engine', style: 'aux', when: LA_RDS },
+  ],
+  gauges: [
+    { id: 'scanned', label: L('読み取る量', 'Data read') },
+  ],
+  slots: [
+    {
+      id: 'ingest',
+      label: L('ログの取り込み', 'Log ingestion'),
+      ask: L('サーバーのログを、どうやって S3 に届けますか？', 'How do the logs get from the servers to S3?'),
+      options: [
+        {
+          id: 'direct',
+          name: L('各サーバーが数秒ごとに S3 へ直接アップロード', 'Each server uploads to S3 every few seconds'),
+          short: L('直接\n書き込み', 'Direct\nupload'),
+          desc: L('各サーバーが、たまったログを数秒ごとに 1 つのファイルとして S3 に置きます。間に入るサービスはありません。', 'Every few seconds each server puts the logs it has gathered into S3 as one file. Nothing sits in between.'),
+          glyph: 'none',
+          attrs: { cost: 1, ops: 1 },
+          units: { m: 'bypass' },
+        },
+        {
+          id: 'cluster',
+          name: L('EC2 上に自分で構築した収集クラスター', 'Self-managed collection cluster on EC2'),
+          short: L('EC2 の\n収集サーバー', 'Collectors\non EC2'),
+          desc: L('決まった台数の EC2 インスタンスがログを受け取り、大きなファイルにまとめて S3 に書き込みます。', 'A fixed number of EC2 instances receives the logs, combines them into larger files and writes these to S3.'),
+          glyph: 'compute',
+          attrs: { cost: 3, ops: 3, idleCost: 2 },
+          units: { t: 'active', m: 'active', b: 'active' },
+        },
+        {
+          id: 'firehose',
+          name: L('Amazon Data Firehose', 'Amazon Data Firehose'),
+          short: L('Data\nFirehose', 'Data\nFirehose'),
+          desc: L('サーバーがログを Firehose に送ります。Firehose は一定のサイズか時間までためてから S3 に書き込みます。', 'The servers send logs to Firehose, which buffers them up to a set size or time and then writes to S3.'),
+          glyph: 'stream',
+          attrs: { managed: true, serverless: true, cost: 1, ops: 0 },
+          units: { m: 'active' },
+        },
+      ],
+    },
+    {
+      id: 'layout',
+      label: L('S3 での保存の仕方', 'Layout in S3'),
+      ask: L('S3 に、どんな形式と分け方でログを保存しますか？', 'In which format and layout are the logs stored in S3?'),
+      options: [
+        {
+          id: 'raw-json',
+          name: L('JSON のまま、1 つのプレフィックスに', 'JSON as it is, under one prefix'),
+          short: L('JSON\n（分割なし）', 'JSON\n(no split)'),
+          desc: L('届いた JSON を変換せず、すべて同じ場所に保存します。', 'The incoming JSON is stored unchanged, all in the same place.'),
+          glyph: 'storage',
+          attrs: { cost: 3, ops: 0 },
+          units: { b: 'active' },
+        },
+        {
+          id: 'json-date',
+          name: L('JSON のまま、日付でパーティション化', 'JSON, partitioned by date'),
+          short: L('JSON\n（日付別）', 'JSON\n(by date)'),
+          unitShort: { a: L('一昨日の\nJSON', 'JSON of\n2 days ago'), b: L('昨日の\nJSON', 'JSON of\nyesterday'), c: L('今日の\nJSON', 'JSON of\ntoday') },
+          desc: L('届いた JSON を変換せず、日付ごとのプレフィックスに分けて保存します。', 'The incoming JSON is stored unchanged under a separate prefix for each date.'),
+          glyph: 'storage',
+          attrs: { cost: 2, ops: 0 },
+          units: { a: 'active', b: 'active', c: 'active' },
+          serve: { logs: ['c'], sql: ['b'] },
+        },
+        {
+          id: 'parquet-date',
+          name: L('Parquet に変換し、日付でパーティション化', 'Parquet, partitioned by date'),
+          short: L('Parquet\n（日付別）', 'Parquet\n(by date)'),
+          unitShort: { a: L('一昨日の\nParquet', 'Parquet of\n2 days ago'), b: L('昨日の\nParquet', 'Parquet of\nyesterday'), c: L('今日の\nParquet', 'Parquet of\ntoday') },
+          desc: L('列指向形式の Apache Parquet に変換し、日付ごとのプレフィックスに分けて保存します。', 'Logs are converted to Apache Parquet, a columnar format, and stored under a separate prefix for each date.'),
+          glyph: 'storage',
+          attrs: { cost: 1, ops: 0 },
+          units: { a: 'active', b: 'active', c: 'active' },
+          serve: { logs: ['c'], sql: ['b'] },
+        },
+        {
+          id: 'parquet-user',
+          name: L('Parquet に変換し、利用者 ID でパーティション化', 'Parquet, partitioned by user ID'),
+          short: L('Parquet\n（利用者別）', 'Parquet\n(by user)'),
+          unitShort: { a: L('利用者 A\nParquet', 'Parquet of\nuser A'), b: L('利用者 B\nParquet', 'Parquet of\nuser B'), c: L('利用者 C\nParquet', 'Parquet of\nuser C') },
+          desc: L('列指向形式の Apache Parquet に変換し、利用者 ID ごとのプレフィックスに分けて保存します。', 'Logs are converted to Apache Parquet, a columnar format, and stored under a separate prefix for each user ID.'),
+          glyph: 'storage',
+          attrs: { cost: 2, ops: 0 },
+          units: { a: 'active', b: 'active', c: 'active' },
+        },
+      ],
+    },
+    {
+      id: 'engine',
+      label: L('SQL を実行する場所', 'Query engine'),
+      ask: L('アナリストの SQL を、どこで実行しますか？', 'Where do the analysts run their SQL?'),
+      options: [
+        {
+          id: 'athena',
+          name: L('Amazon Athena', 'Amazon Athena'),
+          short: L('Athena', 'Athena'),
+          desc: L('S3 のファイルに対して SQL を実行するサーバーレスのサービスです。', 'A serverless service that runs SQL against files in S3.'),
+          glyph: 'search',
+          attrs: { serverless: true, managed: true, cost: 1, ops: 0 },
+          units: { e: 'active' },
+        },
+        {
+          id: 'redshift',
+          name: L('Amazon Redshift のクラスターを常時起動', 'Amazon Redshift cluster, always running'),
+          short: L('Redshift\nクラスター', 'Redshift\ncluster'),
+          desc: L('プロビジョニングしたクラスターを動かし続け、S3 のファイルを外部テーブルとして読みます。', 'A provisioned cluster runs around the clock and reads the files in S3 as external tables.'),
+          glyph: 'database',
+          attrs: { managed: true, cost: 4, ops: 1, idleCost: 3 },
+          units: { e: 'active' },
+        },
+        {
+          id: 'rds',
+          name: L('Amazon RDS にすべて取り込む', 'Load everything into Amazon RDS'),
+          short: L('RDS', 'RDS'),
+          desc: L('S3 に届いたログを RDS for PostgreSQL の表に取り込み、データベースに対して SQL を実行します。', 'Logs that reach S3 are loaded into tables of RDS for PostgreSQL, and SQL runs against the database.'),
+          glyph: 'database',
+          attrs: { managed: true, cost: 3, ops: 1, idleCost: 2 },
+          units: { e: 'active' },
+        },
+      ],
+    },
+  ],
+  flows: [
+    { id: 'logs', kind: 'request', label: L('ログ', 'Logs'), path: ['servers', 'ingest', 'layout'] },
+    { id: 'sql', kind: 'request', label: L('SQL クエリ', 'SQL queries'), path: ['analysts', 'engine', 'layout'], base: 0.3 },
+  ],
+  baseline: {
+    rules: [LA_SQL_ENDS_IN_RDS],
+  },
+  requirements: [
+    {
+      id: 'growth',
+      pillar: 'reliability',
+      text: L('ログが増えても、サーバーを足す作業なしで取り込み続ける', 'Keep ingesting as logs grow, without adding servers by hand'),
+      check: { event: 'grow', flow: 'logs', step: 'overall', min: 0.99 },
+      pass: L('ログが 10 倍になっても、取りこぼさずに S3 へ届きました。', 'With ten times the logs, everything still reached S3.'),
+      fail: L('増えたログを受け取りきれませんでした。', 'The larger volume of logs could not be taken in.'),
+    },
+    {
+      id: 'scan',
+      pillar: 'cost',
+      text: L('必要な日付と列のデータだけを読む', 'Read only the dates and columns that a query needs'),
+      check: { event: 'query', slot: ['layout', 'engine'] },
+      pass: L('昨日のパーティションから、必要な列だけを読みました。', 'Only the needed column of yesterday\'s partition was read.'),
+      fail: L('集計に関係のないデータまで読みました。', 'The query read data that it did not need.'),
+    },
+    {
+      id: 'speed',
+      pillar: 'performance',
+      text: L('昨日の集計結果を、待たされずに受け取れる', 'Return the totals for yesterday without a long wait'),
+      check: { event: 'query', flow: 'sql', step: 'overall', min: 0.99, maxLatency: 1 },
+      pass: L('集計はすぐに終わりました。', 'The totals came back quickly.'),
+      fail: L('集計が終わるまで、長く待つことになりました。', 'The totals took a long time.'),
+    },
+    {
+      id: 'idle',
+      pillar: 'cost',
+      text: L('使われない時間に、サーバーの固定費を払わない', 'Pay no fixed server cost while nobody uses the system'),
+      check: { event: 'quiet', slot: ['ingest', 'engine'] },
+      pass: L('使われない間も動き続けるサーバーはなく、その固定費もかかりませんでした。', 'No servers kept running while nobody used the system, so there was no fixed cost for them.'),
+      fail: L('使われていない間も、動き続けるサーバーの料金がかかりました。', 'Servers kept running, and kept costing money, while nobody used them.'),
+    },
+  ],
+  events: [
+    {
+      id: 'grow',
+      icon: 'grow',
+      title: L('ログの量が 10 倍に増える', 'Logs grow ten-fold'),
+      desc: L('利用者が増え続け、1 年でログの量が 10 倍になりました。', 'With more and more users, the volume of logs became ten times larger within a year.'),
+      load: { logs: 10, sql: 0 },
+      rules: [
+        LA_SQL_ENDS_IN_RDS,
+        {
+          slot: 'ingest',
+          when: { option: 'firehose' },
+          verdict: 'good',
+          badge: L('自動で拡張', 'Scales by itself'),
+          why: L(
+            'Data Firehose はマネージドサービスで、届くデータの量に合わせて自動で拡張します。レコードを一定のサイズか時間までためるので、数秒ごとに書き込むより大きなファイルになります。',
+            'Data Firehose is a managed service that scales automatically with the incoming data. It buffers records up to a set size or time, so the files are larger than with a write every few seconds.',
+          ),
+        },
+        {
+          slot: 'ingest',
+          when: { option: 'cluster' },
+          verdict: 'bad',
+          pass: { logs: 0.4 },
+          units: { t: 'overload', m: 'overload', b: 'overload' },
+          why: L(
+            '収集クラスターの台数が固定なので、10 倍のログを受け取りきれませんでした。台数の見積もり、追加、障害対応は、すべて自分たちの仕事です。',
+            'The collection cluster has a fixed size and could not take ten times the logs. Sizing it, adding instances and handling failures are all your job.',
+          ),
+        },
+        {
+          slot: 'ingest',
+          verdict: 'warn',
+          badge: L('ファイルが急増', 'Files pile up'),
+          why: L(
+            'ログはすべて S3 に届きました。ただし、数秒ごとに書き込むので、サーバーが増えるほど小さなファイルが大量にたまります。',
+            'All logs reached S3. But with a write every few seconds, each extra server adds to a pile of small files.',
+          ),
+        },
+      ],
+    },
+    {
+      id: 'query',
+      icon: 'transfer',
+      title: L('昨日のエラーを集計する', 'An analyst counts yesterday\'s errors'),
+      desc: L('アナリストが、昨日 1 日分のステータスコードの列だけを集計します。', 'An analyst runs a total over one day, yesterday, and one column, the status code.'),
+      load: { sql: 3 },
+      rules: [
+        {
+          slot: 'engine',
+          when: { option: 'athena' },
+          verdict: 'good',
+          why: L(
+            'Athena は、S3 に置いたままのファイルに SQL を実行します。料金は読み取ったデータの量で決まるので、S3 での保存の仕方が、料金にも速さにも直結します。',
+            'Athena runs SQL on the files where they are, in S3. The charge depends on the amount of data read, so the layout in S3 decides both the cost and the speed.',
+          ),
+        },
+        {
+          slot: 'engine',
+          when: { option: 'redshift' },
+          verdict: 'good',
+          why: L(
+            'Redshift は、S3 のファイルを外部テーブルとして読めます。この場合も、読む量は S3 での保存の仕方で決まります。',
+            'Redshift can read files in S3 as external tables. Here too, the layout in S3 decides how much has to be read.',
+          ),
+        },
+        {
+          slot: 'engine',
+          verdict: 'bad',
+          pass: { sql: 0 },
+          stop: { sql: 'hit' },
+          latency: { sql: 2 },
+          units: { e: 'overload' },
+          gauge: { scanned: 0.8 },
+          why: L(
+            '一般的なリレーショナルデータベースは、データを行単位で保存します。1 件ずつの読み書きには向きますが、大量の行から 1 列だけを集計するときも、使わない列まで読むことになります。',
+            'A typical relational database stores data row by row. That suits reading and writing single records, but a total over one column of many rows also reads the columns it does not need.',
+          ),
+        },
+        { slot: 'layout', when: LA_RDS },
+        {
+          slot: 'layout',
+          when: { option: 'parquet-date' },
+          verdict: 'good',
+          units: { a: 'idle' },
+          badge: { b: L('1 列だけ読む', 'One column read') },
+          gauge: { scanned: 0.05 },
+          why: L(
+            'WHERE 句で日付を指定したので、昨日のパーティションだけが読み取りの対象になりました。さらに Parquet は列指向なので、その中から必要な列だけを読めます。',
+            'The WHERE clause named the date, so only yesterday\'s partition was considered. Parquet is columnar, so only the needed column inside it was read.',
+          ),
+        },
+        {
+          slot: 'layout',
+          when: { option: 'json-date' },
+          verdict: 'bad',
+          latency: { sql: 1 },
+          units: { a: 'idle' },
+          badge: { b: L('全列を読む', 'Every column read') },
+          gauge: { scanned: 0.3 },
+          why: L(
+            '日付のパーティションで、読む範囲は昨日の分に絞れました。しかし JSON は行指向の形式で、必要な列だけを取り出せません。1 列の集計でも、昨日のログ全体を読みました。',
+            'The date partitions narrowed the read to yesterday. But JSON is a row-oriented format, and a single column cannot be picked out of it. A total over one column read all of yesterday\'s logs.',
+          ),
+        },
+        {
+          slot: 'layout',
+          when: { option: 'parquet-user' },
+          verdict: 'bad',
+          latency: { sql: 2 },
+          units: { a: 'overload', b: 'overload', c: 'overload' },
+          gauge: { scanned: 0.5 },
+          why: L(
+            'パーティションで読む範囲を絞れるのは、クエリがそのキーで絞り込むときです。日付で調べるクエリは、すべての利用者のパーティションを見て回りました。値の種類が多いキーで分けると、ファイルも細かくなりがちです。',
+            'Partitions narrow the read only when the query filters on their key. This query filters on the date, so it went through the partitions of every user. A key with very many values also tends to break the data into small files.',
+          ),
+        },
+        {
+          slot: 'layout',
+          verdict: 'bad',
+          latency: { sql: 2 },
+          units: { b: 'overload' },
+          badge: L('全期間を読む', 'All dates read'),
+          gauge: { scanned: 1 },
+          why: L(
+            'パーティションがないので、昨日の分を調べるだけでも、全期間のログを読みました。JSON は行指向なので、使わない列も読みます。ログが増えるほど、読む量も待ち時間も増えます。',
+            'Without partitions, a question about yesterday read the logs of every date. JSON is row-oriented, so unused columns were read as well. The amount read and the wait grow with the logs.',
+          ),
+        },
+        { slot: 'ingest', when: LA_RDS },
+        {
+          slot: 'ingest',
+          at: 'layout',
+          when: { option: 'direct' },
+          verdict: 'bad',
+          latency: { sql: 2 },
+          why: L(
+            '数秒ごとに書かれた小さなファイルが大量にあり、1 つずつ開く手間でクエリが遅くなりました。書き込む前にためて、大きなファイルにまとめる必要があります。',
+            'There were huge numbers of small files, one for every few seconds, and opening each of them slowed the query down. Records have to be buffered into larger files before they are written.',
+          ),
+        },
+      ],
+    },
+    {
+      id: 'quiet',
+      icon: 'idle',
+      title: L('連休で、ほとんど使われない', 'A quiet holiday period'),
+      desc: L('連休に入り、届くログはわずかで、クエリは 1 件も実行されません。', 'During the holidays only a few logs arrive and nobody runs a query.'),
+      load: { logs: 0.2, sql: 0 },
+      rules: [
+        {
+          slot: 'ingest',
+          when: { option: 'cluster' },
+          verdict: 'bad',
+          why: L(
+            'EC2 の収集クラスターは、ログがほとんど届かない間も動き続けています。インスタンスの料金は、届く量に関係なくかかります。',
+            'The collection cluster on EC2 kept running although hardly any logs arrived. Instances are charged for however little they receive.',
+          ),
+        },
+        {
+          slot: 'ingest',
+          when: { option: 'firehose' },
+          verdict: 'good',
+          why: L(
+            'Data Firehose の料金は、主に取り込んだデータの量で決まります。ログが減れば、料金も減ります。',
+            'Data Firehose is charged mainly by the volume of data ingested. Fewer logs mean a lower charge.',
+          ),
+        },
+        {
+          slot: 'engine',
+          when: { option: 'athena' },
+          verdict: 'good',
+          units: { e: 'idle' },
+          badge: L('クエリの料金なし', 'No query charge'),
+          why: L(
+            'Athena はサーバーレスで、払うのは実行したクエリの分だけです。1 日に数回しか使わない分析に向いています。',
+            'Athena is serverless, and you pay only for the queries you run. It suits analysis that happens a few times a day.',
+          ),
+        },
+        {
+          slot: 'engine',
+          when: { option: 'redshift' },
+          verdict: 'bad',
+          why: L(
+            'プロビジョニングした Redshift クラスターは、一時停止しない限り、クエリがなくても料金がかかります。大きな表をいくつも結合するような分析を、日常的に続けるときに向く選択肢です。',
+            'A provisioned Redshift cluster is charged for even without queries, unless it is paused. It fits analysis in steady use, such as queries that join many large tables.',
+          ),
+        },
+        {
+          slot: 'engine',
+          verdict: 'bad',
+          pass: { sql: 0 },
+          stop: { sql: 'hit' },
+          why: L(
+            'RDS の DB インスタンスは、クエリがなくても、動いている間は料金がかかります。1 日に数回の分析のために、データベースを動かし続けています。',
+            'An RDS DB instance is charged for while it runs, with or without queries. A database is kept running for a few queries a day.',
+          ),
+        },
+      ],
+    },
+  ],
+  solution: { ingest: 'firehose', layout: 'parquet-date', engine: 'athena' },
+  traps: [
+    { pick: { ingest: 'direct' }, fails: 'speed' },
+    { pick: { ingest: 'cluster' }, fails: 'growth' },
+    { pick: { layout: 'json-date' }, fails: 'scan' },
+    { pick: { layout: 'parquet-user' }, fails: 'scan' },
+    { pick: { layout: 'raw-json' }, fails: 'speed' },
+    { pick: { engine: 'redshift' }, fails: 'idle' },
+    { pick: { engine: 'rds' }, fails: 'scan' },
+  ],
+  learnMore: [
+    {
+      title: L('データのパーティション化（Amazon Athena）', 'Partition your data (Amazon Athena)'),
+      url: L('https://docs.aws.amazon.com/ja_jp/athena/latest/ug/partitions.html', 'https://docs.aws.amazon.com/athena/latest/ug/partitions.html'),
+    },
+    {
+      title: L('Amazon Data Firehose で入力データ形式を変換する', 'Convert input data format in Amazon Data Firehose'),
+      url: L('https://docs.aws.amazon.com/ja_jp/firehose/latest/dev/record-format-conversion.html', 'https://docs.aws.amazon.com/firehose/latest/dev/record-format-conversion.html'),
+    },
+    {
+      title: L('Amazon Data Firehose とは', 'What is Amazon Data Firehose?'),
+      url: L('https://docs.aws.amazon.com/ja_jp/firehose/latest/dev/what-is-this-service.html', 'https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html'),
+    },
+    {
+      title: L('Athena の用途（Redshift や EMR との使い分け）', 'When should I use Athena? (compared with Redshift and EMR)'),
+      url: L('https://docs.aws.amazon.com/ja_jp/athena/latest/ug/when-should-i-use-ate.html', 'https://docs.aws.amazon.com/athena/latest/ug/when-should-i-use-ate.html'),
+    },
+  ],
+};

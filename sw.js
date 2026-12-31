@@ -14,7 +14,7 @@
  *  - CACHE_VERSION を上げると activate で旧キャッシュが削除され、更新が反映される。
  */
 
-const CACHE_VERSION = 'v19';
+const CACHE_VERSION = 'v20';
 const CACHE_NAME = `aws-study-nav-${CACHE_VERSION}`;
 
 // スコープ (登録元ディレクトリ) を基準にした相対パス。
@@ -80,7 +80,29 @@ const APP_SHELL = [
   './js/dailyRitual.js',
   './js/dailyStore.js',
   './js/data/changelog.js',
-  './js/data/dojo-scenarios.js',
+  './js/data/dojo-catalog.js',
+  // 道場の問題: 開いたときに読み込む（オフラインでも遊べるよう入れておく）。
+  './js/data/dojo/shared.js',
+  './js/data/dojo/static-global.js',
+  './js/data/dojo/ha-web.js',
+  './js/data/dojo/read-heavy.js',
+  './js/data/dojo/serverless-api.js',
+  './js/data/dojo/async-orders.js',
+  './js/data/dojo/event-fanout.js',
+  './js/data/dojo/saga-booking.js',
+  './js/data/dojo/backup-vault.js',
+  './js/data/dojo/db-migration.js',
+  './js/data/dojo/dr-region.js',
+  './js/data/dojo/multi-account.js',
+  './js/data/dojo/ddos-flood.js',
+  './js/data/dojo/ops-access.js',
+  './js/data/dojo/vpc-egress.js',
+  './js/data/dojo/saas-privatelink.js',
+  './js/data/dojo/hybrid-network.js',
+  './js/data/dojo/log-analytics.js',
+  './js/data/dojo/rag-support.js',
+  './js/data/dojo/batch-spot.js',
+  './js/data/dojo/safe-deploy.js',
   './js/data/exam-lifecycle.js',
   './js/data/exam-successions.js',
   './js/data/migrations/dva-c02-to-dva-c03.js',

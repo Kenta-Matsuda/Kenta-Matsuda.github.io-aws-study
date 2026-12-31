@@ -15,8 +15,9 @@ import { t, getLocale, onLocaleChange } from './i18n.js';
 import { escapeHtml } from './utils.js';
 import { addXp } from './storage.js';
 import { trackEvent } from './analytics.js';
-import { DOJO_SCENARIOS, getDojoScenario } from './data/dojo-scenarios.js';
+import { DOJO_CATALOG } from './data/dojo-catalog.js';
 import {
+  GENRES,
   LANE_COUNT,
   describeDesign,
   describeNode,
@@ -24,6 +25,7 @@ import {
   localize,
   missingSlots,
   resolveOptions,
+  shownOptions,
   simulate,
   sumMetric,
   attrValue,
@@ -63,6 +65,7 @@ const state = {
   ready: false,
   view: 'picker', // 'picker' | 'play' | 'debrief'
   mode: 'design', // inside the play view: 'design' | 'sim'
+  genre: null, // the genre whose scenarios the picker lists
   scenario: null,
   selections: {},
   drafts: {},
@@ -79,6 +82,7 @@ let modal = null;
 let bodyEl = null;
 let liveEl = null;
 let resizeObserver = null;
+let openRequest = 0; // the latest request to open a scenario or the picker
 let diagram = null; // { scenario, layout, nodeEls, svg, fx, ... } for the mounted diagram
 
 const $ = (selector, root = modal) => root?.querySelector(selector) || null;
@@ -94,6 +98,22 @@ function levelLabel(level) {
     case 'specialty': return t('dojo.level.specialty');
     default: return t('dojo.level.associate');
   }
+}
+
+function genreLabel(genre) {
+  switch (genre) {
+    case 'web': return t('dojo.genre.web');
+    case 'app': return t('dojo.genre.app');
+    case 'resilience': return t('dojo.genre.resilience');
+    case 'security': return t('dojo.genre.security');
+    case 'network': return t('dojo.genre.network');
+    case 'data': return t('dojo.genre.data');
+    default: return t('dojo.genre.ops');
+  }
+}
+
+function sourceLabel(kind) {
+  return kind === 'case' ? t('dojo.source.case') : t('dojo.source.pattern');
 }
 
 function pillarLabel(pillar) {
@@ -159,6 +179,16 @@ const GLYPH_PATHS = {
   network: '<path d="M7.2 18.5a4.2 4.2 0 0 1-.6-8.4 5.6 5.6 0 0 1 10.8 1.2 3.7 3.7 0 0 1-.6 7.2z"/>',
   config: '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>',
   none: '<circle cx="12" cy="12" r="7.5" stroke-dasharray="3 3"/><path d="M7 17L17 7"/>',
+  model: '<path d="M10.5 4.5l1.7 4.8 4.8 1.7-4.8 1.7-1.7 4.8-1.7-4.8L4 11l4.8-1.7z"/><path d="M18 15l.8 2.2 2.2.8-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 9.2h5M8 11.8h3.2"/>',
+  stream: '<path d="M3.5 7.5c2.8-2.6 5.7-2.6 8.5 0s5.7 2.6 8.5 0M3.5 12.5c2.8-2.6 5.7-2.6 8.5 0s5.7 2.6 8.5 0M3.5 17.5c2.8-2.6 5.7-2.6 8.5 0s5.7 2.6 8.5 0"/>',
+  report: '<path d="M4 4v16h16"/><path d="M8.5 16.5v-4M12.5 16.5V8M16.5 16.5v-6"/>',
+  account: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.2"/><circle cx="9" cy="11" r="2"/><path d="M5.8 16c.4-1.8 1.6-2.6 3.2-2.6s2.8.8 3.2 2.6M14.8 10.2h3M14.8 13.4h3"/>',
+  workflow: '<rect x="9" y="3.5" width="6" height="4.6" rx="1.2"/><rect x="3.5" y="15.9" width="6" height="4.6" rx="1.2"/><rect x="14.5" y="15.9" width="6" height="4.6" rx="1.2"/><path d="M12 8.1V12M6.5 15.9V12h11v3.9"/>',
+};
+
+const GENRE_GLYPH = {
+  web: 'edge', app: 'function', resilience: 'backup', security: 'shield', network: 'hub', data: 'report', ops: 'config',
 };
 
 const GLYPH_CATEGORY = {
@@ -170,6 +200,7 @@ const GLYPH_CATEGORY = {
   queue: 'messaging', topic: 'messaging',
   shield: 'security', key: 'security',
   config: 'config', none: 'none',
+  model: 'compute', search: 'data', stream: 'messaging', report: 'data', account: 'security', workflow: 'messaging',
 };
 
 const EVENT_ICON_PATHS = {
@@ -636,37 +667,16 @@ function focusTitle() {
 
 // ─── picker ──────────────────────────────────────────────────
 
-function miniDiagram(scenario) {
+/** The small diagram on a card, from the `thumb` of the catalogue (scripts/sync-dojo-catalog.mjs). */
+function miniDiagram({ layers, zones, edges, nodes }) {
   const cw = 26;
   const ch = 17;
-  const w = scenario.layers * cw + 6;
-  const h = LANE_COUNT * ch + 6;
-  const zones = (scenario.zones || []).map((z) => {
-    const x = 3 + z.layers[0] * cw + 1.5;
-    const y = 3 + z.lanes[0] * ch + 1.5;
-    return `<rect class="dojo-mini__zone" x="${x}" y="${y}" width="${(z.layers[1] - z.layers[0] + 1) * cw - 3}" height="${(z.lanes[1] - z.lanes[0] + 1) * ch - 3}" rx="3"/>`;
-  }).join('');
-  const cx = (n) => 3 + n.layer * cw + cw / 2;
-  const cy = (n) => 3 + n.lane * ch + ch / 2;
-  const byId = new Map(scenario.nodes.map((n) => [n.id, n]));
-  const homes = new Map();
-  for (const n of scenario.nodes) if (n.slot && !homes.has(n.slot)) homes.set(n.slot, n);
-  const lines = [];
-  for (const flow of scenario.flows) {
-    if (flow.base === 0) continue;
-    let prev = null;
-    for (const stage of flow.path) {
-      const id = Array.isArray(stage) ? stage[0] : stage;
-      const node = byId.get(id) || homes.get(id);
-      if (prev && node) lines.push(`<line class="dojo-mini__edge" x1="${cx(prev)}" y1="${cy(prev)}" x2="${cx(node)}" y2="${cy(node)}"/>`);
-      if (node) prev = node;
-    }
-  }
-  const dots = scenario.nodes.map((n) => {
-    const cat = n.slot ? 'slot' : GLYPH_CATEGORY[n.glyph] || 'actor';
-    return `<rect class="dojo-mini__node dojo-mini__node--${cat}" x="${cx(n) - 6.5}" y="${cy(n) - 4.5}" width="13" height="9" rx="2.5"/>`;
-  }).join('');
-  return `<svg class="dojo-mini" viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false">${zones}${lines.join('')}${dots}</svg>`;
+  const cx = (layer) => 3 + layer * cw + cw / 2;
+  const cy = (lane) => 3 + lane * ch + ch / 2;
+  const frames = zones.map(([l0, l1, n0, n1]) => `<rect class="dojo-mini__zone" x="${3 + l0 * cw + 1.5}" y="${3 + n0 * ch + 1.5}" width="${(l1 - l0 + 1) * cw - 3}" height="${(n1 - n0 + 1) * ch - 3}" rx="3"/>`).join('');
+  const lines = edges.map(([x1, y1, x2, y2]) => `<line class="dojo-mini__edge" x1="${cx(x1)}" y1="${cy(y1)}" x2="${cx(x2)}" y2="${cy(y2)}"/>`).join('');
+  const dots = nodes.map(([layer, lane, glyph]) => `<rect class="dojo-mini__node dojo-mini__node--${glyph === 'slot' ? 'slot' : GLYPH_CATEGORY[glyph] || 'actor'}" x="${cx(layer) - 6.5}" y="${cy(lane) - 4.5}" width="13" height="9" rx="2.5"/>`).join('');
+  return `<svg class="dojo-mini" viewBox="0 0 ${layers * cw + 6} ${LANE_COUNT * ch + 6}" aria-hidden="true" focusable="false">${frames}${lines}${dots}</svg>`;
 }
 
 function currentExamId() {
@@ -681,7 +691,66 @@ function examCode(examId) {
   return String(examId || '').toUpperCase();
 }
 
-function renderPicker() {
+/** Where the picker starts: the first genre with something left to master for the selected exam. */
+function startingGenre(progress, examId) {
+  const next = DOJO_CATALOG.find((s) => s.exams.includes(examId) && (progress.scenarios[s.id]?.stars || 0) < 3);
+  return next?.genre || GENRES[0];
+}
+
+function genresHtml(progress) {
+  const buttons = GENRES.map((genre) => {
+    const mine = DOJO_CATALOG.filter((s) => s.genre === genre);
+    const mastered = mine.filter((s) => progress.scenarios[s.id]?.stars === 3).length;
+    const label = genreLabel(genre);
+    return `<button type="button" class="dojo-genre${mastered === mine.length ? ' is-mastered' : ''}" data-dojo-action="genre" data-genre="${genre}" aria-pressed="${genre === state.genre}" aria-label="${escapeHtml(`${label} ${mastered} / ${mine.length}`)}">${glyphSvg(GENRE_GLYPH[genre], 17)}<span>${escapeHtml(label)}</span><span class="dojo-genre__count">${mastered}/${mine.length}</span></button>`;
+  }).join('');
+  return `<div class="dojo-genres" role="group" aria-label="${escapeHtml(t('dojo.picker.genres'))}">${buttons}</div>`;
+}
+
+function cardHtml(scenario, { progress, examId, featured }) {
+  const entry = progress.scenarios[scenario.id];
+  const isToday = featured?.id === scenario.id;
+  const exams = scenario.exams.map((id) => `<span class="dojo-chip${id === examId ? ' dojo-chip--match' : ''}">${escapeHtml(examCode(id))}${id === examId ? `<span class="dojo-sr">${escapeHtml(t('dojo.picker.related'))}</span>` : ''}</span>`).join('');
+  return `
+    <li class="dojo-card${isToday ? ' is-today' : ''}${entry?.stars === 3 ? ' is-mastered' : ''}">
+      <button type="button" class="dojo-card__btn" data-dojo-action="pick-scenario" data-id="${escapeHtml(scenario.id)}">
+        <span class="dojo-card__top">
+          <span class="dojo-card__thumb">${miniDiagram(scenario.thumb)}</span>
+          <span class="dojo-card__state">
+            ${isToday ? `<span class="dojo-tag dojo-tag--today">${escapeHtml(t('dojo.picker.today'))}</span>` : ''}
+            ${entry ? starsHtml(entry.stars, { size: 17 }) : `<span class="dojo-tag">${escapeHtml(t('dojo.picker.new'))}</span>`}
+          </span>
+        </span>
+        <span class="dojo-card__title">${esc(scenario.title)}</span>
+        <span class="dojo-card__brief">${esc(scenario.brief)}</span>
+        <span class="dojo-card__chips">
+          <span class="dojo-chip dojo-chip--level">${escapeHtml(levelLabel(scenario.level))}</span>
+          ${exams}
+        </span>
+        <span class="dojo-card__foot">
+          <span class="dojo-card__meta">${iconSvg(ICONS.book, 13)}<span>${escapeHtml(sourceLabel(scenario.source))}</span></span>
+          <span class="dojo-card__cta">${escapeHtml(entry ? t('dojo.picker.replay') : t('dojo.picker.play'))}${iconSvg(ICONS.chevron, 15)}</span>
+        </span>
+      </button>
+    </li>`;
+}
+
+/** The genre buttons and the scenarios of the chosen genre. Only one genre is listed at a time. */
+function pickerListHtml(progress) {
+  const context = { progress, examId: currentExamId(), featured: getDojoOfTheDay(new Date()) };
+  const cards = DOJO_CATALOG.filter((s) => s.genre === state.genre).map((s) => cardHtml(s, context)).join('');
+  return `${genresHtml(progress)}<ul class="dojo-cards">${cards}</ul>`;
+}
+
+function showGenre(genre) {
+  if (!GENRES.includes(genre)) return;
+  state.genre = genre;
+  $('.dojo-picker__list').innerHTML = pickerListHtml(loadDojoProgress());
+  $(`.dojo-genre[data-genre="${genre}"]`)?.focus({ preventScroll: true });
+}
+
+function renderPicker({ error = '' } = {}) {
+  openRequest += 1;
   state.view = 'picker';
   state.mode = 'design';
   stopRun();
@@ -691,36 +760,7 @@ function renderPicker() {
   const featured = getDojoOfTheDay(new Date());
   const today = localDayString(new Date());
   const bonusDone = progress.day.date === today && progress.day.featuredDone;
-  const examId = currentExamId();
-
-  const cards = DOJO_SCENARIOS.map((scenario) => {
-    const entry = progress.scenarios[scenario.id];
-    const related = examId && scenario.exams.includes(examId);
-    const isToday = featured && featured.id === scenario.id;
-    const exams = scenario.exams.map((id) => `<span class="dojo-chip${id === examId ? ' dojo-chip--match' : ''}">${escapeHtml(examCode(id))}</span>`).join('');
-    return `
-      <li class="dojo-card${isToday ? ' is-today' : ''}${entry?.stars === 3 ? ' is-mastered' : ''}">
-        <button type="button" class="dojo-card__btn" data-dojo-action="pick-scenario" data-id="${escapeHtml(scenario.id)}">
-          <span class="dojo-card__top">
-            <span class="dojo-card__thumb">${miniDiagram(scenario)}</span>
-            <span class="dojo-card__state">
-              ${isToday ? `<span class="dojo-tag dojo-tag--today">${escapeHtml(t('dojo.picker.today'))}</span>` : ''}
-              ${entry ? starsHtml(entry.stars, { size: 17 }) : `<span class="dojo-tag">${escapeHtml(t('dojo.picker.new'))}</span>`}
-            </span>
-          </span>
-          <span class="dojo-card__title">${esc(scenario.title)}</span>
-          <span class="dojo-card__brief">${esc(scenario.brief)}</span>
-          <span class="dojo-card__chips">
-            <span class="dojo-chip dojo-chip--level">${escapeHtml(levelLabel(scenario.level))}</span>
-            ${exams}
-          </span>
-          <span class="dojo-card__foot">
-            <span class="dojo-card__meta">${escapeHtml(t('dojo.picker.slots', { count: scenario.slots.length }))}・${escapeHtml(t('dojo.picker.events', { count: scenario.events.length }))}${related ? `・${escapeHtml(t('dojo.picker.related'))}` : ''}</span>
-            <span class="dojo-card__cta">${escapeHtml(entry ? t('dojo.picker.replay') : t('dojo.picker.play'))}${iconSvg(ICONS.chevron, 15)}</span>
-          </span>
-        </button>
-      </li>`;
-  }).join('');
+  if (!state.genre) state.genre = startingGenre(progress, currentExamId());
 
   const hero = featured ? `
     <div class="dojo-hero">
@@ -738,12 +778,14 @@ function renderPicker() {
         <p class="dojo-picker__lead">${escapeHtml(t('dojo.picker.lead'))}</p>
         <p class="dojo-picker__progress">${iconSvg(ICONS.star, 16, 'dojo-icon dojo-icon--star')}<span>${escapeHtml(t('dojo.picker.progress', { stars: summary.stars, max: summary.maxStars, mastered: summary.mastered, total: summary.total }))}</span></p>
       </div>
+      ${error ? `<p class="dojo-picker__error">${iconSvg(ICONS.warn, 16)}<span>${escapeHtml(error)}</span></p>` : ''}
       ${hero}
-      <ul class="dojo-cards">${cards}</ul>
+      <div class="dojo-picker__list">${pickerListHtml(progress)}</div>
       <p class="dojo-note">${escapeHtml(t('dojo.picker.note'))}</p>
     </div>`;
   bodyEl.scrollTop = 0;
   setHeader();
+  if (error) announce(error);
 }
 
 // ─── play view: design ───────────────────────────────────────
@@ -922,7 +964,7 @@ function openSheet(slotId) {
   if (!slot || !sheet || state.mode !== 'design') return;
   state.sheetSlot = slotId;
   const chosen = state.selections[slotId];
-  const options = slot.options.map((option) => {
+  const options = shownOptions(scenario, slot).map((option) => {
     const selected = option.id === chosen;
     const cost = attrValue(option, 'cost');
     const ops = attrValue(option, 'ops');
@@ -1548,8 +1590,8 @@ function detailLine(detail) {
 
 function nextScenarioId() {
   const progress = loadDojoProgress();
-  const index = DOJO_SCENARIOS.findIndex((s) => s.id === state.scenario?.id);
-  const order = [...DOJO_SCENARIOS.slice(index + 1), ...DOJO_SCENARIOS.slice(0, Math.max(0, index))];
+  const index = DOJO_CATALOG.findIndex((s) => s.id === state.scenario?.id);
+  const order = [...DOJO_CATALOG.slice(index + 1), ...DOJO_CATALOG.slice(0, Math.max(0, index))];
   const fresh = order.find((s) => !progress.scenarios[s.id]);
   const improvable = order.find((s) => (progress.scenarios[s.id]?.stars || 0) < 3);
   return (fresh || improvable || order[0] || null)?.id || null;
@@ -1713,6 +1755,12 @@ function renderDebrief({ animated = false } = {}) {
         <h5 class="dojo-section-title">${escapeHtml(t('dojo.debrief.model'))}</h5>
         <div class="dojo-model-slot">${modelHtml()}</div>
       </section>
+      <section class="dojo-block dojo-block--source">
+        <h5 class="dojo-section-title">${escapeHtml(t('dojo.debrief.source'))}</h5>
+        <p class="dojo-source__site"><span class="dojo-tag">${escapeHtml(sourceLabel(scenario.source.kind))}</span><span>${esc(scenario.source.site)}</span></p>
+        <a class="dojo-link-out" href="${escapeHtml(tx(scenario.source.url))}" target="_blank" rel="noopener noreferrer" data-xp-link>${iconSvg(ICONS.book, 15)}<span>${esc(scenario.source.title)}</span>${iconSvg(ICONS.external, 13)}</a>
+        <p class="dojo-source__note">${esc(scenario.source.note)}</p>
+      </section>
       <section class="dojo-block">
         <h5 class="dojo-section-title">${escapeHtml(t('dojo.debrief.learnMore'))}</h5>
         <ul class="dojo-links-out">${learnMore}</ul>
@@ -1738,13 +1786,46 @@ function shareResult() {
 
 // ─── navigation ──────────────────────────────────────────────
 
-function openScenario(id, { selections } = {}) {
-  const scenario = getDojoScenario(id);
-  if (!scenario) {
+const isKnownScenario = (id) => DOJO_CATALOG.some((s) => s.id === id);
+const loadedScenarios = new Map();
+
+async function loadScenario(id) {
+  if (!loadedScenarios.has(id)) loadedScenarios.set(id, (await import(`./data/dojo/${id}.js`)).scenario);
+  return loadedScenarios.get(id);
+}
+
+/** Load a scenario of the catalogue (once) and show it, unless something else was opened meanwhile. */
+async function openScenario(id) {
+  if (!isKnownScenario(id)) {
     renderPicker();
     return;
   }
+  openRequest += 1;
+  const request = openRequest;
+  // Usually there within an instant: only a slow connection sees the note.
+  const note = window.setTimeout(() => {
+    if (request === openRequest) announce(t('dojo.picker.loading'));
+    if (request === openRequest && !bodyEl.firstElementChild) bodyEl.innerHTML = `<p class="dojo-loading">${escapeHtml(t('dojo.picker.loading'))}</p>`;
+  }, 250);
+  bodyEl.setAttribute('aria-busy', 'true');
+  let scenario = null;
+  try {
+    scenario = await loadScenario(id);
+  } catch (err) {
+    console.warn('[dojo] scenario failed to load:', err);
+  }
+  window.clearTimeout(note);
+  if (request !== openRequest || !isModalOpen()) return;
+  bodyEl.removeAttribute('aria-busy');
+  if (scenario) showScenario(scenario);
+  else renderPicker({ error: t('dojo.picker.loadError') });
+  focusTitle();
+}
+
+function showScenario(scenario, { selections } = {}) {
+  const { id } = scenario;
   state.scenario = scenario;
+  state.genre = scenario.genre; // the list goes back to where the learner was
   const draft = selections || state.drafts[id] || {};
   // Drop anything that no longer matches the scenario data.
   const valid = {};
@@ -1770,7 +1851,9 @@ function onModalClick(event) {
     case 'pick-scenario':
     case 'next':
       openScenario(el.getAttribute('data-id'));
-      focusTitle();
+      break;
+    case 'genre':
+      showGenre(el.getAttribute('data-genre'));
       break;
     case 'back':
     case 'list':
@@ -1804,7 +1887,7 @@ function onModalClick(event) {
       finishRun({ animated: true });
       break;
     case 'retry':
-      openScenario(state.scenario.id, { selections: state.result?.selections });
+      showScenario(state.scenario, { selections: state.result?.selections });
       $('.dojo-start')?.focus({ preventScroll: true });
       break;
     case 'toggle-model': {
@@ -1815,7 +1898,7 @@ function onModalClick(event) {
       break;
     }
     case 'apply-model':
-      openScenario(state.scenario.id, { selections: { ...state.scenario.solution } });
+      showScenario(state.scenario, { selections: { ...state.scenario.solution } });
       $('.dojo-start')?.focus({ preventScroll: true });
       break;
     case 'share':
@@ -1923,8 +2006,12 @@ export function openDojo({ scenarioId } = {}) {
   ensureModal();
   showModal();
   trackEvent('dojo_open', {});
-  if (scenarioId && getDojoScenario(scenarioId)) openScenario(scenarioId);
-  else renderPicker();
+  if (isKnownScenario(scenarioId)) {
+    if (!bodyEl.firstElementChild) setHeader();
+    openScenario(scenarioId);
+    return;
+  }
+  renderPicker();
   focusTitle();
 }
 

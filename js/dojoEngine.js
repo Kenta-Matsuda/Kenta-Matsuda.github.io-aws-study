@@ -23,6 +23,10 @@
 
 export const PILLARS = Object.freeze(['reliability', 'performance', 'cost', 'security', 'operations']);
 export const LEVELS = Object.freeze(['foundational', 'associate', 'professional', 'specialty']);
+/** Genres of the picker, in display order. Every scenario belongs to exactly one. */
+export const GENRES = Object.freeze(['web', 'app', 'resilience', 'security', 'network', 'data', 'ops']);
+/** What a scenario is based on: a case published on an AWS blog, or a pattern from AWS documentation or an AWS blog. */
+export const SOURCE_KINDS = Object.freeze(['case', 'pattern']);
 export const VERDICTS = Object.freeze(['good', 'warn', 'bad']);
 export const STEPS = Object.freeze(['impact', 'settled']);
 
@@ -111,7 +115,7 @@ export const FATES = Object.freeze({
 export const GLYPHS = Object.freeze([
   'users', 'attacker', 'onprem', 'internet', 'dns', 'edge', 'lb', 'gateway', 'compute', 'function', 'container',
   'database', 'cache', 'storage', 'backup', 'queue', 'topic', 'shield', 'key', 'link', 'vpn', 'hub', 'network',
-  'config', 'none',
+  'config', 'none', 'model', 'search', 'stream', 'report', 'account', 'workflow',
 ]);
 
 /** How a zone boundary is drawn: an Availability Zone, a Region, or a plain group (VPC, on premises, ...). */
@@ -843,9 +847,37 @@ export function pickDailyScenario(scenarios, now = new Date()) {
   return scenarios[((day % scenarios.length) + scenarios.length) % scenarios.length];
 }
 
+/** Reorder scenarios so that the genres take turns: the first of each genre, then the second of each, and so on. */
+export function mixGenres(scenarios) {
+  const seen = {};
+  return scenarios
+    .map((scenario, index) => {
+      const turn = (seen[scenario.genre] = (seen[scenario.genre] ?? -1) + 1);
+      return { scenario, index, turn };
+    })
+    .sort((a, b) => a.turn - b.turn || a.index - b.index)
+    .map((entry) => entry.scenario);
+}
+
+/**
+ * The options of a slot in the order the learner sees them: mixed, but always the
+ * same for a slot, so that the place in the list says nothing about the answer.
+ */
+export function shownOptions(scenario, slot) {
+  const key = (option) => {
+    let h = 2166136261;
+    for (const ch of `${scenario.id}/${slot.id}/${option.id}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    // Spread the last characters over the whole number (they decide the order otherwise).
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    return (h ^ (h >>> 13)) >>> 0;
+  };
+  return [...slot.options].sort((a, b) => key(a) - key(b));
+}
+
 // ─── validation ──────────────────────────────────────────────
 
 const ID_RE = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+const AWS_URL_RE = /^https:\/\/(docs\.aws\.amazon\.com|aws\.amazon\.com)\//;
 
 function isText(v) {
   return isObject(v) && typeof v.ja === 'string' && v.ja.trim() !== '' && typeof v.en === 'string' && v.en.trim() !== '';
@@ -887,6 +919,13 @@ export function validateScenario(scenario, { deep = true, maxCombinations = 5000
   if (!ID_RE.test(String(scenario.id || ''))) err('id must be kebab-case');
   if (!LEVELS.includes(scenario.level)) err(`level "${scenario.level}" is not one of ${LEVELS.join(', ')}`);
   if (!Array.isArray(scenario.exams) || !scenario.exams.length) err('exams must list at least one related exam id');
+  if (!GENRES.includes(scenario.genre)) err(`genre "${scenario.genre}" is not one of ${GENRES.join(', ')}`);
+  const source = isObject(scenario.source) ? scenario.source : {};
+  if (!SOURCE_KINDS.includes(source.kind)) err(`source.kind must be one of ${SOURCE_KINDS.join(', ')}`);
+  for (const key of ['site', 'title', 'note']) if (!isText(source[key])) err(`source.${key} needs ja and en text`);
+  for (const locale of ['ja', 'en']) {
+    if (!AWS_URL_RE.test(String(source.url?.[locale] || ''))) err(`source: ${locale} url must be an https page of AWS (${source.url?.[locale]})`);
+  }
   for (const key of ['title', 'brief']) if (!isText(scenario[key])) err(`${key} needs ja and en text`);
   if (!Number.isInteger(scenario.layers) || scenario.layers < 2) err('layers must be an integer >= 2');
 
@@ -1148,7 +1187,7 @@ export function validateScenario(scenario, { deep = true, maxCombinations = 5000
     if (!isText(link.title)) err('learnMore: title needs ja and en');
     for (const locale of ['ja', 'en']) {
       const url = link.url?.[locale];
-      if (!/^https:\/\/(docs\.aws\.amazon\.com|aws\.amazon\.com)\//.test(String(url || ''))) err(`learnMore: ${locale} url must be an https AWS documentation URL (${url})`);
+      if (!AWS_URL_RE.test(String(url || ''))) err(`learnMore: ${locale} url must be an https AWS documentation URL (${url})`);
     }
   }
 
