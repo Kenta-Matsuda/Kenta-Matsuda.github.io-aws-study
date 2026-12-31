@@ -208,7 +208,7 @@ export const scenario = {
       pillar: 'security',
       text: L('インターネットに公開せず、承諾したアカウントだけを接続させる', 'Stay off the internet and connect only accounts you accepted'),
       checks: [
-        { when: { not: { slot: 'link', option: 'public' } }, blame: 'link' },
+        { event: 'attack', when: { not: { slot: 'link', option: 'public' } }, blame: 'link' },
         { event: 'attack', flow: 'stranger', min: 1 },
         { event: 'attack', flow: 'req', min: 0.99 },
       ],

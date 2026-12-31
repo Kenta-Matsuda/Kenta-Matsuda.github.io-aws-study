@@ -775,7 +775,7 @@ function renderPicker({ error = '' } = {}) {
   bodyEl.innerHTML = `
     <div class="dojo-picker">
       <div class="dojo-picker__intro">
-        <p class="dojo-picker__lead">${escapeHtml(t('dojo.picker.lead'))}</p>
+        ${summary.played ? '' : `<p class="dojo-picker__lead">${escapeHtml(t('dojo.picker.lead'))}</p>`}
         <p class="dojo-picker__progress">${iconSvg(ICONS.star, 16, 'dojo-icon dojo-icon--star')}<span>${escapeHtml(t('dojo.picker.progress', { stars: summary.stars, max: summary.maxStars, mastered: summary.mastered, total: summary.total }))}</span></p>
       </div>
       ${error ? `<p class="dojo-picker__error">${iconSvg(ICONS.warn, 16)}<span>${escapeHtml(error)}</span></p>` : ''}

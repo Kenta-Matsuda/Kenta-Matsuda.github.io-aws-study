@@ -665,7 +665,12 @@ function evalCheck(scenario, selections, options, phases, check) {
     };
   }
   const passed = evalCondition(check.when, options, check.slotDefault);
-  return { passed, score: passed ? 1 : 0, detail: { kind: 'design' }, culprit: check.blame || null, why: null };
+  // A design check that names an event borrows the explanation that the blamed slot got there.
+  const finding = !passed && check.event && check.blame
+    ? phases.filter((p) => p.eventId === check.event).flatMap((p) => p.findings)
+      .find((f) => f.slotId === check.blame && f.verdict === 'bad')
+    : null;
+  return { passed, score: passed ? 1 : 0, detail: { kind: 'design' }, culprit: check.blame || null, why: finding?.why || null };
 }
 
 function evalRequirement(scenario, selections, options, phases, req) {
@@ -1174,6 +1179,7 @@ export function validateScenario(scenario, { deep = true, maxCombinations = 5000
         if (!eventIds.has(check.event)) err(`requirement ${req.id}: unknown event "${check.event}"`);
         for (const id of asArray(check.slot)) if (!slotIds.has(id)) err(`requirement ${req.id}: unknown slot "${id}"`);
       } else if (check.when) {
+        if (check.event && !eventIds.has(check.event)) err(`requirement ${req.id}: unknown event "${check.event}"`);
         checkCondition(check.when, check.slotDefault, `requirement ${req.id}`);
       } else {
         err(`requirement ${req.id}: unrecognised check`);

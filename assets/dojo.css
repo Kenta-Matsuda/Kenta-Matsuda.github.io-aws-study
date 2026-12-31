@@ -878,7 +878,20 @@ html.dark .dojo-btn--share {
   .dojo-picker__list { gap: 12px; }
   .dojo-genres { gap: 6px; }
   .dojo-genre { padding: 6px 10px; font-size: 12.5px; gap: 5px; }
-  .dojo-card__brief { -webkit-line-clamp: 2; }
+  .dojo-card__btn {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 6px;
+    padding: 12px;
+  }
+  .dojo-card__top { display: contents; }
+  .dojo-card__thumb { grid-column: 1; grid-row: 1 / span 2; align-self: start; width: 92px; }
+  .dojo-card__state { grid-column: 2; grid-row: 1; flex-direction: row; justify-content: flex-start; }
+  .dojo-card__title { grid-column: 2; grid-row: 2; align-self: start; }
+  .dojo-card__brief { grid-column: 1 / -1; -webkit-line-clamp: 2; }
+  .dojo-card__chips,
+  .dojo-card__foot { grid-column: 1 / -1; }
 }
 
 /* ─── Play view layout ────────────────────────────────────── */
