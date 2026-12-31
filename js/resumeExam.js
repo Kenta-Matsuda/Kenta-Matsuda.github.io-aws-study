@@ -52,7 +52,7 @@ export function saveExam(snapshot, storage = globalThis.localStorage) {
 }
 
 /** @returns {ReturnType<typeof snapshotExam>} 壊れている・古いときは null */
-export function loadExam({ storage = globalThis.localStorage, now = Date.now() } = {}) {
+export function loadSavedExam({ storage = globalThis.localStorage, now = Date.now() } = {}) {
   try {
     const saved = JSON.parse(storage.getItem(RESUME_EXAM_STORAGE_KEY) || 'null');
     const { session } = saved || {};

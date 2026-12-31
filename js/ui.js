@@ -5,7 +5,7 @@ import { trackEvent } from './analytics.js';
 import { hydrateMascots, renderMascot, mascotMoodForEmoji, mascotMoodForMilestone } from './mascot.js';
 import { initMascotColor } from './mascotColor.js';
 import { initWardrobe } from './wardrobe.js';
-import { clearExam, loadExam, restoreSession, saveExam, snapshotExam } from './resumeExam.js';
+import { clearExam, loadSavedExam, restoreSession, saveExam, snapshotExam } from './resumeExam.js';
 import { COMMON_STEPS, COMMON_STEP_TITLES } from './data/common-steps.js';
 import { applyResourceGroupDefaults } from './data/common-defaults.js';
 import {
@@ -1256,13 +1256,13 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
       remainingSec: quizTimerExpired ? 0 : remainingSec, title: els.modalTitle?.textContent, request: lastAiRequest,
     });
     if (snapshot) saveExam(snapshot);
-    else if (loadExam()?.session.sessionId === quizSession.sessionId) clearExam();
+    else if (loadSavedExam()?.session.sessionId === quizSession.sessionId) clearExam();
   }
   window.addEventListener('pagehide', keepExamForLater);
   document.addEventListener('visibilitychange', () => { if (document.hidden) keepExamForLater(); });
 
   document.getElementById('resumeExamBtn')?.addEventListener('click', () => {
-    const saved = loadExam();
+    const saved = loadSavedExam();
     if (saved) beginPreparedSession(restoreSession(saved), saved.request, saved);
   });
 
@@ -3904,7 +3904,7 @@ function renderOfflineExamEntry({ els, exam }) {
   if (!exam?.id) return;
   const resumeBtn = document.getElementById('resumeExamBtn');
   if (resumeBtn) {
-    const saved = loadExam();
+    const saved = loadSavedExam();
     resumeBtn.hidden = saved?.session.examId !== exam.id;
     if (!resumeBtn.hidden) {
       const { currentIndex, questionCount } = saved.session;
