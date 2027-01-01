@@ -59,7 +59,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd2',
-          question: '通知の整形・アカウント別ルーティング・重複排除が必要になったとき、どこを拡張するか',
+          question: '通知の整形・アカウント別ルーティング・重複排除が必要になった。アラームのイベントをどう処理して通知するか',
           chosen: 'Contributor State Change イベントを EventBridge ルールで捕捉し、Lambda で読みやすいメッセージに整形してから SNS に発行する',
           chosenShort: 'Lambda で読みやすく整形してから SNS に発行する',
           why: 'Lambda なら必要なフィールドだけの読みやすいメッセージ、アカウントごとのルーティング、重複排除、Systems Manager ランブックによる修復などに対応できる',
@@ -86,7 +86,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd4',
-          question: '通知先の SNS トピックを Lambda 関数にどう渡すか',
+          question: '通知を整形して送る Lambda 関数に、通知先の SNS トピックをどう渡すか',
           chosen: 'SNS トピックの ARN を Lambda の環境変数で渡す',
           chosenShort: 'Lambda の環境変数で渡す',
           why: '再デプロイせずに通知先トピックを変更できる',
@@ -99,7 +99,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd5',
-          question: 'EventBridge のイベントパターンで何を絞り込むか',
+          question: 'アラームのイベントを EventBridge ルールで受けて通知する。イベントパターンを何で絞り込むか',
           chosen: '対象のアラーム名と ALARM 状態にマッチさせる。回復も通知したい場合は OK 状態もパターンに含める必要がある',
           chosenShort: 'アラーム名と状態で絞り、回復も通知するなら OK も含める',
           why: 'イベントは超過と回復の両方で発行されるが、サンプルのパターン（"value": ["ALARM"]）のままでは回復イベントが Lambda に届かない',
@@ -173,7 +173,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd4',
-          question: '4 台の Web サーバーのうち一定数以上が異常なときだけ通知したい。どう書くか',
+          question: '4 台の Web サーバーのうち一定数以上が異常なときだけ通知したい。複合アラームの条件をどう書くか',
           chosen: '`AT_LEAST(2, ALARM, (WebServer1CPU, ...))` のように AT_LEAST 関数を使う。割合（例: 50%）で指定すれば監視対象アラームの増減に動的に追従する',
           chosenShort: 'AT_LEAST 関数を使う',
           why: '「全部」か「1 つだけ」ではなく、影響を受けたリソース数の閾値でアラートを出せる',
@@ -251,7 +251,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd3',
-          question: '組織内の全アカウントとデータを共有するには、共有ロールをどう構成するか',
+          question: '組織内の全アカウントとメトリクスを共有したい。共有用ロールの信頼ポリシーをどう構成するか',
           chosen: 'CloudWatch-CrossAccountSharingRole の信頼ポリシーを、Principal "*" と `aws:PrincipalOrgID` 条件で組織 ID に限定する形に変更する',
           chosenShort: 'aws:PrincipalOrgID 条件で組織 ID に限定する',
           why: '1 アカウントずつ共有する代わりに、組織内の全アカウントに共有できる（組織内の全アカウントを信頼できる場合に限る）',
@@ -415,7 +415,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd4',
-          question: 'アラームイベントから対象インスタンスの ID をランブックにどう渡すか',
+          question: 'EventBridge ルールから復旧用のランブックを起動する。アラームイベントに含まれる対象インスタンスの ID をどう渡すか',
           chosen: 'EventBridge の入力トランスフォーマーで `$.detail.configuration.metrics[0].metricStat.metric.dimensions.InstanceId` を抽出し、ランブックの InstanceId パラメータに渡す',
           chosenShort: '入力トランスフォーマーで抽出して渡す',
           why: 'アラームのメトリクスディメンションに含まれるインスタンス ID をそのまま修復対象に使える',
@@ -428,7 +428,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd5',
-          question: 'アラームとイベントパターンをどう設計して修復を起動するか',
+          question: 'プロセスの停止を検知して修復を起動したい。CloudWatch アラームと EventBridge のイベントパターンをどう設計するか',
           chosen: '3 データポイント中 2 で ALARM、欠落データは breaching として扱う静的閾値のアラームにし、EventBridge のカスタムパターンでアラーム名・ALARM への遷移・前状態 OK にマッチさせる。ルールターゲットのロールは events.amazonaws.com を信頼する AutomationServiceRole を使う',
           chosenShort: '欠落データは breaching とし、ALARM への遷移で起動する',
           why: 'プロセスが停止するとメトリクスが届かなくなるため欠落を超過とみなし、OK→ALARM の遷移で 1 回修復を起動する',
@@ -659,7 +659,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd3',
-          question: 'インスタンスが単一ボリュームでプロビジョニングできる以上の I/O スループットを出せる場合、どうするか',
+          question: 'インスタンスが単一ボリュームの上限を超える I/O スループットを出せる。その性能を引き出すにはボリュームをどう構成するか',
           chosen: '複数のボリュームを RAID 0 で束ね、インスタンスの帯域幅を使い切る',
           chosenShort: '複数のボリュームを RAID 0 で束ねる',
           why: '一部のインスタンスタイプは単一 EBS ボリュームでプロビジョニングできる以上のスループットを駆動できる',
@@ -672,7 +672,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd4',
-          question: 'st1 / sc1 での大きなシーケンシャル読み込み中心のワークロードのスループットを上げるには',
+          question: 'st1 / sc1 での大きなシーケンシャル読み込み中心のワークロードのスループットを上げるにはどうするか',
           chosen: 'Linux で HDD ボリュームのリードアヘッドを 1 MiB（blockdev --setra 2048）に設定する',
           chosenShort: 'HDD ボリュームのリードアヘッドを 1 MiB に設定する',
           why: 'ページキャッシュ経由で読み込む読み取り中心のワークロードで最大スループットを得られる',
@@ -736,7 +736,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd2',
-          question: 'スパイクが多く予測しにくいワークロード（平均対ピーク比 5% 以下）のスループットモードは',
+          question: 'スパイクが多く予測しにくいワークロード（平均対ピーク比 5% 以下）では、どのスループットモードを使うか',
           chosen: 'Elastic スループット（推奨・既定）を使い、MeteredIOBytes の監視と使用量アラートでガバナンスをかける',
           chosenShort: 'Elastic スループットを使い、使用量を監視する',
           why: '負荷に応じて自動でスケールし、容量の指定が不要。読み書きしたデータ量に応じた課金で、バーストクレジットを消費しない',
@@ -749,7 +749,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd3',
-          question: '性能要件が分かっており、平均対ピーク比が 5% 以上のワークロードには',
+          question: '性能要件が分かっており、平均対ピーク比が 5% 以上のワークロードでは、どのスループットモードを使うか',
           chosen: 'Provisioned スループットを使い、ファイルシステムのサイズやバーストクレジットに依存しないスループットを指定する',
           chosenShort: 'Provisioned スループットを使う',
           why: 'サイズやクレジット残高と無関係に一定のスループットを駆動できる',
@@ -918,7 +918,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd3',
-          question: '1 Gbps を超える Direct Connect のバックアップを低コストで用意するには',
+          question: '1 Gbps を超える Direct Connect のバックアップを低コストで用意するにはどう構成するか',
           chosen: '複数の Site-to-Site VPN を Transit Gateway で終端し、ECMP で束ねる（最大 50 Gbps）',
           chosenShort: '複数の VPN を Transit Gateway で終端し ECMP で束ねる',
           why: 'VPN は Direct Connect の低コストなバックアップになるが、標準トンネルは 1.25 Gbps が上限のため複数 VPN を ECMP で束ねる',
@@ -932,7 +932,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd4',
-          question: 'NAT ゲートウェイのデータ処理料金を下げつつ、S3 / DynamoDB へのトラフィックを流すには',
+          question: 'エンドポイントの料金もかけずに、S3 / DynamoDB へのトラフィックにかかる NAT ゲートウェイのデータ処理料金を下げるにはどうするか',
           chosen: 'S3 と DynamoDB 向けに Gateway エンドポイントを使う。NAT トラフィックの大半が対応サービス向けなら Interface エンドポイントも検討し、料金で節約効果を確認する',
           chosenShort: 'S3 と DynamoDB 向けに Gateway エンドポイントを使う',
           why: 'Gateway エンドポイントは無料で NAT の料金を減らせる。Interface エンドポイントは多くのサービスに対応するが料金がかかる',
@@ -1124,7 +1124,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd4',
-          question: 'インスタンスがウォームプールから来たのか直接起動したのかで処理を分けるには',
+          question: 'インスタンスがウォームプールから来たのか直接起動したのかで処理を分けるにはどうするか',
           chosen: 'Amazon EventBridge の EC2 Instance-launch Lifecycle Action イベントに含まれる Origin / Destination フィールド（WarmPool や AutoScalingGroup）を見てハンドラーを分岐する',
           chosenShort: '起動イベントの Origin フィールドを見て分岐する',
           why: 'イベントにインスタンスの移動元・移動先が含まれるため、どこから来たかに応じた処理を実装できる',
@@ -1137,7 +1137,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd5',
-          question: '待機インスタンスがスケーリングポリシーの判断を歪めないようにするには',
+          question: '待機インスタンスがスケーリングポリシーの判断を歪めないようにするにはどうするか',
           chosen: 'ウォームプールを使う。プール内インスタンスはスケーリングポリシーを駆動するグループのメトリクスに含まれない',
           chosenShort: 'グループのメトリクスに含まれないウォームプールを使う',
           why: 'スケーリングポリシーが実際の負荷を正確に反映できる',
@@ -1176,7 +1176,7 @@ export const CARDS_SOA_C03 = {
       decisions: [
         {
           id: 'd1',
-          question: 'トラフィックが未知・急増しやすい新規アプリのテーブルのキャパシティモード',
+          question: 'トラフィックが未知・急増しやすい新規アプリのテーブルで、どのキャパシティモードを選ぶか',
           chosen: 'オンデマンドモード（既定かつ推奨）を使い、使用量を計測してから必要ならプロビジョンドへ移る',
           chosenShort: 'オンデマンドモードで始め、使用量を計測する',
           why: '容量計画が不要で実リクエストに対して課金され、自動でスケールするためスロットリングのリスクも低く、運用負荷が非常に小さい',
@@ -1189,7 +1189,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd2',
-          question: '安定して予測可能なトラフィックのテーブルで、コストを下げるには',
+          question: '安定して予測可能なトラフィックのテーブルで、コストを下げるにはスループットモードをどう選ぶか',
           chosen: '持続的な使用率が 50% を超える安定ワークロードで監視・調整できる体制があれば、プロビジョンド + Auto Scaling を使い、予測可能性が高ければリザーブドキャパシティやスケジュールスケーリングを組み合わせる',
           chosenShort: '監視体制があるなら、プロビジョンド + Auto Scaling にする',
           why: 'リザーブドキャパシティは標準のプロビジョンド料金より最大 77% 安くなる',
@@ -1217,7 +1217,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd4',
-          question: '既知のマーケティングイベントで急増が予想されるときの準備',
+          question: 'Auto Scaling を使うプロビジョンドのテーブルで、既知のマーケティングイベントによる急増が予想される。事前にどう準備するか',
           chosen: 'プロビジョンドならターゲット使用率を一時的に 30〜40% 程度まで下げ、最大値やバッファを手動で調整する。オンデマンドならウォームスループットで事前にウォームアップする',
           chosenShort: 'ターゲット使用率を一時的に下げ、最大値も調整する',
           why: 'プロビジョンドはバースト容量が尽きるとスロットリングし、新規オンデマンドテーブルの初期値（書き込み 4,000 / 読み込み 12,000 毎秒）を超える急増にはウォームアップが有効',
@@ -1231,7 +1231,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd5',
-          question: 'テーブル全体に余裕があるのにスロットリングが発生している場合の対処',
+          question: 'テーブル全体に余裕があるのにスロットリングが発生している。どう対処するか',
           chosen: 'ホットパーティションを疑い、アクセスが複数のパーティションキーに分散するようデータモデルを見直す',
           chosenShort: 'アクセスが分散するようデータモデルを見直す',
           why: '少数のパーティションキーにトラフィックが集中するとテーブルの空き容量に関係なくスロットリングし、対策は通常データモデルの変更になるため',
@@ -1271,7 +1271,7 @@ export const CARDS_SOA_C03 = {
       decisions: [
         {
           id: 'd1',
-          question: '地理的に分散したエンドポイント間のフェイルオーバーを、DNS キャッシュに左右されずに行うには',
+          question: '地理的に分散したエンドポイント間のフェイルオーバーを、DNS キャッシュに左右されずに行うにはどうするか',
           chosen: 'AWS Global Accelerator の静的エニーキャスト IP を単一の入口にし、エンドポイントのヘルスを継続監視させて正常なエンドポイントへ即座にフェイルオーバーさせる',
           chosenShort: 'Global Accelerator の静的エニーキャスト IP を入口にする',
           why: '入口の IP が変わらないため DNS キャッシュや静的 DNS エントリによる遅延の影響を受けず、Global Accelerator が自動で正常なエンドポイントへルーティングする',
@@ -1285,7 +1285,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd2',
-          question: 'アクセラレーターの 2 つの静的 IP をアプリケーションでどう使うか',
+          question: 'Global Accelerator のアクセラレーターに割り当てられた 2 つの静的 IP を、アプリケーションでどう使うか',
           chosen: '両方の IP アドレスをアプリケーション（ドメインの A レコードなど）で使う',
           chosenShort: '両方の IP アドレスを使う',
           why: '各顧客は 2 つのネットワークゾーンのセルに 1 つずつ割り当てられており、両方使えば 1 つの POP のハードウェア障害でも停止せず、99.995% の可用性を想定した設計になる',
@@ -1298,7 +1298,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd3',
-          question: 'アクセラレーターの各 IP の可用性を利用者側でどう把握するか',
+          question: 'Global Accelerator のアクセラレーターが持つ各静的 IP の可用性を、利用者側でどう把握するか',
           chosen: 'ドメインを指す A レコードに Route 53 ヘルスチェックを関連付け、IP ごとの可用性を追跡する',
           chosenShort: 'A レコードに Route 53 ヘルスチェックを関連付ける',
           why: '記事は A レコードにヘルスチェックを関連付けて各 IP の可用性を追跡できるとしている',
@@ -1445,7 +1445,7 @@ export const CARDS_SOA_C03 = {
       decisions: [
         {
           id: 'd1',
-          question: '最もコストを抑えたい場合のバックアップの取り方と復旧手順',
+          question: 'コストを最も抑えたい DR では、バックアップをどう取り、どう復旧するか',
           chosen: 'バックアップ & リストア: ソースリージョンでバックアップを作成して別リージョンへコピーし、障害時は IaC（AWS CloudFormation / AWS CDK）でインフラを復元する',
           chosenShort: '別リージョンへバックアップをコピーし、IaC で復元する',
           why: '別リージョンへのコピーはあらゆる規模の災害に対する保護になり、IaC で復元の一貫性を保てる',
@@ -1486,7 +1486,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd4',
-          question: 'マルチ AZ とマルチリージョンのどちらで DR を設計するか',
+          question: 'DR の設計で、マルチ AZ とマルチリージョンをどう使い分けるか',
           chosen: '停電や洪水などの局所的な事象にはマルチ AZ、複数のデータセンターに及ぶ広範な事象から保護する必要があればマルチリージョンを使う',
           chosenShort: '局所的な事象はマルチ AZ、広範な事象はマルチリージョン',
           why: 'AZ は別々のデータセンター拠点であり局所的な事象から保護するが、より大規模な事象にはリージョンをまたぐ必要がある',
@@ -1552,7 +1552,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd3',
-          question: 'ヘルスチェックによる自動フェイルオーバーを採用するか',
+          question: 'ヘルスチェックによる自動フェイルオーバーを採用するかどうかを、どう判断するか',
           chosen: '自動フェイルオーバー（Route 53 フェイルオーバールーティングなど）は慎重に扱い、誤報のコストを考慮して判断する',
           chosenShort: '誤報のコストを考慮して慎重に判断する',
           why: '復旧時間と復旧ポイントはゼロにならず、誤報によるフェイルオーバーやフェイルバックで損失が生じるため',
@@ -1565,7 +1565,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd4',
-          question: '復旧リージョンのスタックをアクティブ/パッシブで切り替えられるようにするには',
+          question: '復旧リージョンのスタックをアクティブ/パッシブで切り替えられるようにするには、テンプレートをどう用意するか',
           chosen: '1 つの CloudFormation テンプレートに ActiveOrPassive パラメータと !If 条件を持たせ、パッシブ時は MinSize / DesiredCapacity を 0 にする。フェイルオーバー時は `update-stack --use-previous-template` で ActiveOrPassive=active に更新してスケールアップする',
           chosenShort: '1 つのテンプレートをパラメータと条件で切り替える',
           why: '同じテンプレートでアクティブ・パッシブの両方を構築でき、CLI / SDK のスクリプトで希望数を引き上げられる',
@@ -1706,7 +1706,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd2',
-          question: '一部の重要サービスだけが厳しい RPO / RTO を持つ場合',
+          question: '一部の重要サービスだけが厳しい RPO / RTO を持つ場合、各アプリの DR 戦略をどう決めるか',
           chosen: 'アプリケーションとデータベースの階層（ティア）ごとに適切な DR 戦略を割り当てる',
           chosenShort: 'ティアごとに DR 戦略を割り当てる',
           why: '重要なサービスは迅速な復旧が必要だが、他のアプリはより緩い RPO / RTO を許容できるため',
@@ -1720,7 +1720,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd3',
-          question: 'RTO 1 分未満・RPO 1 秒未満が求められるリレーショナルデータベースの DR',
+          question: 'RTO 1 分未満・RPO 1 秒未満が求められるリレーショナルデータベースの DR に何を使うか',
           chosen: 'Aurora グローバルデータベース（別リージョンにセカンダリクラスター、ホット / ウォームスタンバイとして読み取りも可）を使う',
           chosenShort: 'Aurora グローバルデータベースを使う',
           why: 'ガイドの表で Aurora グローバルデータベースは RTO 通常 1 分未満、RPO 通常 1 秒未満とされる',
@@ -1734,7 +1734,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd4',
-          question: 'セカンダリリージョンでも書き込みを受け、RTO をほぼゼロにしたいキー値データ',
+          question: 'キー値データについて、セカンダリリージョンでも書き込みを受け、RTO をほぼゼロにしたい。何を使うか',
           chosen: 'DynamoDB グローバルテーブル（アクティブ/アクティブ、RTO ゼロ〜ほぼゼロ、RPO 1 秒未満）を使う',
           chosenShort: 'アクティブ/アクティブの DynamoDB グローバルテーブルを使う',
           why: 'セカンダリリージョンで書き込みを受けるアクティブ/アクティブ構成のため、フェイルオーバー作業が不要',
@@ -1774,7 +1774,7 @@ export const CARDS_SOA_C03 = {
       decisions: [
         {
           id: 'd1',
-          question: 'パイロットライト並みのコストでウォームスタンバイに近い RPO / RTO を得たい EC2 ワークロード',
+          question: 'EC2 ワークロードで、パイロットライト並みのコストでウォームスタンバイに近い RPO / RTO を得たい。何を使うか',
           chosen: 'AWS Elastic Disaster Recovery を使う（継続的データ保護で RPO 秒単位・RTO 分単位、復旧リージョンにはレプリケーション用リソースだけを配置）',
           chosenShort: 'AWS Elastic Disaster Recovery を使う',
           why: 'パイロットライトの低コストを維持しながらウォームスタンバイに近い目標を提供し、フェイルオーバーやドリル時にコンピュート復旧を調整・自動化する',
@@ -1800,7 +1800,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd3',
-          question: 'ウォームスタンバイ / パイロットライトで、復旧時に必要な容量を確実に確保するには',
+          question: 'ウォームスタンバイ / パイロットライトで、復旧時に必要な容量を確実に確保するにはどうするか',
           chosen: 'EC2 にはキャパシティ予約、Lambda にはプロビジョンド同時実行を検討する',
           chosenShort: 'キャパシティ予約などを検討する',
           why: '両戦略とも復旧リージョンでスケールアップが必要で、必要時に容量が利用可能であることを確かめる必要があるため',
@@ -1813,7 +1813,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd4',
-          question: 'DR サイトの構成がプライマリとずれないようにするには',
+          question: '変更の不具合を本番と DR サイトに同時に入れることなく、DR サイトの構成がプライマリとずれないようにするにはどうするか',
           chosen: 'IaC（CloudFormation のドリフト検出を含む）と CI/CD（CodePipeline）でプライマリと DR の両方へデプロイし、評価期間を置いて段階的に DR へ展開する。AWS Config で構成のコンプライアンスとドリフトを監視し、ドリフトやレプリケーションの中断・遅延を通知して自動修復する',
           chosenShort: 'IaC と CI/CD で両方へ段階的に展開する',
           why: 'DR 環境と本番の一貫性が保たれていれば復旧の成功率が上がり、段階的デプロイなら不具合を本番と DR に同時に入れずに済む',
@@ -2254,7 +2254,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd4',
-          question: 'AWS API の呼び出しや調査結果の通知をどう実装するか',
+          question: '調査用のプレイブックを Systems Manager Automation で自動化する。カスタムコードを書かずに、AWS API の呼び出しや調査結果の通知をどう実装するか',
           chosen: 'aws:executeAwsApi アクションで AWS API を直接呼び出し、調査レポートを Amazon SNS トピックに発行してメールで届ける',
           chosenShort: 'aws:executeAwsApi で呼び出し、SNS で通知する',
           why: 'カスタムコードを書かずに AWS API を呼び出せる',
@@ -2357,7 +2357,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd5',
-          question: '不足しているパッチをインストール前に把握し、適用状況をどう確認するか',
+          question: '不足しているパッチをインストール前に把握したい。Patch Manager の操作をどう実行するか',
           chosen: 'まず AWS-RunPatchBaseline の Scan 操作で不足パッチの一覧を取得してレビューし、その後 Install を実行する。準拠状況は Inventory（AWS:PatchSummary / AWS:PatchCompliance）やインスタンスの Patch タブで確認する',
           chosenShort: 'Scan で確認してから Install を実行する',
           why: 'Scan は何もインストールせずに不足パッチを一覧化するため、リスクの低い選択肢になる',
@@ -2599,7 +2599,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd3',
-          question: '組織のアカウントで AWS Config を前提として有効にするにはどうするか',
+          question: '組織へのコンフォーマンスパック展開の前提となる AWS Config を、全アカウントでどう有効にするか',
           chosen: 'CloudFormation StackSets を使って全アカウントで AWS Config を有効にする',
           chosenShort: 'StackSets で有効にする',
           why: '組織コンフォーマンスパックはすべてのアカウントで Config が有効であることが前提で、記事は StackSets での有効化を提案している',
@@ -2889,7 +2889,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd2',
-          question: '同じ事象について、脅威インテリジェンスなどの文脈を加えて調査するにはどうするか',
+          question: 'CloudTrail のログ記録の停止について、脅威インテリジェンスなどの文脈を加えて調査するにはどうするか',
           chosen: 'GuardDuty で検知して脅威リストとの一致や通常と異なる送信元ネットワークなどの文脈を付与し、所見を Security Hub に集約する。対応では多層防御として証跡の再開も行う',
           chosenShort: 'GuardDuty で検知し、所見を Security Hub に集約する',
           why: 'GuardDuty が検知内容を補強し、Security Hub が所見を相関させて関連イベントの特定を助けるため',
@@ -3307,7 +3307,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd4',
-          question: '集中型にしたのに他の VPC やオンプレミスからの通信がルールで処理されない。何を直すか',
+          question: '検査 VPC にファイアウォールを集約したが、他の VPC やオンプレミスからの通信がルールで処理されない。何を直すか',
           chosen: 'ルールの HOME_NET 変数を、全 VPC とオンプレミスの CIDR を含むよう拡張する',
           chosenShort: 'HOME_NET 変数に全 VPC とオンプレミスの CIDR を含める',
           why: '集中型では HOME_NET が既定でファイアウォール VPC の CIDR だけになっている',
@@ -3321,7 +3321,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd5',
-          question: 'インターネット向け通信の TGW データ処理料金を抑えつつ検査するにはどうするか',
+          question: 'インターネット向け通信を、Transit Gateway（TGW）のデータ処理料金を抑えつつ検査するにはどうするか',
           chosen: '組み合わせ型にする。パブリックサブネットを持つ VPC はローカル IGW と専用ファイアウォールを使い、検査 VPC では East-West 用とエグレス用にファイアウォールを分ける',
           chosenShort: 'ローカル IGW の専用ファイアウォールを併用する組み合わせ型',
           why: 'インターネット向けトラフィックの TGW データ処理料金を避けられる。エンドポイントや TGW アタッチメントはそれぞれコストがかかるため必要な場所にだけ置く',
@@ -3560,7 +3560,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd2',
-          question: 'Profile とログ設定をどのアカウントで所有し、どう配布するか',
+          question: 'Route 53 Profile と DNS クエリログの設定をどのアカウントで所有し、どう配布するか',
           chosen: '共有サービスアカウントでログを有効化して Profile に追加し、AWS RAM で本番・開発アカウントに共有する。各アカウントは自分の VPC を Profile に関連付ける',
           chosenShort: '共有サービスアカウントで所有し、RAM で共有する',
           why: '中央で所有することで共有先が設定を変更・削除できず、統制を保てる',
@@ -3573,7 +3573,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd3',
-          question: '既存の VPC 直接関連付けから Profile ベースへどう移行するか',
+          question: 'クエリログ設定を VPC に直接関連付けている既存の構成から、Route 53 Profile ベースの構成へどう移行するか',
           chosen: '先に Profile ベースの設定を作成して動作を検証し、その後に VPC への直接の関連付けを削除する段階的移行を行う。ログ名の形式（vpc-id_instance-id と profile-id_vpc-id_instance-id）で出所を区別する',
           chosenShort: 'Profile の動作を検証してから直接の関連付けを削除する',
           why: '両方の関連付けがある間はログが重複するが、先に新設定を検証すればログの欠落を防げる',
@@ -3587,7 +3587,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd4',
-          question: 'マルチリージョン環境で Profile ベースのクエリログをどう構成するか',
+          question: 'マルチリージョン環境で、Route 53 Profile ベースの DNS クエリログをどう構成するか',
           chosen: 'リージョンごとに Profile とログ設定を作り、送信先（CloudWatch Logs / S3 / Firehose）も同じリージョンに置く',
           chosenShort: 'リージョンごとに Profile とログ設定を作る',
           why: 'Profile の共有は同一リージョン内のみで、ログ送信先もログ設定と同じリージョンである必要がある',
@@ -3724,7 +3724,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd2',
-          question: 'Lambda から毎回どのパスを分析するか',
+          question: 'セキュリティグループが変更されるたびに Lambda から到達性を分析する。どのパスを分析対象にするか',
           chosen: '管理者が IGW からインスタンスへのポート 80 / 443 のパスを一度作成しておき、Lambda は変更されたセキュリティグループに関連するインスタンスを探して、送信元が igw- で始まり宛先がそのインスタンスである既存パスだけを再分析する',
           chosenShort: '変更に関連する既存のパスだけを再分析する',
           why: '既存パスを再利用し、影響を受けるインスタンスとインターネットからの経路に絞って評価できる',
@@ -3737,7 +3737,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd3',
-          question: '分析が失敗・未完了のときに誰にどう知らせるか',
+          question: '自動実行した到達性の分析が失敗・未完了のときに、どう知らせるか',
           chosen: '失敗または未完了の分析結果を Amazon SNS トピック（メール購読）に発行する',
           chosenShort: 'Amazon SNS トピックに発行する',
           why: '到達性が失われたことを運用担当者に即時に通知できる',
@@ -3750,7 +3750,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd4',
-          question: '分析が Lambda のタイムアウト（60 秒）より長くかかる場合や、ルートテーブル変更も対象にしたい場合どうするか',
+          question: 'Lambda で自動化した到達性の分析がタイムアウト（60 秒）より長くかかる場合や、ルートテーブル変更も対象にしたい場合どうするか',
           chosen: 'Lambda では 3 秒ごとにポーリングし残り 2 秒未満で打ち切る。長時間の分析には Step Functions を使う。ルートテーブル変更では、そのルートテーブルに関連付いたサブネット内のインスタンスを対象にする',
           chosenShort: '長い分析は Step Functions、ルート変更はサブネット単位にする',
           why: '分析は Lambda のタイムアウトより長くかかり得るため。ルートテーブル変更はセキュリティグループではなくサブネット単位で影響する',
@@ -3812,7 +3812,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd3',
-          question: 'パスの宛先とポートをどう設定するか',
+          question: 'Reachability Analyzer で RDS を送信元とするパスを分析する。宛先とポートをどう設定するか',
           chosen: '宛先を EC2 インスタンスにし、宛先ポートに DB のポートを指定する',
           chosenShort: '宛先を EC2 インスタンスにし、DB のポートを指定する',
           why: '記事は「Destination port」を DB のポートにすることを明記している',
@@ -3973,7 +3973,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd4',
-          question: '主要なクライアント地域の体感性能を改善するために構成をどう変えるか',
+          question: '主要なクライアント地域の体感性能を改善したい。構成の変更案をどう検討するか',
           chosen: 'Traffic insights の推奨と予測平均 TTFB を見て、例えば一部のトラフィックを EC2 から CloudFront に移す、us-east-2 に加えて us-east-1 からも配信する、といった変更を検討する',
           chosenShort: 'Traffic insights の推奨と予測 TTFB で検討する',
           why: '上位の場所とネットワークの組み合わせごとに、AWS サービスとリージョンの変更案と、変更した場合の予測 TTFB が示される',
@@ -4027,7 +4027,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd2',
-          question: 'プローブの送信元をどこに置くか',
+          question: 'Network Synthetic Monitor でハイブリッド接続を監視する。プローブの送信元をどこに置くか',
           chosen: '異なる AZ のサブネット（例: monitor-subnet-us-east-1a と -1b）にプローブを置く',
           chosenShort: '異なる AZ の複数のサブネットに置く',
           why: 'リージョン内の AZ は独立した障害ドメインとして設計されているため',
@@ -4040,7 +4040,7 @@ export const CARDS_SOA_C03 = {
         },
         {
           id: 'd3',
-          question: 'メトリクスの集計期間をどう設定するか',
+          question: '劣化した経路を自動処理で素早く迂回したい。Network Synthetic Monitor のメトリクスの集計期間をどう設定するか',
           chosen: '30 秒を選ぶ（選べるのは 30 秒と 60 秒。API で指定しないと 60 秒になる）',
           chosenShort: '短いほうの 30 秒を選ぶ',
           why: '自動処理で劣化したネットワーク経路を素早く迂回できるようにするため',

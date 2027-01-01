@@ -41,6 +41,14 @@ export const CHANGELOG = Object.freeze([
     en: 'You can now add your name from the home page and the settings.',
   },
   {
+    id: 'whole-case-questions',
+    date: '2027-01-01',
+    fromFeedback: true,
+    ref: '#360 / #361',
+    ja: 'SAA や SAP など 11 試験でも、「今日の1問」と学習カードの問題文を、何を聞かれているか分かる文に直しました。',
+    en: 'The daily questions and study cards for 11 more exams, including SAA and SAP, now read as complete questions (shown in Japanese).',
+  },
+  {
     id: 'skill-builder-links',
     date: '2026-12-31',
     fromFeedback: false,
