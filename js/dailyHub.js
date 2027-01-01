@@ -733,11 +733,10 @@ function todaysQuestion(record) {
   return getQuestionOfTheDay({ day: session.day, level: answeredFrom || currentLevel(), locale: getLocale() });
 }
 
-/** 試験ごとの問題で、何を聞いているか。判断の問題は問題文だけで分かるので出さない。 */
+/** 試験ごとの問題で、何を聞いているか。判断と考え方の問題は、問題文だけで分かるので出さない。 */
 function questionLead(q) {
   if (q.variant === 'identify') return t('lessons.player.askIdentify');
   if (q.variant === 'statement') return t('lessons.player.askStatement');
-  if (q.variant === 'principle') return t('lessons.player.askPrinciple');
   return '';
 }
 

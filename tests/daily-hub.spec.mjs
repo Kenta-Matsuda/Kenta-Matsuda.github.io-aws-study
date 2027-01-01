@@ -664,7 +664,9 @@ test.describe('daily hub – in the page [browser]', () => {
     const aib = await todaysQuestion(page, 'ja', 'aib-c01');
     await expect(page.locator('#dhQuestionLevel')).toHaveText('AIB-C01');
     await expect(page.locator('#dhQuestionText')).toHaveText(aib.question);
-    await expect(page.locator('#dhQuestionLead')).toBeVisible();
+    // The question is a whole sentence; no lead is needed to make sense of it (#360, #361).
+    expect(aib.question).toMatch(/？$/);
+    await expect(page.locator('#dhQuestionLead')).toBeHidden();
 
     // Another exam, another question: here a decision, with its situation.
     await page.evaluate(() => { location.hash = 'saa'; });

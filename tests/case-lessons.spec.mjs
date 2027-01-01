@@ -157,6 +157,17 @@ test.describe('case lessons: items from every card file', () => {
       }
     });
 
+    test(`${examId}: a framework question can be understood on its own`, async () => {
+      // The daily question shows nothing else, so the card's heading is not enough (#360, #361).
+      for (const unit of listUnits(await loadCards(examId)).filter((u) => u.kind === 'framework')) {
+        const { question, capability, misconceptions = [] } = unit.detail;
+        if (!misconceptions.length) continue;
+        expect(question, `${unit.id} question`).toMatch(/？$/);
+        expect(question, unit.id).not.toBe(capability);
+        expect(question.length, `${unit.id} length`).toBeLessThanOrEqual(80);
+      }
+    });
+
     test(`${examId}: the length of the options does not give the answer away`, async () => {
       // 'identify' offers names, not sentences: a name is as long as it is.
       const items = buildLessonItems(await loadCards(examId), { examId })
@@ -350,18 +361,19 @@ test.describe('case lessons: item building rules', () => {
     for (const item of [statement, pair, none]) expect(lessonItemProblems(item)).toEqual([]);
   });
 
-  test('a framework cell asks which statement fits the capability; no misconceptions means reveal', () => {
+  test('a framework cell asks its own question; without one, or without misconceptions, it is a recall card', () => {
     const data = { cards: [{
       id: 'fw', kind: 'framework', framework: 'テスト用フレームワーク', axes: { perspective: ['Business'], stage: ['Envision'] }, source: SOURCE,
       cells: [
-        { id: 'a', perspective: 'Business', stage: 'Envision', capability: '戦略管理', summary: 'AI の戦略を事業目標に結びつける。優先順位を定期的に見直す。', misconceptions: ['技術の導入そのものを目標にする', '一度決めた戦略は見直さない'], tasks: ['1.1'] },
-        { id: 'b', perspective: 'Business', stage: 'Envision', capability: '短い要約', summary: '短い。それでも二文目まで含める必要がある。三文目は含めない。', misconceptions: ['誤解'], tasks: ['1.1'] },
-        { id: 'c', perspective: 'Business', stage: 'Envision', capability: '誤解なし', summary: '誤解が登録されていないセル。', misconceptions: [], tasks: ['1.2'] },
+        { id: 'a', perspective: 'Business', stage: 'Envision', capability: '戦略管理', question: 'AI 戦略はどう立てますか？', summary: 'AI の戦略を事業目標に結びつける。優先順位を定期的に見直す。', misconceptions: ['技術の導入そのものを目標にする', '一度決めた戦略は見直さない'], tasks: ['1.1'] },
+        { id: 'b', perspective: 'Business', stage: 'Envision', capability: '短い要約', question: '短い問い？', summary: '短い。それでも二文目まで含める必要がある。三文目は含めない。', misconceptions: ['誤解'], tasks: ['1.1'] },
+        { id: 'c', perspective: 'Business', stage: 'Envision', capability: '誤解なし', question: '誤解なしの問い？', summary: '誤解が登録されていないセル。', misconceptions: [], tasks: ['1.2'] },
+        { id: 'd', perspective: 'Business', stage: 'Envision', capability: '見出しだけ', summary: '問いが無いセル。', misconceptions: ['誤解'], tasks: ['1.2'] },
       ],
     }] };
-    const [cell, short, bare] = buildLessonItems(data, { examId: 'x' });
+    const [cell, short, bare, heading] = buildLessonItems(data, { examId: 'x' });
 
-    expect(cell).toMatchObject({ id: 'fw#a', kind: 'framework', mode: 'choice', variant: 'principle', topic: 'テスト用フレームワーク', tags: ['Business'], prompt: '戦略管理' });
+    expect(cell).toMatchObject({ id: 'fw#a', kind: 'framework', mode: 'choice', variant: 'principle', topic: 'テスト用フレームワーク', tags: ['Business'], prompt: 'AI 戦略はどう立てますか？', term: '戦略管理' });
     expect(cell.options.find((o) => o.correct)).toMatchObject({ text: 'AI の戦略を事業目標に結びつける', role: 'summary' });
     expect(cell.options.filter((o) => !o.correct).map((o) => ({ role: o.role, why: o.why }))).toEqual([
       { role: 'misconception', why: '' }, { role: 'misconception', why: '' },
@@ -370,6 +382,8 @@ test.describe('case lessons: item building rules', () => {
     // A very short opening sentence takes the next one with it.
     expect(short.options.find((o) => o.correct).text).toBe('短い。それでも二文目まで含める必要がある');
     expect(bare).toMatchObject({ mode: 'reveal', variant: 'recall', options: [] });
+    // A heading is not a question: never offered as one (#361).
+    expect(heading).toMatchObject({ mode: 'reveal', variant: 'recall', prompt: '見出しだけ', options: [] });
   });
 
   test('isClauseLike separates statements from names', () => {
@@ -1004,6 +1018,8 @@ test.describe('case lessons: UI', () => {
     // Framework cell.
     const principle = items.find((i) => i.variant === 'principle');
     await open(principle.id);
+    await expect(modal(page).locator('#lsnQuestion')).toHaveText(principle.prompt);
+    await expect(modal(page).locator('.lsn-question-lead')).toHaveCount(0);
     await expect(modal(page).locator('.lsn-chips').first()).toContainText('考え方');
     await expect(modal(page).locator('.lsn-chips').first()).toContainText(principle.topic);
     await expect(modal(page).locator('button.lsn-option')).toHaveCount(principle.options.length);

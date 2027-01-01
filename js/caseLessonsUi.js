@@ -536,12 +536,13 @@ function questionHtml(item, step) {
         ${item.promptSegments && !answered ? `<p class="lsn-hint">${esc(t('lessons.player.maskHint', { mask: TERM_MASK }))}</p>` : ''}
       </section>`;
   }
+  // A framework card asks a whole question of its own; the others show a term.
   let lead = t('lessons.player.askRecall');
   if (item.variant === 'statement') lead = t('lessons.player.askStatement');
-  else if (item.variant === 'principle') lead = t('lessons.player.askPrinciple');
+  else if (item.variant === 'principle') lead = '';
   return `
     <section class="lsn-question">
-      <p class="lsn-question-lead">${esc(lead)}</p>
+      ${lead ? `<p class="lsn-question-lead">${esc(lead)}</p>` : ''}
       <p class="lsn-question-text" id="lsnQuestion">${esc(item.prompt)}</p>
     </section>`;
 }

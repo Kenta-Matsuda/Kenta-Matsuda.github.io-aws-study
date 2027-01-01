@@ -1044,7 +1044,6 @@
       "decision": "决策点",
       "askIdentify": "以下说明对应的是哪一项？",
       "askStatement": "关于以下术语，哪项说明正确？",
-      "askPrinciple": "关于以下原则，哪项说明正确？",
       "askRecall": "您能用自己的话解释以下内容吗？请先思考，再查看答案。",
       "askRevealDecision": "先想想自己会如何决策，再查看答案。",
       "maskHint": "{{mask}} 处应填入答案术语。",

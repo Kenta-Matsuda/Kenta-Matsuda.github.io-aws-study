@@ -1044,7 +1044,6 @@
       "decision": "Titik keputusan",
       "askIdentify": "Manakah yang cocok dengan deskripsi ini?",
       "askStatement": "Pernyataan mana yang cocok dengan istilah ini?",
-      "askPrinciple": "Pernyataan mana yang cocok dengan prinsip ini?",
       "askRecall": "Bisakah Anda menjelaskannya dengan kata-kata sendiri? Pikirkan dulu, lalu periksa jawabannya.",
       "askRevealDecision": "Pikirkan apa yang akan Anda putuskan, lalu periksa jawabannya.",
       "maskHint": "{{mask}} menggantikan istilah yang dicari.",

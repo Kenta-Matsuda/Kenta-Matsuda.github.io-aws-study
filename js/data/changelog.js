@@ -33,6 +33,14 @@ export const CHANGELOG = Object.freeze([
     en: 'The study materials for all 14 exams are now available in nine more languages, including Korean, Chinese and French.',
   },
   {
+    id: 'plain-daily-questions',
+    date: '2027-01-01',
+    fromFeedback: true,
+    ref: '#360 / #361',
+    ja: 'AIB・AIF・CLF の「今日の1問」と学習カードの問題文を、それだけ読めば何を聞かれているか分かる文に直しました。',
+    en: 'The daily questions and study cards for AIB, AIF and CLF now read as complete questions (shown in Japanese).',
+  },
+  {
     id: 'name-entry',
     date: '2026-12-30',
     fromFeedback: false,

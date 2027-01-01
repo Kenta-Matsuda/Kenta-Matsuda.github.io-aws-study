@@ -1044,7 +1044,6 @@
       "decision": "Point de décision",
       "askIdentify": "À quoi correspond cette description ?",
       "askStatement": "Quel énoncé correspond à ce terme ?",
-      "askPrinciple": "Quel énoncé correspond à ce principe ?",
       "askRecall": "Sauriez-vous l'expliquer avec vos propres mots ? Réfléchissez, puis vérifiez la réponse.",
       "askRevealDecision": "Réfléchissez à ce que vous décideriez, puis vérifiez la réponse.",
       "maskHint": "{{mask}} remplace le terme à trouver.",
