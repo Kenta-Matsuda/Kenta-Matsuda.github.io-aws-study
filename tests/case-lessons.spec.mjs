@@ -177,6 +177,16 @@ test.describe('case lessons: items from every card file', () => {
       expect(shortest / items.length, 'answer is the shortest option').toBeLessThanOrEqual(limit);
     });
 
+    test(`${examId}: a decision is asked as a whole question`, async () => {
+      // The daily question shows the situation and this sentence, not the constraints or the
+      // card's other decisions: "〜するには" or "〜したい" alone leaves the learner guessing (#361).
+      const decisions = buildLessonItems(await loadCards(examId), { examId }).filter((i) => i.variant === 'decision');
+      const cutOff = decisions.filter((i) => !/(?:か|？)(?:（[^）]*）)?$/.test(i.prompt)).map((i) => `${i.id}: ${i.prompt}`);
+      const pointsElsewhere = decisions.filter((i) => /^(?:これら|それら)の|^この方式/.test(i.prompt)).map((i) => `${i.id}: ${i.prompt}`);
+      const long = decisions.filter((i) => i.prompt.length > 110).map((i) => `${i.id}: ${i.prompt.length}`);
+      expect({ cutOff, pointsElsewhere, long }).toEqual({ cutOff: [], pointsElsewhere: [], long: [] });
+    });
+
     test(`${examId}: option order is deterministic and not answer-first`, async () => {
       const cardData = await loadCards(examId);
       const a = buildLessonItems(cardData, { examId });

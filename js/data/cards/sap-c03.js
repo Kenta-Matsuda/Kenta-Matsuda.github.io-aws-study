@@ -72,7 +72,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd2',
-          question: '接続先ネットワークを管理できないサービスプロバイダーが、重複範囲を持つ多数の顧客 VPC にアプリケーションを公開するには',
+          question: '接続先ネットワークを管理できないサービスプロバイダーが、重複範囲を持つ多数の顧客 VPC にアプリケーションを公開するには、どう構成するか',
           chosen: 'NLB の背後のアプリケーションを AWS PrivateLink のエンドポイントサービスとして公開する。利用側には自 VPC 内の IP を持つ ENI として見え、Hyperplane が両側 NAT を行う',
           chosenShort: 'NLB の背後に置き、PrivateLink で公開する',
           why: 'アドレス体系の変更が不要で、数百の利用側 VPC まで拡張でき、利用側の承認が必要・設定したポートのみ開放・プロバイダー側から利用側へ接続を開始できないためセキュリティ面でも有利',
@@ -86,7 +86,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd3',
-          question: '各 VPC のバックエンドが重複範囲（例: 10.0.0.0/22）のまま、VPC 間・オンプレミスと通信させるには',
+          question: '各 VPC のバックエンドが重複範囲（例: 10.0.0.0/22）のまま、作業量とリスクを抑えて VPC 間・オンプレミスと通信させるには、どう構成するか',
           chosen: '各 VPC に重複しないフロントエンド用の追加 CIDR を付け、フロントエンドのサブネットだけを Transit Gateway に広告する（自動ルート伝播は無効化）。管理は踏み台や Systems Manager、AWS サービスへはプライベートエンドポイント、AWS 以外への送信はフロントエンドの NAT／プロキシ経由',
           chosenShort: '重複しない追加 CIDR だけを TGW に広告する',
           why: '全面リナンバリングより作業が少なく、複雑な NAT よりリスクが低い。ロードバランサーはフロントエンドに置ける',
@@ -100,7 +100,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd4',
-          question: 'フロントエンド／バックエンド分離構成で、NAT／プロキシインスタンスの管理を避けたい場合は',
+          question: 'フロントエンドとバックエンドを分けた構成で、NAT／プロキシインスタンスを管理せずに、範囲が重複するバックエンドから通信させたい。何を使うか',
           chosen: 'VPC の範囲外の追加サブネットにプライベート NAT ゲートウェイを置く（AZ ごとに 1 つ必須、冗長化に 2 つ推奨）。Transit Gateway にはフロントエンドへの戻りルートを設定する',
           chosenShort: 'プライベート NAT ゲートウェイを置く',
           why: 'Elastic IP やインターネットゲートウェイではなく VPC のプライベート IP を使い、IP アドレスを節約しつつ重要ワークロードをルーティング可能にできる',
@@ -114,7 +114,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd5',
-          question: 'IP 枯渇も課題の大規模環境で、重複を解消しつつ複数アプリケーションで共通のエンドポイントを持つには',
+          question: 'IP 枯渇も課題の大規模環境で、重複を解消しつつ、複数アプリケーションに共通のエンドポイントを持たせたい。何を使うか',
           chosen: 'Amazon VPC Lattice（記事はバージョン管理されたポリシー制御を持つ多方向の PrivateLink と説明）',
           chosenShort: 'Amazon VPC Lattice',
           why: 'IP 重複を解消し、複数アプリケーションが共通エンドポイントを共有でき、記事の比較表で保守の複雑さが低く大規模ワークロード向けに推奨されている',
@@ -177,7 +177,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd3',
-          question: 'VPC 間（east-west）の通信を DXGW で賄えるか',
+          question: 'VPC 間（east-west）の通信は、何を使って結ぶか',
           chosen: 'DXGW は南北（オンプレミス⇔AWS）用に使い、VPC 間はリージョン内外とも TGW ピアリング、VPC ピアリング、または AWS Cloud WAN を使う',
           chosenShort: 'VPC 間は TGW ピアリングや VPC ピアリングで結ぶ',
           why: 'DXGW は関連付けた TGW／VGW 間でプレフィックスを伝播せず、VPC 間の経路を提供しない',
@@ -190,7 +190,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd4',
-          question: '1 本の専用接続で複数リージョン・多くのプレフィックスへ広げるには（以前は Transit VIF が 1 本だった）',
+          question: '1 本の専用接続のまま、オーバーレイを使わずに、複数リージョン・多くのプレフィックスへ広げるには、どう構成するか',
           chosen: '1 本の専用接続に Transit VIF を最大 4 本作り、DXGW あたり最大 6 つの TGW を関連付けて接続を集約する（4 本で最大 4,800 プレフィックスをオンプレミスに広告）',
           chosenShort: '1 本の接続に複数の Transit VIF を作って集約する',
           why: '2023 年 4 月の引き上げで、オーバーレイなしに広いリージョン到達性とプレフィックス数を得られる',
@@ -204,7 +204,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd5',
-          question: '事業部門やテナントごとのセグメンテーションをオンプレミスのカスタマーゲートウェイまで延ばすには',
+          question: '事業部門やテナントごとのセグメンテーションをオンプレミスのカスタマーゲートウェイまで延ばすには、どう構成するか',
           chosen: 'オンプレミスの VRF ごとに DXGW を分け、それぞれ専用の Transit VIF と専用の TGW を持たせる（4 VRF → 4 DXGW）',
           chosenShort: 'VRF ごとに DXGW と Transit VIF と TGW を分ける',
           why: 'DXGW はプレフィックスをフィルタしないため、単一 DXGW で大規模にセグメントするのは負担が大きい',
@@ -217,7 +217,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd6',
-          question: '2 本の Direct Connect 接続をアクティブ／パッシブで使い分けるには',
+          question: '2 本の Direct Connect 接続をアクティブ／パッシブで使い分けるには、どう設定するか',
           chosen: 'データセンター側でローカルプリファレンスや AS パスのプリペンドを使う',
           chosenShort: 'オンプレミス側でローカルプリファレンスや AS パスを調整する',
           why: '記事が示すアクティブ／パッシブ化の方法',
@@ -252,7 +252,7 @@ export const CARDS_SAP_C03 = {
       decisions: [
         {
           id: 'd1',
-          question: 'AWS とオンプレミス双方向の条件付き転送をどこにどう置くか',
+          question: 'AWS とオンプレミス双方向の条件付き転送を、どこに何を置いて実現するか',
           chosen: '中央の DNS 用 VPC に Route 53 Resolver のアウトバウンドエンドポイント（オンプレミス DNS へ転送）とインバウンドエンドポイント（オンプレミスや他アカウントからの受信）を置く。各ワークロードは VPC の Amazon 提供 DNS をプライマリリゾルバーとして使う',
           chosenShort: '中央の VPC に Route 53 Resolver エンドポイントを置く',
           why: 'Resolver のネイティブな条件付きフォワーダーで、サーバーやフォワーダーの数を減らせる',
@@ -279,7 +279,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd3',
-          question: '各アカウントのプライベートホストゾーンを中央でも解決できるようにするには',
+          question: '各アカウントのプライベートホストゾーンを中央でも解決できるようにするには、ゾーンをどう作成し、設定するか',
           chosen: '共通の親ドメイン配下にアカウントごとに一意な名前のゾーン（例: acc1.awscloud.private）を作り、ゾーン所有アカウントで作成した認可を DNS 用 VPC のアカウントから受諾して DNS 用 VPC に関連付ける（AWS CLI で実施）',
           chosenShort: '一意な名前のゾーンを作り、中央の VPC に関連付ける',
           why: '名前の衝突を避けつつ、アカウントをまたいだゾーンと VPC の関連付けには認可が必要なため',
@@ -305,7 +305,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd5',
-          question: '2025 年時点で VPC・アカウント間の DNS 設定の依存を減らす推奨は何か',
+          question: '2025 年時点のベストプラクティスとして、VPC・アカウントをまたぐ名前解決を設定するには、何を使うか',
           chosen: 'Route 53 Profiles で VPC やアカウントをまたいだ DNS 解決設定を行う（記事の 2025 年の注記）',
           chosenShort: 'Route 53 Profiles で解決設定を共通化する',
           why: 'Resolver エンドポイントへの依存を減らせ、マルチアカウント DNS のベストプラクティスとして案内されている',
@@ -340,7 +340,7 @@ export const CARDS_SAP_C03 = {
       decisions: [
         {
           id: 'd1',
-          question: 'VPC 内のワークロードから S3 / DynamoDB へ NAT を経由せずアクセスするには',
+          question: 'VPC 内のワークロードから S3 / DynamoDB へ NAT を経由せずアクセスするには、どう構成するか',
           chosen: 'ゲートウェイエンドポイントを使い、エンドポイントポリシーで特定テーブル／バケットへのアクセスを特定のユーザーやグループに制限する',
           chosenShort: 'ゲートウェイエンドポイントを使い、ポリシーで対象を絞る',
           why: 'インターネットゲートウェイや NAT が不要になり、NAT のコストとデータ転送料を減らしつつ、エンドポイント側でもアクセスを絞れる',
@@ -353,7 +353,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd2',
-          question: 'S3 / DynamoDB 以外の AWS サービスやパートナー・他社が提供するサービスへプライベートに接続するには',
+          question: 'S3 / DynamoDB 以外の AWS サービスやパートナー・他社が提供するサービスへプライベートに接続するには、何を使うか',
           chosen: 'AWS PrivateLink を使うインターフェイスエンドポイントを作り、エンドポイントとターゲット双方のリソースポリシー、およびセキュリティグループで保護する',
           chosenShort: 'インターフェイスエンドポイントで接続する',
           why: 'パブリックインターネットへの依存を減らし、多くの AWS サービス・他の AWS 顧客・APN パートナーのサービスに対応する',
@@ -392,7 +392,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd5',
-          question: 'ファイアウォールや IDS/IPS などの仮想アプライアンスにトラフィックを通して検査するには',
+          question: 'ファイアウォールや IDS/IPS などの仮想アプライアンスにトラフィックを通して検査するには、何を使うか',
           chosen: 'Gateway Load Balancer エンドポイントでトラフィックを横取りし、Gateway Load Balancer 配下のセキュリティアプライアンスへルーティングする',
           chosenShort: 'Gateway Load Balancer エンドポイントで通す',
           why: '仮想アプライアンスの展開・スケール・管理を Gateway Load Balancer で行える',
@@ -405,7 +405,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd6',
-          question: '各アプリケーションアカウントが自前の VPC を持たずに、中央管理のネットワークにリソースを作るには',
+          question: '各アプリケーションアカウントが自前の VPC を持たずに、中央管理のネットワークにリソースを作るには、どう構成するか',
           chosen: '共有 VPC（VPC sharing）: アプリケーションアカウントは中央管理のネットワーク内に EC2・RDS・Lambda などを作成する',
           chosenShort: '中央管理の共有 VPC にリソースを作る',
           why: '記事が集中型・分散型と並べて示すもう一つの選択肢',
@@ -456,7 +456,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd2',
-          question: 'オンプレミスから AWS への専用線で、低レイテンシと一貫した性能を保ちつつ IPsec 暗号化を得るには',
+          question: 'オンプレミスから AWS への専用線で、低レイテンシと一貫した性能を保ちつつ IPsec 暗号化を得るには、どう構成するか',
           chosen: 'Direct Connect 上で Site-to-Site VPN を張る',
           chosenShort: 'Direct Connect 上に IPsec VPN を張る',
           why: 'Direct Connect の低レイテンシと一貫したネットワーク体験に IPsec の暗号化を組み合わせられる',
@@ -471,7 +471,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd3',
-          question: 'S3 や DynamoDB へのアクセスで HTTPS を確実に強制するには',
+          question: 'S3 や DynamoDB へのアクセスで HTTPS を確実に強制するには、どう設定するか',
           chosen: 'IAM の条件キー aws:SecureTransport を使い、HTTPS 以外のリクエストを拒否する',
           chosenShort: 'aws:SecureTransport の条件で HTTPS 以外を拒否する',
           why: 'S3 と DynamoDB は HTTP と HTTPS の両方を受け付けるため、明示的に強制する必要がある',
@@ -497,7 +497,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd5',
-          question: '機密性の高いデータを AWS を含む第三者にも平文で見せたくない場合は',
+          question: '機密性の高いデータを、AWS を含む第三者にも平文で見せたくない。どう保護するか',
           chosen: '送信前にクライアント側で暗号化する: AWS Encryption SDK（エンベロープ暗号化・AAD・AES-GCM 256 ビット）、AWS Database Encryption SDK（レコード単位の暗号化と署名、ビーコンによる検索可能暗号化）、Amazon S3 Encryption Client（オブジェクトごとに一意のデータキー）',
           chosenShort: '送信前にクライアント側で暗号化する',
           why: '平文データが AWS を含む第三者から見えなくなる。ライブラリは KMS や CloudHSM と連携できるが必須ではない',
@@ -571,7 +571,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd3',
-          question: 'ローテーション用 Lambda 関数を誰が持つか',
+          question: 'ローテーション用 Lambda 関数を、シークレットへのクロスアカウントアクセスを必要としない形で持ちたい。集中と分散のどちらにするか',
           chosen: '分散（一般的な選択）: シークレットと同じアカウントにローテーション関数を置き、テンプレートを再利用・カスタマイズする。ログは CloudWatch Logs の機能で集約またはフェデレーションする',
           chosenShort: '分散: シークレットと同じアカウントにローテーション関数を置く',
           why: 'クロスアカウントアクセスが不要になる',
@@ -659,7 +659,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd4',
-          question: 'ログが子アカウントで削除・改変されないようにするには',
+          question: 'CloudTrail のログが子アカウントで削除・改変されないようにするには、何を使うか',
           chosen: 'AWS Organizations の組織証跡を使う',
           chosenShort: 'AWS Organizations の組織証跡',
           why: '組織証跡は子アカウントからは変更できず、ログを削除・改変されない',
@@ -672,7 +672,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd5',
-          question: '標準（AWS FSBP、CIS、PCI DSS、NIST SP 800-53 等）に沿った是正を素早く揃えるには',
+          question: '標準（AWS FSBP、CIS、PCI DSS、NIST SP 800-53 等）に沿った是正を素早く揃えるには、何を使うか',
           chosen: 'Automated Security Response on AWS（ASR）を使う。Systems Manager Automation ドキュメントとして実装された是正プレイブックを、ワンクリックまたは Security Hub の検出結果に応じて自動実行する',
           chosenShort: 'ASR の是正プレイブックを使う',
           why: '事前定義の是正をすぐに使え、独自実装は基本を学んだ後の独自要件向け',
@@ -722,7 +722,7 @@ export const CARDS_SAP_C03 = {
       decisions: [
         {
           id: 'd1',
-          question: 'データ破損や誤操作から「既知の正常な状態」に戻せるようにするには',
+          question: 'データ破損や誤操作から「既知の正常な状態」に戻せるようにするには、何を使うか',
           chosen: '同一リージョン内でポイントインタイムリカバリ（DynamoDB PITR、RDS のポイントインタイム復元）や S3 バージョニングでバックアップする',
           chosenShort: 'ポイントインタイムリカバリや S3 バージョニングを使う',
           why: '既知の正常な状態へ巻き戻せる',
@@ -735,7 +735,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd2',
-          question: 'リージョン規模の災害や、1 つのアカウントでの人的ミス・不正からバックアップを守るには',
+          question: 'リージョン規模の災害や、1 つのアカウントでの人的ミス・不正からバックアップを守るには、どう保管するか',
           chosen: 'AWS Backup でバックアップを別リージョンへ、必要に応じて別の認証情報を持つ別アカウントへもコピーする',
           chosenShort: '別リージョンや別アカウントへコピーする',
           why: '最も広い災害範囲をカバーし、別アカウントにすることで 1 リージョン・1 アカウントでの人的ミスや不正の影響を限定できる',
@@ -761,7 +761,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd4',
-          question: '復旧リージョンでインフラを一貫して再構築するには',
+          question: '復旧リージョンでインフラを一貫して再構築するには、何を使うか',
           chosen: 'CloudFormation / CDK による IaC と、EC2 Image Builder で作り復旧リージョンへコピーしたゴールデン AMI を使う',
           chosenShort: 'IaC とコピー済みのゴールデン AMI を使う',
           why: 'リージョン間でインフラを一貫させられる',
@@ -774,7 +774,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd5',
-          question: '復元したデータ（EBS ボリューム等）を新しく作ったインスタンスへ自動で再接続するには',
+          question: '復元したデータ（EBS ボリューム等）を新しく作ったインスタンスへ再接続する作業を、どう自動化するか',
           chosen: 'AWS Backup の復元完了イベントを EventBridge ルールで受け、OpsItem を作成して Lambda を起動する。Lambda は（AWS Backup がバックアップにコピーした）元リソースのタグを読み、CloudFormation から新インスタンスを特定して EC2 API で EBS をアタッチする。EFS / FSx のマウントは Systems Manager ランブック、順序制御が要る場合は Step Functions',
           chosenShort: '復元完了イベントで Lambda を起動し、タグを頼りにアタッチする',
           why: 'デプロイ・復元・統合を必要な順序で自動化できる',
@@ -835,7 +835,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd3',
-          question: 'OpenSearch Service のデータを別リージョンで復元できるようにするには',
+          question: 'OpenSearch Service のデータを別リージョンで復元できるようにするには、どうバックアップするか',
           chosen: 'OpenSearch API で登録済み S3 リポジトリへ手動スナップショットを取り（RPO に合わせ Lambda でスケジュール）、S3 クロスリージョンレプリケーションで複製し、CloudFormation でドメインを作って S3 から復元する',
           chosenShort: 'S3 への手動スナップショットを複製する',
           why: '組み込みの自動スナップショット（毎時・14 日保持）は同一リージョン内でしか復元できない',
@@ -848,7 +848,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd4',
-          question: 'RDS for PostgreSQL のバックアップを別リージョンへ送るには',
+          question: 'RDS for PostgreSQL のバックアップを別リージョンへ送るには、どう構成するか',
           chosen: 'AWS Backup の継続的バックアップをクロスリージョンコピーする（ソースリージョンでは 24 時間ごとのスナップショットと 5 分ごとのトランザクションログ）。Backup Frequency の間隔ごとにスナップショット＋ログから作ったスナップショットを宛先へコピーする',
           chosenShort: 'AWS Backup の継続的バックアップをクロスリージョンコピーする',
           why: 'マネージドなクロスリージョンコピーで RPO を管理できる',
@@ -861,7 +861,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd5',
-          question: 'ElastiCache と Redshift のデータを別リージョンへ送り、復元するには',
+          question: 'ElastiCache と Redshift のデータを別リージョンへ送って復元できるようにするには、それぞれどの方法を使うか',
           chosen: 'ElastiCache は手動バックアップ（RPO に合わせ Lambda でスケジュール）で .rdb を S3 に出してクロスリージョンコピーし、CloudFormation の SnapshotArns / SnapshotName で新クラスターを作る。Redshift はクロスリージョンスナップショットコピーで自動・手動スナップショットを複製し、SnapshotIdentifier で復元する',
           chosenShort: 'ElastiCache は S3 へ手動バックアップ、Redshift はスナップショットコピーで送る',
           why: 'それぞれのサービスのスナップショット機能を使って RPO を満たす',
@@ -921,7 +921,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd3',
-          question: '両リージョンのアプリケーションのバージョンを揃えるには',
+          question: '両リージョンのアプリケーションのバージョンを揃えるには、どうデプロイするか',
           chosen: 'CodePipeline の 1 つのデプロイステージで CloudFormation によりプライマリへデプロイし、同じスタックをセカンダリへ展開する（2 リージョンは別環境として管理）',
           chosenShort: '同じスタックをセカンダリへも展開する',
           why: '障害時にも両リージョンが同じバージョンで動き、一貫性と可用性を保てる',
@@ -980,7 +980,7 @@ export const CARDS_SAP_C03 = {
       decisions: [
         {
           id: 'd1',
-          question: '全アプリが DR サイトで立ち上がるまで数時間の停止を許容できる組織では',
+          question: '全アプリが DR サイトで立ち上がるまで数時間の停止を許容できる組織は、どの DR 戦略を選ぶか',
           chosen: '全データベースを対象にコスト効率の良いバックアップと復元（RPO は時間単位、RTO は 24 時間未満、コスト低）。DR リージョンで必要なリソースを作りコピー済みスナップショットから DB を復元する',
           chosenShort: 'コストの低いバックアップと復元',
           why: '許容停止時間内に収まり、最も安い',
@@ -993,7 +993,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd2',
-          question: '一部の重要サービスは素早い復旧が必要で、他は緩い要件でよい場合は',
+          question: '一部の重要サービスは素早い復旧が必要で、他は緩い要件でよい。全アプリの DR 戦略をどう決めるか',
           chosen: 'アプリケーションとデータベースの階層ごとに適切な DR 戦略を割り当てる',
           chosenShort: '階層ごとに DR 戦略を割り当てる',
           why: '重要度に応じて RPO / RTO とコストを釣り合わせられる',
@@ -1007,7 +1007,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd3',
-          question: 'RPO / RTO を数十分にしたいがコストは中程度に抑えたい場合は',
+          question: 'RPO / RTO を数十分にしたいが、コストは中程度に抑えたい。どの DR 戦略を選ぶか',
           chosen: 'パイロットライト: アプリのインフラのコピーを用意して停止しておき、データはリージョン間で複製し DB は常時稼働・同期。フェイルオーバーやテスト時にリソースをオンデマンドで起動する',
           chosenShort: 'パイロットライト',
           why: 'RPO / RTO とも数十分、コストは中程度',
@@ -1021,7 +1021,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd4',
-          question: '分単位の RTO が必要で、DR リージョンでも少量のトラフィックを即受けたい場合は',
+          question: '分単位の RTO が必要で、DR リージョンでも少量のトラフィックをすぐに受けたい。どの DR 戦略を選ぶか',
           chosen: 'ウォームスタンバイ: DR リージョンにアプリケーションインフラ全体のコピーを縮小して稼働させる（コスト高）',
           chosenShort: 'ウォームスタンバイ',
           why: 'RPO / RTO とも分単位で、DR リージョンが小さな規模でトラフィックを受けられる',
@@ -1083,7 +1083,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd3',
-          question: '分けた環境同士を接続する必要があるとき、大規模環境では何を使うか',
+          question: '本番や開発など環境ごとに分けた共有 VPC 同士を接続する必要があるとき、大規模環境では何を使うか',
           chosen: 'AWS Transit Gateway（柔軟なルーティングと、中央のネットワークアプライアンスを挟んだセグメンテーションが可能）。サービス単位なら PrivateLink',
           chosenShort: 'TGW で接続',
           why: '大規模では Transit Gateway が好まれる',
@@ -1096,7 +1096,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd4',
-          question: '共有 VPC で Hyperplane ENI のクォータ（NLB・インターフェイスエンドポイント・EFS・TGW・VPC 内 Lambda・NAT GW が消費）に近づいたら',
+          question: '共有 VPC で Hyperplane ENI のクォータ（NLB・インターフェイスエンドポイント・EFS・TGW・VPC 内 Lambda・NAT GW が消費）に近づいたら、どう対処するか',
           chosen: 'VPC ID を添えて AWS Support に引き上げを申請するか、Transit Gateway で接続した VPC を追加する',
           chosenShort: '引き上げを申請するか、TGW 接続の VPC を追加する',
           why: '参加者が各自リソースを作るため共有 VPC はクォータに当たりやすい',
@@ -1109,7 +1109,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd5',
-          question: 'RAM の共有や参加者による Client VPN・エンドポイントサービス作成をネットワークチームが統制するには',
+          question: 'RAM の共有や、参加者による Client VPN・エンドポイントサービスの作成を、ネットワークチームが統制するには何を使うか',
           chosen: '特定アカウント／OU を共有から除外するには ram:* を拒否する SCP を使う。中央統制したい場合は参加者アカウントで Client VPN やエンドポイントサービス（PrivateLink）の作成を SCP で禁止する。デフォルト VPC の削除や参加者の VPC 作成拒否も検討する',
           chosenShort: 'SCP で RAM 共有や作成操作を拒否する',
           why: 'RAM を有効にすると組織全体に適用されるため、除外や禁止は SCP で行う',
@@ -1168,7 +1168,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd2',
-          question: 'サブネットの共有元をネットワークアカウントだけに限定する SCP の条件は',
+          question: 'サブネットの共有元をネットワークアカウントだけに限定する SCP は、どのような条件にするか',
           chosen: 'ram:CreateResourceShare と ram:AssociateResourceShare を、aws:PrincipalAccount がネットワークアカウントでなく（StringNotEquals）かつ ram:RequestedResourceType が ec2:Subnet（StringEquals）のときに拒否する',
           chosenShort: 'ネットワークアカウント以外のサブネット共有を拒否する',
           why: 'サブネット共有に限ってネットワークアカウント以外からの共有を止められる',
@@ -1181,7 +1181,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd3',
-          question: '共有先を特定の OU／アカウントに限定する SCP の条件は',
+          question: 'サブネットの共有先を特定の OU／アカウントに限定する SCP は、どのような条件にするか',
           chosen: '同じ 2 アクションを、ram:Principal が許可した Application OU の ARN または許可したアカウント ID のいずれとも一致しない場合（ForAnyValue:StringNotEquals）に拒否する',
           chosenShort: '許可した共有先以外なら拒否する',
           why: 'ネットワークアカウントからでも許可外の OU（例: Data Science OU）への共有をブロックできる',
@@ -1194,7 +1194,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd4',
-          question: 'これらの SCP をどこに添付するか',
+          question: 'サブネットの共有元と共有先を制限する SCP を、どこにどのような手順で添付するか',
           chosen: '組織のルートに添付して全 OU・アカウントに適用する（単一 OU への添付も可能）。添付前に十分テストする',
           chosenShort: 'テスト後に組織のルートへ添付する',
           why: 'ルートに付ければ迂回経路が残らない',
@@ -1207,7 +1207,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd5',
-          question: 'サブネット以外の RAM 共有可能リソースにも同じ統制を広げるには',
+          question: 'サブネット共有と同じ統制を、RAM で共有できるほかのリソースにも広げるには、どうするか',
           chosen: 'ram:RequestedResourceType の値を対象リソース（RAM の IAM ドキュメントに一覧がある）に変えて同じパターンを適用する',
           chosenShort: 'SCP の条件のリソース種別を変える',
           why: 'Transit Gateway や Route 53 Resolver ルールなど他の共有リソースも同じ方法で細かく統制できる',
@@ -1360,7 +1360,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd2',
-          question: 'マルチ AZ 構成で AZ 間のデータ転送料を抑えるには',
+          question: 'マルチ AZ 構成で AZ 間のデータ転送料を抑えるには、どう設計するか',
           chosen: '可能な限り同じ AZ 内のリソースを使う（同一 AZ 内は無料）。RDS マルチ AZ のプライマリ・スタンバイ間のレプリケーションには追加の転送料はかからない',
           chosenShort: 'できるだけ同じ AZ 内のリソースを使う',
           why: 'AZ 境界を越える通信（EC2 間、EC2→RDS、AZ をまたぐ VPC ピアリング）は課金される',
@@ -1387,7 +1387,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd4',
-          question: 'オンプレミスへ大量のデータを送るときの接続方式は',
+          question: 'オンプレミスへ大量のデータを送るとき、コストを抑えるにはどの接続方式を使うか',
           chosen: 'インターネットではなく Direct Connect を使う（時間単位のポート料金＋ソースリージョンとロケーションに応じたデータ転送アウト料金。受信は無料）。Transit Gateway 経由にすると TGW の標準料金が加わる',
           chosenShort: 'Direct Connect を使う',
           why: '記事は Direct Connect の利用をコスト削減策として推奨している（インターネットとの直接の数値比較は記事は言及していない）',
@@ -1400,7 +1400,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd5',
-          question: 'データ転送コストを設計段階で見積もり、運用で可視化するには',
+          question: 'データ転送コストを設計段階で見積もり、運用で可視化するには、何を使うか',
           chosen: 'AWS Pricing Calculator で見積もり、ダッシュボード（記事が紹介する Well-Architected ワークショップ）でデータ転送料を可視化する。リージョン間転送はビジネス上の必要がない限り避ける',
           chosenShort: 'Pricing Calculator とダッシュボードを使う',
           why: 'AZ やリージョンの境界を越える通信の多くが課金されるため、境界をまたぐ設計はコストレビューが必要',
@@ -1475,7 +1475,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd4',
-          question: '非現行バージョンがどのバケットでどれだけ増えているかを把握するには',
+          question: '非現行バージョンがどのバケットでどれだけ増えているかを把握するには、どう確認するか',
           chosen: 'S3 Storage Lens でバケットごとの非現行バイト数を見て、コンソールの「バージョンを表示」で個別のバージョンを確認する',
           chosenShort: 'S3 Storage Lens でバケットごとの非現行バイト数を見る',
           why: '削減対象のバケット・プレフィックスを特定してからルールを作れる',
@@ -1534,7 +1534,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd3',
-          question: '想定外の支出を早く見つけ、原因を突き止めるには',
+          question: '想定外の支出を早く見つけ、原因を突き止めるには、何を使うか',
           chosen: 'AWS Cost Anomaly Detection でコストモニターを作り金額しきい値（例: 影響 $1,000 超）でアラートを受け、AWS Cost Categories と組み合わせて原因を分析すべきチームを特定する',
           chosenShort: '異常検知のモニターでアラートを受ける',
           why: '機械学習でコストと使用量を継続監視し、異常な支出と根本原因を特定できる',
@@ -1560,7 +1560,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd5',
-          question: 'タグが付いていないリソースのコストも組織構造に沿って分類したい場合は',
+          question: 'タグが付いていないリソースのコストも、組織構造に沿って分類したい。何を使うか',
           chosen: 'AWS Cost Categories でアカウントやタグなどの請求ディメンションからルールを定義し、内部の組織構造にコストを対応付ける（特定のアカウントやタグを複数プロジェクトにも対応付けられる）',
           chosenShort: 'AWS Cost Categories のルールで対応付ける',
           why: 'リソースへのタグ付けなしで既存のコスト・使用量ディメンションから分類できる',
@@ -1573,7 +1573,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd6',
-          question: '作成できるリソースの種類やリージョンを方針どおりに制限するには',
+          question: '作成できるリソースの種類やリージョンを方針どおりに制限するには、何を使うか',
           chosen: 'IAM ポリシーとロールで誰がどのリソースをどこに作れるかを制御し、SCP で組織全体の最大権限を一元管理する。サービスクォータも使用量の統制として正しく設定する',
           chosenShort: 'IAM ポリシーと SCP で制限する',
           why: '方針外の場所や種類でリソースが作られる可能性を最小化できる',
@@ -1609,7 +1609,7 @@ export const CARDS_SAP_C03 = {
       decisions: [
         {
           id: 'd1',
-          question: 'Lambda の新バージョンを一部のトラフィックだけで試すには',
+          question: 'Lambda の新バージョンを一部のトラフィックだけで試すには、どう設定するか',
           chosen: 'エイリアスのトラフィックシフトで、エイリアスから追加の関数バージョンへ加重でトラフィックを送る',
           chosenShort: 'エイリアスに追加のバージョンを設定し、加重で一部のトラフィックを送る',
           why: '追加のルーティング層なしにカナリアを実現できる',
@@ -1685,7 +1685,7 @@ export const CARDS_SAP_C03 = {
       decisions: [
         {
           id: 'd1',
-          question: 'ダウンタイムを許容でき、最速でデプロイしたい場合は',
+          question: 'ダウンタイムを許容でき、最速でデプロイしたい。どのデプロイ方式を選ぶか',
           chosen: 'All at once（in-place）: 既存フリートの全コードを 1 回のデプロイで置き換える（デプロイ時間 1x、DNS 変更不要）',
           chosenShort: 'All at once で全台を一度に置き換える',
           why: '最も速く単純',
@@ -1698,7 +1698,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd2',
-          question: '追加のサーバーを用意せずゼロダウンタイムで更新したい場合は',
+          question: '追加のサーバーを用意せず、ゼロダウンタイムで更新したい。どのデプロイ方式を選ぶか',
           chosen: 'ローリング: フリートを分割して順に更新する（デプロイ時間 2x）。失敗時は更新中の 1 バッチだけが停止し、それまでに成功したバッチは新バージョンで動く',
           chosenShort: 'ローリング',
           why: '既存インスタンスに配備しつつゼロダウンタイムを実現できる',
@@ -1711,7 +1711,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd3',
-          question: '本番での挙動を少数のサーバーで観察してから広げたい場合は',
+          question: '本番での挙動を少数のサーバーで観察してから広げたい。どのデプロイ方式を選ぶか',
           chosen: 'カナリアリリース（ローリングの変種）: まずごく少数のサーバーに新バージョンを配備し、エラー率が上がればロールバック、問題なければ割合を徐々に増やす',
           chosenShort: 'カナリアリリース',
           why: '破壊的変更の影響を最小限にして本番で検証できる',
@@ -1724,7 +1724,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd4',
-          question: '失敗時の影響を最小化し、すぐに元の環境へ戻せるようにしたい場合は',
+          question: '失敗時の影響を最小化し、すぐに元の環境へ戻せるようにしたい。どのデプロイ方式を選ぶか',
           chosen: 'ブルー/グリーン（イミュータブルの一種）: 別環境を作ってテストに合格したらトラフィックを移し、旧（ブルー）環境はロールバック用に待機させる。DNS を変えたくない場合はイミュータブル（新しいサーバー群を作る）またはトラフィック分割',
           chosenShort: '旧環境を待機させるブルー/グリーン',
           why: '失敗時の影響は最小で、ロールバックは旧環境への切り戻しで済む（デプロイ時間は 4x）',
@@ -1761,7 +1761,7 @@ export const CARDS_SAP_C03 = {
       decisions: [
         {
           id: 'd1',
-          question: 'リアルタイム性が重要なトラフィック（動画配信やオンラインゲームなど）を最適な経路で届けるには',
+          question: 'リアルタイム性が重要なトラフィック（動画配信やオンラインゲームなど）を最適な経路で届けるには、何を使うか',
           chosen: 'AWS Global Accelerator のエニーキャスト IP で、ユーザーを最もレイテンシの低いエッジロケーションに入れ、AWS グローバルネットワーク上でアプリケーションまで運ぶ',
           chosenShort: 'AWS Global Accelerator を使う',
           why: '記事は多くのシナリオで DNS ベースのルーティングより優れた方法としている',
@@ -1775,7 +1775,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd2',
-          question: 'クライアントに固定のエントリポイントを提供し、エンドポイント移動時に DNS やクライアントを変えずに済ませるには',
+          question: 'クライアントに固定のエントリポイントを提供し、エンドポイント移動時に DNS やクライアントを変えずに済ませるには、何を使うか',
           chosen: 'Global Accelerator の静的 IP（IPv4 なら 2 つ、デュアルスタックなら IPv4 2 + IPv6 2）を使う。必要なら BYOIP で自社の IPv4 範囲を割り当てる',
           chosenShort: 'Global Accelerator の静的 IP を使う',
           why: 'エンドポイントを AZ やリージョン間で移しても DNS やクライアント向けアプリの更新が不要',
@@ -1788,7 +1788,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd3',
-          question: '複数リージョンの ALB を Global Accelerator にどう構成し、展開するか',
+          question: '展開を自動化できる形で、複数リージョンの ALB を Global Accelerator にどう構成するか',
           chosen: 'リージョンごとに 1 つのエンドポイントグループを作り、各 ALB をリージョンのエンドポイントとして追加する。展開は CloudFormation テンプレート（複数リージョンは各リージョンで起動するか StackSets）',
           chosenShort: 'リージョンごとにエンドポイントグループを作る',
           why: 'リージョンごとにエンドポイントを管理でき、展開を自動化できる',
@@ -1801,7 +1801,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd4',
-          question: 'NLB を使うワークロードで、性能最適化と同時に DDoS 対策を強化するには',
+          question: 'NLB を使うワークロードで、Global Accelerator による性能最適化と同時に DDoS 対策を強化するには、何を使うか',
           chosen: 'Global Accelerator に AWS Shield Advanced を組み合わせ、エッジでの DDoS 検知・緩和を追加する',
           chosenShort: 'Shield Advanced を併用する',
           why: 'Global Accelerator がトラフィックの流れを最適化する一方で、エッジで DDoS を検知・緩和できる',
@@ -1814,7 +1814,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd5',
-          question: '導入効果をどう検証するか',
+          question: 'Global Accelerator の導入効果をどう検証するか',
           chosen: '導入前後で Apache JMeter や Locust を使い、多様なトラフィックパターンと地域をシミュレートして比較する',
           chosenShort: '導入前後に JMeter などで多様な地域を再現して比べる',
           why: 'curl -I による ALB と アクセラレーター DNS 名の比較は簡易だが限られたベンチマークにすぎない',
@@ -1890,7 +1890,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd4',
-          question: '新しいシャードへトラフィックを移すときの速度は',
+          question: '新しいシャードへトラフィックを移すとき、どのくらいのペースで増やすか',
           chosen: '加重を少しずつ上げ、新しいロードバランサーへ送る量は 5 分ごとに最大 2 倍までにする',
           chosenShort: '5 分ごとに最大 2 倍まで',
           why: '新しいロードバランサーが受けるトラフィックに見合う容量までスケールする時間が必要',
@@ -1903,7 +1903,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd5',
-          question: 'クライアントとターゲット側で何を考慮すべきか',
+          question: '複数のロードバランサーに分割するとき、クライアントとターゲット側で何を考慮すべきか',
           chosen: 'クライアントは 1 分の TTL を守り、指数バックオフとジッター付きで再試行し、接続失敗後は DNS を再解決する。ターゲットは全シャードのノードからのヘルスチェックに耐えられるようにする（クロスゾーン有効時は全ノードが全ターゲットをチェック）。各 ALB には専用のターゲットグループが必要',
           chosenShort: '1 分の TTL を守り、ヘルスチェックの増加に備える',
           why: 'TTL を無視するクライアントは重み変更に追従せず、シャードが増えるとヘルスチェック負荷も増える',
@@ -1951,7 +1951,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd2',
-          question: 'イベントの生成側を、依存先のサービス（消費側）から抽象化するには',
+          question: 'イベントの生成側が、依存先のサービス（消費側）を直接知らずに済むようにするには、何を使うか',
           chosen: 'Amazon EventBridge でイベント駆動アーキテクチャを構築する',
           chosenShort: 'Amazon EventBridge を間に挟む',
           why: 'クライアント（生成側）が依存先を直接知らずに済み、疎結合で分散したアーキテクチャにできる',
@@ -1964,7 +1964,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd3',
-          question: '高スループットのプッシュ型で多対多のメッセージ配信が必要な場合は',
+          question: '高スループットのプッシュ型で、多対多のメッセージ配信が必要な場合は何を使うか',
           chosen: 'Amazon SNS トピックで多数のサブスクライバーにファンアウトし並列処理させる',
           chosenShort: 'Amazon SNS トピックでファンアウトする',
           why: 'SNS は高スループット・プッシュ型・多対多のメッセージングに有効',
@@ -2038,7 +2038,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd2',
-          question: '物理・仮想・他クラウドの多数のマシンを、変更なしに互換性や長いカットオーバーを気にせず移したい',
+          question: '物理・仮想・他クラウドの多数のマシンを、変更を加えず、互換性や長いカットオーバーも気にせずに移したい。7R のどれを選ぶか',
           chosen: 'Rehost（リフト&シフト）。AWS Transform MGN、Cloud Migration Factory、VM Import/Export で自動化する',
           chosenShort: 'Rehost',
           why: '移行中もアプリケーションがサービスを続けられ、停止時間はカットオーバー戦略次第',
@@ -2051,7 +2051,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd3',
-          question: 'オンプレミスの仮想化基盤上の多数のサーバーを、ハードウェア購入・書き換え・運用変更なしに最速でクラウドへ移すには／RDS インスタンスを別 VPC・別アカウントへ移すには',
+          question: 'オンプレミスの仮想化基盤上の多数のサーバーを、ハードウェア購入・書き換え・運用変更なしに最速でクラウドへ移すには、7R のどれを選ぶか',
           chosen: 'Relocate: オンプレミスのプラットフォームからそのクラウド版へ一度に大量のサーバーを移す。別 VPC・リージョン・アカウントへのインスタンス等の移動も Relocate',
           chosenShort: 'Relocate でまとめて移す',
           why: 'アプリケーションの全体アーキテクチャに影響せず、最も速く移行して運用できる',
@@ -2064,7 +2064,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd4',
-          question: '移行時に Windows から Linux や Graviton、マネージド DB、コンテナへ移してコストと性能を改善したい',
+          question: '移行時に Windows から Linux や Graviton、マネージド DB、コンテナへ移してコストと性能を改善したい。7R のどれを選ぶか',
           chosen: 'Replatform（リフト・ティンカー・シフト）: 例として SQL Server を RDS for SQL Server へ、.NET Framework を AWS Transform でクロスプラットフォームの .NET へ移して Linux で動かす、VM のアプリケーションをコンテナ化する、Graviton を使う',
           chosenShort: 'Replatform で移す',
           why: 'マネージド／サーバーレスへの移行、VM のコンテナ化、ライセンス費用の回避でコストを下げ性能を上げる',
@@ -2090,7 +2090,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd6',
-          question: 'データ所在地要件、特殊ハードウェア依存、最近の更新投資、ベンダーの SaaS 版待ちがあるアプリケーションは',
+          question: 'データ所在地要件、特殊ハードウェア依存、最近の更新投資、ベンダーの SaaS 版待ちがあるアプリケーションには、7R のどれを選ぶか',
           chosen: 'Retain（現環境に残し将来の移行を検討）。SaaS 版が出たら Repurchase（ドロップ&ショップ）で置き換え、データ移行・Active Directory 等の認証統合・ネットワーク構成を行う',
           chosenShort: 'Retain で現環境に残す',
           why: '移行の前提が整っていない、またはビジネス価値がない',
@@ -2175,7 +2175,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd5',
-          question: 'ビジネスケースをこの段階でどう進化させるか',
+          question: '前段階で作ったビジネスケースを、この段階でどう更新するか',
           chosen: 'ベンチマークを実際の使用率とコストデータに置き換え、更新したウェーブ計画に合わせて移行コストを精緻化し、コスト削減だけでなく IT 生産性・回復力・俊敏性まで含めた期待価値に広げる。ウェーブごとに測定可能なビジネス成果と KPI を定める',
           chosenShort: '実データに置き換え、生産性などの価値まで広げて KPI を定める',
           why: '移行ウェーブをビジネス目標に整合させる',
@@ -2211,7 +2211,7 @@ export const CARDS_SAP_C03 = {
       decisions: [
         {
           id: 'd1',
-          question: 'モノリスをどうマイクロサービスへ分解するか',
+          question: 'モノリスをマイクロサービスへ分解する作業を速く進めるには、何を使うか',
           chosen: 'AWS Transform（Microservice Extractor for .NET の後継として案内されている）を使い、コードを小さなプロジェクトに分割して段階的に分解する',
           chosenShort: 'AWS Transform',
           why: '変換を加速できる',
@@ -2224,7 +2224,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd2',
-          question: '既存の .NET Framework アプリをまずコンテナ化するには、どこで動かすか',
+          question: '既存の .NET Framework アプリを、まずどのようにコンテナ化し、どこで動かすか',
           chosen: 'Windows コンテナとしてパッケージし、マネージドなオーケストレーション（Amazon ECS / EKS）で動かす',
           chosenShort: 'Windows コンテナにして ECS / EKS で動かす',
           why: 'コード・依存関係・バイナリを束ね、OS 利用効率と実行環境の一貫性が上がる',
@@ -2238,7 +2238,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd3',
-          question: 'Windows のライセンス費用をなくすには',
+          question: 'Windows のライセンス費用をなくすには、アプリ層をどうモダナイズするか',
           chosen: 'AWS Transform で .NET Framework のアプリをクロスプラットフォームの .NET に移行し、Linux で動かす。実行先は AWS Lambda（サポート中の .NET ランタイム）、ECS on Fargate（Graviton2 で x86 比コスト最大 20% 減・性能最大 40% 向上）、OS やパッチまで制御が要るなら EC2 Linux',
           chosenShort: '.NET に移行して Linux で動かす',
           why: 'Linux でのソケット性能 30〜40% 向上や Graviton 向け ARM64 最適化も得られる',
@@ -2251,7 +2251,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd4',
-          question: 'SQL Server のライセンス費用を避けつつ、データ層をマイクロサービスに合わせるには',
+          question: 'SQL Server のライセンス費用を避けつつ、データ層をマイクロサービスに合わせるには、どう構成するか',
           chosen: 'Amazon RDS for PostgreSQL または Aurora PostgreSQL 互換へ移行し、サービスごとのデータベース（database-per-service）パターンで各マイクロサービスに最適なデータストアを使う',
           chosenShort: 'PostgreSQL へ移行し、サービスごとに DB を持つ',
           why: 'SQL Server のライセンス費用を避けられ、各サービスが自分に合うデータストアを選べる',
@@ -2264,7 +2264,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd5',
-          question: 'SQL Server から PostgreSQL への移行を、停止時間とアプリ改修を抑えて進めるには',
+          question: 'SQL Server から PostgreSQL への移行を、停止時間とアプリ改修を抑えて進めるには、何を使うか',
           chosen: 'AWS SCT でスキーマ変換と移行評価レポートを作り、AWS DMS の継続的レプリケーションでカットオーバーまで同期して停止時間を抑え、Babelfish for Aurora PostgreSQL（T-SQL と SQL Server の通信プロトコルを理解）でアプリ改修を減らす。事前に Babelfish Compass で未対応機能を確認する',
           chosenShort: 'DMS で同期し、Babelfish で改修を減らす',
           why: 'エンジン変更に伴うコード変更・ドライバー差し替え・挙動確認の負担とリスクを減らせる',
@@ -2298,7 +2298,7 @@ export const CARDS_SAP_C03 = {
       decisions: [
         {
           id: 'd1',
-          question: '移行中も利用者に一貫したインターフェイスを提供するには',
+          question: '移行中も利用者に一貫したインターフェイスを提供するには、どう構成するか',
           chosen: 'Amazon API Gateway をモノリスと新マイクロサービスの前にファサードとして置き、同じエンドポイントの下に新しいリソースとメソッドを追加していく',
           chosenShort: 'API Gateway をファサードとして前に置く',
           why: 'サービスがどこで動いていても利用者には 1 つのインターフェイスに見える',
@@ -2311,7 +2311,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd2',
-          question: 'API Gateway からオンプレミスのモノリスと VPC 内のサービスへ安全に到達するには',
+          question: 'API Gateway からオンプレミスのモノリスと VPC 内のサービスへ、低いレイテンシで安全に到達するには、何を使って接続するか',
           chosen: 'Direct Connect でオンプレミスと接続し、API Gateway のプライベート統合（VPC リンク + Network Load Balancer）を使う。オンプレミスのサーバーは IP ターゲット、AWS 上のアプリはインスタンスまたは ALB ターゲット',
           chosenShort: 'Direct Connect とプライベート統合',
           why: 'Direct Connect はレイテンシが低く専用帯域があり、VPC リンクでオンプレミスと VPC のリソースへ安全に到達できる',
@@ -2414,7 +2414,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd2',
-          question: 'RAG のワークフロー（取り込み、チャンク分割、埋め込み、検索、プロンプト拡張）を自前で構築・運用したくない。使う基盤モデルは自分たちで選びたい',
+          question: 'RAG のワークフロー（取り込み、チャンク分割、埋め込み、検索、プロンプト拡張）を自前で構築・運用したくない。使う基盤モデルは自分たちで選びたい。何を使うか',
           chosen: 'Amazon Bedrock のナレッジベースを使う。データの場所を指定すると、文書の取得、チャンク分割、埋め込みへの変換、ベクトルデータベースへの格納を行い、埋め込みをデータと同期した状態に保つ。基盤モデルは Amazon Bedrock が対応するものから選ぶ',
           chosenShort: 'Amazon Bedrock のナレッジベース',
           why: '取り込みから検索、プロンプト拡張まで RAG のワークフロー全体を実装でき、データソースへの独自の統合やデータフローの管理が要らない。セッションコンテキストの管理が組み込まれており、複数ターンの会話に対応できる',
@@ -2470,7 +2470,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd6',
-          question: 'Amazon S3、Confluence、SharePoint にある文書をナレッジベースに取り込み、更新分だけを反映し続けたい。SaaS 側の認証情報の扱いも決める',
+          question: 'Amazon S3、Confluence、SharePoint にある文書を Amazon Bedrock のナレッジベースに取り込み、更新分だけを反映し続けたい。どう取り込むか',
           chosen: 'データソースコネクタを設定して同期する。増分同期により前回の同期以降に変更されたコンテンツだけがクロールされ、Confluence や SharePoint への OAuth 2.0 などの認証情報は AWS Secrets Manager に保存される。メタデータフィールドをフィルタリングに使い、包含／除外フィルターで取り込み対象を絞る',
           chosenShort: 'データソースコネクタで増分同期する',
           why: 'コネクタを設定すればデータをナレッジベースと同期して最新に保てる。コンテンツの変更が追跡されるので全件を再クロールする必要がなく、メタデータフィールドによるフィルタリングは応答の関連性の改善に使える',
@@ -2518,7 +2518,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd2',
-          question: 'トラフィックが断続的・予測不能で、リクエストがない時間帯に課金されたくない。インスタンスやスケーリングポリシーの管理もしたくない',
+          question: 'トラフィックが断続的・予測不能で、リクエストがない時間帯に課金されたくない。インスタンスやスケーリングポリシーの管理もしたくない。どの推論オプションを選ぶか',
           chosen: 'サーバーレス推論',
           chosenShort: 'サーバーレス推論',
           why: '基盤となるインフラをすべて SageMaker AI が管理するのでインスタンスやスケーリングポリシーの管理が要らず、使った分だけ支払いアイドル時間には課金されない。ペイロード最大 4 MB・処理時間最大 60 秒の範囲で使える',
@@ -2532,7 +2532,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd3',
-          question: '1 リクエストのペイロードが数百 MB あり、処理に数十分かかる。リクエストがない時間帯はコストをかけたくない',
+          question: '1 リクエストのペイロードが数百 MB あり、処理に数十分かかる。リクエストがない時間帯はコストをかけたくない。どの推論オプションを選ぶか',
           chosen: '非同期推論。リクエストをキューに入れて処理し、処理するリクエストがないときはエンドポイントを 0 までスケールダウンする',
           chosenShort: '非同期推論',
           why: 'ペイロード最大 1 GB、処理時間最大 1 時間に対応し、リクエストがないときはエンドポイントを 0 までスケールダウンできる',
@@ -2546,7 +2546,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd4',
-          question: '事前に揃っている GB 単位のデータセット全体に対して推論したい。常設のエンドポイントは要らない',
+          question: '事前に揃っている GB 単位のデータセット全体に対して推論したい。常設のエンドポイントは要らない。どの推論オプションを選ぶか',
           chosen: 'バッチ変換',
           chosenShort: 'バッチ変換',
           why: '大量のデータが事前に用意されていて常設のエンドポイントが不要なオフライン処理に適する。GB 単位の大きなデータセットと日単位の処理時間に対応し、データセットの前処理にも使える',
@@ -2581,7 +2581,7 @@ export const CARDS_SAP_C03 = {
       decisions: [
         {
           id: 'd1',
-          question: 'オープンソースフレームワークで実装したエージェントを、インフラを管理せずにデプロイしてスケールさせたい。セッション間の分離と、時間のかかる非同期処理への対応が必要',
+          question: 'オープンソースフレームワークで実装したエージェントを、セッションを分離し、時間のかかる非同期処理にも対応しながら、インフラ管理なしでデプロイしてスケールさせたい。何を使うか',
           chosen: 'AgentCore Runtime にデプロイする。動的な AI エージェントとツールのデプロイとスケーリングのために作られた、安全なサーバーレスのランタイム環境',
           chosenShort: 'AgentCore Runtime',
           why: 'リアルタイムの対話向けの高速なコールドスタート、非同期エージェント向けの長時間実行のサポート、セッション分離、組み込みのアイデンティティを備え、任意のオープンソースフレームワークと Amazon Bedrock 内外の基盤モデルで動く',
@@ -2595,7 +2595,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd2',
-          question: '既存の REST API（OpenAPI 定義あり）と Lambda 関数を、コードを書き換えずに複数のエージェントから使えるツールとして公開したい。既存の MCP サーバーにも接続する',
+          question: '既存の REST API（OpenAPI 定義あり）と Lambda 関数を、コードを書き換えずに複数のエージェントから使えるツールとして公開し、既存の MCP サーバーにも接続したい。何を使うか',
           chosen: 'AgentCore Gateway。API・Lambda 関数・既存サービスを Model Context Protocol（MCP）互換のツールに変換し、既存の MCP サーバーにも接続して、単一の安全なエンドポイントで提供する（ツールの入力タイプは OpenAPI・Smithy・Lambda）',
           chosenShort: 'AgentCore Gateway',
           why: 'MCP などのプロトコルによるエージェントのリクエストを API リクエストや Lambda の呼び出しに変換し、インバウンド認証（エージェントの身元の検証）とアウトバウンド認証（ツールへの接続）を 1 つのサービスで管理する。ツールが増えてもセマンティック検索で文脈に合うツールを選べるため、プロンプトサイズとレイテンシーを抑えられる。サーバーレスでインフラ管理が要らない',
@@ -2609,7 +2609,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd3',
-          question: 'エージェントが複数ターンの会話の文脈を保ち、セッションをまたいで学んだ内容も保持する必要がある',
+          question: 'エージェントに複数ターンの会話の文脈を保たせ、セッションをまたいで学んだ内容も保持させたい。何を使うか',
           chosen: 'AgentCore Memory。複数ターンの会話のための短期記憶と、セッションをまたいで保持される長期記憶の両方をサポートする',
           chosenShort: 'AgentCore Memory の短期記憶と長期記憶',
           why: 'エージェントが何を記憶し学習するかを制御でき、メモリストアを複数のエージェントで共有することもできる',
@@ -2623,7 +2623,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd4',
-          question: 'エージェントが呼び出せるツールと、その呼び出しを許す条件（誰が、どのツールを、どの入力パラメータで）を、エージェントのコードやプロンプトに依存せず決定的に強制したい',
+          question: 'エージェントが呼び出せるツールと条件（誰が、どのツールを、どの入力パラメータで）を、エージェントのコードやプロンプトに依存せず決定的に強制したい。どう制御するか',
           chosen: 'Policy in AgentCore。ポリシーエンジンにポリシー（Cedar で記述、または自然言語から生成）を保存して Gateway に関連付け、Gateway を通るすべてのエージェントのトラフィックを傍受して、ツールへのアクセスを許可する前に各リクエストをポリシーで評価する',
           chosenShort: 'Policy in AgentCore を Gateway に関連付ける',
           why: 'エージェントのコードの外側の境界で評価されるため、エージェントの実装に関係なく一貫した決定的な強制になり、エージェントが操作されてポリシーを迂回されるリスクを減らせる。ユーザーのアイデンティティとツールの入力パラメータに基づくきめ細かい許可ができ、強制の判断は CloudWatch のメトリクスとログに記録される',
@@ -2637,7 +2637,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd5',
-          question: '本番のエージェントの実行経路を各ステップまで追跡し、中間出力の監査や、性能のボトルネック・失敗のデバッグをしたい。既存の監視スタックにもテレメトリを取り込みたい',
+          question: '本番のエージェントの実行経路を各ステップまで追跡し、中間出力の監査や失敗のデバッグをしたい。既存の監視スタックにもテレメトリを取り込みたい。何を使うか',
           chosen: 'AgentCore Observability。エージェントのワークフローの各ステップを可視化し、OpenTelemetry（OTEL）互換の標準形式でテレメトリを出力する',
           chosenShort: 'AgentCore Observability',
           why: 'エージェントの実行経路の調査、中間出力の監査、性能のボトルネックや失敗のデバッグを一元的なビューで行える。OTEL 互換形式のテレメトリを取り込める監視・オブザーバビリティスタックと連携できる',
@@ -2675,7 +2675,7 @@ export const CARDS_SAP_C03 = {
       decisions: [
         {
           id: 'd1',
-          question: 'コールセンターの会話要約アプリケーションで、ユーザーの入力とモデルの応答に含まれる個人を特定できる情報（PII）を伏せたい。自社固有の会員番号の形式も対象にする',
+          question: '会話要約アプリケーションの入力と応答に含まれる個人を特定できる情報（PII）と、自社固有の形式の会員番号を伏せたい。Amazon Bedrock ガードレールのどの機能を使うか',
           chosen: '機密情報フィルター。PII をブロックまたはマスクし、カスタム正規表現で独自のパターンも検出する',
           chosenShort: '機密情報フィルター',
           why: 'SSN、生年月日、住所などのエンティティを確率的に検出してブロックまたはマスクでき、正規表現ベースのパターン検出（カスタム正規表現）も設定できる',
@@ -2689,7 +2689,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd2',
-          question: 'RAG アプリケーションで、取得した情報源に基づかない回答や、ユーザーの質問に関係のない回答を検出して止めたい',
+          question: 'RAG アプリケーションで、取得した情報源に基づかない回答や質問に関係のない回答を検出して止めたい。Amazon Bedrock ガードレールのどの機能を使うか',
           chosen: 'コンテキストグラウンディングチェック',
           chosenShort: 'コンテキストグラウンディングチェック',
           why: '応答が情報源に根拠を持たない（事実として不正確、または新しい情報を付け加えている）場合や、ユーザーのクエリに無関係な場合にハルシネーションとして検出し、ブロックまたはフラグ付けできる',
@@ -2703,7 +2703,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd3',
-          question: 'ある IAM ロールが、指定したガードレール（特定の数値バージョン）を付けない推論リクエストを送れないようにしたい',
+          question: 'ある IAM ロールが、指定したガードレール（特定の数値バージョン）を付けない推論リクエストを送れないようにしたい。どう設定するか',
           chosen: 'IAM ポリシーで条件キー bedrock:GuardrailIdentifier を使う。指定したガードレールの ARN とバージョンに一致する場合だけ InvokeModel などを許可し、一致しない場合を明示的に拒否する',
           chosenShort: 'IAM ポリシーの条件キーで一致しないリクエストを拒否する',
           why: 'ポリシーに設定したガードレールを含まない推論 API リクエストを拒否できる。明示的な拒否があるので、そのユーザーがほかにどんな権限を持っていても、別のガードレールやバージョンでは呼び出せない。Converse・ConverseStream・InvokeModel・InvokeModelWithResponseStream に適用できる',
@@ -2717,7 +2717,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd4',
-          question: '組織内の全アカウント（または特定の OU）の Amazon Bedrock のモデル呼び出しすべてに、共通のガードレールを自動的に適用したい',
+          question: '組織内の全アカウント（または特定の OU）の Amazon Bedrock のモデル呼び出しすべてに、共通のガードレールを自動的に適用したい。どう設定するか',
           chosen: 'ガードレールの強制（enforcements）を組織レベルで設定する。管理アカウントでガードレールとその数値バージョンを作成し、リソースベースのポリシーで組織に bedrock:ApplyGuardrail を許可して共有する。AWS Organizations で Amazon Bedrock ポリシータイプを有効にし、ガードレールの ARN とバージョンを指定したポリシーを組織のルート・OU・アカウントにアタッチする',
           chosenShort: 'Amazon Bedrock ポリシーで組織レベルの強制を設定する',
           why: '集中管理で全アカウントに一様な保護を適用でき、対象のアカウントや OU のすべての Amazon Bedrock モデル呼び出しに自動的に適用される。数値バージョンにより設定は不変で、メンバーアカウントからは変更できない',
@@ -2745,7 +2745,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd6',
-          question: 'Amazon Bedrock の基盤モデルの推論を呼び出さずに、アプリケーションが持つテキストへガードレールの評価だけを適用したい',
+          question: 'Amazon Bedrock の基盤モデルの推論を呼び出さずに、アプリケーションが持つテキストへガードレールの評価だけを適用したい。何を使うか',
           chosen: 'ApplyGuardrail API を使う',
           chosenShort: 'ApplyGuardrail API を使う',
           why: 'ガードレールは、推論 API の呼び出し時にガードレール ID とバージョンを指定して使うほか、基盤モデルを呼び出さずに ApplyGuardrail API から直接使える',
@@ -2821,7 +2821,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd4',
-          question: 'レビュー担当者の判断に必要なコンテキスト（推論の過程、提案された操作、関連するデータソース、起こりうる結果）は通知のペイロードに収まらない。メールで承認する担当者は承認システムの UI にアクセスできない',
+          question: 'レビュー担当者の判断に必要なコンテキスト（推論の過程や関連するデータソースなど）は通知に収まらず、メールで承認する担当者は承認システムの UI にアクセスできない。どう渡すか',
           chosen: '承認通知を送る前に、判断のコンテキスト全体を Amazon S3 などの耐久性のあるストレージに保存し、レビュー担当者が承認・拒否に使うのと同じ認証済みのインターフェイスで参照できるようにする。UI にアクセスできない場合（メールでの承認など）は、有効期限の短い署名付き URL でコンテキスト文書への一時的なアクセスを与える',
           chosenShort: '全体を S3 に保存して参照させる',
           why: 'エージェントの推論を伴う判断では中間コンテンツ（プロンプト、ツールの出力、取得した文書、モデルの応答）が大量になり通知に載せきれない。十分なコンテキストがなければレビューは形式に終わる',
@@ -2883,7 +2883,7 @@ export const CARDS_SAP_C03 = {
       decisions: [
         {
           id: 'd1',
-          question: '生産性向上エージェントが、ユーザー個人の予定表・メール・ドライブ上の文書にアクセスする。ユーザーはその場にいて、アクセス範囲を明示的に許可できる',
+          question: '生産性向上エージェントが、ユーザー個人の予定表・メール・文書にアクセスする。ユーザーはその場にいて、アクセス範囲を明示的に許可できる。どの認証パターンを選ぶか',
           chosen: 'ユーザー委任アクセス（OAuth 2.0 認可コードグラント）。リソース所有者であるユーザーが同意画面で特定のスコープ内のアクセスを明示的に認可し、得られた認証情報を AgentCore Identity が安全に保管して以後の利用に備える',
           chosenShort: 'ユーザー委任アクセス（OAuth 2.0 認可コードグラント）',
           why: 'エージェントが個人データにアクセスしたり特定のユーザーに代わって操作したりする場合に必須のパターン。エージェントのアイデンティティとユーザーの認可を明確に分離し、きめ細かいスコープでエージェントがアクセスできるデータを制限できる',
@@ -2897,7 +2897,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd2',
-          question: '複数の社内システムからデータを収集・加工してデータウェアハウスに格納するエージェントが、スケジュール実行でユーザーの関与なしに動く',
+          question: '複数の社内システムからデータを収集・加工してデータウェアハウスに格納するエージェントが、スケジュール実行でユーザーの関与なしに動く。どの認証パターンを選ぶか',
           chosen: 'マシン間認証（OAuth 2.0 クライアントクレデンシャルグラント）。エージェントが自身のアイデンティティと事前に設定された権限で各システムに直接認証する',
           chosenShort: 'マシン間認証（OAuth 2.0 クライアントクレデンシャルグラント）',
           why: 'ユーザーの操作や同意が要らず、バックグラウンド処理、スケジュールされたタスク、システムレベルの操作に適する。アクセス先はシステム・組織が所有するデータで、権限はエージェント単位で一貫して定義される',
@@ -2911,7 +2911,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd3',
-          question: '社内の人事アプリケーションは従業員ごとのアクセス制御（自分の報酬と福利厚生のデータだけを閲覧できる）を強制している。既存のアクセスポリシーを緩めずに、エージェントにサインイン済みの従業員が再度サインインせずに問い合わせられるようにしたい',
+          question: '社内の人事アプリケーションの従業員ごとのアクセス制御を緩めずに、エージェントにサインイン済みの従業員が再度サインインせずに問い合わせられるようにしたい。どの認証パターンを選ぶか',
           chosen: 'On-behalf-of（OBO）トークン交換。人事アプリケーションを AgentCore Identity の OAuth クレデンシャルプロバイダーとして（OBO トークン交換モードで）設定し、エージェントは受信したユーザーのトークンを、対象（オーディエンス）を限定した下流向けのアクセストークンに交換する',
           chosenShort: 'On-behalf-of（OBO）トークン交換',
           why: '交換後のトークンにユーザーとエージェント（ワークロード）両方のアイデンティティが結び付くので、下流のサービスは既存のポリシーのまま両方に基づいて認可を判断できる。追加の同意フローもユーザー単位のプロビジョニングも要らない。開発者はトークン交換のロジックやクライアントシークレットを扱わず、ワークロードアクセストークンで GetResourceOauth2Token を呼べばよい',
@@ -2965,7 +2965,7 @@ export const CARDS_SAP_C03 = {
       decisions: [
         {
           id: 'd1',
-          question: '複数のアカウントにまたがるアプリケーションについて、リージョン内のメトリクス・ログ・トレース・Application Signals の SLO を、アカウントの境界を意識せずに検索・可視化・分析したい',
+          question: 'リージョン内のメトリクス・ログ・トレース・Application Signals の SLO を、アカウントの境界を意識せずに検索・可視化・分析したい。どう構成するか',
           chosen: 'CloudWatch クロスアカウントオブザーバビリティを設定する。中央のアカウントをモニタリングアカウントにし（シンクを作成）、各ソースアカウントからシンクへリンクしてオブザーバビリティデータを共有する',
           chosenShort: 'CloudWatch クロスアカウントオブザーバビリティでソースアカウントをリンクする',
           why: 'リンクされたどのアカウントのメトリクス、ログ、トレース、Application Signals のサービスと SLO なども、アカウントの境界なしに検索・可視化・分析できる。ログとメトリクスと Application Signals の共有に追加料金はかからず、トレースも最初のコピーは無料',
@@ -2978,7 +2978,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd2',
-          question: 'ソースアカウントをモニタリングアカウントにリンクする。今後組織に作成されるアカウントも自動的に取り込みたい',
+          question: 'ソースアカウントをモニタリングアカウントにリンクする。今後組織に作成されるアカウントも自動的に取り込むには、どうリンクするか',
           chosen: 'AWS Organizations を使い、組織または組織単位（OU）のアカウントをモニタリングアカウントにリンクする',
           chosenShort: 'AWS Organizations の組織や OU 単位でリンクする',
           why: 'Organizations を使うと、あとから組織に作成された新しいアカウントが、ソースアカウントとして自動的にクロスアカウントオブザーバビリティに取り込まれる。AWS はこの方法を推奨している',
@@ -3004,7 +3004,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd4',
-          question: '部門ごとのモニタリングアカウントに加えて、全社のモニタリングアカウントからも全ソースアカウントのデータを見たい',
+          question: '部門ごとのモニタリングアカウントに加えて、全社のモニタリングアカウントからも全ソースアカウントのデータを見たい。どう構成するか',
           chosen: '各ソースアカウントを、部門のモニタリングアカウントと全社のモニタリングアカウントの両方に直接リンクする（1 つのソースアカウントは最大 5 つのモニタリングアカウントとデータを共有できる）',
           chosenShort: '各ソースアカウントを部門と全社の両方に直接リンクする',
           why: '1 つのアカウントをモニタリングアカウント兼ソースアカウントにすることはできるが、そのアカウントがリンク先のモニタリングアカウントへ送るのは自分自身のオブザーバビリティデータだけ',
@@ -3017,7 +3017,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd5',
-          question: '組織内の複数のアカウント・リージョンのログデータを、1 つのアカウントのロググループへ自動的に複製して集約し、監視・分析・コンプライアンスに使いたい。集約先のリージョンの障害にも備える',
+          question: '組織内の複数のアカウント・リージョンのログを 1 つのアカウントへ自動的に複製して集約し、集約先のリージョンの障害にも備えたい。どう構成するか',
           chosen: 'CloudWatch Logs のデータ集約（centralization）ルールを使う。AWS Organizations と連携し、複数のアカウントとリージョンのログデータを組織内の集約先アカウントへ自動的に複製する。ルールの設定時に集約先アカウント内のバックアップリージョンを指定する',
           chosenShort: 'データ集約ルールを使い、バックアップリージョンも指定する',
           why: 'クロスアカウント・クロスリージョンの集約ルールで、複数のメンバーアカウントのログを 1 つのデータリポジトリに集められる。バックアップリージョンで回復力を高められ、カスタマーマネージド KMS キーで暗号化されたロググループの扱いも制御できる。ルールは Organizations の管理アカウントまたは委任管理者が管理し、ソースにはメンバーアカウントの一覧、組織単位（OU）、組織全体を指定できる',
@@ -3031,7 +3031,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd6',
-          question: '情報セキュリティ部門が、全部門の本番ログをリアルタイムのストリームとして受け取り、既存のセキュリティ分析システムでカスタム処理したい',
+          question: '情報セキュリティ部門が、全部門の本番ログをリアルタイムのストリームとして受け取り、既存のセキュリティ分析システムでカスタム処理したい。どう構成するか',
           chosen: 'クロスアカウント・クロスリージョンのサブスクリプションを使う。各アカウントのロググループのログイベントを、受信側アカウントの Amazon Kinesis Data Streams や Amazon Data Firehose のストリームへ配信する',
           chosenShort: 'クロスアカウントのサブスクリプションで Kinesis Data Streams などへ配信する',
           why: '別のアカウントのログイベントを自分の AWS リソースで受け取り、集中管理するストリームからカスタム処理と分析ができる。Kinesis Data Streams を使えば既存のセキュリティ分析システムにデータを渡せる。ロググループと送信先（destination）は同じリージョンに置く必要があるが、送信先が指す AWS リソースは別のリージョンにあってもよい',
@@ -3067,7 +3067,7 @@ export const CARDS_SAP_C03 = {
       decisions: [
         {
           id: 'd1',
-          question: 'オンプレミスのリレーショナルワークロードを移行してモダナイズする。クエリのパターンは予測しにくく、アプリケーションは PostgreSQL の拡張機能に依存している',
+          question: 'オンプレミスのリレーショナルワークロードを移行する。クエリのパターンは予測しにくく、アプリケーションは PostgreSQL の拡張機能に依存している。どのデータベースを選ぶか',
           chosen: 'Amazon Aurora（PostgreSQL 互換）',
           chosenShort: 'Amazon Aurora（PostgreSQL 互換）',
           why: 'ガイドは、オンプレミスのリレーショナルワークロードの移行・モダナイズ、クエリパターンが予測しにくい場合、アプリケーションが PostgreSQL や MySQL の拡張機能に依存する場合に Aurora を挙げる。テーブル・行・列の構造化データと結合による複雑なクエリに最適化されており、サーバーレスキャパシティとプロビジョンドインスタンスを選べる',
@@ -3081,7 +3081,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd2',
-          question: 'ショッピングカートのように、キーで項目を検索し結合を必要としないワークロード。数百万の同時ユーザーと毎秒数百万リクエストまで拡張したい。キャパシティの計画もしたくない',
+          question: 'キーで項目を検索し結合が不要なワークロードを、キャパシティを計画せずに、数百万の同時ユーザーと毎秒数百万リクエストまで拡張したい。どのデータベースを選ぶか',
           chosen: 'Amazon DynamoDB（オンデマンドキャパシティモード）',
           chosenShort: 'Amazon DynamoDB（オンデマンドキャパシティモード）',
           why: 'キーバリュー型のデータベースは大量のデータと毎秒数百万リクエストのレートまで拡張でき、分散処理とストレージで数百万の同時ユーザーに対応できる。DynamoDB はサーバーレスのフルマネージドな NoSQL データベースで、あらゆる規模で 1 桁ミリ秒のパフォーマンスを提供するよう最適化されている。オンデマンドキャパシティモードはキャパシティの計画が要らない',
@@ -3096,7 +3096,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd3',
-          question: '既存のデータベースはそのまま使いながら、読み取りのレスポンスタイムを 1 桁ミリ秒ではなくマイクロ秒の単位にしたい',
+          question: '既存のデータベースはそのまま使いながら、読み取りのレスポンスタイムを 1 桁ミリ秒ではなくマイクロ秒の単位にしたい。何を使うか',
           chosen: 'データベースと併用するインメモリのキャッシュ層として Amazon ElastiCache を使う',
           chosenShort: 'Amazon ElastiCache',
           why: 'ガイドは、マイクロ秒単位の極めて高い読み取り性能が必要な場合に、データベースと併用する ElastiCache などのインメモリキャッシュを検討するよう勧めている。ElastiCache はキャッシュとしてマイクロ秒の読み取りとサブミリ秒の書き込みを提供する',
@@ -3109,7 +3109,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd4',
-          question: 'ソーシャルネットワーク、不正検知、レコメンデーションエンジンのように、オブジェクト間の複雑なネットワークをモデル化して関係をたどる',
+          question: 'ソーシャルネットワークや不正検知、レコメンデーションエンジンのように、オブジェクト間の複雑なネットワークをモデル化して関係をたどりたい。どのデータベースを選ぶか',
           chosen: 'Amazon Neptune',
           chosenShort: 'Amazon Neptune',
           why: '多数の関係をたどって評価し、最小限のレイテンシーでパターンを特定することに最適化されたグラフデータベース',
@@ -3123,7 +3123,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd5',
-          question: '大量のデータを高速かつ効率的に保存・分析したい（OLAP の要件）',
+          question: '大量のデータを高速かつ効率的に保存・分析したい（OLAP の要件）。どのサービスを選ぶか',
           chosen: 'Amazon Redshift',
           chosenShort: 'OLAP 向けの Amazon Redshift に保存して分析する',
           why: '大規模な分析ワークロードを処理するよう設計された、フルマネージドのクラウドデータウェアハウスサービス',
@@ -3136,7 +3136,7 @@ export const CARDS_SAP_C03 = {
         },
         {
           id: 'd6',
-          question: '使用量の変動が非常に大きいリレーショナルワークロード（短時間の高負荷のあとに、長い低負荷や無負荷の時間が続く）。MySQL / PostgreSQL 互換のまま、容量を需要に自動で追従させたい',
+          question: '短時間の高負荷のあとに長い低負荷や無負荷が続くリレーショナルワークロードで、MySQL / PostgreSQL 互換のまま容量を需要に自動で追従させたい。どのデータベースを選ぶか',
           chosen: 'Amazon Aurora Serverless v2',
           chosenShort: 'Amazon Aurora Serverless v2',
           why: 'ガイドは Aurora Serverless v2 を、変動の大きいワークロードに適すると説明している。クラスターは作成・運用するが、コンピュートとストレージがワークロードの需要に合わせて自動で拡張する（サーバーレスキャパシティ）',

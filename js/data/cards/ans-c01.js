@@ -43,7 +43,7 @@ export const CARDS_ANS_C01 = {
       decisions: [
         {
           id: 'd1',
-          question: '一般的な HTTP(S) Web アプリケーションのエッジ配信をどちらで行うか',
+          question: '一般的な HTTP(S) Web アプリケーションのエッジ配信には、何を既定で使うか',
           chosen: 'CloudFront を既定の選択とする（ディストリビューション + ACM 証明書、DNS をディストリビューションのドメインに向ける）',
           chosenShort: 'CloudFront を既定の選択にし、ACM 証明書と組み合わせる',
           why: 'PoP で TLS を終端し、キャッシュヒットはエッジで返し、オリジンへは永続接続を使う。HTTP/2・TLS 1.3 をオリジン非対応でもクライアントに提供でき、AWS WAF をエッジで適用できる',
@@ -56,7 +56,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd2',
-          question: 'マルチプレイヤーゲーム・VoIP・IoT など非 HTTP の TCP/UDP アプリケーションを AWS バックボーンで高速化するには',
+          question: 'マルチプレイヤーゲーム・VoIP・IoT など非 HTTP の TCP/UDP アプリケーションを AWS バックボーンで高速化するには、どう構成するか',
           chosen: 'Global Accelerator を使い、2 つの静的エニーキャスト IPv4 アドレスの背後に複数リージョンの NLB / ALB / EC2 / EIP をエンドポイントとして置く',
           chosenShort: 'Global Accelerator を使い、背後に NLB などを置く',
           why: 'BGP エニーキャストで最寄り PoP に入り AWS バックボーンでリージョンに運ぶ。エッジでの TCP 終端、エッジ〜リージョン間のジャンボフレームなどで性能を上げ、設定済みリスナー以外のトラフィックを受けないため攻撃面も小さい',
@@ -107,7 +107,7 @@ export const CARDS_ANS_C01 = {
       decisions: [
         {
           id: 'd1',
-          question: 'あるリージョンをメンテナンスする／容量超過から逃がす／新リージョンを段階的に立ち上げるには',
+          question: 'リージョンのメンテナンス、容量超過からの退避、新リージョンの段階的な立ち上げで、そのリージョンに流すトラフィックの割合をどう調整するか',
           chosen: 'エンドポイントグループ（リージョン）ごとのトラフィックダイヤルを下げる（0% でそのリージョンへの流入を止める）',
           chosenShort: 'エンドポイントグループのトラフィックダイヤルを下げる',
           why: 'ダイヤルはエンドポイントグループが受ける割合を決め、残りは近接性とダイヤル設定に従って他のグループへ配分される。静的 IP は変わらないので DNS 更新もクライアント変更も不要',
@@ -121,7 +121,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd2',
-          question: 'リージョン内で新バージョンのエンドポイントへ一部のトラフィックだけを流す（A/B・ブルー/グリーン）には',
+          question: 'リージョン内で新バージョンのエンドポイントへ一部のトラフィックだけを流す（A/B・ブルー/グリーン）には、どう設定するか',
           chosen: '同じエンドポイントグループに新エンドポイントを重み 0 で追加し、90/10 のように重みを変えて少量で挙動を確認してから 100/0 で全量を移す',
           chosenShort: '同じグループに重み 0 で追加し、重みを変えて移す',
           why: 'エンドポイントの重みはグループ内の合計に対する比でトラフィックを配分する',
@@ -135,7 +135,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd3',
-          question: '全ダイヤル 100% で全エンドポイントが正常なとき、リクエストはどこへ送られるか',
+          question: '全リージョンのトラフィックダイヤルが 100% で、全エンドポイントが正常なとき、リクエストはどこへ送られるか',
           chosen: 'エニーキャスト BGP で最寄りのエッジに入り、一致するリスナーがあれば、地理的に最も近いリージョンのエンドポイントグループへ送られる',
           chosenShort: '最寄りのエッジに入り、地理的に最も近いリージョンへ送られる',
           why: 'エンドポイントグループの選択は近接性・トラフィックダイヤル・エンドポイントの正常性で決まる',
@@ -197,7 +197,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd3',
-          question: 'カスタムドメインの DNS と証明書をどう設定するか',
+          question: '固定 IP 経由で API に到達させるには、カスタムドメインの DNS をどう設定するか',
           chosen: 'API Gateway のカスタムドメインを Regional エンドポイントタイプで ACM 証明書とともに作成してステージをマッピングし、Route 53 にはアクセラレーターを指す A タイプのエイリアスレコードを作る',
           chosenShort: 'アクセラレーターを指す A タイプのエイリアスレコードを作る',
           why: '利用者のドメインが Global Accelerator の静的 IP に解決され、証明書エラーなく HTTPS でアクセスできる',
@@ -231,7 +231,7 @@ export const CARDS_ANS_C01 = {
       decisions: [
         {
           id: 'd1',
-          question: 'マルチリージョンアプリのフェイルオーバーを DNS キャッシュの影響なく行うには',
+          question: 'マルチリージョンアプリのフェイルオーバーを DNS キャッシュの影響なく行うには、どう構成するか',
           chosen: 'Global Accelerator のエニーキャスト静的 IP の背後に各リージョンのエンドポイントを置き、複数リージョンで独立に動く Route 53 ヘルスチェッカーの結果で最寄りの正常なエンドポイントへ切り替えさせる',
           chosenShort: 'Global Accelerator の静的 IP の背後に各リージョンを置く',
           why: 'クライアントが見る IP は変わらず、PoP 障害時もエニーキャストで次に近い PoP へ移る',
@@ -281,7 +281,7 @@ export const CARDS_ANS_C01 = {
       decisions: [
         {
           id: 'd1',
-          question: 'アウトバウンドエンドポイントと転送ルールを AZ 障害に強くするには',
+          question: 'アウトバウンドエンドポイントと転送ルールを AZ 障害に強くするには、どう構成するか',
           chosen: 'アウトバウンドエンドポイントを 3 つの AZ に作り、Resolver ルールにはオンプレミス DNS のターゲット IP を複数（最大 6）指定する',
           chosenShort: '3 つの AZ に置き、ターゲット IP も複数指定する',
           why: 'Resolver はクエリを冗長化して任意の 2 つのエンドポイントインターフェイスから転送する。FIS による AZ 電源障害の試験でもアプリに DNS タイムアウトは出なかった',
@@ -335,7 +335,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd5',
-          question: '組織全体で回復力のないエンドポイントを見つけ、既存エンドポイントを他アカウントで再利用するには',
+          question: '組織全体で回復力のない Resolver エンドポイントを見つけ、既存エンドポイントを他アカウントで再利用するには、どうするか',
           chosen: 'Trusted Advisor のチェック「Amazon Route 53 Resolver Endpoint Availability Zone Redundancy」で組織のアカウントを横断して検出し、集中型構成では Resolver ルールを AWS RAM で共有して既存エンドポイントを再利用する',
           chosenShort: 'Trusted Advisor で検出し、ルールを RAM で共有する',
           why: '各アカウントにエンドポイントを作らずに済み、マルチ AZ 構成は単一 AZ より高い SLA を得られる',
@@ -429,7 +429,7 @@ export const CARDS_ANS_C01 = {
       decisions: [
         {
           id: 'd1',
-          question: 'AWS からオンプレミスのドメイン（db.onprem.example.com）を解決させるには',
+          question: 'AWS からオンプレミスのドメイン（db.onprem.example.com）を解決させるには、アウトバウンドエンドポイントをどう構成するか',
           chosen: 'Shared Services VPC にアウトバウンドエンドポイントを置き、Shared Services アカウントでオンプレミスドメインの転送ルールを作り、解決が必要な他アカウントの VPC に共有・関連付けする',
           chosenShort: 'Shared Services VPC に集約し、転送ルールを共有する',
           why: 'VPC+2 の Resolver がルールを評価し、アウトバウンドエンドポイント経由でハイブリッド接続を通ってオンプレミス DNS に転送する',
@@ -442,7 +442,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd2',
-          question: 'オンプレミスから AWS のドメイン（prod.aws.example.com）を解決させるには',
+          question: 'オンプレミスから AWS のドメイン（prod.aws.example.com）を解決させるには、オンプレミス側の DNS をどう設定するか',
           chosen: 'Shared Services VPC にインバウンドエンドポイントを置き、Shared Services アカウントでプライベートホストゾーンを作って Shared Services VPC に関連付ける。オンプレミス DNS にはそのドメインの条件付き転送をインバウンドエンドポイント IP 宛てに設定する',
           chosenShort: 'インバウンドエンドポイントの IP 宛てに条件付き転送を設定する',
           why: 'インバウンドエンドポイントは関連付けられたプライベートホストゾーンを VPC の Resolver で引いて応答できる',
@@ -455,7 +455,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd3',
-          question: 'ルールとプライベートホストゾーンのアカウント間共有を、Basic と Enhanced のどちらの方式で行うか',
+          question: 'ルールとプライベートホストゾーンのアカウント間共有を、VPC ごとに関連付ける Basic と Route 53 Profiles を使う Enhanced のどちらの方式で行うか',
           chosen: '小〜中規模で複雑さが低くコストを抑えたいなら Basic（RAM で Resolver ルールを共有、PHZ は VPC ごとに直接関連付け）、大規模・複雑なら Enhanced（PHZ 関連付け・転送ルール・DNS Firewall ルールを 1 つの Route 53 Profile にまとめて RAM で共有し VPC に関連付け）',
           chosenShort: '小〜中規模なら Basic、大規模・複雑なら Enhanced',
           why: 'Basic は規模が大きくなると VPC ごとの共有・関連付けの運用負荷が急増し、PHZ あたり 300 VPC の関連付け上限も制約になる。Profile は関連付けをサービス側が自動で処理する',
@@ -625,7 +625,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd4',
-          question: 'egress 検査で NAT をどこで行うか（ワンアーム / ツーアーム）',
+          question: 'egress 検査の最も一般的な構成では、ファイアウォールをワンアームとツーアームのどちらにし、NAT をどこで行うか',
           chosen: '最も一般的なワンアーム構成にし、ファイアウォールは検査のみ、アドレス変換は NAT ゲートウェイで行う',
           chosenShort: 'ワンアームで検査だけ行い、変換は NAT ゲートウェイに任せる',
           why: 'ファイアウォールの NAT 機能への依存をなくし、NAT 処理をファイアウォールから外せる',
@@ -638,7 +638,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd5',
-          question: 'GWLB 経由のトラフィックで TLS の中身を検査するには',
+          question: 'GWLB 経由のトラフィックで TLS の中身を検査するには、どこで復号するか',
           chosen: 'ファイアウォール（パートナー製品）自身で復号・検査する。ワンアームなら元の 5 タプルを保ったまま復号・再暗号化し、ツーアームなら両側の 5 タプルが一致しなくてもよい',
           chosenShort: 'ファイアウォール（パートナー製品）自身に復号と検査をさせる',
           why: 'GWLB は TLS を終端せず SSL オフロードもせず、トラフィックを透過的に渡す',
@@ -701,7 +701,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd3',
-          question: '複数種類の監視アプライアンスに同じトラフィックを届けるには',
+          question: '管理を複雑にせずに、複数種類の監視アプライアンスに同じトラフィックを届けるには、どう構成するか',
           chosen: '送信元とアプライアンス群の間にサードパーティのクラウドパケットブローカー（cPacket、Gigamon、NETSCOUT など）を置き、TLS 復号・重複排除・振り分けを任せる',
           chosenShort: 'サードパーティのパケットブローカーを間に置いて振り分ける',
           why: '1 つの送信元から複数のミラーセッションを張るのは管理が複雑になる。ブローカーはデータ転送コストの節約にもなる',
@@ -714,7 +714,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd4',
-          question: 'GuardDuty のアラートなど、計画外のオンデマンド調査でミラーリングを行うには',
+          question: 'GuardDuty のアラートなど、計画外のオンデマンド調査でミラーリングを行うには、どう設定するか',
           chosen: 'アラートを契機に Lambda でアプライアンスとミラーセッションを作成し、調査後に削除する分散型で行う。サブネットやタグ単位の有効化は SAM ベースの CloudFormation スタックや AutoMirror（Mirror タグ付きインスタンスに自動でセッション作成）で自動化する',
           chosenShort: 'アラートを契機に Lambda でセッションを作り、調査後に削除する',
           why: 'ミラーリングは ENI 単位なので自動化しないとインスタンスごとの設定が必要。短時間のセッションならコストの懸念も小さい',
@@ -762,7 +762,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd2',
-          question: 'Direct Connect を使えない拠点で VPN のスループットを水平に増やし、その状態を確認するには',
+          question: 'Direct Connect を使えない拠点で VPN のスループットを水平に増やすには、どう構成するか',
           chosen: '複数の Site-to-Site VPN で ECMP を構成し、Route Analyzer で「ECMP group」として VPN とトンネルが表示されることを確認する',
           chosenShort: '複数の VPN 接続で ECMP を構成する',
           why: 'ECMP の設定ミスやトンネル断があると VPN アタッチメントが 1 つしか表示されず、拠点が完全に切れていればルートがないため Not connected になる',
@@ -810,7 +810,7 @@ export const CARDS_ANS_C01 = {
       decisions: [
         {
           id: 'd1',
-          question: 'セキュリティグループの変更を契機に接続性を自動で再評価するには',
+          question: 'セキュリティグループの変更を契機に接続性を自動で再評価するには、どう構成するか',
           chosen: 'CloudTrail に記録される AuthorizeSecurityGroupIngress / Egress、RevokeSecurityGroupIngress / Egress を EventBridge ルールで捕捉し、Lambda で対象インスタンスを特定して既存の Reachability Analyzer パス（IGW → インスタンス、TCP 80 / 443）を再分析し、失敗したら SNS で通知する',
           chosenShort: 'EventBridge で変更を捕捉し、再分析する',
           why: '変更が接続性に与える影響を大きな障害になる前に検出できる',
@@ -823,7 +823,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd2',
-          question: '変更の影響を受けるインスタンスとパスをどう見つけるか',
+          question: 'セキュリティグループの変更後に Reachability Analyzer で接続性を評価し直すとき、どのパスを分析の対象にするか',
           chosen: 'network-interface.group-id フィルタ付きの describe_instances で変更された SG を持つインスタンスを探し、送信元が igw- で始まり宛先がそのインスタンスのパスを再分析する',
           chosenShort: '変更された SG を持つインスタンスを宛先とするパスを再分析する',
           why: '変更されたリソースに関係するパスだけを再評価できる。ルートテーブル変更ならそのテーブルに関連付けられたサブネット内のインスタンスを探すなど、トリガーに応じてロジックを変えられる',
@@ -836,7 +836,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd3',
-          question: '自動検査が意図どおり働くかをどう検証するか',
+          question: 'セキュリティグループの変更のたびに接続性を自動で検査する仕組みが、意図どおり働くかをどう検証するか',
           chosen: '0.0.0.0/0 からの 443 を取り消す（失敗通知が出る）→ 192.168.1.0/24 だけを許可する（失敗通知が出る）→ 0.0.0.0/0 を戻す（通知なし）の順に試す',
           chosenShort: '443 の取り消し、特定 CIDR のみの許可、全許可への復元の順に試す',
           why: 'パスは送信元 0.0.0.0（インターネット全体）を前提にしているため、特定 CIDR だけの許可では要件を満たさないと判定される',
@@ -874,7 +874,7 @@ export const CARDS_ANS_C01 = {
       decisions: [
         {
           id: 'd1',
-          question: 'オンプレミスから AWS へのトラフィック（アウトバウンド）でプライマリの DX を選ばせるには',
+          question: 'オンプレミスから AWS へのトラフィック（アウトバウンド）でプライマリの DX を選ばせるには、どう設定するか',
           chosen: 'DC1–DC2 間の iBGP ネイバーにポリシーを当てて Local Preference を設定する',
           chosenShort: 'iBGP ネイバーに Local Preference を設定する',
           why: 'Local Pref はベストパス選択で AS_Path より先に評価され、直感的でもある。チューニング前は eBGP が iBGP より優先されるため各 DC が自分の DX を使っていた',
@@ -887,7 +887,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd2',
-          question: 'AWS からオンプレミスへのトラフィック（インバウンド）でプライマリの DX を選ばせるには',
+          question: 'AWS からオンプレミスへのトラフィック（インバウンド）でプライマリの DX を選ばせるには、どう設定するか',
           chosen: 'AWS に広告するルートに BGP コミュニティ 7224:7100（低）/ 7224:7200（中）/ 7224:7300（高）を付け、AWS 側の優先度を指定する',
           chosenShort: '広告するルートに BGP コミュニティを付けて優先度を示す',
           why: 'eBGP を越えて Local Pref は設定できないため、コミュニティで AWS 側に優先度を設定させる',
@@ -915,7 +915,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd4',
-          question: 'チューニングの前後で実際の経路をどう確認するか',
+          question: 'BGP 属性を調整する前後で、トラフィックが実際に通る経路をどう確認するか',
           chosen: 'Paris-traceroute を exhaustive モード（-a exh）で使い、経路を確認する',
           chosenShort: 'Paris-traceroute で経路を調べる',
           why: 'チューニング前は本番 VPC の EC2 からのトラフィックが ECMP で両方の DX に分散していたが、チューニング後は 2 ホップ目が常に優先リンクになることを確認できた',
@@ -965,7 +965,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd2',
-          question: '暗号化が確立できなかったときに平文の通信を許さないには',
+          question: 'MACsec の暗号化が確立できなかったときに平文の通信を許さないようにするには、どう設定するか',
           chosen: '暗号化モードを must_encrypt にする（MKA が失敗するとリンクを落とし、認証を再試行する）',
           chosenShort: '暗号化モードを must_encrypt にする',
           why: '既定の should_encrypt は MKA の失敗やタイムアウト時に暗号化されていないトラフィックを許す',
@@ -979,7 +979,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd3',
-          question: 'MACsec のキー（CKN / CAK）をどこで管理し、どうローテーションするか',
+          question: 'MACsec のキー（CKN / CAK）をどう管理するか',
           chosen: 'AWS Secrets Manager で管理する（既存シークレットの ARN を指定するか CKN / CAK を渡して AWS に作らせる）。キーチェーンに最大 3 組を保存して無停止で切り替える',
           chosenShort: 'AWS Secrets Manager で管理する',
           why: 'DX デバイスは最後に保存したキーを優先し、新しいキーが顧客機器と一致しなければ以前の動作中のキーを使い続ける',
@@ -1030,7 +1030,7 @@ export const CARDS_ANS_C01 = {
       decisions: [
         {
           id: 'd1',
-          question: 'DXGW をいくつ用意するか（可用性のために複数にすべきか）',
+          question: '可用性のために Direct Connect ゲートウェイ（DXGW）を複数用意すべきか',
           chosen: '1 つの DXGW を使う',
           chosenShort: '複数にはせず、1 つの DXGW を使う',
           why: 'DXGW はグローバルに利用でき本質的に高可用で、データパス上にない制御プレーンの構成要素。中国リージョンを除く全リージョンから追加料金なしで使える',
@@ -1043,7 +1043,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd2',
-          question: 'VPC 間（east-west）の通信を DXGW 経由で行えるか',
+          question: 'VPC 間（east-west）の通信を Direct Connect ゲートウェイ（DXGW）経由で行うべきか',
           chosen: 'east-west は Transit Gateway ピアリング、VPC ピアリング、または AWS Cloud WAN で行い、DXGW はオンプレミスと AWS 間の north-south に使う',
           chosenShort: 'Transit Gateway ピアリングなどで行い、DXGW は使わない',
           why: 'DXGW は関連付けた TGW / VGW 間でプレフィックスを伝播しないため、east-west 通信は間接的にブロックされる',
@@ -1056,7 +1056,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd3',
-          question: '業務部門・テナントごとのセグメント化をオンプレミスのカスタマーゲートウェイまで延ばすには',
+          question: '業務部門・テナントごとのセグメント化をオンプレミスのカスタマーゲートウェイまで延ばすには、どう構成するか',
           chosen: 'オンプレミスルーターで 4 つの VRF を動かし、1 本の専用接続上に 4 つの Transit VIF をそれぞれ別の DXGW に接続して、同じ Transit Gateway に関連付ける',
           chosenShort: 'VRF ごとに Transit VIF を別々の DXGW に接続する',
           why: 'オーバーレイなしで、1 本の接続を共有したままエンドツーエンドでセグメントを分けられる',
@@ -1070,7 +1070,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd4',
-          question: '6 リージョンの Transit Gateway をオンプレミスに接続し、何プレフィックスまで広告できるか',
+          question: '6 リージョンの Transit Gateway をオンプレミスにどう接続し、何プレフィックスまで広告できるか',
           chosen: '1 つの DXGW に最大 6 つの TGW を関連付け、関連付けごとに最大 200 プレフィックス、DXGW 全体でオンプレミスに最大 1,200 プレフィックスを広告する（4 Transit VIF なら最大 4,800）',
           chosenShort: '1 つの DXGW に 6 つの TGW を関連付け、合計で最大 1,200 プレフィックス',
           why: 'クォータ引き上げ前は 3 つを超える TGW / リージョンに広げるには接続を追加購入する必要があった',
@@ -1083,7 +1083,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd5',
-          question: 'DX 上の通信にエンドツーエンドの暗号化や暗号アルゴリズムの制御が必要なときは',
+          question: 'Direct Connect 上の通信にエンドツーエンドの暗号化や暗号アルゴリズムの制御が必要なときは、どう実現するか',
           chosen: 'Private IP VPN、または Public VIF 上の Site-to-Site VPN を使う。高速な物理層暗号化だけでよければ専用接続の MACsec を使う',
           chosenShort: 'Private IP VPN か、Public VIF 上の VPN を使う',
           why: 'DXGW は論理的な分離の構成要素にすぎず、暗号化を提供しない',
@@ -1174,7 +1174,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd5',
-          question: 'VPN の集約帯域を 1 トンネルの上限より増やすには',
+          question: 'VPN の集約帯域を 1 トンネルの上限より増やすには、どう構成するか',
           chosen: 'Transit Gateway（または Cloud WAN コアネットワーク）で ECMP を有効にし、動的ルーティング（BGP）の VPN 接続を複数張ってトンネルをアクティブ/アクティブにする',
           chosenShort: 'Transit Gateway で BGP の VPN を複数張り、ECMP を使う',
           why: '1 接続 2 トンネルで約 2.5 Gbps、接続を増やすとさらに増える',
@@ -1211,7 +1211,7 @@ export const CARDS_ANS_C01 = {
       decisions: [
         {
           id: 'd1',
-          question: '1 本の DX 上で複数の VRF を分離したまま Transit Gateway まで運ぶには',
+          question: '1 本の Direct Connect（DX）上で複数の VRF を分離したまま Transit Gateway まで運ぶには、どう構成するか',
           chosen: 'Direct Connect の Transit VIF 上で、DXGW をトランスポートアタッチメントとする Transit Gateway Connect アタッチメント（GRE）を VRF ごとに 1 つ作り、それぞれ一意のインサイド CIDR でオンプレミスの VRF に終端する',
           chosenShort: 'VRF ごとに GRE の Connect アタッチメントを作る',
           why: '1 つのトランスポートで複数の VRF を運べる。Connect アタッチメントを VRF ごとに分けることでルートテーブルも分けられる',
@@ -1224,7 +1224,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd2',
-          question: 'DXGW からオンプレミスへ何を広告するか',
+          question: 'VRF ごとの GRE トンネル内の BGP で経路を交換する構成で、Direct Connect ゲートウェイ（DXGW）からオンプレミスへ何を広告するか',
           chosen: 'Transit Gateway に追加した CIDR ブロック（GRE の外側アドレス用、例: 10.200.0.0/24）だけを、DXGW との関連付けの許可プレフィックスとして広告する',
           chosenShort: 'TGW の CIDR ブロックだけを許可プレフィックスにする',
           why: 'VPC の CIDR は GRE トンネル内の BGP で広告される',
@@ -1237,7 +1237,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd3',
-          question: 'Connect アタッチメントと DXGW アタッチメントを Transit Gateway のどのルートテーブルに関連付けるか',
+          question: 'Connect アタッチメントを Transit Gateway のどのルートテーブルに関連付けるか',
           chosen: '各 Connect アタッチメントを対応するルートテーブル（prod-rt / nonprod-rt）に関連付けて伝播を作り、既定の伝播が有効なら Connect アタッチメントでは無効にする。DXGW アタッチメントの既定のルートテーブル関連付けは削除する',
           chosenShort: 'Connect アタッチメントを環境別のルートテーブルに関連付ける',
           why: '各オンプレミス VRF が対応するセグメントのプレフィックスだけを学習するようにする',
@@ -1250,7 +1250,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd4',
-          question: 'オンプレミス側で GRE と BGP をどう終端するか',
+          question: 'Transit Gateway の Connect アタッチメントにつなぐとき、オンプレミス側の GRE と BGP をどう設定するか',
           chosen: 'GRE の外側アドレスをループバックにバインドし、VRF ごとにトンネルインターフェイスを作る。各 VRF 内から Transit Gateway の ASN に対して ebgp-multihop 2 で eBGP を張る（Transit VIF のセッションは DXGW の ASN）',
           chosenShort: 'VRF ごとにトンネルを作り、TGW の ASN と eBGP を張る',
           why: 'ループバックならアドレスが常に利用可能で、VRF ごとの eBGP で各セグメントのプレフィックスを交換できる',
@@ -1286,7 +1286,7 @@ export const CARDS_ANS_C01 = {
       decisions: [
         {
           id: 'd1',
-          question: 'SD-WAN 機器と Transit Gateway の GRE 外側アドレスが互いに到達できるようにするには',
+          question: 'SD-WAN 機器と Transit Gateway の GRE 外側アドレスが互いに到達できるようにするには、どう設定するか',
           chosen: 'DXGW をトランスポートとする Connect アタッチメントを作り、DXGW の関連付けで TGW CIDR 全体または特定のピア IP を許可し、ピアの GRE 外側アドレスを Transit VIF で広告する',
           chosenShort: 'DXGW の関連付けで TGW CIDR を許可し、ピアの外側アドレスを広告する',
           why: '外側アドレスが広告されていれば、アプライアンスと Connect ピア間の到達性のために TGW ルートテーブルを変更する必要はない',
@@ -1312,7 +1312,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd3',
-          question: 'SD-WAN のセグメントを AWS 側でも分離するには',
+          question: 'SD-WAN のセグメントを AWS 側でも分離するには、どう構成するか',
           chosen: 'セグメントごとに別の Connect アタッチメントを作り、異なる TGW ルートテーブルに関連付ける（制御プレーンも分けるなら複数の TGW を DXGW に接続する）',
           chosenShort: 'セグメントごとに別の Connect アタッチメントを作る',
           why: '本当のトラフィック分離には複数の Connect アタッチメントが必要',
@@ -1325,7 +1325,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd4',
-          question: '同じプレフィックスを DXGW・Connect・VPN の複数アタッチメントから受け取ったとき、TGW はどれを選ぶか',
+          question: '同じプレフィックスを Direct Connect ゲートウェイ（DXGW）・Connect・VPN の複数アタッチメントから受け取ったとき、TGW はどれを選ぶか',
           chosen: 'Direct Connect ゲートウェイ → Connect → VPN の順に優先する',
           chosenShort: 'Direct Connect ゲートウェイ、Connect、VPN の順に優先する',
           why: '記事が示す Transit Gateway の経路選択順序',
@@ -1338,7 +1338,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd5',
-          question: '重要な本番ワークロードの SD-WAN 接続で DX を何本にするか',
+          question: '重要な本番ワークロードの SD-WAN 接続で、Direct Connect 接続の構成をどう決めるか',
           chosen: 'Direct Connect の Maximum または High Resiliency モデルに従う',
           chosenShort: 'Maximum か High Resiliency モデルに従う',
           why: '記事のセグメント化の図は分かりやすさのため 1 本の DX だが、その構成は非本番向けとしている',
@@ -1403,7 +1403,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd3',
-          question: '特定のアカウントや OU に VPC 共有や Client VPN・エンドポイントサービスの作成をさせないには',
+          question: '特定のアカウントや OU に VPC 共有や Client VPN・エンドポイントサービスの作成をさせないようにするには、どう制限するか',
           chosen: 'SCP で拒否する（例: ram:* を全リソースで Deny、参加者アカウントで Client VPN やエンドポイントサービスの作成を Deny）',
           chosenShort: 'SCP で ram:* などの操作を拒否する',
           why: 'RAM の有効化は組織全体に及ぶため、例外は SCP で制御する。ネットワークチームは通常、集中管理を好む',
@@ -1416,7 +1416,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd4',
-          question: '共有 VPC で Hyperplane ENI のクォータに当たりそうなときは',
+          question: '共有 VPC で Hyperplane ENI のクォータに当たりそうなときは、どう対処するか',
           chosen: '所有者アカウントから VPC ID を添えて AWS Support に引き上げを依頼する。大量に必要なら Transit Gateway で接続した別の VPC を使う',
           chosenShort: '所有者アカウントから引き上げを依頼する',
           why: 'NLB・インターフェイスエンドポイント・EFS・TGW・VPC Lambda・NAT ゲートウェイなどが Hyperplane ENI を作り、共有 VPC では参加者が個別に作るため上限に当たりやすい',
@@ -1491,7 +1491,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd3',
-          question: 'ピアリングで 9001 バイトの MTU を使っているアプリを TGW に移すときは',
+          question: 'ピアリングで 9001 バイトの MTU を使っているアプリを TGW に移すときは、MTU の違いにどう対処するか',
           chosen: '移行完了前にアプリのパケットサイズを 8500 バイト未満にする（記事の iPerf 試験では MSS を 8448 に設定）か、既存の接続を張り直す',
           chosenShort: '移行完了前にアプリのパケットサイズを 8500 バイト未満にする',
           why: 'TGW の MTU は 8500 バイトで PMTUD をサポートしない',
@@ -1504,7 +1504,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd4',
-          question: 'リージョン間ピアリングの移行と経路確認をどう行うか',
+          question: '移行時に、リージョン間とリージョン内の Transit Gateway の経路をそれぞれ何で確認するか',
           chosen: '同じ手順で TGW ピアリングに移し、リージョン間の TGW 経路は Network Manager の Route Analyzer、リージョン内は Reachability Analyzer で確認する',
           chosenShort: 'リージョン間は Route Analyzer、リージョン内は Reachability Analyzer',
           why: 'リージョン間ピアリングは MTU 1500 バイトのため MTU による破棄は起きにくい',
@@ -1539,7 +1539,7 @@ export const CARDS_ANS_C01 = {
       decisions: [
         {
           id: 'd1',
-          question: '重複したネットワークを接続するとき、まず検討すべき選択肢は',
+          question: '重複したネットワークを接続するとき、まず検討すべき選択肢は何か',
           chosen: '可能ならネットワークをリナンバー（番号の振り直し）する',
           chosenShort: '可能ならネットワークの番号を振り直す',
           why: '重複ネットワークをつなぐための継続コストと複雑さ、NAT の互換性問題をなくし、ファイアウォールルールも単純になる（サービスコスト・複雑さが低く完全な到達性がある）',
@@ -1552,7 +1552,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd2',
-          question: 'サービスプロバイダーが重複した範囲を持つ多数の顧客 VPC に 1 つの TCP アプリを公開するには',
+          question: 'サービスプロバイダーが重複した範囲を持つ多数の顧客 VPC に 1 つの TCP アプリを公開するには、どう構成するか',
           chosen: 'NLB の背後にアプリを置き AWS PrivateLink のエンドポイントサービスとして公開する',
           chosenShort: 'NLB の背後に置き、AWS PrivateLink で公開する',
           why: '両側 NAT で、利用側はローカル IP の ENI を、提供側は自 VPC のローカル IP からの接続を見る。接続要求の承認、設定した TCP ポートのみの許可、提供側から利用側への接続不可というセキュリティ上の利点があり、数百の利用側 VPC に拡張できる',
@@ -1565,7 +1565,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd3',
-          question: 'ネットワークの一部だけをリナンバーして重複を回避するには',
+          question: 'ネットワークの一部だけをリナンバーして重複を回避するには、どう構成するか',
           chosen: 'VPC に重複しないセカンダリ範囲のフロントエンドサブネットを追加して Transit Gateway に広告し（自動伝播は無効化）、重複範囲はバックエンドサブネットに残す。管理は踏み台か Systems Manager、AWS サービスへはプライベートエンドポイント、それ以外の外向き通信はフロントエンドの NAT / プロキシ経由にする',
           chosenShort: '重複しないフロントエンドサブネットだけを Transit Gateway に広告する',
           why: 'リスクを抑えて一部だけリナンバーでき、大きなバックエンドサブネットも使える。自動化と組み合わせると管理コストを抑えられる',
@@ -1578,7 +1578,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd4',
-          question: 'VPC の範囲を、NAT インスタンスを運用せずに他のネットワークから隠すには',
+          question: 'VPC の範囲を、NAT インスタンスを運用せずに他のネットワークから隠すには、どう構成するか',
           chosen: 'セカンダリ範囲のサブネットに Private NAT Gateway を置き（AZ ごと。最低 1、冗長化に 2 を推奨）、Transit Gateway にはフロントエンドサブネットへの戻りルートを設定する',
           chosenShort: 'セカンダリ範囲のサブネットに Private NAT Gateway を置く',
           why: 'Elastic IP や IGW ではなくプライベート IP の背後に VPC の範囲を隠せ、NAT / プロキシインスタンスが不要で IP も節約できる',
@@ -1591,7 +1591,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd5',
-          question: 'IP 枯渇が問題になる大規模なアプリ環境（コンテナ等）で、多数のアプリを重複範囲のまま相互接続するには',
+          question: 'IP 枯渇が問題になる大規模なアプリ環境（コンテナ等）で、多数のアプリを重複範囲のまま相互接続するには、どう構成するか',
           chosen: 'VPC Lattice を使う',
           chosenShort: 'VPC Lattice で相互接続する',
           why: '多方向の PrivateLink のように働き、バージョン管理されたポリシーで接続を制御でき、共通のエンドポイントで複数アプリを通信させられる。保守の複雑さが低い',
@@ -1627,7 +1627,7 @@ export const CARDS_ANS_C01 = {
       decisions: [
         {
           id: 'd1',
-          question: '既存の名前解決を壊さずに Profiles へ移行する順序は',
+          question: '既存の名前解決を壊さずに Profiles へ移行するには、どの順序で切り替えるか',
           chosen: 'まず DevApp / ProdApp の Profile を作って PHZ と Resolver ルールを関連付け、RAM で共有して VPC に関連付け、全関連付けが完了したことを確認する。その後 1 つのアカウントから順に VPC の直接の PHZ 関連付けとルール関連付けを外す',
           chosenShort: '先に Profile を関連付け、その後に直接の関連付けを順に外す',
           why: '直接関連付けが Profile より優先されるため、併存中も既存の解決が維持され、外したときに Profile 側の設定に切り替わる',
@@ -1715,7 +1715,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd2',
-          question: '中央 DNS が他アカウントの PHZ に答えられるようにするには',
+          question: '中央 DNS が他アカウントのプライベートホストゾーン（PHZ）に答えられるようにするには、どう設定するか',
           chosen: '各参加アカウントの PHZ に DNS-VPC を関連付ける。参加アカウントが先に関連付けの認可を作成し、中央アカウントが関連付けを作成する',
           chosenShort: '参加アカウントが認可を作り、中央が関連付けを作成する',
           why: 'DNS-VPC が関連付けられていれば、AD から転送されたクエリに Route 53 が応答できる',
@@ -1728,7 +1728,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd3',
-          question: 'この方式を新たに採用するか、Route 53 Resolver ベースにするか',
+          question: 'AWS Managed Microsoft AD を中央の DNS にする方式を新たに採用するか、Route 53 Resolver ベースにするか',
           chosen: 'DNS サーバーを自前で制御したい、または AWS Managed Microsoft AD を DNS に使っている場合はこの方式、それ以外はネイティブの Route 53 Resolver ベースの構成を検討する',
           chosenShort: 'DNS サーバーを自前で制御したい場合などに採用し、それ以外は Resolver にする',
           why: '2019 年の注記で、ネイティブの転送サービスを使う新しいアーキテクチャが案内されている',
@@ -1843,7 +1843,7 @@ export const CARDS_ANS_C01 = {
       decisions: [
         {
           id: 'd1',
-          question: 'VPC ごとに分離して影響範囲を最小化したく、Transit Gateway を使わない場合のモデルは',
+          question: 'VPC ごとに分離して影響範囲を最小化したく、Transit Gateway を使わない場合は、どの配置モデルを選ぶか',
           chosen: '各 VPC にファイアウォールを置く分散型にする。パブリックサブネット保護では、ワークロードサブネットの既定ルートを同じ AZ のエンドポイントへ、ファイアウォールサブネットの既定ルートを IGW へ向け、IGW のイングレスルートテーブルで保護対象サブネット宛てを対応するエンドポイントへ向ける',
           chosenShort: '各 VPC にファイアウォールを置く分散型にする',
           why: '設定ミスのリスクと影響範囲が最も小さく、ファイアウォールごとに独立して管理できる（Firewall Manager で一元管理も可能）。イングレスルーティングで戻りも対称になる',
@@ -1883,7 +1883,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd4',
-          question: 'インターネット宛て通信を集中化しつつデータ処理コストを抑えるには（組み合わせ型）',
+          question: '組み合わせ型のモデルで、インターネット宛て通信を集中化しつつデータ処理コストを抑えるには、どう構成するか',
           chosen: '検査 VPC は east-west 専用にし、egress VPC に別のファイアウォールを置く。インターネット宛ては送信元 VPC から egress VPC へ直接送り検査 VPC を経由させない',
           chosenShort: '検査 VPC を通さず、egress VPC の別のファイアウォールへ直接送る',
           why: 'データ処理コストを減らせる。多数の VPC がある環境では必要な場所にだけエンドポイントを置き、VPC ごとのエンドポイントコストを避けられる',
@@ -1897,7 +1897,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd5',
-          question: 'オンプレミス（Direct Connect / VPN）とのトラフィックを Network Firewall で検査するには',
+          question: 'オンプレミス（Direct Connect / VPN）とのトラフィックを Network Firewall で検査するには、オンプレミスをどう接続するか',
           chosen: '集中型で、Direct Connect は Transit VIF、VPN は Transit Gateway への Site-to-Site VPN としてスポーク扱いにし、学習したルートをファイアウォール用ルートテーブルに伝播して戻りを確保する',
           chosenShort: 'Transit VIF と TGW への VPN でつなぎ、スポークとして扱う',
           why: '集中型と組み合わせ型はオンプレミスとの通信の検査に対応する',
@@ -1931,7 +1931,7 @@ export const CARDS_ANS_C01 = {
       decisions: [
         {
           id: 'd1',
-          question: 'アプライアンスの障害検出とスケールを自前で作らずに TGW 経由の集中検査を行うには',
+          question: 'アプライアンスの障害検出とスケールを自前で作らずに TGW 経由の集中検査を行うには、どう構成するか',
           chosen: 'Appliance VPC に GWLB とアプライアンス群を置き、ルーティング可能なターゲットである GWLB エンドポイントへ TGW サブネットの既定ルートを向ける',
           chosenShort: 'GWLB エンドポイントへ TGW サブネットの既定ルートを向ける',
           why: 'TGW との間のトラフィックを GWLB 背後のアプライアンス群へ直接ルーティングでき、GWLB がフローを 5 / 3 タプルハッシュで 1 台に固定し、GENEVE（UDP 6081）でポートやプロトコルごとのリスナーなしにすべての IP トラフィックを渡す',
@@ -1992,7 +1992,7 @@ export const CARDS_ANS_C01 = {
       decisions: [
         {
           id: 'd1',
-          question: 'VPC から特定の DynamoDB テーブルへのアクセスを特定のユーザー / グループに限定しつつ、インターネットを経由させないには',
+          question: 'VPC から特定の DynamoDB テーブルへのアクセスを特定のユーザー / グループに限定しつつ、インターネットを経由させないようにするには、どう構成するか',
           chosen: 'DynamoDB のゲートウェイエンドポイントを使い、エンドポイントポリシー（エンドポイントに付ける IAM リソースポリシー）と対象リソースのリソースポリシーで制御する',
           chosenShort: 'ゲートウェイエンドポイントとエンドポイントポリシーで制御する',
           why: 'IGW・NAT・VPN・Direct Connect なしでプライベートに接続でき、エンドポイント経由のアクセスを細かく制御できる',
@@ -2005,7 +2005,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd2',
-          question: 'S3 / DynamoDB 以外の AWS サービスやパートナー・自社のサービスにプライベート接続するには',
+          question: 'S3 / DynamoDB 以外の AWS サービスやパートナー・自社のサービスにプライベート接続するには、何を使うか',
           chosen: 'AWS PrivateLink を利用したインターフェイスエンドポイントを使い、リソースポリシーとセキュリティグループで保護する',
           chosenShort: 'AWS PrivateLink のインターフェイスエンドポイントを使う',
           why: 'ゲートウェイエンドポイントは S3 と DynamoDB 専用',
@@ -2054,7 +2054,7 @@ export const CARDS_ANS_C01 = {
       decisions: [
         {
           id: 'd1',
-          question: 'ブロックされたクエリをログで見分けやすくし、利用者にも理由を伝えるには',
+          question: 'ブロックされたクエリをログで見分けやすくし、利用者にも理由を伝えるには、どう設定するか',
           chosen: 'Block ルールでカスタム応答を返す（または Route 53 の CNAME でブロック対象ドメインを理由を説明する S3 静的サイトへ向ける）。許可と拒否の 2 つのドメインリストを使い、優先度で評価順を決める',
           chosenShort: 'Block ルールでカスタム応答を返す',
           why: 'カスタム応答ならログ上でブロックされたクエリを容易に識別できる',
@@ -2067,7 +2067,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd2',
-          question: 'ブロックされたクエリを多く発生させている送信元 IP を特定するには',
+          question: 'ブロックされたクエリを多く発生させている送信元 IP を特定するには、何を使うか',
           chosen: 'CloudWatch Contributor Insights のカスタムルール（ログ形式 JSON、Contribution は srcaddr、フィルタは firewall_rule_action = BLOCK、集計は COUNT）で上位 10 の寄与者をランキングする。ドメインリストやルールグループ別には組み込みの「DNS Firewall Blocked Queries」ルールを使う',
           chosenShort: 'Contributor Insights',
           why: '時系列と上位寄与者のランキングが数分以内にグラフ化される',
@@ -2080,7 +2080,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd3',
-          question: 'DNS Firewall のクエリ量が普段と違うことを、固定の閾値を決めずに検知するには',
+          question: 'DNS Firewall のクエリ量が普段と違うことを、固定の閾値を決めずに検知するには、どう設定するか',
           chosen: 'Route 53 Resolver の VPCFirewallQueryVolume メトリクス（VpcId 別）に CloudWatch の異常検出を適用し（最大 2 週間の履歴で学習、少なくとも 3 日を推奨、性能試験などの既知イベントは除外）、異常検出アラームから SNS で通知する',
           chosenShort: 'クエリ量に異常検出を適用する',
           why: '静的閾値が実用的でない場合でも、学習した通常帯からの逸脱を検知できる',
@@ -2093,7 +2093,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd4',
-          question: '組織全体の多数の VPC に DNS Firewall のルールを展開するには',
+          question: '組織全体の多数の VPC に DNS Firewall のルールを展開するには、どうするか',
           chosen: 'AWS Firewall Manager でルールを選び、組織全体に集中展開する',
           chosenShort: 'AWS Firewall Manager で組織全体に集中展開する',
           why: '記事は大規模な展開には Firewall Manager を推奨している',
@@ -2231,7 +2231,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd3',
-          question: 'KSK を安全にローテーションするには',
+          question: 'DNSSEC の KSK（キー署名キー）を安全にローテーションするには、どういう手順で行うか',
           chosen: 'ダブル RRset 方式で、現在と別のカスタマーマネージドキーで新しい KSK を追加（Active）し、新しい DS レコードを（置き換えずに）追加する。旧 KSK の DNSKEY と DS の TTL のうち大きい方（通常 2 日）以上待ってから旧 DS を削除し、旧 KSK を Inactive にして削除する',
           chosenShort: '新しい DS を追加し、TTL を待ってから古い方を削除する',
           why: '早すぎる旧 DS の削除は信頼の連鎖を壊しドメインを利用不能にする',
@@ -2245,7 +2245,7 @@ export const CARDS_ANS_C01 = {
         },
         {
           id: 'd4',
-          question: 'VPC 内のクライアントが署名の不正なドメインを解決しないようにするには',
+          question: 'VPC 内のクライアントが署名の不正なドメインを解決しないようにするには、どう設定するか',
           chosen: 'VPC で Route 53 Resolver の DNSSEC 検証を有効にし（update-resolver-dnssec-config --validation ENABLE）、dnssec-failed.org のような意図的に誤設定されたドメインへのクエリが SERVFAIL になることで動作を確認する',
           chosenShort: 'VPC で DNSSEC 検証を有効にする',
           why: '検証を有効にすると署名が無効なドメインは SERVFAIL になり、署名されていないドメインには影響しない（後方互換）',

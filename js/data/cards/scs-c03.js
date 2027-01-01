@@ -136,7 +136,7 @@ export const CARDS_SCS_C03 = {
         },
         {
           id: 'd2',
-          question: 'リージョン集約を構成している組織で、オートメーションルールをどのアカウント・リージョンに作るか',
+          question: 'リージョン集約を構成している組織で、Security Hub のオートメーションルールをどのアカウント・リージョンに作るか',
           chosen: 'Security Hub の管理者アカウントで、ホームリージョン（集約リージョン）にだけ作成する',
           chosenShort: '管理者アカウントのホームリージョンにだけ作る',
           why: 'ルールの作成・編集・削除・参照ができるのは管理者アカウントのみで、リージョン集約時はホームリージョンのルールがリンクされたリージョンに適用される',
@@ -150,7 +150,7 @@ export const CARDS_SCS_C03 = {
         },
         {
           id: 'd3',
-          question: '複数のオートメーションルールが同じ検出結果に一致する場合の評価順をどう設計するか',
+          question: 'Security Hub の複数のオートメーションルールが同じ検出結果に一致する場合の評価順をどう設計するか',
           chosen: 'ルール順序の値を明示的に設計する（小さい値が先に適用され、同値なら最後に編集したルールが最後に適用される）',
           chosenShort: 'ルール順序の値を明示的に決める',
           why: 'ルールは順番に評価されるため、順序の衝突で最終結果が変わる',
@@ -790,7 +790,7 @@ export const CARDS_SCS_C03 = {
         },
         {
           id: 'd2',
-          question: '実験の定常状態を何で定義するか',
+          question: 'インシデント対応の有効性を確かめるカオス実験で、定常状態を何で定義するか',
           chosen: '出力メトリクス（例: 利用者がパーソナライズ情報を取得するレイテンシー）を定常状態とし、検出までの時間（TTD）と修復までの時間（TTR）も追う',
           chosenShort: 'レイテンシーなどの出力メトリクス',
           why: 'システム内部の属性ではなく利用者への影響で対応の良し悪しを測れる',
@@ -817,7 +817,7 @@ export const CARDS_SCS_C03 = {
         },
         {
           id: 'd4',
-          question: '実験結果をどう振り返り改善につなげるか',
+          question: 'インシデント対応の有効性を確かめた実験の結果をどう振り返り、改善につなげるか',
           chosen: '非難ではなく支援の文化で振り返り、プレイブックの更新・手作業の自動化・予防的統制の追加を行う。修正の優先付けにはリーダーシップの合意を得る',
           chosenShort: '非難ではなく支援の文化で振り返り改善する',
           why: '人の対応（自信、リソースへのアクセス、エスカレーション経路）も含めて改善点を洗い出すため',
@@ -1389,7 +1389,7 @@ export const CARDS_SCS_C03 = {
         },
         {
           id: 'd2',
-          question: 'IAM の API 呼び出し（例: CreateUser）を検知するルールを東京リージョンに作ったが動かない。なぜか',
+          question: 'IAM の API 呼び出し（例: CreateUser）を検知するルールを東京リージョンに作ったが動かない。どう直すか',
           chosen: 'IAM や Route 53 などグローバルサービスの API 呼び出しイベントは米国東部（バージニア北部）リージョンでのみ利用できるため、us-east-1 にルールを作る',
           chosenShort: 'us-east-1 にルールを作る',
           why: 'グローバルサービスの API 呼び出しイベントはそのリージョンでしか発生しない',
@@ -1777,7 +1777,7 @@ export const CARDS_SCS_C03 = {
         },
         {
           id: 'd5',
-          question: 'S3 のウェブサイトエンドポイントをオリジンにした CloudFront で、エンドツーエンドの HTTPS を要件にされた。どう考えるか',
+          question: 'S3 のウェブサイトエンドポイントをオリジンにした CloudFront で、エンドツーエンドの HTTPS が要件になった。この構成で要件を満たせるか',
           chosen: 'S3 のウェブサイトエンドポイントは HTTPS をサポートしないため、CloudFront とオリジン間を HTTPS にできない（ビューワーと CloudFront 間は HTTPS を強制できる）。ELB などをオリジンにする場合は ACM の証明書か ACM にインポートした第三者 CA の証明書を使う',
           chosenShort: 'HTTPS 非対応のため、CloudFront とオリジン間は暗号化できない',
           why: 'オリジンが HTTPS 証明書をインストールできるかどうかでエンドツーエンド暗号化の可否が決まる',
@@ -1839,7 +1839,7 @@ export const CARDS_SCS_C03 = {
         },
         {
           id: 'd3',
-          question: 'アプリケーションからの DNS を使ったデータ流出と、ドメインベースの通信制御をどう組み合わせるか',
+          question: 'アプリケーションからの DNS を使ったデータ流出への対策と、ドメインベースの通信制御をどう組み合わせるか',
           chosen: 'Route 53 Resolver を通る VPC からのアウトバウンド DNS クエリは Route 53 Resolver DNS Firewall で、ネットワーク層とアプリケーション層のトラフィックは Network Firewall でドメインフィルタリングする（両者を併用）',
           chosenShort: 'DNS は DNS Firewall、他は Network Firewall で制御する',
           why: '両者は異なる経路のトラフィックを対象とし、Network Firewall は Route 53 Resolver のクエリを見えない',
@@ -2169,7 +2169,7 @@ export const CARDS_SCS_C03 = {
         },
         {
           id: 'd4',
-          question: 'エンドポイントを作る権限と、それを使って接続する権限をどう分けるか',
+          question: 'EC2 Instance Connect Endpoint を作る権限と、それを使って接続する権限を、利用者にどう与えるか',
           chosen: 'コントロールプレーン（エンドポイントの作成）とデータプレーン（トンネルを開いて接続）の IAM 権限を分ける。エンドポイントを作った管理者でも EC2 Instance Connect の権限がなければ使えない',
           chosenShort: '作成と接続の IAM 権限を分ける',
           why: '最小権限を実現できる',
@@ -2182,7 +2182,7 @@ export const CARDS_SCS_C03 = {
         },
         {
           id: 'd5',
-          question: 'セキュリティグループをクライアントのパブリック IP で絞りたい。エンドポイントのどの設定が必要か',
+          question: 'セキュリティグループをクライアントのパブリック IP で絞りたい。EC2 Instance Connect Endpoint のどの設定が必要か',
           chosen: 'クライアント IP の保持を有効にする（既定はオフで、送信元はエンドポイントのプライベート IP）',
           chosenShort: 'クライアント IP の保持を有効にする',
           why: '既定ではエンドポイントのプライベート IP が送信元になり、ルーティングの柔軟性は高いがクライアント IP でのフィルタができない',
@@ -2556,7 +2556,7 @@ export const CARDS_SCS_C03 = {
         },
         {
           id: 'd3',
-          question: 'NLB への到達を Verified Access からだけに限定するにはどうするか',
+          question: 'Verified Access とオンプレミスのアプリの間に置いた NLB への到達を、Verified Access からだけに限定するにはどうするか',
           chosen: 'NLB のセキュリティグループで、Verified Access エンドポイントのセキュリティグループだけを送信元として許可する',
           chosenShort: 'Verified Access のセキュリティグループだけを許可する',
           why: 'Verified Access から NLB への通信だけを制御された形で許可できる',
@@ -2760,7 +2760,7 @@ export const CARDS_SCS_C03 = {
         },
         {
           id: 'd2',
-          question: 'プロキシを迂回して /token を直接呼ばれないようにするにはどうするか',
+          question: '/token の前段にトークンをキャッシュするプロキシを置いた。プロキシを迂回して /token を直接呼ばれないようにするにはどうするか',
           chosen: 'API Gateway の統合リクエストで秘密のカスタムヘッダーを付け、ユーザープールに関連付けた WAF でそのヘッダーを許可するルール（優先度 0）とすべてをブロックするルール（優先度 1）を置く。ヘッダーは Lambda・EventBridge・Secrets Manager でローテーションする',
           chosenShort: '秘密のカスタムヘッダーを WAF で検証する',
           why: 'プロキシ経由のリクエストだけを許可できる',
@@ -2925,7 +2925,7 @@ export const CARDS_SCS_C03 = {
         },
         {
           id: 'd2',
-          question: '信頼アンカーに PKI のどの階層の CA を使うか',
+          question: 'IAM Roles Anywhere の信頼アンカーに PKI のどの階層の CA を使うかを、どう決めるか',
           chosen: 'PKI に合わせて決める。ルートや上位の中間 CA は下位 CA のローテーションに柔軟だが想定より多くの証明書を受け入れうる。下位の発行 CA は厳格だが使える証明書が限られる',
           chosenShort: '柔軟さと厳格さを比べ、自社の PKI に合わせて決める',
           why: '信頼アンカーを広くするとローテーションの摩擦は減るがアクセスが広がるトレードオフがある',
@@ -2977,7 +2977,7 @@ export const CARDS_SCS_C03 = {
         },
         {
           id: 'd6',
-          question: 'プロファイルをロールごとに作るか共有するか',
+          question: 'IAM Roles Anywhere のプロファイルを、IAM ロールごとに作るか複数のロールで共有するか',
           chosen: 'IAM ロールごとに 1 つのプロファイルを作る。セッションポリシーはインラインではなくマネージドポリシーの ARN を参照する（例: 想定する IP 範囲にセッションを限定）',
           chosenShort: 'IAM ロールごとに 1 つ作る',
           why: 'セッションポリシーや変更の影響を 1 つのアプリケーションに限定できる。マネージドポリシーならポリシーの容量に余裕ができる',
@@ -3026,7 +3026,7 @@ export const CARDS_SCS_C03 = {
         },
         {
           id: 'd2',
-          question: '侵害の疑いがあるとき、新しいセッションの発行を即座に止めるにはどうするか',
+          question: 'IAM Roles Anywhere を使っていて侵害の疑いがあるとき、新しいセッションの発行を即座に止めるにはどうするか',
           chosen: '信頼アンカーを無効にする（個々の証明書は CRL をアップロードして失効させる）',
           chosenShort: '信頼アンカーそのものを無効にする',
           why: '信頼アンカーを無効にすれば新しいセッションの発行を即座に止められる',
@@ -3091,7 +3091,7 @@ export const CARDS_SCS_C03 = {
         },
         {
           id: 'd2',
-          question: 'インターネットゲートウェイや NAT ゲートウェイの通信は強制の対象にできるか',
+          question: '転送中の暗号化を強制する VPC で、インターネットゲートウェイや NAT ゲートウェイの通信をどう扱うか',
           chosen: 'IGW と NAT ゲートウェイは除外として設定する。その他の強制を妨げるリソースは除外できず、準拠させる必要がある',
           chosenShort: 'IGW と NAT ゲートウェイは除外として設定する',
           why: 'IGW / NAT の通信は AWS ネットワークの外に出るため、そこでは暗号化できない',
@@ -3104,7 +3104,7 @@ export const CARDS_SCS_C03 = {
         },
         {
           id: 'd3',
-          question: '強制を妨げている旧世代インスタンスをどう準拠させるか',
+          question: 'VPC で転送中の暗号化を強制する妨げになっている旧世代インスタンスを、どう準拠させるか',
           chosen: 'Nitro ベースのインスタンスに移行する（アプリケーション変更なしに AES-256-GCM でハードウェア暗号化）。移行できない場合はアプリケーション層で TLS を構成する。NLB・ALB・Fargate・EKS は自動で移行される',
           chosenShort: 'Nitro ベースに移行し、無理ならアプリケーション層で TLS を使う',
           why: 'Nitro の暗号化は性能への影響がなく、アプリケーションの変更も不要',
@@ -3117,7 +3117,7 @@ export const CARDS_SCS_C03 = {
         },
         {
           id: 'd4',
-          question: '強制モードに入る前に、どの通信が暗号化されているかをどう監査するか',
+          question: 'VPC の転送中の暗号化を強制モードにする前に、どの通信が暗号化されているかをどう監査するか',
           chosen: 'VPC フローログのフォーマットに ${encryption-status} フィールドを追加して確認する（0 = 平文、1 = Nitro（L3）、2 = TLS（L7、TCP 443）、3 = 両方）',
           chosenShort: 'フローログに encryption-status フィールドを加える',
           why: '強制モードを有効にする前に平文の通信を特定できる',
@@ -3130,7 +3130,7 @@ export const CARDS_SCS_C03 = {
         },
         {
           id: 'd5',
-          question: 'Transit Gateway を経由する VPC 間通信も暗号化を保証するにはどうするか',
+          question: 'Transit Gateway を経由する VPC 間通信も暗号化を保証するには、エンクリプションコントロールをどう設定するか',
           chosen: 'Transit Gateway で暗号化を手動で有効にし（既存の通信は中断しない）、ゲートウェイと接続されたすべての VPC を除外なしの強制モードにする',
           chosenShort: 'Transit Gateway でも有効にし、全 VPC を除外なしの強制モードにする',
           why: 'リンク全体での暗号化には、ゲートウェイと全 VPC が強制モードである必要がある',
@@ -3258,7 +3258,7 @@ export const CARDS_SCS_C03 = {
         },
         {
           id: 'd2',
-          question: '100 Gbps のリンクでどの暗号スイートを使うか',
+          question: '100 Gbps の Direct Connect を MACsec で暗号化するとき、どの暗号スイートを使うか',
           chosen: 'GCM-AES-XPN-256（既定）',
           chosenShort: 'GCM-AES-XPN-256',
           why: '拡張パケット番号付けにより高速でもパケット番号が枯渇しない。32 ビットのパケット番号では 100G リンクで約 5 分ごとに新しいセキュリティアソシエーションが必要になりうる',
@@ -3271,7 +3271,7 @@ export const CARDS_SCS_C03 = {
         },
         {
           id: 'd3',
-          question: 'MACsec の CKN / CAK をどう保管し、ローテーションするか',
+          question: 'MACsec のキー（CKN / CAK）をどう保管し、ローテーションするか',
           chosen: 'AWS Secrets Manager に保管する（既存シークレットの ARN を参照するか、値を渡して AWS に作らせる）。ローテーションは最大 3 組を持てるキーチェーンで新しい組を関連付けてから顧客機器にも同じ組を設定し、無停止で切り替える',
           chosenShort: 'Secrets Manager に保管し、キーチェーンで切り替える',
           why: '安全な保管・配布・ローテーションのため。新しいキーが一致しなければ以前の有効なキーにフォールバックする',
@@ -3285,7 +3285,7 @@ export const CARDS_SCS_C03 = {
         },
         {
           id: 'd4',
-          question: '暗号化モード should_encrypt と must_encrypt をどう選ぶか',
+          question: 'MACsec の暗号化モード should_encrypt と must_encrypt をどう選ぶか',
           chosen: 'セキュリティを可用性より優先するなら must_encrypt（暗号化されたフレームだけを通し、MKA 失敗時は回線を落として再認証）。可用性を優先するなら既定の should_encrypt（MKA 失敗時は暗号化なしの通信を許可）',
           chosenShort: 'セキュリティ優先なら must_encrypt にする',
           why: 'should_encrypt はリンクを維持する代わりに保護が弱まり、must_encrypt は保護を保つ代わりに停止しうる（記事はどちらかを明示的には推奨していない）',
@@ -3574,7 +3574,7 @@ export const CARDS_SCS_C03 = {
         },
         {
           id: 'd3',
-          question: '大量のオブジェクトを SSE-KMS で扱うバケットで KMS のコストを下げるにはどうするか。その際のトレードオフは',
+          question: '大量のオブジェクトを SSE-KMS で扱うバケットで KMS のコストを下げるには、何を設定し、どのようなトレードオフを考慮するか',
           chosen: 'S3 バケットキーを設定する。ただし S3 のオブジェクトアクセスと KMS の API 呼び出しが 1 対 1 で CloudTrail に残らなくなることを監査上考慮する',
           chosenShort: 'S3 バケットキーを設定し、CloudTrail の記録が減る点を考慮する',
           why: 'GenerateDataKey と Decrypt の呼び出しが大幅に減り、KMS のコストを大きく下げられる',
@@ -3950,7 +3950,7 @@ export const CARDS_SCS_C03 = {
         },
         {
           id: 'd2',
-          question: 'RCP をどう展開するか',
+          question: '組織のリソースに対する最大権限を設定するリソースコントロールポリシー（RCP）を、どのような手順で展開するか',
           chosen: 'まずテスト用のアカウントや OU に付けて影響を十分に検証し、IaC と CI/CD パイプラインで管理する（Control Tower で RCP ベースの統制とドリフト検出も可能）。SCP と RCP を組み合わせて多層防御にする',
           chosenShort: 'テスト用の OU で検証し、IaC で管理する',
           why: '組織全体に適用する前に意図しない拒否を見つけられる',
@@ -4172,7 +4172,7 @@ export const CARDS_SCS_C03 = {
         },
         {
           id: 'd3',
-          question: 'これらの SCP をどこに付けるか',
+          question: 'サブネットの共有元や共有先を制限する SCP を、組織のどこにどのような手順で付けるか',
           chosen: '組織のルートに付けてすべての OU とアカウントに適用する（特定の OU に付けることも可能）。ただし十分にテストしてから付ける',
           chosenShort: '十分にテストしてルートに付ける',
           why: 'ルートなら全体をカバーできるが、締め出しのリスクも大きい',
@@ -4234,7 +4234,7 @@ export const CARDS_SCS_C03 = {
         },
         {
           id: 'd3',
-          question: '一部のアカウントに既にポリシーがあっても展開を止めないためにどう設定するか',
+          question: 'StackSets での展開時に、一部のアカウントに既にバックアップのポリシーがあっても全体の展開が止まらないようにするには、どう設定するか',
           chosen: '失敗許容数を引き上げ（例: 既存ポリシーのアカウントが多ければ 40）、同時実行アカウント数を設定し、リージョンは並列、同時実行モードはソフト失敗許容にする',
           chosenShort: '失敗許容数を引き上げる',
           why: '既にポリシーがあるアカウントの失敗で展開全体が止まらないようにするため',

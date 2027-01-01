@@ -1068,7 +1068,7 @@ export const FOUNDATIONAL_QUESTIONS = [
     explanationEn: 'AWS pricing fundamentally centers on three drivers: compute, storage, and outbound data transfer. Creating an account itself is free.',
   },
   {
-    question: 'AI/ML の基礎として、事前学習済みのAIサービスで画像内のオブジェクトや顔を検出したい。どのサービスを使いますか？',
+    question: '事前学習済みのAIサービスで画像内のオブジェクトや顔を検出したい。どのサービスを使いますか？',
     choices: [
       'A. Amazon Rekognition',
       'B. Amazon Comprehend',
@@ -1078,7 +1078,7 @@ export const FOUNDATIONAL_QUESTIONS = [
     correctIndex: 0,
     explanation: 'Amazon Rekognition は、画像・動画の分析を行うマネージドAIサービスで、オブジェクト検出、顔分析、テキスト検出などを事前学習済みモデルで実行できます。',
     reference: `${D}/rekognition/latest/dg/what-is.html`,
-    questionEn: 'As an AI/ML basic, you want to detect objects and faces in images using a pre-trained AI service. Which service do you use?',
+    questionEn: 'You want to detect objects and faces in images using a pre-trained AI service. Which service do you use?',
     choicesEn: [
       'A. Amazon Rekognition',
       'B. Amazon Comprehend',
@@ -2763,7 +2763,7 @@ export const PROFESSIONAL_QUESTIONS = [
     explanationEn: 'AWS CodePipeline is a continuous delivery service that orchestrates source, build, test, and deploy stages and supports manual approvals and staged releases across environments.',
   },
   {
-    question: 'コスト最適化のプロフェッショナルな取り組みとして、組織全体のコンピューティング支出を分析し、Savings Plansの最適な購入推奨を得たい。どのツールを使いますか？',
+    question: '組織全体のコンピューティング支出を分析し、Savings Plansの最適な購入推奨を得たい。どのツールを使いますか？',
     choices: [
       'A. AWS Cost Explorer の Savings Plans 推奨',
       'B. Amazon Inspector',
@@ -2773,7 +2773,7 @@ export const PROFESSIONAL_QUESTIONS = [
     correctIndex: 0,
     explanation: 'AWS Cost Explorer は、過去の使用状況を分析して Savings Plans やリザーブドインスタンスの購入推奨を提示し、組織全体のコンピューティングコストを最適化するのに役立ちます。',
     reference: `${D}/savingsplans/latest/userguide/sp-recommendations.html`,
-    questionEn: 'As a professional cost optimization effort, you want to analyze org-wide compute spend and get optimal Savings Plans purchase recommendations. Which tool do you use?',
+    questionEn: 'You want to analyze org-wide compute spend and get optimal Savings Plans purchase recommendations. Which tool do you use?',
     choicesEn: [
       'A. AWS Cost Explorer Savings Plans recommendations',
       'B. Amazon Inspector',
@@ -2783,7 +2783,7 @@ export const PROFESSIONAL_QUESTIONS = [
     explanationEn: 'AWS Cost Explorer analyzes historical usage and provides Savings Plans and Reserved Instance purchase recommendations, helping optimize org-wide compute costs.',
   },
   {
-    question: 'DevOpsのプロフェッショナルとして、EC2フリート全体へのパッチ適用やコマンド実行、コンプライアンス管理を、SSHを開けずに一元管理したい。どのサービスを使いますか？',
+    question: 'EC2フリート全体へのパッチ適用やコマンド実行、コンプライアンス管理を、SSHを開けずに一元管理したい。どのサービスを使いますか？',
     choices: [
       'A. AWS Systems Manager (Session Manager / Patch Manager / Run Command)',
       'B. Amazon Route 53',
@@ -2793,7 +2793,7 @@ export const PROFESSIONAL_QUESTIONS = [
     correctIndex: 0,
     explanation: 'AWS Systems Manager は、Session Manager(SSHなしのシェル)、Patch Manager(パッチ適用)、Run Command(一括コマンド実行)などで、フリート全体の運用とコンプライアンスを一元管理できます。',
     reference: `${D}/systems-manager/latest/userguide/what-is-systems-manager.html`,
-    questionEn: 'As a DevOps professional, you want to centrally manage patching, command execution, and compliance across an EC2 fleet without opening SSH. Which service do you use?',
+    questionEn: 'You want to centrally manage patching, command execution, and compliance across an EC2 fleet without opening SSH. Which service do you use?',
     choicesEn: [
       'A. AWS Systems Manager (Session Manager / Patch Manager / Run Command)',
       'B. Amazon Route 53',
@@ -2806,7 +2806,7 @@ export const PROFESSIONAL_QUESTIONS = [
 
 export const SPECIALTY_QUESTIONS = [
   {
-    question: 'ネットワークのスペシャリティとして、オンプレミスとAWS間で複数のVPCへ冗長かつ高帯域な専用接続を構成したい。どの組み合わせが適切ですか？',
+    question: 'オンプレミスとAWS間で複数のVPCへ冗長かつ高帯域な専用接続を構成したい。どの組み合わせが適切ですか？',
     choices: [
       'A. AWS Direct Connect + Direct Connect Gateway + Transit Gateway',
       'B. 単一のVPN接続のみ',
@@ -2816,7 +2816,7 @@ export const SPECIALTY_QUESTIONS = [
     correctIndex: 0,
     explanation: 'Direct Connect で専用接続を確立し、Direct Connect Gateway と Transit Gateway を組み合わせると、複数リージョン・複数VPCへ冗長かつ高帯域なプライベート接続を効率的に構成できます。',
     reference: `${D}/directconnect/latest/UserGuide/direct-connect-gateways-intro.html`,
-    questionEn: 'As a networking specialty, you want redundant, high-bandwidth dedicated connectivity between on-premises and multiple VPCs. Which combination is appropriate?',
+    questionEn: 'You want redundant, high-bandwidth dedicated connectivity between on-premises and multiple VPCs. Which combination is appropriate?',
     choicesEn: [
       'A. AWS Direct Connect + Direct Connect Gateway + Transit Gateway',
       'B. A single VPN connection only',
@@ -2826,7 +2826,7 @@ export const SPECIALTY_QUESTIONS = [
     explanationEn: 'Establishing dedicated connectivity with Direct Connect and combining a Direct Connect Gateway with Transit Gateway efficiently provides redundant, high-bandwidth private connectivity to multiple Regions and VPCs.',
   },
   {
-    question: 'セキュリティのスペシャリティとして、複数アカウントのセキュリティ検出結果(GuardDuty, Inspector等)を一元的に集約・優先順位付けしたい。どのサービスを使いますか？',
+    question: '複数アカウントのセキュリティ検出結果(GuardDuty, Inspector等)を一元的に集約・優先順位付けしたい。どのサービスを使いますか？',
     choices: [
       'A. AWS Security Hub',
       'B. Amazon Polly',
@@ -2836,7 +2836,7 @@ export const SPECIALTY_QUESTIONS = [
     correctIndex: 0,
     explanation: 'AWS Security Hub は、GuardDuty、Inspector、Macie などの検出結果を自動的に関連付け、重要なセキュリティ問題を優先順位付けする統合サービスです。セキュリティ標準に対する自動チェックは、AWS Security Hub CSPM が担います。',
     reference: `${D}/securityhub/latest/userguide/what-is-securityhub.html`,
-    questionEn: 'As a security specialty, you want to centrally aggregate and prioritize security findings (GuardDuty, Inspector, etc.) across multiple accounts. Which service do you use?',
+    questionEn: 'You want to centrally aggregate and prioritize security findings (GuardDuty, Inspector, etc.) across multiple accounts. Which service do you use?',
     choicesEn: [
       'A. AWS Security Hub',
       'B. Amazon Polly',
@@ -2846,7 +2846,7 @@ export const SPECIALTY_QUESTIONS = [
     explanationEn: 'AWS Security Hub is a unified service that automatically correlates findings from GuardDuty, Inspector, Macie, and more and prioritizes critical security issues. Automated checks against security standards are performed by AWS Security Hub CSPM.',
   },
   {
-    question: 'セキュリティ調査のスペシャリティとして、セキュリティ検出結果の根本原因を、関連するログやリソースの関係グラフから分析したい。どのサービスを使いますか？',
+    question: 'セキュリティ検出結果の根本原因を、関連するログやリソースの関係グラフから分析したい。どのサービスを使いますか？',
     choices: [
       'A. Amazon Detective',
       'B. Amazon Comprehend',
@@ -2856,7 +2856,7 @@ export const SPECIALTY_QUESTIONS = [
     correctIndex: 0,
     explanation: 'Amazon Detective は、VPCフローログ、CloudTrail、GuardDuty検出結果などを自動的に関連付けてグラフ化し、セキュリティインシデントの根本原因分析を支援します。',
     reference: `${D}/detective/latest/userguide/what-is-detective.html`,
-    questionEn: 'As a security investigation specialty, you want to analyze the root cause of findings from related logs and a relationship graph. Which service do you use?',
+    questionEn: 'You want to analyze the root cause of findings from related logs and a relationship graph. Which service do you use?',
     choicesEn: [
       'A. Amazon Detective',
       'B. Amazon Comprehend',
@@ -2866,7 +2866,7 @@ export const SPECIALTY_QUESTIONS = [
     explanationEn: 'Amazon Detective automatically correlates and graphs VPC Flow Logs, CloudTrail, and GuardDuty findings to support root-cause analysis of security incidents.',
   },
   {
-    question: 'ネットワークのスペシャリティとして、VPC内のトラフィックをミラーリングして侵入検知や分析ツールへ送りたい。どの機能を使いますか？',
+    question: 'VPC内のトラフィックをミラーリングして侵入検知や分析ツールへ送りたい。どの機能を使いますか？',
     choices: [
       'A. VPC Traffic Mirroring',
       'B. S3イベント通知',
@@ -2876,7 +2876,7 @@ export const SPECIALTY_QUESTIONS = [
     correctIndex: 0,
     explanation: 'VPC Traffic Mirroring は、ENIのネットワークトラフィックをコピーして監視・分析アプライアンス(IDS等)へ転送でき、詳細なパケットレベルの検査を可能にします。',
     reference: `${D}/vpc/latest/mirroring/what-is-traffic-mirroring.html`,
-    questionEn: 'As a networking specialty, you want to mirror VPC traffic to intrusion-detection or analysis tools. Which feature do you use?',
+    questionEn: 'You want to mirror VPC traffic to intrusion-detection or analysis tools. Which feature do you use?',
     choicesEn: [
       'A. VPC Traffic Mirroring',
       'B. S3 event notifications',
@@ -2909,7 +2909,7 @@ export const BUSINESS_QUESTIONS = [
     explanationEn: 'Responsible AI evaluates aspects such as fairness (bias), explainability, robustness, privacy, safety, and transparency. AWS provides tools to support this (e.g., Amazon Bedrock Evaluations and Amazon Bedrock Guardrails).',
   },
   {
-    question: 'ビジネスとして、生成AIの導入価値を測る際に最も適切な初期アプローチはどれですか？',
+    question: '生成AIの導入価値を測る際に最も適切な初期アプローチはどれですか？',
     choices: [
       'A. 明確なユースケースとKPIを定め、小さく実証(PoC)してから拡大する',
       'B. 全社システムを一度に置き換える',
@@ -2919,7 +2919,7 @@ export const BUSINESS_QUESTIONS = [
     correctIndex: 0,
     explanation: '生成AIの導入は、明確なユースケースと測定可能なKPIを設定し、小規模なPoCで価値とリスクを検証してから段階的に拡大するのが、ビジネス価値を最大化する定石です。',
     reference: `${D}/bedrock/latest/userguide/what-is-bedrock.html`,
-    questionEn: 'As a business, what is the most appropriate initial approach to measure the value of adopting generative AI?',
+    questionEn: 'What is the most appropriate initial approach to measure the value of adopting generative AI?',
     choicesEn: [
       'A. Define clear use cases and KPIs, prove it small (PoC), then scale',
       'B. Replace all company systems at once',
@@ -2929,7 +2929,7 @@ export const BUSINESS_QUESTIONS = [
     explanationEn: 'The standard way to maximize business value from generative AI is to define clear use cases and measurable KPIs, validate value and risk with a small PoC, then scale gradually.',
   },
   {
-    question: 'ビジネスとして、基盤モデルの利用コストを予測・管理する際に重要な、生成AI特有のコスト要因はどれですか？',
+    question: '基盤モデルの利用コストを予測・管理する際に重要な、生成AI特有のコスト要因はどれですか？',
     choices: [
       'A. 入力・出力のトークン数（および呼び出し回数）',
       'B. アカウント数',
@@ -2939,7 +2939,7 @@ export const BUSINESS_QUESTIONS = [
     correctIndex: 0,
     explanation: '多くの基盤モデルは、処理する入力・出力のトークン数に基づいて課金されます。したがって、プロンプト設計や呼び出し回数がコストに直結し、コスト管理の要点になります。',
     reference: `${D}/bedrock/latest/userguide/what-is-bedrock.html`,
-    questionEn: 'As a business, which generative-AI-specific cost driver is important when forecasting and managing foundation model usage costs?',
+    questionEn: 'Which generative-AI-specific cost driver is important when forecasting and managing foundation model usage costs?',
     choicesEn: [
       'A. The number of input/output tokens (and number of invocations)',
       'B. The number of accounts',
