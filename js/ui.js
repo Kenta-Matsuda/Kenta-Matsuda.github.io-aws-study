@@ -2554,8 +2554,6 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
     if (examId === '__beginner__') {
       state.examId = '__beginner__';
       state.currentDomainId = null;
-      trackEvent('exam_view', { exam_id: '__beginner__', locale: getLocale() });
-
       // Update URL hash
       const newHash = '#beginner';
       if (location.hash !== newHash) {
@@ -2578,6 +2576,7 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
       if (els.domainTabs) els.domainTabs.innerHTML = '';
 
       document.title = t('sidebar.beginnerGuide');
+      trackEvent('exam_view', { exam_id: '__beginner__', locale: getLocale() }); // reads document.title
 
       renderContent({ els, exam: { domains: [], steps: [] }, state });
 
@@ -2591,7 +2590,6 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
 
     state.examId = examId;
     setLastExamId(examId);
-    trackEvent('exam_view', { exam_id: examId, locale: getLocale() });
     refreshContentOverlays(examId);
     const hasExamSteps = Array.isArray(exam.steps) && exam.steps.length > 0;
     state.currentDomainId = hasExamSteps ? 'all' : (exam.domains?.[0]?.id ?? null);
@@ -2610,6 +2608,8 @@ export function initApp({ exams, getExamById, defaultExamId, startAtHome = false
     if (els.xpDashboard) els.xpDashboard.classList.remove('hidden');
 
     renderExamMeta({ els, exam });
+    // After the title is set: Google Analytics records the page title with the event.
+    trackEvent('exam_view', { exam_id: examId, locale: getLocale() });
     renderExamLifecycleNotice({ els, exam });
     renderExamSwitcher({ els, exams, state, onSelect: setExam });
     renderChart({ els, exam, onDomainSelect: (domainId) => switchDomain(domainId) });
