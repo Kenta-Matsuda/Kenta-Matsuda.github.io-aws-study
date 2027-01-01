@@ -20,7 +20,7 @@ export const CHANGELOG = Object.freeze([
     id: 'dojo-sixty',
     date: '2027-01-02',
     fromFeedback: false,
-    ref: 'PR #PRNUM',
+    ref: 'PR #365',
     ja: 'アーキテクチャ道場に 40 問を足し、60 問になりました。データベース、移行、AI などのジャンルから選べます。',
     en: 'The Architecture Dojo gained 40 scenarios and now has 60, with new topics such as databases, migration and AI.',
   },

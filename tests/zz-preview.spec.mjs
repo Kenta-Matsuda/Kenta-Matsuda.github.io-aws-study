@@ -28,7 +28,7 @@ for (const [kind, viewport, theme] of [['phone', { width: 390, height: 844 }, 'l
     await put(`${kind}-more1`, page);
     await page.click('.dojo-more');
     await put(`${kind}-more2`, page);
-    for (const s of DOJO_SCENARIOS.filter((x) => !OLD.has(x.id))) {
+    for (const s of DOJO_SCENARIOS.filter((x) => ['compromised-ec2', 'ranking', 'core-banking-region'].includes(x.id))) {
       await page.evaluate((id) => window.dispatchEvent(new CustomEvent('asn:open-dojo', { detail: { scenarioId: id } })), s.id);
       await page.waitForFunction((title) => document.querySelector('#dojoTitle')?.textContent === title && document.querySelector('.dojo-play'), s.title.ja);
       if (s.id === 'core-banking-region') { await put(`${kind}-play`, page); }

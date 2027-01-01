@@ -50,9 +50,9 @@ export const scenario = {
     { id: 'creds-node', layer: 1, lane: 1, slot: 'creds', unit: 'c', zone: 'prod' },
     { id: 'others', layer: 1, lane: 2, glyph: 'compute', label: L('ほかの正常なサーバー', 'Other healthy servers'), short: L('ほかの\nサーバー', 'Other\nservers'), zone: 'prod' },
     { id: 'server', layer: 2, lane: 0, glyph: 'compute', label: L('乗っ取られたサーバー', 'Hijacked server'), short: L('侵入された\nサーバー', 'Hijacked\nserver'), state: 'exposed', zone: 'prod' },
-    { id: 'evidence-node', layer: 2, lane: 1, slot: 'evidence', unit: 'k', zone: 'prod' },
+    { id: 'evidence-node', layer: 3, lane: 1, slot: 'evidence', unit: 'k' },
     { id: 'data', layer: 2, lane: 2, glyph: 'storage', label: L('顧客データの S3 バケット', 'S3 bucket of customer data'), short: L('顧客データ', 'Customer\ndata'), zone: 'prod' },
-    { id: 'team', layer: 3, lane: 1, glyph: 'search', label: L('調査チーム', 'Investigation team'), short: L('調査\nチーム', 'Investi-\ngators') },
+    { id: 'team', layer: 3, lane: 2, glyph: 'search', label: L('調査チーム', 'Investigation team'), short: L('調査\nチーム', 'Investi-\ngators') },
   ],
   links: [],
   slots: [
