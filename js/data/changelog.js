@@ -17,6 +17,14 @@
 
 export const CHANGELOG = Object.freeze([
   {
+    id: 'dojo-genres',
+    date: '2027-01-01',
+    fromFeedback: false,
+    ref: 'PR #362',
+    ja: 'アーキテクチャ道場の問題が 5 問から 20 問に増え、ジャンルから選べるようになりました。AWS ブログの事例や公式ドキュメントをもとにしています。',
+    en: 'The Architecture Dojo grew from 5 to 20 scenarios, now sorted by topic and based on cases from AWS blogs and AWS documentation.',
+  },
+  {
     id: 'phone-reminders',
     date: '2027-01-01',
     fromFeedback: false,

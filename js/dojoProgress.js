@@ -6,8 +6,11 @@
  * `getDojoOfTheDay` / `getDojoSummary` without loading the dojo UI.
  */
 
-import { DOJO_SCENARIOS } from './data/dojo-scenarios.js';
-import { pickDailyScenario } from './dojoEngine.js';
+import { DOJO_CATALOG } from './data/dojo-catalog.js';
+import { mixGenres, pickDailyScenario } from './dojoEngine.js';
+
+/** The scenarios of the day, in turn: one from each genre, then the next from each. */
+const DAILY_ORDER = mixGenres(DOJO_CATALOG);
 
 export const DOJO_STORAGE_KEY = 'asn_dojo_v1';
 
@@ -127,7 +130,7 @@ export function applyDojoRun(progress, { scenarioId, stars, score = 0, selection
 }
 
 /** Totals for the entry card and the picker. */
-export function summarizeDojo(progress, scenarios = DOJO_SCENARIOS) {
+export function summarizeDojo(progress, scenarios = DOJO_CATALOG) {
   const p = normalizeDojoProgress(progress);
   let played = 0;
   let mastered = 0;
@@ -144,9 +147,10 @@ export function summarizeDojo(progress, scenarios = DOJO_SCENARIOS) {
 
 /**
  * The featured scenario for the local calendar day of `now`.
- * Deterministic, so every visitor (and every module) sees the same one.
+ * Deterministic, so every visitor (and every module) sees the same one. The
+ * genres take turns, so neighbouring days bring different subjects.
  */
-export function getDojoOfTheDay(now = new Date(), scenarios = DOJO_SCENARIOS) {
+export function getDojoOfTheDay(now = new Date(), scenarios = DAILY_ORDER) {
   return pickDailyScenario(scenarios, now);
 }
 

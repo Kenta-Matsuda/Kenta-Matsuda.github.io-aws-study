@@ -1179,6 +1179,19 @@
       "security": "Sicherheit",
       "operations": "Operative Exzellenz"
     },
+    "genre": {
+      "web": "Web & Auslieferung",
+      "app": "Serverless & Integration",
+      "resilience": "Notfall & Migration",
+      "security": "Sicherheit",
+      "network": "Netzwerk",
+      "data": "Daten & KI",
+      "ops": "Betrieb & Kosten"
+    },
+    "source": {
+      "case": "Fall aus einem AWS-Blog",
+      "pattern": "Von AWS empfohlenes Muster"
+    },
     "picker": {
       "lead": "Wählen Sie ein Szenario, füllen Sie die „?“-Felder im Diagramm und starten Sie die Simulation. Beobachten Sie, wie Ihr Entwurf auf AZ-Ausfall, Lastspitze oder Angriff reagiert, und lesen Sie in der Auswertung, warum.",
       "progress": "Verdiente Sterne: {{stars}} / {{max}} (drei Sterne in {{mastered}} von {{total}} Szenarien)",
@@ -1188,10 +1201,11 @@
       "new": "Neu",
       "play": "Spielen",
       "replay": "Erneut spielen",
-      "slots": "Auswahlfelder: {{count}}",
-      "events": "Ereignisse: {{count}}",
       "related": "Passend zu Ihrer Prüfung",
-      "note": "Dies ist ein vereinfachtes Lernmodell. Es bildet weder das tatsächliche Verhalten noch die Leistung oder die Preise von AWS ab."
+      "note": "Dies ist ein vereinfachtes Lernmodell. Es bildet weder das tatsächliche Verhalten noch die Leistung oder die Preise von AWS ab.",
+      "genres": "Themen",
+      "loading": "Wird geladen…",
+      "loadError": "Das Szenario konnte nicht geladen werden. Prüfen Sie die Verbindung und wählen Sie es erneut aus."
     },
     "play": {
       "brief": "Mission",
@@ -1275,7 +1289,8 @@
       "next": "Nächstes Szenario",
       "list": "Alle Szenarien",
       "share": "Ergebnis teilen",
-      "learnMore": "In der AWS-Dokumentation nachlesen"
+      "learnMore": "In der AWS-Dokumentation nachlesen",
+      "source": "Grundlage dieses Szenarios"
     }
   },
   "leaderboard": {

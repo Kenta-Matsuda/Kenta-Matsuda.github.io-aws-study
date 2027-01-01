@@ -1179,6 +1179,19 @@
       "security": "Seguridad",
       "operations": "Excelencia operativa"
     },
+    "genre": {
+      "web": "Web y distribución",
+      "app": "Serverless e integración",
+      "resilience": "Recuperación y migración",
+      "security": "Seguridad",
+      "network": "Redes",
+      "data": "Datos e IA",
+      "ops": "Operaciones y costos"
+    },
+    "source": {
+      "case": "Caso de un blog de AWS",
+      "pattern": "Patrón recomendado por AWS"
+    },
     "picker": {
       "lead": "Elija un escenario, complete las casillas «?» del diagrama e inicie la simulación. Observe cómo reacciona su diseño ante la caída de una AZ, un pico de tráfico o un ataque, y lea el porqué en el análisis.",
       "progress": "Estrellas obtenidas: {{stars}} / {{max}} (tres estrellas en {{mastered}} de {{total}} escenarios)",
@@ -1188,10 +1201,11 @@
       "new": "Nuevo",
       "play": "Jugar",
       "replay": "Jugar de nuevo",
-      "slots": "Elecciones: {{count}}",
-      "events": "Eventos: {{count}}",
       "related": "Relacionado con su examen",
-      "note": "Este es un modelo didáctico simplificado. No reproduce el comportamiento, el rendimiento ni los precios reales de AWS."
+      "note": "Este es un modelo didáctico simplificado. No reproduce el comportamiento, el rendimiento ni los precios reales de AWS.",
+      "genres": "Temas",
+      "loading": "Cargando…",
+      "loadError": "No se pudo cargar el escenario. Revise la conexión y vuelva a elegirlo."
     },
     "play": {
       "brief": "Misión",
@@ -1275,7 +1289,8 @@
       "next": "Siguiente escenario",
       "list": "Todos los escenarios",
       "share": "Compartir resultado",
-      "learnMore": "Consultar en la documentación de AWS"
+      "learnMore": "Consultar en la documentación de AWS",
+      "source": "En qué se basa este escenario"
     }
   },
   "leaderboard": {

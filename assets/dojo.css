@@ -653,6 +653,79 @@ html.dark .dojo-btn--share {
   color: #e0e7ff;
 }
 
+.dojo-picker__error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--dojo-warn-soft);
+  color: var(--dojo-warn);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.dojo-loading {
+  padding: 40px 16px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--dojo-muted);
+}
+
+.dojo-picker__list {
+  display: grid;
+  gap: 14px;
+}
+
+.dojo-genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dojo-genre {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--dojo-border);
+  border-radius: 999px;
+  background: var(--dojo-surface);
+  color: var(--dojo-text);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dojo-genre .dojo-glyph {
+  flex: none;
+  color: var(--dojo-accent);
+}
+
+.dojo-genre__count {
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--dojo-faint);
+}
+
+.dojo-genre:hover {
+  border-color: var(--dojo-accent);
+}
+
+.dojo-genre[aria-pressed='true'] {
+  border-color: var(--dojo-btn);
+  background: var(--dojo-btn);
+  color: #ffffff;
+}
+
+.dojo-genre[aria-pressed='true'] .dojo-glyph,
+.dojo-genre[aria-pressed='true'] .dojo-genre__count {
+  color: #ffffff;
+}
+
 .dojo-cards {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -782,6 +855,9 @@ html.dark .dojo-btn--share {
 }
 
 .dojo-card__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 11.5px;
   color: var(--dojo-faint);
 }
@@ -794,6 +870,28 @@ html.dark .dojo-btn--share {
   font-weight: 800;
   color: var(--dojo-accent);
   white-space: nowrap;
+}
+
+/* Phones: two lines of the brief are enough to choose. */
+@media (max-width: 639px) {
+  .dojo-picker,
+  .dojo-picker__list { gap: 12px; }
+  .dojo-genres { gap: 6px; }
+  .dojo-genre { padding: 6px 10px; font-size: 12.5px; gap: 5px; }
+  .dojo-card__btn {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 6px;
+    padding: 12px;
+  }
+  .dojo-card__top { display: contents; }
+  .dojo-card__thumb { grid-column: 1; grid-row: 1 / span 2; align-self: start; width: 92px; }
+  .dojo-card__state { grid-column: 2; grid-row: 1; flex-direction: row; justify-content: flex-start; }
+  .dojo-card__title { grid-column: 2; grid-row: 2; align-self: start; }
+  .dojo-card__brief { grid-column: 1 / -1; -webkit-line-clamp: 2; }
+  .dojo-card__chips,
+  .dojo-card__foot { grid-column: 1 / -1; }
 }
 
 /* ─── Play view layout ────────────────────────────────────── */
@@ -2539,6 +2637,24 @@ html.dark .dojo-badge-pill text {
 
 .dojo-links-out {
   margin-bottom: 10px;
+}
+
+.dojo-source__site {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--dojo-muted);
+}
+
+.dojo-source__note {
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--dojo-muted);
 }
 
 .dojo-link-out {

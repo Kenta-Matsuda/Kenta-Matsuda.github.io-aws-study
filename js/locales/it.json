@@ -1179,6 +1179,19 @@
       "security": "Sicurezza",
       "operations": "Eccellenza operativa"
     },
+    "genre": {
+      "web": "Web e distribuzione",
+      "app": "Serverless e integrazione",
+      "resilience": "Ripristino e migrazione",
+      "security": "Sicurezza",
+      "network": "Rete",
+      "data": "Dati e IA",
+      "ops": "Operazioni e costi"
+    },
+    "source": {
+      "case": "Caso da un blog AWS",
+      "pattern": "Modello consigliato da AWS"
+    },
     "picker": {
       "lead": "Scegli uno scenario, completa i riquadri \"?\" del diagramma e avvia la simulazione. Guarda come reagisce la tua architettura a eventi come il guasto di una AZ, un picco di traffico o un attacco, poi leggi il perché nell'analisi.",
       "progress": "Stelle ottenute {{stars}} / {{max}} (tre stelle in {{mastered}} scenari su {{total}})",
@@ -1188,10 +1201,11 @@
       "new": "Nuovo",
       "play": "Gioca",
       "replay": "Gioca ancora",
-      "slots": "Scelte: {{count}}",
-      "events": "Eventi: {{count}}",
       "related": "Legato al tuo esame",
-      "note": "Questo è un modello didattico semplificato. Non riproduce il comportamento, le prestazioni o i prezzi reali di AWS."
+      "note": "Questo è un modello didattico semplificato. Non riproduce il comportamento, le prestazioni o i prezzi reali di AWS.",
+      "genres": "Argomenti",
+      "loading": "Caricamento…",
+      "loadError": "Impossibile caricare lo scenario. Controlla la connessione e selezionalo di nuovo."
     },
     "play": {
       "brief": "Missione",
@@ -1275,7 +1289,8 @@
       "next": "Scenario successivo",
       "list": "Tutti gli scenari",
       "share": "Condividi risultato",
-      "learnMore": "Verifica nella documentazione AWS"
+      "learnMore": "Verifica nella documentazione AWS",
+      "source": "Su cosa si basa questo scenario"
     }
   },
   "leaderboard": {

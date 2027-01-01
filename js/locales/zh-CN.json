@@ -1179,6 +1179,19 @@
       "security": "安全性",
       "operations": "卓越运营"
     },
+    "genre": {
+      "web": "Web 与分发",
+      "app": "无服务器与集成",
+      "resilience": "灾备与迁移",
+      "security": "安全",
+      "network": "网络",
+      "data": "数据与 AI",
+      "ops": "运维与成本"
+    },
+    "source": {
+      "case": "AWS 博客案例",
+      "pattern": "AWS 推荐模式"
+    },
     "picker": {
       "lead": "选择场景，填好架构图中的“?”方框，然后开始模拟。观察您的设计如何应对 AZ 故障、流量激增、攻击等事件，再通过解析了解原因。",
       "progress": "已获得星星 {{stars}} / {{max}}（获得 3 星：{{mastered}} / {{total}} 个场景）",
@@ -1188,10 +1201,11 @@
       "new": "未挑战",
       "play": "开始挑战",
       "replay": "再次挑战",
-      "slots": "{{count}} 处选择",
-      "events": "{{count}} 个事件",
       "related": "与所选考试相关",
-      "note": "这是为学习而简化的模型，不代表 AWS 的实际行为、性能或价格。"
+      "note": "这是为学习而简化的模型，不代表 AWS 的实际行为、性能或价格。",
+      "genres": "主题",
+      "loading": "正在加载…",
+      "loadError": "无法加载该场景。请检查网络连接后重新选择。"
     },
     "play": {
       "brief": "任务",
@@ -1275,7 +1289,8 @@
       "next": "下一个场景",
       "list": "场景列表",
       "share": "分享结果",
-      "learnMore": "在 AWS 官方文档中查证"
+      "learnMore": "在 AWS 官方文档中查证",
+      "source": "本场景的参考资料"
     }
   },
   "leaderboard": {

@@ -1,12 +1,19 @@
+import { readFileSync, readdirSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
+import { DOJO_CATALOG } from '../js/data/dojo-catalog.js';
 import { DOJO_SCENARIOS, getDojoScenario } from '../js/data/dojo-scenarios.js';
+import { buildCatalog } from '../scripts/sync-dojo-catalog.mjs';
+import { listStaticModules } from '../scripts/sync-module-preload.mjs';
 import {
+  GENRES,
   PILLARS,
   collectTexts,
   countCombinations,
   enumerateSelections,
   findThreeStarSolutions,
+  mixGenres,
   pickDailyScenario,
+  shownOptions,
   simulate,
   validateScenario,
 } from '../js/dojoEngine.js';
@@ -30,6 +37,55 @@ test.describe('architecture dojo: scenario data and engine', () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) expect(getDojoScenario(id)?.id).toBe(id);
     expect(getDojoScenario('no-such-scenario')).toBeNull();
+  });
+
+  test('the catalogue the app starts from matches the scenarios (node scripts/sync-dojo-catalog.mjs)', () => {
+    expect(readFileSync('js/data/dojo-catalog.js', 'utf8')).toBe(buildCatalog());
+    expect(DOJO_CATALOG.map((s) => s.id)).toEqual(DOJO_SCENARIOS.map((s) => s.id));
+  });
+
+  test('scenarios are loaded when they are opened, and are there offline', () => {
+    const ids = DOJO_SCENARIOS.map((s) => s.id);
+    expect(readdirSync('js/data/dojo').sort()).toEqual([...ids, 'shared'].map((id) => `${id}.js`).sort());
+    const atStart = listStaticModules();
+    expect(atStart).toContain('js/data/dojo-catalog.js');
+    expect(atStart.filter((file) => file.startsWith('js/data/dojo/') || file === 'js/data/dojo-scenarios.js')).toEqual([]);
+    const sw = readFileSync('sw.js', 'utf8');
+    for (const id of [...ids, 'shared']) expect(sw, id).toContain(`'./js/data/dojo/${id}.js'`);
+  });
+
+  test('every genre has a few scenarios, not a wall of them', () => {
+    for (const genre of GENRES) {
+      const count = DOJO_CATALOG.filter((s) => s.genre === genre).length;
+      expect(count, genre).toBeGreaterThanOrEqual(2);
+      expect(count, `${genre}: split the genre`).toBeLessThanOrEqual(5);
+    }
+  });
+
+  test('every scenario names the AWS page it is based on, and has its evidence on file', () => {
+    const evidence = readFileSync('docs/issues/architecture-dojo-sources.md', 'utf8');
+    for (const { id, source } of DOJO_SCENARIOS) {
+      for (const locale of ['ja', 'en']) expect(source.url[locale], id).toMatch(/^https:\/\/(docs\.)?aws\.amazon\.com\/[^?#]+$/);
+      // A case is an article on an AWS blog.
+      if (source.kind === 'case') expect(source.url.en, id).toContain('aws.amazon.com/blogs/');
+      expect(evidence, id).toContain(`\`${id}\``);
+    }
+    expect(DOJO_SCENARIOS.filter((s) => s.source.kind === 'case').length).toBeGreaterThan(0);
+  });
+
+  test('the place of an option in the list does not give the answer away', () => {
+    const places = {};
+    for (const scenario of DOJO_SCENARIOS) {
+      for (const slot of scenario.slots) {
+        const shown = shownOptions(scenario, slot);
+        expect(shown.map((o) => o.id).sort()).toEqual(slot.options.map((o) => o.id).sort());
+        expect(shownOptions(scenario, slot)).toEqual(shown);
+        const place = shown.findIndex((o) => o.id === scenario.solution[slot.id]);
+        places[place] = (places[place] || 0) + 1;
+      }
+    }
+    const total = Object.values(places).reduce((a, b) => a + b, 0);
+    for (const count of Object.values(places)) expect(count / total).toBeLessThan(0.5);
   });
 
   for (const scenario of DOJO_SCENARIOS) {
@@ -141,6 +197,13 @@ test.describe('architecture dojo: scenario data and engine', () => {
     expect(day(0)).toBe(day(3));
     expect(new Set([day(0), day(1), day(2)]).size).toBe(3);
     expect(pickDailyScenario([], morning)).toBeNull();
+
+    // One round brings every scenario once, and neighbouring days bring different genres.
+    const round = DOJO_CATALOG.map((_, n) => getDojoOfTheDay(new Date(2027, 0, 1 + n, 12)));
+    expect(new Set(round.map((s) => s.id)).size).toBe(DOJO_CATALOG.length);
+    const repeats = round.filter((s, n) => n > 0 && s.genre === round[n - 1].genre).length;
+    expect(repeats).toBeLessThanOrEqual(2);
+    expect(mixGenres([{ id: 'a', genre: 'x' }, { id: 'b', genre: 'x' }, { id: 'c', genre: 'y' }]).map((s) => s.id)).toEqual(['a', 'c', 'b']);
   });
 
   test('rewards: first clear, new stars, daily bonus and a capped replay amount', () => {
@@ -235,6 +298,9 @@ async function chooseByKeyboard(page, slot, option) {
   await expect(page.locator(`.dojo-pick[data-slot="${slot}"]`)).toHaveClass(/is-set/);
 }
 
+const pickerCards = (page) => page.locator('.dojo-cards [data-dojo-action="pick-scenario"]');
+const cardIds = (page) => pickerCards(page).evaluateAll((els) => els.map((el) => el.getAttribute('data-id')));
+
 const digits = (text) => Number(String(text || '').replace(/[^\d]/g, ''));
 
 test.describe('architecture dojo: UI', () => {
@@ -317,6 +383,47 @@ test.describe('architecture dojo: UI', () => {
     await expect(page.locator(`.dojo-cards [data-dojo-action="pick-scenario"][data-id="${SCENARIO}"]`)).toBeVisible();
   });
 
+  test('the picker lists one genre at a time and comes back to it', async ({ page }) => {
+    await seed(page);
+    await boot(page);
+    await page.click('#dojoEntryBtn');
+    await expect(page.locator('.dojo-genre')).toHaveCount(GENRES.length);
+    for (const genre of GENRES) {
+      await page.click(`.dojo-genre[data-genre="${genre}"]`);
+      await expect(page.locator('.dojo-genre[aria-pressed="true"]')).toHaveAttribute('data-genre', genre);
+      expect(await cardIds(page)).toEqual(DOJO_SCENARIOS.filter((s) => s.genre === genre).map((s) => s.id));
+    }
+    await expect(page.locator('#dojoModal')).not.toContainText('dojo.');
+
+    // The list says what kind of source a scenario has; the title of the article would give the answer away.
+    await page.click('.dojo-genre[data-genre="security"]');
+    await expect(pickerCards(page).filter({ hasText: 'AWS ブログの事例' })).toHaveCount(DOJO_SCENARIOS.filter((s) => s.genre === 'security' && s.source.kind === 'case').length);
+    await expect(page.locator('.dojo-picker')).not.toContainText('AWS WAF');
+
+    await page.click('.dojo-cards [data-id="ddos-flood"]');
+    await page.waitForSelector('.dojo-play');
+    await expect(page.locator('#dojoTitle')).toBeFocused();
+    await page.click('[data-dojo-action="back"]');
+    await expect(page.locator('.dojo-genre[aria-pressed="true"]')).toHaveAttribute('data-genre', 'security');
+  });
+
+  test('a link opens its scenario, and the result names the source', async ({ page }) => {
+    const scenario = getDojoScenario('dr-region');
+    await seed(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/#dojo=dr-region');
+    await page.waitForSelector('.dojo-play', { timeout: 90000 });
+    await expect(page.locator('#dojoTitle')).toHaveText(scenario.title.ja);
+    await expect(page.locator('.dojo-play')).not.toContainText(scenario.source.title.ja);
+    for (const [slot, option] of Object.entries(scenario.solution)) await chooseByPointer(page, slot, option);
+    await page.click('.dojo-start');
+    await expect(page.locator('.dojo-debrief')).toHaveAttribute('data-stars', '3');
+    const source = page.locator('.dojo-block--source');
+    await expect(source.locator('a')).toHaveAttribute('href', scenario.source.url.ja);
+    await expect(source).toContainText(scenario.source.title.ja);
+    await expect(source).toContainText(scenario.source.note.ja);
+  });
+
   test('reduced motion goes straight to a static result', async ({ page }) => {
     await seed(page);
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -348,6 +455,13 @@ test.describe('architecture dojo: UI', () => {
     expect(o.doc).toBeLessThanOrEqual(o.win);
     expect(o.body).toBeLessThanOrEqual(o.bodyClient);
 
+    for (const genre of GENRES) {
+      await page.click(`.dojo-genre[data-genre="${genre}"]`);
+      o = await overflow();
+      expect(o.body, genre).toBeLessThanOrEqual(o.bodyClient);
+    }
+    await page.click('.dojo-genre[data-genre="web"]');
+
     await page.click(`.dojo-cards [data-dojo-action="pick-scenario"][data-id="${SCENARIO}"]`);
     await page.waitForSelector('.dojo-play');
     o = await overflow();
@@ -372,5 +486,23 @@ test.describe('architecture dojo: UI', () => {
     o = await overflow();
     expect(o.doc).toBeLessThanOrEqual(o.win);
     expect(o.body).toBeLessThanOrEqual(o.bodyClient);
+  });
+});
+
+test.describe('architecture dojo: UI without the network', () => {
+  // The service worker would answer from its cache, out of reach of page.route().
+  test.use({ serviceWorkers: 'block' });
+  test.describe.configure({ timeout: 180000 });
+
+  test('a scenario that cannot be loaded is reported, and the list stays usable', async ({ page }) => {
+    await seed(page);
+    await boot(page);
+    await page.route('**/js/data/dojo/ha-web.js', (route) => route.abort());
+    await page.click('#dojoEntryBtn');
+    await page.click(`.dojo-cards [data-id="${SCENARIO}"]`);
+    await expect(page.locator('.dojo-picker__error')).toBeVisible();
+    await expect(page.locator('.dojo-play')).toHaveCount(0);
+    await page.click('.dojo-cards [data-id="static-global"]');
+    await page.waitForSelector('.dojo-play');
   });
 });

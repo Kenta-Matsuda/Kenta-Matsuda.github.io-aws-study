@@ -1179,6 +1179,19 @@
       "security": "Security",
       "operations": "Operational excellence"
     },
+    "genre": {
+      "web": "Web & delivery",
+      "app": "Serverless & integration",
+      "resilience": "Recovery & migration",
+      "security": "Security",
+      "network": "Networking",
+      "data": "Data & AI",
+      "ops": "Operations & cost"
+    },
+    "source": {
+      "case": "Case from an AWS blog",
+      "pattern": "AWS recommended pattern"
+    },
     "picker": {
       "lead": "Pick a scenario, fill the \"?\" boxes of the diagram and start the simulation. Watch how your design reacts to events such as an AZ outage, a traffic surge or an attack, then read why in the debrief.",
       "progress": "Stars earned {{stars}} / {{max}} (three stars on {{mastered}} of {{total}} scenarios)",
@@ -1188,10 +1201,11 @@
       "new": "New",
       "play": "Play",
       "replay": "Play again",
-      "slots": "Choices: {{count}}",
-      "events": "Events: {{count}}",
       "related": "Related to your exam",
-      "note": "This is a simplified teaching model. It does not reproduce the real behaviour, performance or pricing of AWS."
+      "note": "This is a simplified teaching model. It does not reproduce the real behaviour, performance or pricing of AWS.",
+      "genres": "Topics",
+      "loading": "Loading…",
+      "loadError": "The scenario could not be loaded. Check your connection and choose it again."
     },
     "play": {
       "brief": "Mission",
@@ -1275,7 +1289,8 @@
       "next": "Next scenario",
       "list": "All scenarios",
       "share": "Share result",
-      "learnMore": "Check it in the AWS documentation"
+      "learnMore": "Check it in the AWS documentation",
+      "source": "What this scenario is based on"
     }
   },
   "leaderboard": {

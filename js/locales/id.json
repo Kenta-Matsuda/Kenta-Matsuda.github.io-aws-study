@@ -1179,6 +1179,19 @@
       "security": "Keamanan",
       "operations": "Keunggulan operasional"
     },
+    "genre": {
+      "web": "Web & distribusi",
+      "app": "Serverless & integrasi",
+      "resilience": "Pemulihan & migrasi",
+      "security": "Keamanan",
+      "network": "Jaringan",
+      "data": "Data & AI",
+      "ops": "Operasi & biaya"
+    },
+    "source": {
+      "case": "Kasus dari blog AWS",
+      "pattern": "Pola yang direkomendasikan AWS"
+    },
     "picker": {
       "lead": "Pilih skenario, isi kotak \"?\" pada diagram, lalu mulai simulasi. Lihat reaksi desain Anda terhadap peristiwa seperti gangguan AZ, lonjakan trafik, atau serangan, lalu baca alasannya di ulasan.",
       "progress": "Bintang diperoleh {{stars}} / {{max}} (tiga bintang di {{mastered}} dari {{total}} skenario)",
@@ -1188,10 +1201,11 @@
       "new": "Baru",
       "play": "Mainkan",
       "replay": "Main lagi",
-      "slots": "Pilihan: {{count}}",
-      "events": "Peristiwa: {{count}}",
       "related": "Terkait ujian Anda",
-      "note": "Ini model belajar yang disederhanakan. Model ini tidak mereproduksi perilaku, kinerja, atau harga AWS yang sebenarnya."
+      "note": "Ini model belajar yang disederhanakan. Model ini tidak mereproduksi perilaku, kinerja, atau harga AWS yang sebenarnya.",
+      "genres": "Topik",
+      "loading": "Memuat…",
+      "loadError": "Skenario tidak dapat dimuat. Periksa koneksi Anda, lalu pilih lagi."
     },
     "play": {
       "brief": "Misi",
@@ -1275,7 +1289,8 @@
       "next": "Skenario berikutnya",
       "list": "Semua skenario",
       "share": "Bagikan hasil",
-      "learnMore": "Periksa di dokumentasi AWS"
+      "learnMore": "Periksa di dokumentasi AWS",
+      "source": "Dasar skenario ini"
     }
   },
   "leaderboard": {
