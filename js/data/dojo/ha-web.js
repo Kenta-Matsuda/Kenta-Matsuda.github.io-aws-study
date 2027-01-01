@@ -13,9 +13,9 @@ export const scenario = {
   ),
   source: {
     kind: 'pattern',
-    site: L('AWS Well-Architected 信頼性の柱', 'AWS Well-Architected Reliability Pillar'),
+    site: L('AWS Well-Architected フレームワーク', 'AWS Well-Architected Framework'),
     title: L('REL10-BP01 複数の場所にワークロードをデプロイする', 'REL10-BP01 Deploy the workload to multiple locations'),
-    url: L('https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/reliability-pillar/rel_fault_isolation_multiaz_region_system.html', 'https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_fault_isolation_multiaz_region_system.html'),
+    url: L('https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/framework/rel_fault_isolation_multiaz_region_system.html', 'https://docs.aws.amazon.com/wellarchitected/latest/framework/rel_fault_isolation_multiaz_region_system.html'),
     note: L('各層を複数の AZ に置き、ロードバランサー、Auto Scaling、マルチ AZ のデータベースで障害を引き受けるという推奨をもとにしました。出来事と数値は当サイトの創作です。', 'Based on the recommendation to place every tier in several AZs, with a load balancer, Auto Scaling and a Multi-AZ database absorbing failures. The events and numbers are ours.'),
   },
   layers: 4,
@@ -384,8 +384,8 @@ export const scenario = {
       url: L('https://docs.aws.amazon.com/ja_jp/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html', 'https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html'),
     },
     {
-      title: L('信頼性の柱（AWS Well-Architected）設計原則', 'Reliability pillar design principles (AWS Well-Architected)'),
-      url: L('https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/reliability-pillar/design-principles.html', 'https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/design-principles.html'),
+      title: L('Application Load Balancer ターゲットグループのヘルスチェック', 'Health checks for Application Load Balancer target groups'),
+      url: L('https://docs.aws.amazon.com/ja_jp/elasticloadbalancing/latest/application/target-group-health-checks.html', 'https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html'),
     },
   ],
 };

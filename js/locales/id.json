@@ -1182,10 +1182,13 @@
     "genre": {
       "web": "Web & distribusi",
       "app": "Serverless & integrasi",
-      "resilience": "Pemulihan & migrasi",
+      "db": "Database",
+      "migrate": "Migrasi & modernisasi",
+      "resilience": "Ketahanan & pemulihan",
       "security": "Keamanan",
       "network": "Jaringan",
-      "data": "Data & AI",
+      "data": "Data & analitik",
+      "ai": "AI & machine learning",
       "ops": "Operasi & biaya"
     },
     "source": {
@@ -1205,7 +1208,8 @@
       "note": "Ini model belajar yang disederhanakan. Model ini tidak mereproduksi perilaku, kinerja, atau harga AWS yang sebenarnya.",
       "genres": "Topik",
       "loading": "Memuat…",
-      "loadError": "Skenario tidak dapat dimuat. Periksa koneksi Anda, lalu pilih lagi."
+      "loadError": "Skenario tidak dapat dimuat. Periksa koneksi Anda, lalu pilih lagi.",
+      "more": "Tampilkan {{count}} lagi"
     },
     "play": {
       "brief": "Misi",

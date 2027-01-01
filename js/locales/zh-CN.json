@@ -1182,10 +1182,13 @@
     "genre": {
       "web": "Web 与分发",
       "app": "无服务器与集成",
-      "resilience": "灾备与迁移",
+      "db": "数据库",
+      "migrate": "迁移与现代化",
+      "resilience": "容灾与恢复",
       "security": "安全",
       "network": "网络",
-      "data": "数据与 AI",
+      "data": "数据分析",
+      "ai": "AI 与机器学习",
       "ops": "运维与成本"
     },
     "source": {
@@ -1205,7 +1208,8 @@
       "note": "这是为学习而简化的模型，不代表 AWS 的实际行为、性能或价格。",
       "genres": "主题",
       "loading": "正在加载…",
-      "loadError": "无法加载该场景。请检查网络连接后重新选择。"
+      "loadError": "无法加载该场景。请检查网络连接后重新选择。",
+      "more": "再显示 {{count}} 题"
     },
     "play": {
       "brief": "任务",

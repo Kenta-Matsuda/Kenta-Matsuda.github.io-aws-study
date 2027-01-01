@@ -99,7 +99,7 @@ issue #197（フィードバックフォームからの要望）:
    2. `""` の値を翻訳する（上の「翻訳の約束」に従う）。
    3. `node scripts/content-overlay.mjs validate --source <id> --strict` と `node scripts/content-overlay.mjs index`。
 
-6. **データ側の文**: 道場のシナリオ（20 本）と更新履歴・機能投票の選択肢（`js/data/dojo/` / `changelog.js` / `feature-poll.js`）は ja / en のみで、9 言語では英語になる。「ケースで学ぶ」の本文は日本語のみ（画面に注記が出る）。
+6. **データ側の文**: 道場のシナリオ（60 本）と更新履歴・機能投票の選択肢（`js/data/dojo/` / `changelog.js` / `feature-poll.js`）は ja / en のみで、9 言語では英語になる。「ケースで学ぶ」の本文は日本語のみ（画面に注記が出る）。
 
 ## 要人間対応事項
 

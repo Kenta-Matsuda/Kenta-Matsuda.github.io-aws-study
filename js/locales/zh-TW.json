@@ -1182,10 +1182,13 @@
     "genre": {
       "web": "Web 與傳遞",
       "app": "無伺服器與整合",
-      "resilience": "災難復原與遷移",
+      "db": "資料庫",
+      "migrate": "遷移與現代化",
+      "resilience": "容錯與復原",
       "security": "安全",
       "network": "網路",
-      "data": "資料與 AI",
+      "data": "資料分析",
+      "ai": "AI 與機器學習",
       "ops": "維運與成本"
     },
     "source": {
@@ -1205,7 +1208,8 @@
       "note": "這是為學習而簡化的模型，不代表 AWS 的實際行為、效能或價格。",
       "genres": "主題",
       "loading": "載入中…",
-      "loadError": "無法載入此情境。請檢查網路連線後再選一次。"
+      "loadError": "無法載入此情境。請檢查網路連線後再選一次。",
+      "more": "再顯示 {{count}} 題"
     },
     "play": {
       "brief": "任務",

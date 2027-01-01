@@ -58,7 +58,7 @@ test.describe('architecture dojo: scenario data and engine', () => {
     for (const genre of GENRES) {
       const count = DOJO_CATALOG.filter((s) => s.genre === genre).length;
       expect(count, genre).toBeGreaterThanOrEqual(2);
-      expect(count, `${genre}: split the genre`).toBeLessThanOrEqual(5);
+      expect(count, `${genre}: split the genre`).toBeLessThanOrEqual(8);
     }
   });
 
@@ -66,8 +66,8 @@ test.describe('architecture dojo: scenario data and engine', () => {
     const evidence = readFileSync('docs/issues/architecture-dojo-sources.md', 'utf8');
     for (const { id, source } of DOJO_SCENARIOS) {
       for (const locale of ['ja', 'en']) expect(source.url[locale], id).toMatch(/^https:\/\/(docs\.)?aws\.amazon\.com\/[^?#]+$/);
-      // A case is an article on an AWS blog.
-      if (source.kind === 'case') expect(source.url.en, id).toContain('aws.amazon.com/blogs/');
+      // A case is an article on an AWS blog (some are only on the Japanese one) or a customer story.
+      if (source.kind === 'case') expect(source.url.en, id).toMatch(/aws\.amazon\.com\/(jp\/)?(blogs|solutions\/case-studies)\//);
       expect(evidence, id).toContain(`\`${id}\``);
     }
     expect(DOJO_SCENARIOS.filter((s) => s.source.kind === 'case').length).toBeGreaterThan(0);
@@ -380,7 +380,10 @@ test.describe('architecture dojo: UI', () => {
     expect(again.scenarios[SCENARIO].stars).toBe(3);
     await page.click('#dojoEntryBtn');
     await page.waitForSelector('.dojo-picker');
-    await expect(page.locator(`.dojo-cards [data-dojo-action="pick-scenario"][data-id="${SCENARIO}"]`)).toBeVisible();
+    // A scenario with three stars gives way to those left to play.
+    expect(await cardIds(page)).not.toContain(SCENARIO);
+    await page.click('.dojo-more');
+    expect((await cardIds(page)).at(-1)).toBe(SCENARIO);
   });
 
   test('the picker lists one genre at a time and comes back to it', async ({ page }) => {
@@ -391,7 +394,18 @@ test.describe('architecture dojo: UI', () => {
     for (const genre of GENRES) {
       await page.click(`.dojo-genre[data-genre="${genre}"]`);
       await expect(page.locator('.dojo-genre[aria-pressed="true"]')).toHaveAttribute('data-genre', genre);
-      expect(await cardIds(page)).toEqual(DOJO_SCENARIOS.filter((s) => s.genre === genre).map((s) => s.id));
+      const ids = DOJO_SCENARIOS.filter((s) => s.genre === genre).map((s) => s.id);
+      const first = await cardIds(page);
+      expect(first.length, genre).toBe(Math.min(4, ids.length));
+      if (ids.length > 4) {
+        await expect(page.locator('.dojo-more')).toHaveText(`ほかの ${ids.length - 4} 問も見る`);
+        await page.click('.dojo-more');
+        await expect(pickerCards(page).nth(4)).toBeFocused();
+      }
+      await expect(page.locator('.dojo-more')).toHaveCount(0);
+      const all = await cardIds(page);
+      expect(all.slice(0, 4)).toEqual(first);
+      expect([...all].sort()).toEqual([...ids].sort());
     }
     await expect(page.locator('#dojoModal')).not.toContainText('dojo.');
 

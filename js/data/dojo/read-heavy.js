@@ -26,9 +26,9 @@ export const scenario = {
   ),
   source: {
     kind: 'pattern',
-    site: L('AWS Well-Architected パフォーマンス効率の柱', 'AWS Well-Architected Performance Efficiency Pillar'),
+    site: L('AWS Well-Architected フレームワーク', 'AWS Well-Architected Framework'),
     title: L('PERF03-BP05 キャッシュを利用するデータアクセスパターンを実装する', 'PERF03-BP05 Implement data access patterns that utilize caching'),
-    url: L('https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/performance-efficiency-pillar/perf_data_access_patterns_caching.html', 'https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/perf_data_access_patterns_caching.html'),
+    url: L('https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/framework/perf_data_access_patterns_caching.html', 'https://docs.aws.amazon.com/wellarchitected/latest/framework/perf_data_access_patterns_caching.html'),
     note: L('よく読まれるデータをキャッシュし、更新のしかたと有効期限を決めるという推奨をもとにしました。リードレプリカなどの比較は Amazon RDS のドキュメントに基づきます。出来事と数値は当サイトの創作です。', 'Based on the recommendation to cache frequently read data and to decide how it is refreshed and when it expires. The comparison with read replicas follows the Amazon RDS documentation. The events and numbers are ours.'),
   },
   layers: 4,

@@ -1182,10 +1182,13 @@
     "genre": {
       "web": "Web et diffusion",
       "app": "Serverless et intégration",
-      "resilience": "Reprise et migration",
+      "db": "Bases de données",
+      "migrate": "Migration et modernisation",
+      "resilience": "Résilience et reprise",
       "security": "Sécurité",
       "network": "Réseau",
-      "data": "Données et IA",
+      "data": "Données et analyse",
+      "ai": "IA et machine learning",
       "ops": "Exploitation et coûts"
     },
     "source": {
@@ -1205,7 +1208,8 @@
       "note": "Ceci est un modèle pédagogique simplifié. Il ne reproduit ni le comportement, ni les performances, ni les tarifs réels d'AWS.",
       "genres": "Thèmes",
       "loading": "Chargement…",
-      "loadError": "Impossible de charger le scénario. Vérifiez votre connexion, puis choisissez-le à nouveau."
+      "loadError": "Impossible de charger le scénario. Vérifiez votre connexion, puis choisissez-le à nouveau.",
+      "more": "Afficher {{count}} de plus"
     },
     "play": {
       "brief": "Mission",

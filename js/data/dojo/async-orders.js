@@ -35,9 +35,9 @@ export const scenario = {
   ),
   source: {
     kind: 'pattern',
-    site: L('AWS Well-Architected 信頼性の柱', 'AWS Well-Architected Reliability Pillar'),
+    site: L('AWS Well-Architected フレームワーク', 'AWS Well-Architected Framework'),
     title: L('REL04-BP02 疎結合の依存関係を実装する', 'REL04-BP02 Implement loosely coupled dependencies'),
-    url: L('https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/reliability-pillar/rel_prevent_interaction_failure_loosely_coupled_system.html', 'https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_prevent_interaction_failure_loosely_coupled_system.html'),
+    url: L('https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/framework/rel_prevent_interaction_failure_loosely_coupled_system.html', 'https://docs.aws.amazon.com/wellarchitected/latest/framework/rel_prevent_interaction_failure_loosely_coupled_system.html'),
     note: L('Amazon SQS のような耐久性の高い層を挟んで疎結合にするという推奨をもとにしました。失敗したメッセージの扱いは Amazon SQS のドキュメントに基づきます。出来事と数値は当サイトの創作です。', 'Based on the recommendation to decouple components through a durable layer such as Amazon SQS. The handling of failed messages follows the Amazon SQS documentation. The events and numbers are ours.'),
   },
   layers: 4,

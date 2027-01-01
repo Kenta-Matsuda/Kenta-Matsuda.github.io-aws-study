@@ -24,7 +24,7 @@
 export const PILLARS = Object.freeze(['reliability', 'performance', 'cost', 'security', 'operations']);
 export const LEVELS = Object.freeze(['foundational', 'associate', 'professional', 'specialty']);
 /** Genres of the picker, in display order. Every scenario belongs to exactly one. */
-export const GENRES = Object.freeze(['web', 'app', 'resilience', 'security', 'network', 'data', 'ops']);
+export const GENRES = Object.freeze(['web', 'app', 'db', 'migrate', 'resilience', 'security', 'network', 'data', 'ai', 'ops']);
 /** What a scenario is based on: a case published on an AWS blog, or a pattern from AWS documentation or an AWS blog. */
 export const SOURCE_KINDS = Object.freeze(['case', 'pattern']);
 export const VERDICTS = Object.freeze(['good', 'warn', 'bad']);
