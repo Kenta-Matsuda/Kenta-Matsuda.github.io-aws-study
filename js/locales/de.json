@@ -1182,10 +1182,13 @@
     "genre": {
       "web": "Web & Auslieferung",
       "app": "Serverless & Integration",
-      "resilience": "Notfall & Migration",
+      "db": "Datenbanken",
+      "migrate": "Migration & Modernisierung",
+      "resilience": "Ausfallsicherheit & Notfall",
       "security": "Sicherheit",
       "network": "Netzwerk",
-      "data": "Daten & KI",
+      "data": "Daten & Analyse",
+      "ai": "KI & Machine Learning",
       "ops": "Betrieb & Kosten"
     },
     "source": {
@@ -1205,7 +1208,8 @@
       "note": "Dies ist ein vereinfachtes Lernmodell. Es bildet weder das tatsächliche Verhalten noch die Leistung oder die Preise von AWS ab.",
       "genres": "Themen",
       "loading": "Wird geladen…",
-      "loadError": "Das Szenario konnte nicht geladen werden. Prüfen Sie die Verbindung und wählen Sie es erneut aus."
+      "loadError": "Das Szenario konnte nicht geladen werden. Prüfen Sie die Verbindung und wählen Sie es erneut aus.",
+      "more": "{{count}} weitere anzeigen"
     },
     "play": {
       "brief": "Mission",

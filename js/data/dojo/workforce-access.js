@@ -1,0 +1,407 @@
+/** How a company's staff sign in to many AWS accounts. Format: docs/issues/architecture-dojo.md */
+import { L } from './shared.js';
+
+const WA_IDP = { slot: 'entry', option: 'idp' };
+const WA_SHARED = { slot: 'entry', option: 'shared' };
+
+export const scenario = {
+  id: 'workforce-access',
+  genre: 'security',
+  level: 'associate',
+  exams: ['scs-c03', 'sap-c03', 'saa-c03'],
+  title: L('社員 300 人と 80 アカウントのログイン', 'Signing 300 employees in to 80 accounts'),
+  brief: L(
+    '社員 300 人が、AWS Organizations で管理する 80 個の AWS アカウントを使っています。入社、異動、退職は、社内の ID プロバイダー（IdP）に反映されます。人の動きに合わせて権限が自動で変わり、誰が操作したかを追え、社内 IdP が止まった日にも本番を復旧できる構成を選んでください。',
+    'A company\'s 300 employees use 80 AWS accounts managed with AWS Organizations. Hires, moves and departures are reflected in the corporate identity provider (IdP). Choose a design in which permissions follow these changes automatically, every action can be traced to a person, and production can still be repaired on a day when the corporate IdP is down.',
+  ),
+  source: {
+    kind: 'pattern',
+    site: L('AWS 規範ガイダンス（英語）', 'AWS Prescriptive Guidance'),
+    title: L('AWS IAM Identity Center', 'AWS IAM Identity Center'),
+    url: L(
+      'https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture-identity-management/workforce-iam-identity-center.html',
+      'https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture-identity-management/workforce-iam-identity-center.html',
+    ),
+    note: L(
+      '既存の IdP を IAM Identity Center につなぎ、緊急用のアクセスも用意するという推奨をもとにしています。非常時の経路の選び方は AWS Well-Architected フレームワークで補いました。会社の設定と出来事は当サイトの創作です。',
+      'Based on the recommendation to connect an existing IdP to IAM Identity Center and to prepare emergency access. The choice of emergency path comes from the AWS Well-Architected Framework. The company and the events are ours.',
+    ),
+  },
+  layers: 4,
+  zones: [
+    { id: 'aws', kind: 'plain', label: L('80 個の AWS アカウント', '80 AWS accounts'), short: L('AWS アカウント', 'AWS accounts'), layers: [3, 3], lanes: [0, 2] },
+  ],
+  nodes: [
+    { id: 'staff', layer: 0, lane: 0, glyph: 'users', label: L('社員 300 人', '300 employees'), short: L('社員', 'Staff') },
+    { id: 'leaver', layer: 0, lane: 1, glyph: 'attacker', label: L('退職した社員', 'Former employee'), short: L('退職者', 'Former\nstaff') },
+    { id: 'oncall', layer: 0, lane: 2, glyph: 'users', label: L('緊急対応の担当者', 'Emergency responder'), short: L('緊急対応\nの担当', 'Emergency\nstaff') },
+    { id: 'idp-node', layer: 1, lane: 0, glyph: 'config', label: L('社内の ID プロバイダー（IdP）', 'Corporate identity provider (IdP)'), short: L('社内 IdP', 'Corporate\nIdP') },
+    { id: 'entry-node', layer: 1, lane: 1, slot: 'entry', unit: 'e' },
+    { id: 'perm-node', layer: 2, lane: 1, slot: 'perm', unit: 'p' },
+    { id: 'emerg-node', layer: 2, lane: 2, slot: 'emerg', unit: 'b' },
+    { id: 'own', layer: 3, lane: 0, glyph: 'account', label: L('今の部署のアカウント', 'Account of the current department'), short: L('今の部署', 'Current\nteam'), zone: 'aws' },
+    { id: 'old', layer: 3, lane: 1, glyph: 'account', label: L('異動前の部署のアカウント', 'Account of the previous department'), short: L('前の部署', 'Previous\nteam'), zone: 'aws' },
+    { id: 'prod', layer: 3, lane: 2, glyph: 'account', label: L('障害が起きている本番アカウント', 'Production account with an incident'), short: L('本番', 'Production'), zone: 'aws' },
+  ],
+  links: [
+    { from: 'idp-node', to: 'entry-node', style: 'aux', when: WA_IDP },
+    { from: 'idp-node', to: 'emerg-node', style: 'aux', when: { slot: 'emerg', option: 'direct' } },
+  ],
+  slots: [
+    {
+      id: 'entry',
+      label: L('普段の入り方', 'Everyday sign-in'),
+      ask: L('社員は、普段どうやって AWS に入りますか？', 'How do employees normally get in to AWS?'),
+      options: [
+        {
+          id: 'iam-users',
+          name: L('アカウントごとの IAM ユーザー', 'IAM users in each account'),
+          short: L('IAM\nユーザー', 'IAM\nusers'),
+          desc: L('社員が使うアカウントのそれぞれに、本人用の IAM ユーザーを MFA つきで作ります。', 'Each employee gets a personal IAM user with MFA in every account they use.'),
+          glyph: 'users',
+          attrs: { cost: 0, ops: 3 },
+          units: { e: 'active' },
+        },
+        {
+          id: 'directory',
+          name: L('IAM Identity Center に社員を登録', 'Employees registered in IAM Identity Center'),
+          short: L('Identity\nCenter', 'Identity\nCenter'),
+          desc: L('IAM Identity Center の標準のディレクトリに 300 人のユーザーとグループを作り、全アカウントへシングルサインオンします。', 'You create the 300 users and their groups in the default directory of IAM Identity Center, with single sign-on to all accounts.'),
+          glyph: 'key',
+          attrs: { managed: true, cost: 0, ops: 2 },
+          units: { e: 'active' },
+        },
+        {
+          id: 'idp',
+          name: L('社内 IdP を IAM Identity Center に接続', 'Corporate IdP connected to IAM Identity Center'),
+          short: L('社内 IdP\nに接続', 'Corporate\nIdP'),
+          desc: L('社内 IdP でサインインします。ユーザーとグループは、SCIM で IAM Identity Center に同期します。', 'Employees sign in with the corporate IdP. Users and groups are synchronized to IAM Identity Center with SCIM.'),
+          glyph: 'key',
+          attrs: { managed: true, cost: 0, ops: 1 },
+          units: { e: 'active' },
+        },
+        {
+          id: 'shared',
+          name: L('部署ごとの共有 IAM ユーザー', 'Shared IAM user for each department'),
+          short: L('共有\nユーザー', 'Shared\nuser'),
+          desc: L('アカウントごと、部署ごとに 1 つの IAM ユーザーを作り、部署の全員で使います。', 'Each account has one IAM user per department, used by everyone in it.'),
+          glyph: 'users',
+          attrs: { cost: 0, ops: 2 },
+          units: { e: 'active' },
+        },
+      ],
+    },
+    {
+      id: 'perm',
+      label: L('権限の渡し方', 'Granting permissions'),
+      ask: L('どのアカウントで何ができるかを、どの単位で割り当てますか？', 'What do you assign account permissions to?'),
+      options: [
+        {
+          id: 'group',
+          name: L('職務のグループに割り当てる', 'Assign to job-function groups'),
+          short: L('グループ\nごと', 'By\ngroup'),
+          desc: L('「決済の開発」「監視」などのグループに、使うアカウントと権限を割り当てます。', 'Groups such as "payments development" or "monitoring" get the accounts and permissions they use.'),
+          glyph: 'config',
+          attrs: { cost: 0, ops: 1 },
+          units: { p: 'active' },
+        },
+        {
+          id: 'person',
+          name: L('社員 1 人ずつに割り当てる', 'Assign to each employee'),
+          short: L('1 人ずつ', 'By\nperson'),
+          desc: L('上長の申請を受けて、その社員に必要なアカウントと権限を個別に割り当てます。', 'On request from a manager, each employee is assigned the accounts and permissions they need.'),
+          glyph: 'config',
+          attrs: { cost: 0, ops: 3 },
+          units: { p: 'active' },
+        },
+        {
+          id: 'admin',
+          name: L('全員に同じ管理者権限', 'The same administrator access for everyone'),
+          short: L('全員\n管理者', 'All\nadmins'),
+          desc: L('すべての社員に、すべてのアカウントの AdministratorAccess を割り当てます。', 'Every employee is assigned AdministratorAccess in every account.'),
+          glyph: 'config',
+          attrs: { cost: 0, ops: 0 },
+          units: { p: 'active' },
+        },
+      ],
+    },
+    {
+      id: 'emerg',
+      label: L('非常時の入り方', 'Emergency access'),
+      ask: L('普段の入り方が使えない日に、どうやって本番アカウントへ入りますか？', 'How do you get in to production on a day when everyday sign-in is unavailable?'),
+      options: [
+        {
+          id: 'break-glass',
+          name: L('緊急用アカウントの IAM ユーザー', 'IAM users in an emergency account'),
+          short: L('緊急用\nアカウント', 'Emergency\naccount'),
+          desc: L('専用アカウントに担当者 1 人ずつの IAM ユーザーを MFA つきで少数作り、各アカウントの緊急用ロールを引き受けます。使用は監視します。', 'A dedicated account holds a few IAM users with MFA, one per responder. They assume an emergency role in each account, and every use is monitored.'),
+          glyph: 'account',
+          attrs: { cost: 0, ops: 2 },
+          units: { b: 'active' },
+        },
+        {
+          id: 'direct',
+          name: L('社内 IdP から IAM への直接フェデレーション', 'Direct federation from the corporate IdP to IAM'),
+          short: L('IAM へ\n直接', 'Direct\nto IAM'),
+          desc: L('緊急用アカウントの IAM に社内 IdP を登録し、IAM Identity Center を通らずに SAML 2.0 でサインインします。', 'The corporate IdP is registered in IAM of an emergency account, and responders sign in with SAML 2.0 without going through IAM Identity Center.'),
+          glyph: 'link',
+          attrs: { cost: 0, ops: 1 },
+          units: { b: 'active' },
+        },
+        {
+          id: 'root',
+          name: L('各アカウントのルートユーザー', 'Root user of each account'),
+          short: L('ルート\nユーザー', 'Root\nusers'),
+          desc: L('80 アカウントのルートユーザーのパスワードと MFA を、運用チームで共有します。', 'The operations team shares the root user passwords and MFA devices of the 80 accounts.'),
+          glyph: 'key',
+          attrs: { cost: 0, ops: 2 },
+          units: { b: 'active' },
+        },
+      ],
+    },
+  ],
+  flows: [
+    { id: 'work', kind: 'request', label: L('社員の作業', 'Work by employees'), path: ['staff', 'entry', 'perm', 'own'] },
+    { id: 'left', kind: 'hostile', label: L('退職者のサインイン', 'Sign-ins by a former employee'), path: ['leaver', 'entry', 'perm', 'own'], base: 0 },
+    { id: 'stale', kind: 'hostile', label: L('異動前の権限での操作', 'Actions with permissions from before a move'), path: ['staff', 'entry', 'perm', 'old'], base: 0 },
+    { id: 'repair', kind: 'request', label: L('本番の復旧作業', 'Repair of production'), path: ['oncall', 'emerg', 'prod'], base: 0 },
+  ],
+  requirements: [
+    {
+      id: 'leavers',
+      pillar: 'security',
+      text: L('社内 IdP で退職者を無効にするだけで、AWS にサインインできなくなる', 'Disabling a leaver in the corporate IdP is enough to stop sign-in to AWS'),
+      check: { event: 'leave', flow: 'left', min: 1 },
+      pass: L('社内 IdP での変更だけで、退職者は AWS にサインインできなくなりました。', 'The change in the corporate IdP was enough to stop the former employee from signing in to AWS.'),
+      fail: L('社内 IdP で無効にしたあとも、退職者は AWS に入れました。', 'The former employee could still get in to AWS after being disabled in the corporate IdP.'),
+    },
+    {
+      id: 'movers',
+      pillar: 'operations',
+      text: L('社内 IdP で所属を変えるだけで、前の部署の権限がなくなる', 'Changing a person\'s team in the corporate IdP is enough to remove the old permissions'),
+      check: { event: 'move', flow: 'stale', min: 1 },
+      pass: L('所属の変更に合わせて、前の部署のアカウントの権限が外れました。', 'The permissions in the previous team\'s account went away with the change of team.'),
+      fail: L('異動したあとも、前の部署のアカウントを操作できました。', 'The previous team\'s account could still be changed after the move.'),
+    },
+    {
+      id: 'emergency',
+      pillar: 'reliability',
+      text: L('社内 IdP が止まっていても、担当者が本番を復旧できる', 'Responders can repair production while the corporate IdP is down'),
+      check: { event: 'idp-down', flow: 'repair', min: 0.99 },
+      pass: L('社内 IdP の停止中も、担当者は本番アカウントに入って復旧できました。', 'Responders got in to the production account and repaired it while the corporate IdP was down.'),
+      fail: L('担当者が本番アカウントに入れず、社内 IdP が直るまで待つことになりました。', 'Responders could not get in to the production account and had to wait for the corporate IdP.'),
+    },
+    {
+      id: 'trace',
+      pillar: 'security',
+      text: L('普段も非常時も、誰が操作したかを記録から追える', 'Records show who acted, in normal times and in an emergency'),
+      checks: [
+        { event: 'leave', when: { not: WA_SHARED }, blame: 'entry' },
+        { event: 'idp-down', when: { not: { slot: 'emerg', option: 'root' } }, blame: 'emerg' },
+      ],
+      pass: L('操作した人ごとに別の ID を使うため、AWS CloudTrail の記録から本人を特定できます。', 'Each person uses a separate identity, so AWS CloudTrail records lead to the individual.'),
+      fail: L('複数の人が同じ ID を使うため、AWS CloudTrail の記録だけでは本人を特定できません。', 'Several people use the same identity, so AWS CloudTrail records alone do not lead to the individual.'),
+    },
+  ],
+  events: [
+    {
+      id: 'leave',
+      icon: 'leak',
+      title: L('社員が退職する', 'An employee leaves'),
+      desc: L('退職日に、社内 IdP でその社員のユーザーが無効になりました。退職者は翌週、覚えている情報で AWS へのサインインを試します。', 'On the last day, the employee\'s user is disabled in the corporate IdP. A week later, the former employee tries to sign in to AWS with what they remember.'),
+      load: { left: 0.5 },
+      rules: [
+        {
+          slot: 'entry',
+          when: { option: 'iam-users' },
+          verdict: 'bad',
+          units: { e: 'exposed' },
+          why: L(
+            'IAM ユーザーは、社内 IdP とは別に各アカウントの中にあります。社内 IdP で無効にしても、本人用の IAM ユーザーは残り、パスワードもアクセスキーも使えます。使っていた全アカウントで、1 つずつ削除することになります。',
+            'IAM users live inside each account, apart from the corporate IdP. Disabling the person there leaves the IAM users, with their passwords and access keys, in place. Someone has to delete them one by one in every account.',
+          ),
+        },
+        {
+          slot: 'entry',
+          when: { option: 'directory' },
+          verdict: 'bad',
+          units: { e: 'exposed' },
+          why: L(
+            '入口は 1 つにまとまりましたが、標準のディレクトリのユーザーは社内 IdP とは別物です。社内 IdP で無効にしても、IAM Identity Center 側でも止めるまでサインインできます。ID の管理場所は 1 か所にします。',
+            'There is a single way in, but users in the default directory are separate from the corporate IdP. They can sign in until someone also disables them in IAM Identity Center. Keep identities in one place.',
+          ),
+        },
+        {
+          slot: 'entry',
+          when: WA_SHARED,
+          verdict: 'bad',
+          units: { e: 'exposed' },
+          why: L(
+            '退職者は共有ユーザーのパスワードを知っています。各アカウントでパスワードを変え、部署の全員に伝え直すまで入れます。さらに、AWS CloudTrail には共有ユーザーの名前しか残らず、誰の操作かを特定できません。',
+            'The former employee knows the shared password and can get in until it is changed in each account and given out again to the whole department. AWS CloudTrail also shows only the shared user, so an action cannot be tied to a person.',
+          ),
+        },
+        {
+          slot: 'entry',
+          verdict: 'good',
+          pass: { left: 0 },
+          stop: 'block',
+          why: L(
+            'サインインは社内 IdP が受け持つため、そこで無効にすれば AWS への新しいサインインもできません。社員が普段使うパスワードは、AWS 側にはありません。サインイン済みのセッションは期限まで残る場合があるので、急ぐときは取り消します。',
+            'The corporate IdP handles sign-in, so disabling the person there also stops new sign-ins to AWS. AWS holds no password for everyday sign-in. A session that is already open can last until it expires, so revoke it when the matter is urgent.',
+          ),
+        },
+      ],
+    },
+    {
+      id: 'move',
+      icon: 'transfer',
+      title: L('社員が異動する', 'An employee changes teams'),
+      desc: L('決済チームの社員が分析チームへ移り、社内 IdP で所属するグループが変わりました。翌月、うっかり決済チームのアカウントを開いて設定を変えようとします。', 'An employee moves from the payments team to the analytics team, and their group changes in the corporate IdP. A month later, they open the payments account by mistake and try to change a setting.'),
+      load: { stale: 0.5 },
+      rules: [
+        {
+          slot: 'perm',
+          when: { option: 'admin' },
+          verdict: 'bad',
+          units: { p: 'exposed' },
+          why: L(
+            '全員がすべてのアカウントの管理者なので、異動しても何も変わりません。前の部署に限らず、仕事に関係のないアカウントも操作できます。必要な権限だけを渡す「最小権限」の原則に反します。',
+            'Everyone is an administrator everywhere, so a move changes nothing. The employee can change the old team\'s account and every other one too. This goes against least privilege, which grants only what the job needs.',
+          ),
+        },
+        {
+          slot: 'perm',
+          when: WA_SHARED,
+          blame: 'entry',
+          verdict: 'bad',
+          units: { p: 'exposed' },
+          why: L(
+            '権限は共有ユーザーに付いていて、本人に付いていません。異動した社員も、覚えているパスワードで前の部署の共有ユーザーを使えます。',
+            'The permissions belong to the shared user, not to the person. The employee still remembers the password and can use the previous team\'s shared user.',
+          ),
+        },
+        {
+          slot: 'perm',
+          when: { option: 'person' },
+          verdict: 'bad',
+          units: { p: 'exposed' },
+          why: L(
+            '本人に直接付けた割り当ては、所属が変わっても残ります。誰かが 80 アカウントの中から前の部署の分を探し、手作業で外すまで使えます。',
+            'Assignments made directly to a person stay when the team changes. They work until someone finds the old ones among 80 accounts and removes them by hand.',
+          ),
+        },
+        {
+          slot: 'perm',
+          when: { slot: 'entry', option: 'iam-users' },
+          blame: 'entry',
+          verdict: 'bad',
+          units: { p: 'exposed' },
+          why: L(
+            'グループに割り当てても、IAM のグループはアカウントごとに別々です。社内 IdP での所属の変更は伝わらず、各アカウントでグループを付け替えるまで前の権限が残ります。',
+            'Permissions are on groups, but IAM groups are separate in every account. The change in the corporate IdP does not reach them, so the old permissions stay until the groups are changed in each account.',
+          ),
+        },
+        {
+          slot: 'perm',
+          when: { slot: 'entry', option: 'directory' },
+          blame: 'entry',
+          verdict: 'bad',
+          units: { p: 'exposed' },
+          why: L(
+            'グループに割り当てても、標準のディレクトリのグループは社内 IdP と同期していません。IAM Identity Center 側でもグループを変えるまで、前の権限が残ります。',
+            'Permissions are on groups, but groups in the default directory are not synchronized with the corporate IdP. The old permissions stay until the group is also changed in IAM Identity Center.',
+          ),
+        },
+        {
+          slot: 'perm',
+          verdict: 'good',
+          pass: { stale: 0 },
+          stop: 'block',
+          why: L(
+            '社内 IdP でグループを変えると、SCIM で IAM Identity Center に同期されます。許可セットはグループに割り当ててあるため、前の部署の権限が外れ、新しい部署の権限が付きます。個人の割り当てを直す作業はありません。',
+            'A group change in the corporate IdP is synchronized to IAM Identity Center with SCIM. Permission sets are assigned to groups, so the old team\'s permissions go and the new team\'s arrive. Nobody has to edit individual assignments.',
+          ),
+        },
+      ],
+    },
+    {
+      id: 'idp-down',
+      icon: 'outage',
+      title: L('社内 IdP が止まった日に、本番で障害', 'Production fails on the day the corporate IdP is down'),
+      desc: L('社内 IdP が停止し、誰も社内 IdP でサインインできません。同じ時間に、本番アカウントで人の対応が必要な障害が起きました。', 'The corporate IdP stops and nobody can sign in with it. At the same time, an incident in the production account needs a person to act.'),
+      load: { work: 0, repair: 1 },
+      down: ['idp-node'],
+      rules: [
+        { slot: 'entry', when: WA_IDP, units: { e: 'down' } },
+        {
+          slot: 'emerg',
+          when: { option: 'root' },
+          verdict: 'bad',
+          units: { b: 'exposed' },
+          why: L(
+            'ルートユーザーで入ることはできました。しかし、共有しているため、AWS CloudTrail の記録だけでは誰が入ったかを特定できません。普段から 80 アカウント分の強い認証情報を、多くの人が持つことにもなります。',
+            'The root user did get them in. But it is shared, so AWS CloudTrail records alone do not show who signed in. Many people also hold powerful credentials for 80 accounts all the time.',
+          ),
+        },
+        {
+          slot: 'emerg',
+          when: { not: WA_IDP },
+          verdict: 'warn',
+          units: { b: 'bypass' },
+          why: L(
+            '選んだ普段の入り方は社内 IdP に依存しないため、担当者はいつもどおり入れました。その代わり、退職や異動が社内 IdP から伝わりません。',
+            'The everyday sign-in you chose does not depend on the corporate IdP, so responders got in as usual. The price is that departures and moves do not arrive from the corporate IdP.',
+          ),
+        },
+        {
+          slot: 'emerg',
+          when: { option: 'direct' },
+          verdict: 'bad',
+          pass: { repair: 0 },
+          units: { b: 'down' },
+          why: L(
+            '直接フェデレーションは、IAM Identity Center が使えないときの備えです。サインインには同じ社内 IdP を使うため、社内 IdP が止まると一緒に使えなくなります。非常時の経路は、普段と同じ仕組みに依存させません。',
+            'Direct federation prepares for a day when IAM Identity Center is unavailable. It signs in with the same corporate IdP, so it fails together with it. An emergency path must not depend on the system used every day.',
+          ),
+        },
+        {
+          slot: 'emerg',
+          verdict: 'good',
+          why: L(
+            '普段の入り方は社内 IdP と一緒に止まりましたが、緊急用の IAM ユーザーは社内 IdP を使いません。1 人に 1 つの ID なので、誰が入ったかも AWS CloudTrail に残ります。いざというときに迷わないよう、手順は定期的に練習します。',
+            'Everyday sign-in stopped with the corporate IdP, but the emergency IAM users do not use it. Each person has their own, so AWS CloudTrail shows who signed in. Practice the steps regularly so that nobody hesitates on the day.',
+          ),
+        },
+      ],
+    },
+  ],
+  solution: { entry: 'idp', perm: 'group', emerg: 'break-glass' },
+  traps: [
+    { pick: { entry: 'iam-users' }, fails: 'leavers' },
+    { pick: { entry: 'directory' }, fails: 'leavers' },
+    { pick: { entry: 'shared' }, fails: 'leavers' },
+    { pick: { perm: 'person' }, fails: 'movers' },
+    { pick: { perm: 'admin' }, fails: 'movers' },
+    { pick: { emerg: 'direct' }, fails: 'emergency' },
+    { pick: { emerg: 'root' }, fails: 'trace' },
+  ],
+  learnMore: [
+    {
+      title: L('SCIM を使用して外部 ID プロバイダーからユーザーとグループをプロビジョニングする', 'Provision users and groups from an external identity provider using SCIM'),
+      url: L('https://docs.aws.amazon.com/ja_jp/singlesignon/latest/userguide/provision-automatically.html', 'https://docs.aws.amazon.com/singlesignon/latest/userguide/provision-automatically.html'),
+    },
+    {
+      title: L('権限セットを使用して AWS アカウントを管理する', 'Manage AWS accounts with permission sets'),
+      url: L('https://docs.aws.amazon.com/ja_jp/singlesignon/latest/userguide/permissionsetsconcept.html', 'https://docs.aws.amazon.com/singlesignon/latest/userguide/permissionsetsconcept.html'),
+    },
+    {
+      title: L('AWS マネジメントコンソール への緊急アクセスを設定する', 'Set up emergency access to the AWS Management Console'),
+      url: L('https://docs.aws.amazon.com/ja_jp/singlesignon/latest/userguide/emergency-access.html', 'https://docs.aws.amazon.com/singlesignon/latest/userguide/emergency-access.html'),
+    },
+    {
+      title: L('SEC03-BP03 緊急アクセスのプロセスを確立する', 'SEC03-BP03 Establish emergency access process'),
+      url: L('https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/framework/sec_permissions_emergency_process.html', 'https://docs.aws.amazon.com/wellarchitected/latest/framework/sec_permissions_emergency_process.html'),
+    },
+  ],
+};

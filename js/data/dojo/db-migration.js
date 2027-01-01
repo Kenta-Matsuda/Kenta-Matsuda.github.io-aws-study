@@ -16,7 +16,7 @@ const DM_WHY_STALE = L(
 
 export const scenario = {
   id: 'db-migration',
-  genre: 'resilience',
+  genre: 'migrate',
   level: 'associate',
   exams: ['saa-c03', 'sap-c03', 'dea-c01'],
   title: L('止められない DB の引っ越し', 'Moving a database that cannot stop'),

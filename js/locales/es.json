@@ -1182,10 +1182,13 @@
     "genre": {
       "web": "Web y distribución",
       "app": "Serverless e integración",
-      "resilience": "Recuperación y migración",
+      "db": "Bases de datos",
+      "migrate": "Migración y modernización",
+      "resilience": "Resiliencia y recuperación",
       "security": "Seguridad",
       "network": "Redes",
-      "data": "Datos e IA",
+      "data": "Datos y análisis",
+      "ai": "IA y machine learning",
       "ops": "Operaciones y costos"
     },
     "source": {
@@ -1205,7 +1208,8 @@
       "note": "Este es un modelo didáctico simplificado. No reproduce el comportamiento, el rendimiento ni los precios reales de AWS.",
       "genres": "Temas",
       "loading": "Cargando…",
-      "loadError": "No se pudo cargar el escenario. Revise la conexión y vuelva a elegirlo."
+      "loadError": "No se pudo cargar el escenario. Revise la conexión y vuelva a elegirlo.",
+      "more": "Ver {{count}} más"
     },
     "play": {
       "brief": "Misión",

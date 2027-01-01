@@ -1182,10 +1182,13 @@
     "genre": {
       "web": "Web & delivery",
       "app": "Serverless & integration",
-      "resilience": "Recovery & migration",
+      "db": "Databases",
+      "migrate": "Migration & modernization",
+      "resilience": "Resilience & recovery",
       "security": "Security",
       "network": "Networking",
-      "data": "Data & AI",
+      "data": "Data & analytics",
+      "ai": "AI & machine learning",
       "ops": "Operations & cost"
     },
     "source": {
@@ -1205,7 +1208,8 @@
       "note": "This is a simplified teaching model. It does not reproduce the real behaviour, performance or pricing of AWS.",
       "genres": "Topics",
       "loading": "Loading…",
-      "loadError": "The scenario could not be loaded. Check your connection and choose it again."
+      "loadError": "The scenario could not be loaded. Check your connection and choose it again.",
+      "more": "Show {{count}} more"
     },
     "play": {
       "brief": "Mission",

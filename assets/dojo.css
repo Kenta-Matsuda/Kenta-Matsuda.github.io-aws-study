@@ -738,8 +738,23 @@ html.dark .dojo-btn--share {
 
 @media (min-width: 1040px) {
   .dojo-picker { padding: 20px 20px 36px; }
-  .dojo-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .dojo-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 }
+
+.dojo-more {
+  display: block;
+  min-height: 44px;
+  margin: 0 auto;
+  padding: 8px 22px;
+  border: 1px solid var(--dojo-border);
+  border-radius: 999px;
+  background: var(--dojo-surface);
+  color: var(--dojo-accent);
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.dojo-more:hover { border-color: var(--dojo-accent); }
 
 .dojo-card {
   display: flex;
@@ -876,8 +891,20 @@ html.dark .dojo-btn--share {
 @media (max-width: 639px) {
   .dojo-picker,
   .dojo-picker__list { gap: 12px; }
-  .dojo-genres { gap: 6px; }
-  .dojo-genre { padding: 6px 10px; font-size: 12.5px; gap: 5px; }
+  .dojo-genres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .dojo-genre {
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    min-width: 0;
+    padding: 5px 4px;
+    border-radius: 12px;
+    font-size: 11.5px;
+    text-align: center;
+  }
+  .dojo-genre .dojo-glyph { display: none; }
+  .dojo-genre > span { max-width: 100%; overflow-wrap: anywhere; }
+  .dojo-genre__count { font-size: 11px; }
   .dojo-card__btn {
     display: grid;
     grid-template-columns: 92px minmax(0, 1fr);

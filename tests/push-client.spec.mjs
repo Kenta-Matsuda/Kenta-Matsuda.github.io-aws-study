@@ -412,7 +412,10 @@ test.describe('in the page', () => {
     await expect.poll(today, SLOW).toEqual({ lang: 'ja', count: REMINDER_DAYS, title: 'AWS認定：今日の1問に正解で+10 XP' });
     await page.evaluate(async () => { await (await import('/js/i18n.js')).setLocale('en'); });
     await expect.poll(async () => (await today()).title, SLOW).toBe("AWS certification: +10 XP for today's question");
-    expect(JSON.stringify(server.calls)).not.toContain('XP');
+    // The subscription's keys are random base64url, so they can hold "XP" by chance: leave them out.
+    const sent = JSON.stringify(server.calls, (name, value) => (name === 'keys' ? undefined : value));
+    expect(sent).toContain('/push/subscribe');
+    expect(sent).not.toContain('XP');
   });
 
   test('on, new time, a study day, off: the server hears each once', async ({ page }) => {

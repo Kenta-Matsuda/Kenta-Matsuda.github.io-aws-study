@@ -11,7 +11,7 @@ const RS_FILTER_UNUSED = { slot: 'locale', when: { all: [{ option: 'metadata' },
 
 export const scenario = {
   id: 'rag-support',
-  genre: 'data',
+  genre: 'ai',
   level: 'associate',
   exams: ['aip-c01', 'aif-c01', 'mla-c02'],
   title: L('国ごとに正しく答える AI サポート', 'An AI support assistant that is right in every country'),

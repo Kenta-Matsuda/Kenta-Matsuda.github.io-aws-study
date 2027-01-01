@@ -66,6 +66,7 @@ const state = {
   view: 'picker', // 'picker' | 'play' | 'debrief'
   mode: 'design', // inside the play view: 'design' | 'sim'
   genre: null, // the genre whose scenarios the picker lists
+  lists: {}, // genre -> { ids, all }: the order of its cards and whether all are shown, kept while the dojo is open
   scenario: null,
   selections: {},
   drafts: {},
@@ -104,10 +105,13 @@ function genreLabel(genre) {
   switch (genre) {
     case 'web': return t('dojo.genre.web');
     case 'app': return t('dojo.genre.app');
+    case 'db': return t('dojo.genre.db');
+    case 'migrate': return t('dojo.genre.migrate');
     case 'resilience': return t('dojo.genre.resilience');
     case 'security': return t('dojo.genre.security');
     case 'network': return t('dojo.genre.network');
     case 'data': return t('dojo.genre.data');
+    case 'ai': return t('dojo.genre.ai');
     default: return t('dojo.genre.ops');
   }
 }
@@ -188,7 +192,7 @@ const GLYPH_PATHS = {
 };
 
 const GENRE_GLYPH = {
-  web: 'edge', app: 'function', resilience: 'backup', security: 'shield', network: 'hub', data: 'report', ops: 'config',
+  web: 'edge', app: 'function', db: 'database', migrate: 'onprem', resilience: 'backup', security: 'shield', network: 'hub', data: 'report', ai: 'model', ops: 'config',
 };
 
 const GLYPH_CATEGORY = {
@@ -735,11 +739,47 @@ function cardHtml(scenario, { progress, examId, featured }) {
     </li>`;
 }
 
-/** The genre buttons and the scenarios of the chosen genre. Only one genre is listed at a time. */
+/** How many cards of a genre are listed at first. */
+const PICKER_PAGE = 4;
+
+/**
+ * The cards of a genre: those left to master first, and the selected exam's before others.
+ * The order is fixed when the genre is first shown, so a card stays put after it is played.
+ */
+function genreList(genre, progress) {
+  if (!state.lists[genre]) {
+    const examId = currentExamId();
+    const rank = (s) => {
+      if (progress.scenarios[s.id]?.stars === 3) return 2;
+      return s.exams.includes(examId) ? 0 : 1;
+    };
+    const ids = DOJO_CATALOG.filter((s) => s.genre === genre).sort((a, b) => rank(a) - rank(b)).map((s) => s.id);
+    state.lists[genre] = { ids, all: ids.length <= PICKER_PAGE };
+  }
+  return state.lists[genre];
+}
+
+/** Back from a scenario further down the list (for example one opened by a link): show its card too. */
+function revealPlayed() {
+  const list = genreList(state.genre, loadDojoProgress());
+  if (list.ids.indexOf(state.scenario?.id) >= PICKER_PAGE) list.all = true;
+}
+
+/** The genre buttons and the first few scenarios of the chosen genre, with a button for the rest. */
 function pickerListHtml(progress) {
   const context = { progress, examId: currentExamId(), featured: getDojoOfTheDay(new Date()) };
-  const cards = DOJO_CATALOG.filter((s) => s.genre === state.genre).map((s) => cardHtml(s, context)).join('');
-  return `${genresHtml(progress)}<ul class="dojo-cards">${cards}</ul>`;
+  const { ids, all } = genreList(state.genre, progress);
+  const shown = all ? ids : ids.slice(0, PICKER_PAGE);
+  const cards = shown.map((id) => cardHtml(DOJO_CATALOG.find((s) => s.id === id), context)).join('');
+  const more = all ? '' : `<button type="button" class="dojo-more" data-dojo-action="more">${escapeHtml(t('dojo.picker.more', { count: ids.length - shown.length }))}</button>`;
+  return `${genresHtml(progress)}<ul class="dojo-cards">${cards}</ul>${more}`;
+}
+
+function showMore() {
+  state.lists[state.genre].all = true;
+  const list = $('.dojo-picker__list');
+  list.innerHTML = pickerListHtml(loadDojoProgress());
+  list.querySelectorAll('.dojo-card__btn')[PICKER_PAGE]?.focus({ preventScroll: true });
 }
 
 function showGenre(genre) {
@@ -1855,8 +1895,12 @@ function onModalClick(event) {
     case 'genre':
       showGenre(el.getAttribute('data-genre'));
       break;
+    case 'more':
+      showMore();
+      break;
     case 'back':
     case 'list':
+      revealPlayed();
       renderPicker();
       focusTitle();
       break;
@@ -2004,6 +2048,7 @@ function parseDojoHash(hash) {
  */
 export function openDojo({ scenarioId } = {}) {
   ensureModal();
+  state.lists = {};
   showModal();
   trackEvent('dojo_open', {});
   if (isKnownScenario(scenarioId)) {
