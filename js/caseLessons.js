@@ -415,6 +415,7 @@ function frameworkItem(unit, examId) {
   const { card, detail: cell } = unit;
   const capability = text(cell.capability);
   const summary = text(cell.summary);
+  const question = text(cell.question);
   if (!capability || !summary) return null;
   const lead = text(cell.summaryShort) || leadStatement(summary);
   const misconceptions = alternatives(cell.misconceptions, [lead, summary]);
@@ -425,11 +426,11 @@ function frameworkItem(unit, examId) {
     // mapping in several maps (see the card files' headers).
     tags: uniqueTexts([cell.perspective]),
     term: capability,
-    prompt: capability,
+    prompt: question || capability,
     answer: summary,
     explanation: summary,
   };
-  if (!misconceptions.length || !lead) return { ...item, mode: 'reveal', variant: 'recall', options: [] };
+  if (!question || !misconceptions.length || !lead) return { ...item, mode: 'reveal', variant: 'recall', options: [] };
   return withOptions({ ...item, variant: 'principle' }, [
     { key: 'answer', text: lead, correct: true, role: 'summary', why: '' },
     ...misconceptions.map((x, i) => ({ key: `alt${i + 1}`, text: x.text, correct: false, role: 'misconception', why: x.why })),
@@ -463,9 +464,11 @@ function frameworkItem(unit, examId) {
  *     otherwise              -> reveal card (recall the definition).
  *
  * Framework cell (`kind: 'framework'`)
- *     misconceptions present -> 'principle': the capability is shown, and
- *                               `summaryShort` (else the opening sentence of
+ *     question + misconceptions -> 'principle': the cell's `question` is asked,
+ *                               and `summaryShort` (else the opening sentence of
  *                               the summary) is picked among the misconceptions.
+ *                               The capability is a heading, not a question, so
+ *                               it only appears after the answer (#360, #361).
  *     otherwise              -> reveal card.
  *   "Which perspective / stage does this belong to" is deliberately not asked:
  *   several maps use editorial axes (stated in the card files).

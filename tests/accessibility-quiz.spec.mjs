@@ -14,6 +14,8 @@ test.describe('keyboard and screen-reader accessibility', () => {
     });
     await page.goto('/#clf');
     await page.waitForSelector('#siteTitle');
+    // The button and the cards are in the HTML: a click before the page is wired does nothing.
+    await expect(page.locator('#quizModeCards .quiz-mode-card').first()).toHaveAttribute('aria-checked', 'true');
   });
 
   test('quiz mode cards are a keyboard-operable radio group', async ({ page }) => {

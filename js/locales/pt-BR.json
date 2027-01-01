@@ -1044,7 +1044,6 @@
       "decision": "Ponto de decisão",
       "askIdentify": "A qual destes corresponde a descrição?",
       "askStatement": "Qual afirmação corresponde a este termo?",
-      "askPrinciple": "Qual afirmação corresponde a este princípio?",
       "askRecall": "Você consegue explicar isto com suas palavras? Pense primeiro e depois veja a resposta.",
       "askRevealDecision": "Pense no que você decidiria e depois veja a resposta.",
       "maskHint": "{{mask}} está no lugar do termo que você procura.",

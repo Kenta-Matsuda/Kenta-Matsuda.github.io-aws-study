@@ -1044,7 +1044,6 @@
       "decision": "Decision point",
       "askIdentify": "Which one does this description fit?",
       "askStatement": "Which statement fits this term?",
-      "askPrinciple": "Which statement fits this principle?",
       "askRecall": "Can you explain this in your own words? Think first, then check the answer.",
       "askRevealDecision": "Think about what you would decide, then check the answer.",
       "maskHint": "{{mask}} stands for the term you are looking for.",

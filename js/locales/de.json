@@ -1044,7 +1044,6 @@
       "decision": "Entscheidungspunkt",
       "askIdentify": "Worauf trifft diese Beschreibung zu?",
       "askStatement": "Welche Aussage passt zu diesem Begriff?",
-      "askPrinciple": "Welche Aussage passt zu diesem Prinzip?",
       "askRecall": "Können Sie das in eigenen Worten erklären? Überlegen Sie erst und prüfen Sie dann die Antwort.",
       "askRevealDecision": "Überlegen Sie, wie Sie entscheiden würden, und prüfen Sie dann die Antwort.",
       "maskHint": "{{mask}} steht für den gesuchten Begriff.",
